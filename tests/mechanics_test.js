@@ -767,9 +767,9 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
 }
 {
   const st = fresh('mech-043-reward'); const civ = st.civs[st.playerCiv];
-  civ.gold = 1000; const p0 = civ.prestige;
+  civ.gold = 1700; const p0 = civ.prestige;
   G._internal.processEconomy(st, civ);
-  ok(civ.gold < 900 && civ.prestige > p0 && st.log.some(l => /岁末赏赉/.test(l.x)), 'excess treasury (>800) is converted to prestige at year end');
+  ok(civ.gold < 1600 && civ.prestige > p0 && st.log.some(l => /岁末赏赉/.test(l.x)), 'excess treasury (>1500) is converted to prestige at year end');
 }
 {
   const st = fresh('mech-043-findPath');
@@ -1339,30 +1339,6 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   army.org = 100; army.morale = 100;
   G._internal.armyBattleShock(st, army, false);
   ok(army.org < 100 && army.morale < 100, '0.6.1: defeat reduces org/morale');
-}
-
-// 33 0.6.2 实时战场（设置/结果写回）
-{
-  const st = fresh('mech-062'); const civ = st.civs[st.playerCiv];
-  const enemy = st.civs.find(c => c.id !== civ.id);
-  G.declareWar(st, civ.id, enemy.id);
-  const att = st.armies.find(a => a.owner === civ.id);
-  const def = st.armies.find(a => a.owner === enemy.id);
-  const nbs = M.neighborsOfTile(st, att.tile);
-  const spot = nbs.find(n => C.TERRAIN[st.tiles[n].terrain].pass && !st.armies.some(a => a.tile === n) && !G.cityCenterAt(st, n));
-  def.tile = spot;
-  const setup = G.liveBattleSetup(st, civ.id, att.id, spot);
-  ok(setup && setup.player.length === att.divisions.length && setup.enemy.length === def.divisions.length, '0.6.2: live battle roster built from both armies');
-  ok(!!setup.terrain && typeof setup.terrain.river === 'boolean', '0.6.2: live battle terrain derived from strategic tile');
-  ok(setup.attArmyId === att.id && setup.defArmyId === def.id, '0.6.2: live battle setup links both army ids');
-  const res = { winner: 'player', playerUnits: setup.player.map(() => ({ strength: 0.5, removed: false, routing: false })), enemyUnits: setup.enemy.map(() => ({ strength: 0, removed: true, routing: true })) };
-  const pres0 = civ.prestige;
-  const out = G.applyLiveBattleResult(st, civ.id, att.id, def.id, spot, res);
-  ok(out.ok && out.winner === 'att', '0.6.2: live battle result applies to the strategy game');
-  ok(G.getArmy(st, att.id) && G.getArmy(st, att.id).tile === spot, '0.6.2: victorious attacker advances onto the target tile');
-  ok(att.divisions.every(d => d.strength <= 50), '0.6.2: division strength scaled by squad remaining strength');
-  ok(!G.getArmy(st, def.id) || G.getArmy(st, def.id).tile !== spot, '0.6.2: defeated defender leaves the tile');
-  ok(civ.prestige > pres0, '0.6.2: victory grants prestige');
 }
 
 // 34 0.6.3 地图/天气/迷雾/省数据

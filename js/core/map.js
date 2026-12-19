@@ -74,11 +74,11 @@
         var edge = Math.pow(Math.max(Math.abs(dx), Math.abs(dy)), 2.2);
         var v = base * 0.72 + detail * 0.28 - edge * 0.31;
         if (world === 'multi') {
-          // 0.6.3 多大陆：沿南北向挖一条随噪声摆动的海峡，把大陆切成两块
+          // 0.6.3 多大陆：沿南北向凿一条随噪声摆动的海峡——带内强制压低成海，保证切穿两块大陆
           var bandC = cxc + (fbm(r * 0.18 + 3.3, 7.7, (s + 919) >>> 0, 2) - 0.5) * COLS * 0.16;
-          var bandW = COLS * 0.07 + (fbm(q * 0.3, r * 0.3, (s + 313) >>> 0, 2) - 0.5) * COLS * 0.035;
+          var bandW = COLS * 0.055 + (fbm(q * 0.3, r * 0.3, (s + 313) >>> 0, 2) - 0.5) * COLS * 0.03;
           var bd = Math.abs(q - bandC);
-          if (bd < bandW) v -= 0.30 * (1 - bd / bandW);
+          if (bd < bandW) v = Math.min(v, 0.315 - 0.05 * (1 - bd / bandW));
         }
         elevs[r * COLS + q] = v;
         landMask[r * COLS + q] = v > 0.345;
@@ -351,18 +351,47 @@
     }
   }
 
-  // 河格上的渡口：陆路只能从渡口河格跨河；水师可沿河格溯流而上
-  function riverCellFords(tiles, riverChains) {
+  // 河格上的渡口：陆路只能从渡口河格跨河；水师可沿河格溯流而上。
+  // 每条河链先排成沿河顺序，再按 ≤5 格间距放渡口，保证没有无渡口的长河段（每条链至少 1 个）。
+  function riverCellFords(tiles, cols, rows, riverChains) {
     var out = [];
+    function chainOrder(chain) {
+      if (chain.length <= 1) return chain.slice();
+      var set = {}; chain.forEach(function (ti) { set[ti] = 1; });
+      var ms = { tiles: tiles, cols: cols, rows: rows };
+      var adj = {};
+      chain.forEach(function (ti) { adj[ti] = neighbors(ms, tiles[ti].q, tiles[ti].r).filter(function (nb) { return set[nb]; }); });
+      var start = chain[0];
+      for (var si = 0; si < chain.length; si++) if (adj[chain[si]].length <= 1) { start = chain[si]; break; }
+      var order = [], prev = -1, cur = start;
+      while (cur !== null && cur !== undefined) {
+        order.push(cur);
+        var nxt = null;
+        for (var k = 0; k < adj[cur].length; k++) { var nb = adj[cur][k]; if (nb !== prev && order.indexOf(nb) < 0) { nxt = nb; break; } }
+        prev = cur; cur = nxt;
+      }
+      if (order.length < chain.length) chain.forEach(function (ti) { if (order.indexOf(ti) < 0) order.push(ti); });
+      return order;
+    }
     riverChains.forEach(function (chain) {
       if (!chain.length) return;
-      var picks = chain.length >= 6 ? [Math.floor(chain.length / 3), Math.floor(chain.length * 2 / 3)] : [Math.floor(chain.length / 2)];
-      picks.forEach(function (pi) {
-        var ti = chain[pi], t = tiles[ti];
-        if (!t || t.terrain !== 'river') return;
-        for (var k = 0; k < out.length; k++) if (distQR(tiles[out[k]].q, tiles[out[k]].r, t.q, t.r) < 3) return;
-        t.feature = 'ford'; out.push(ti);
-      });
+      var order = chainOrder(chain);
+      var picks = [];
+      if (order.length <= 5) picks.push(Math.floor(order.length / 2));
+      else for (var pos = 2; pos < order.length; pos += 5) picks.push(pos);
+      if (!picks.length) picks.push(Math.floor(order.length / 2));
+      var placed = false;
+      function tryPlace(pi, force) {
+        var ti = order[pi], t = tiles[ti];
+        if (!t || t.terrain !== 'river') return false;
+        if (!force) {
+          for (var k = 0; k < out.length; k++) if (distQR(tiles[out[k]].q, tiles[out[k]].r, t.q, t.r) < 3) return false;
+        }
+        if (!t.feature) { t.feature = 'ford'; out.push(ti); }
+        return true;
+      }
+      picks.forEach(function (pi) { if (tryPlace(pi, false)) placed = true; });
+      if (!placed) tryPlace(picks[0], true);
     });
     return out;
   }
@@ -494,7 +523,7 @@
     var world = (opts && opts.world) || 'single';
     var seedNum = R.hashStr('map:' + seedStr) >>> 0;
     var best = null, bestScore = -Infinity;
-    var maxAttempts = world === 'multi' ? 48 : 16;
+    var maxAttempts = world === 'multi' ? 64 : 16;
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       var s = (seedNum + attempt * 7919) >>> 0;
       var built = buildAttempt(s, COLS, ROWS, world);
@@ -517,7 +546,7 @@
         var passes = carvePasses(tiles, COLS, ROWS, lr);
         var rivers = carveRivers(tiles, COLS, ROWS, lr);
         var fords = placeFords(tiles, COLS, rivers.riverEdges, lr);
-        fords = fords.concat(riverCellFords(tiles, rivers.riverChains));
+        fords = fords.concat(riverCellFords(tiles, COLS, ROWS, rivers.riverChains));
         var feats = placeFeatures(tiles, COLS, ROWS, lr);
         var an2 = analyzeMap(tiles, COLS, ROWS);
         var strategic = [];
@@ -539,7 +568,7 @@
       var passes2 = carvePasses(best.tiles, COLS, ROWS, lr2);
       var rivers2 = carveRivers(best.tiles, COLS, ROWS, lr2);
       var fords2 = placeFords(best.tiles, COLS, rivers2.riverEdges, lr2);
-      fords2 = fords2.concat(riverCellFords(best.tiles, rivers2.riverChains));
+      fords2 = fords2.concat(riverCellFords(best.tiles, COLS, ROWS, rivers2.riverChains));
       var feats2 = placeFeatures(best.tiles, COLS, ROWS, lr2);
       var an3 = analyzeMap(best.tiles, COLS, ROWS);
       var strategic2 = [];

@@ -1499,6 +1499,14 @@
     var t = st.tiles[tileIdx]; if (!t || !t.cityId) return null;
     var c = getCity(st, t.cityId); return c && c.provinceId ? c.provinceId : null;
   }
+  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；城易主 / 镇升格 / 读旧档后调用。
+  function rebuildProvinces(st) {
+    st.provinces = []; st.provinceSeq = 0;
+    st.cities.forEach(function (c) { c.provinceId = null; });
+    st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
+    st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
+    return st.provinces;
+  }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
   function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }
   function taskYield(st, civ) {
@@ -1692,7 +1700,6 @@
     });
     return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp };
   }
-
   // ---------- 角色处理 ----------
   function unassignChar(st, ch) {
     if (ch.armyId) {
@@ -2634,9 +2641,9 @@
       addLog(st, 'econ', civ.name + '府库空虚，军饷拖欠，人心浮动。', civ.id);
       notify(st, civ.id, '国库空虚，军饷拖欠，稳定 -1。');
     } else civ.gold = after;
-    // 0.4.3 后期金去处：国库超过 800 金时，岁末赏赉三军群臣——超出的部分全部换成威望（每 100 金 = 1 威望）
-    if (civ.gold > 800) {
-      var reward = Math.floor((civ.gold - 800) / 100) * 100;
+    // 0.4.3 后期金去处（0.6.3-fix：门槛 800→1500，避免中后期刚攒点钱就被自动折威望）：超出部分每 100 金 = 1 威望
+    if (civ.gold > 1500) {
+      var reward = Math.floor((civ.gold - 1500) / 100) * 100;
       if (reward > 0) {
         civ.gold -= reward;
         var rewardPrestige = reward / 100;
@@ -2711,7 +2718,6 @@
   function resetAllArmyMP(st) {
     for (var i = 0; i < st.armies.length; i++) st.armies[i].mp = maxArmyMP(st, st.armies[i]);
   }
-
   // ---------- 战斗 ----------
   // 带随机状态的真实扣损
   function applyLossesR(st, army, prop, jitterLow, jitterHigh) {
@@ -3031,6 +3037,7 @@
       var nc = getCity(st, defCiv.capitalCityId); if (nc) nc.capital = true;
     }
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
+    if (st.provinces) rebuildProvinces(st);
     return msg;
   }
   function banditLoot(st, attArmy, city, defCiv) {
@@ -3107,7 +3114,6 @@
     if (getArmy(st, attArmy.id)) gainArmyXp(st, attArmy, 25);
     return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
   }
-
   // ---------- 行军 ----------
   function tileAllowed(st, civId, t, fleet) {
     if (!t) return false;
@@ -3555,6 +3561,7 @@
     if (civ.gold < cost) return { ok: false, msg: '升格为城需 ' + cost + ' 金' };
     civ.gold -= cost; city.kind = 'city'; city.spec = null;
     if (!civ.capitalCityId) { civ.capitalCityId = city.id; city.capital = true; }
+    if (st.provinces && st.provinces.length) rebuildProvinces(st);
     addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城。', civ.id);
     return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金），恢复营造与征募' };
   }
@@ -3606,7 +3613,6 @@
     addLog(st, 'war', civ.name + '释放了俘虏' + ch.name + '。', civ.id);
     return { ok: true, msg: ch.name + '获释（对方好感 +5）' };
   }
-
   // ---------- 事件 ----------
   function eventEligible(st, civ, e) {
     if (e.once !== false && st.seen[e.id]) return false;
@@ -3947,14 +3953,15 @@
   // ---------- 评分 ----------
   function score(st, civ) {
     if (!civ) return 0;
-    var pop = 0, cities = 0, wonders = 0;
-    civ.cities.forEach(function (cid) { var c = getCity(st, cid); if (c) { pop += c.pop; cities++; wonders += (c.wonders || []).length; } });
+    var pop = 0, cities = 0, wonders = 0, walls = 0;
+    civ.cities.forEach(function (cid) { var c = getCity(st, cid); if (c) { pop += c.pop; cities++; wonders += (c.wonders || []).length; if (c.buildings && c.buildings.indexOf('walls') >= 0) walls++; } });
     var tiles = 0;
     for (var i = 0; i < st.tiles.length; i++) if (st.tiles[i].owner === civ.id) tiles++;
     // 0.4.3 计分调整：城市边际递减（前 3 城 8 分/城，之后 4 分/城）；科技、国策、奇观、威望加权；
     // 文化存量改为开方计分（仍有分量，但不再让后期文化存量独大、盖过疆域/奇观/武功）。
     var cityScore = cities <= 3 ? cities * 8 : 24 + (cities - 3) * 4;
-    var s = cityScore + tiles * 0.3 + pop * 2.0 + civ.techs.length * 6 + civ.focusDone.length * 5 + wonders * 30 + civ.prestige * 0.9 + civ.gold * 0.005 + Math.sqrt(Math.max(0, civ.culture || 0)) * 4;
+    // 0.6.3-fix：防守/内政路线不再只靠城数与奇观计分——安定度与城防（城墙）也计入
+    var s = cityScore + tiles * 0.3 + pop * 2.0 + civ.techs.length * 6 + civ.focusDone.length * 5 + wonders * 30 + civ.prestige * 0.9 + civ.gold * 0.005 + Math.sqrt(Math.max(0, civ.culture || 0)) * 4 + (civ.stability || 0) * 0.5 + walls * 10;
     return Math.round(s);
   }
   function evaluate(st) {
@@ -4147,103 +4154,11 @@
     // 0.6.3 之前没有省数据：按现有城/镇重建省（城为省城，镇并入最近省）
     st.provinceSeq = st.provinceSeq || 0;
     if (!st.provinces.length) {
-      st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
-      st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
+      rebuildProvinces(st);
     }
     ensureOriginalCapitals(st);
     updateFog(st);
     return st;
-  }
-
-  // ---------- 0.6.2 实时战场（手动指挥）----------
-  // 为一场野战生成实时战场设置：双方军团编制、地块地形（河/丘/林）、站位。
-  function liveBattleSetup(st, attCivId, attArmyId, targetIdx) {
-    var att = getArmy(st, attArmyId);
-    if (!att) return null;
-    var defArmy = null;
-    (st.armies || []).forEach(function (a) {
-      if (a.tile !== targetIdx || a.owner === attCivId || a.settler || a.engineer) return;
-      if (!defArmy || (defArmy.owner === -1 && a.owner !== -1)) defArmy = a;
-    });
-    if (!defArmy) return null;
-    var tile = st.tiles[targetIdx], nbs = M.neighborsOfTile(st, targetIdx);
-    var near = [targetIdx].concat(nbs);
-    var river = riverBetween(st, att.tile, targetIdx) > 0 || tile.terrain === 'river' || tile.feature === 'ford' ||
-      near.some(function (i) { var tt = st.tiles[i].terrain; return tt === 'river' || tt === 'coast' || tt === 'ocean'; });
-    var hills = near.some(function (i) { var tt = st.tiles[i].terrain; return tt === 'hills' || tt === 'plateau' || tt === 'mountain' || tt === 'pass'; });
-    var forest = near.some(function (i) { var tt = st.tiles[i].terrain; return tt === 'forest' || tt === 'woodland'; });
-    function typeOf(comp) {
-      var best = 'infantry', bn = -1;
-      ['heavy', 'cavalry', 'archer', 'infantry'].forEach(function (u) { if ((comp[u] || 0) > bn) { bn = comp[u] || 0; best = u; } });
-      return best;
-    }
-    function roster(army, side) {
-      var out = [];
-      for (var i = 0; i < army.divisions.length && i < 8; i++) {
-        var d = army.divisions[i], tpl = getTemplate(st, d.tpl);
-        var ty = typeOf(tpl ? tpl.comp : { infantry: 1 });
-        var col = i % 3, row = Math.floor(i / 3);
-        var x = side === 'player' ? (-15.5 - col * 2.6) : (7.5 + col * 2.4);
-        var z = side === 'player' ? ((row - 1) * 7.5) : ((row - 1) * 6.5);
-        out.push({ type: ty, name: (side === 'player' ? '我军' : '敌军') + '·' + (C.UNIT_TYPES[ty] ? C.UNIT_TYPES[ty].name : ty) + (i + 1), x: x, z: z });
-      }
-      return out;
-    }
-    return {
-      title: '会战 · ' + (C.TERRAIN[tile.terrain] ? C.TERRAIN[tile.terrain].name : '') + '（' + tile.q + ',' + tile.r + '）',
-      objective: '击溃 ' + civName(st, defArmy.owner) + ' 的军团',
-      terrain: { river: river, hills: hills, forest: forest },
-      player: roster(att, 'player'), enemy: roster(defArmy, 'enemy'),
-      attArmyId: att.id, defArmyId: defArmy.id, targetIdx: targetIdx
-    };
-  }
-  // 把实时战场结果写回大战局：兵员按小队剩余强度折算，胜负走与自动野战一致的处置。
-  function applyLiveBattleResult(st, attCivId, attArmyId, defArmyId, targetIdx, res) {
-    var att = getArmy(st, attArmyId), def = getArmy(st, defArmyId);
-    if (!att || !res) return { ok: false, msg: '战场数据丢失' };
-    var attWins = res.winner === 'player';
-    function applySide(army, units) {
-      var lost = 0;
-      if (!army || !units) return 0;
-      for (var i = 0; i < units.length && i < army.divisions.length; i++) {
-        var u = units[i], d = army.divisions[i];
-        var frac = (u.removed || u.routing) ? 0 : Math.max(0, Math.min(1, Number(u.strength) || 0));
-        d.strength = Math.round(d.strength * frac);
-        if (d.strength <= 0) lost++;
-      }
-      for (var j = army.divisions.length - 1; j >= 0; j--) if (army.divisions[j].strength <= 0) army.divisions.splice(j, 1);
-      return lost;
-    }
-    var attLost = applySide(att, res.playerUnits);
-    var defLost = applySide(def, res.enemyUnits);
-    var attName = civName(st, attCivId), defOwner = def ? def.owner : -1, defName = civName(st, defOwner);
-    if (attWins) {
-      if (def) {
-        if (def.divisions.length === 0 || def.owner === -1) { removeArmy(st, def); }
-        else { if (R.chance(st, 0.5)) captureLeader(st, def, attCivId); retreatArmy(st, def); }
-      }
-      if (att.divisions.length > 0) { att.tile = targetIdx; att.mp = 0; } else { removeArmy(st, att); }
-      st.armies.slice().forEach(function (a) {
-        if (a.tile === targetIdx && a !== att && a.owner !== attCivId && (a.owner === -1 || isWar(st, attCivId, a.owner))) {
-          if (a.settler) removeArmy(st, a);
-        }
-      });
-    } else {
-      if (def && R.chance(st, 0.4)) captureLeader(st, att, def.owner);
-      att.mp = 0;
-      if (!att.divisions.length) removeArmy(st, att);
-    }
-    var winnerCiv = getCiv(st, attWins ? attCivId : defOwner), loserCiv = getCiv(st, attWins ? defOwner : attCivId);
-    if (winnerCiv) { winnerCiv.prestige += 3; winnerCiv.battleWins = (winnerCiv.battleWins || 0) + 1; }
-    if (loserCiv) loserCiv.prestige = Math.max(0, loserCiv.prestige - 2);
-    if (getArmy(st, attArmyId)) armyBattleShock(st, att, attWins);
-    if (def && getArmy(st, def.id)) armyBattleShock(st, def, !attWins);
-    if (getArmy(st, attArmyId)) gainArmyXp(st, att, attWins ? 30 : 15);
-    if (def && getArmy(st, def.id)) gainArmyXp(st, def, attWins ? 15 : 30);
-    var msg = '【实时会战】' + attName + (attWins ? '胜' : '败') + defName + '：攻方折损 ' + attLost + ' 队、守方折损 ' + defLost + ' 队。';
-    addLog(st, 'war', msg, attCivId);
-    notify(st, attCivId, msg);
-    return { ok: true, winner: attWins ? 'att' : 'def', attLost: attLost, defLost: defLost, msg: msg };
   }
 
   function finishNow(st) { st.finished = true; return evaluate(st); }
@@ -4297,10 +4212,9 @@
     sellStrategic: sellStrategic, sellStrategicOutput: sellStrategicOutput, setGrainRatio: setGrainRatio, resourcePrice: resourcePrice,
     recruitResourceNeed: recruitResourceNeed, resourcePointGrade: resourcePointGrade,
     armySupplyInfo: armySupplyInfo, frontTiles: frontTiles, tileOnFrontline: tileOnFrontline, processArmyWarState: processArmyWarState,
-    liveBattleSetup: liveBattleSetup, applyLiveBattleResult: applyLiveBattleResult,
     weatherAtTile: weatherAtTile, weatherOfCiv: weatherOfCiv, tileZone: tileZone, zoneName: zoneName,
     updateFog: updateFog, canSee: canSee, hasSeen: hasSeen,
-    provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince,
+    provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
     migrateState: migrateState,
     addLog: addLog, notify: notify, addNotice: addNotice,
     // 供 AI 与调试使用
@@ -4311,6 +4225,7 @@
       siteScore: siteScore, banditLoot: banditLoot, removeChar: killChar, allocateResearch: allocateResearch, destroyCiv: destroyCiv
       , settleStrategic: settleStrategic, ensureStrategic: ensureStrategic
       , ensureWarState: ensureWarState, armyBattleShock: armyBattleShock
+      , queueEngineer: queueEngineer
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

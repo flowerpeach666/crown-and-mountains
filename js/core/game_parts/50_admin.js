@@ -466,9 +466,9 @@
       addLog(st, 'econ', civ.name + '府库空虚，军饷拖欠，人心浮动。', civ.id);
       notify(st, civ.id, '国库空虚，军饷拖欠，稳定 -1。');
     } else civ.gold = after;
-    // 0.4.3 后期金去处：国库超过 800 金时，岁末赏赉三军群臣——超出的部分全部换成威望（每 100 金 = 1 威望）
-    if (civ.gold > 800) {
-      var reward = Math.floor((civ.gold - 800) / 100) * 100;
+    // 0.4.3 后期金去处（0.6.3-fix：门槛 800→1500，避免中后期刚攒点钱就被自动折威望）：超出部分每 100 金 = 1 威望
+    if (civ.gold > 1500) {
+      var reward = Math.floor((civ.gold - 1500) / 100) * 100;
       if (reward > 0) {
         civ.gold -= reward;
         var rewardPrestige = reward / 100;
@@ -543,4 +543,3 @@
   function resetAllArmyMP(st) {
     for (var i = 0; i < st.armies.length; i++) st.armies[i].mp = maxArmyMP(st, st.armies[i]);
   }
-

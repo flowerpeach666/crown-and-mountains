@@ -156,7 +156,7 @@
         '<li><b>朝堂</b>：给满 16 岁的朝臣授两职之一（大司马加攻防、丞相加金收与生产）、派任朝臣任务、领军，或外放为令长；每名朝臣只任一职。令长按属性给所在城加成：治国→生产与金收、智谋→科研与文化、武略→城防、魅力→人口增长。</li>' +
         '<li><b>国君属性</b>：武略→攻防与城防；治国→金收生产；智谋→科研文化与判定；魅力→赠礼效果（每点 +2%）并让稳定逐年回升到「30+魅力×3」；勇武→国君/主将领军时每点攻 +0.6%、防 +0.4%，并用于个人武艺判定。</li>' +
         '<li><b>外交</b>：赠礼（25 金）改善关系；宣战后才能越境与攻城；议和被接受与否取决于力量对比与战事时长。</li>' +
-        '<li><b>军饷与国库</b>：军饷每年支付；全国军团超过 20 队后，每多 1 队全军军饷 +0.8%（最高 ×2）。国库超过 800 金时，岁末赏赉三军群臣，超出部分每 100 金折 1 点威望（不再堆在库里）。</li>' +
+'<li><b>军饷与国库</b>：军饷每年支付；全国军团超过 20 队后，每多 1 队全军军饷 +0.8%（最高 ×2）。国库超过 1500 金时，岁末赏赉三军群臣，超出部分每 100 金折 1 点威望。</li>' +
       '</ul>' +
       '<div class="sub-title">商贸与商战</div>' +
       '<ul class="notice-list">' +
@@ -514,8 +514,7 @@
     });
     U.showModal({
       title: title, sub: '第 ' + s.year + ' 年', body: body, cls: 'wide', closable: true, closeAction: 'attack-cancel',
-      actions: (basePv.kind === 'field' ? '<button class="btn gold" data-action="attack-live" title="进入实时战场，自己指挥小队；自动结算仍可用">手动指挥（实时战场）</button> ' : '') +
-        '<button class="btn ghost" data-action="attack-cancel">再想想</button>'
+      actions: '<button class="btn ghost" data-action="attack-cancel">再想想</button>'
     });
   };
   U.onAttackConfirm = function (tactic) {
@@ -544,22 +543,6 @@
     U.selTile = pa.targetIdx;
     U.refreshReach(); U.validateSelection(); LC.Main.autosave(); U.render();
     U.showBattleResult(res);
-  };
-  // 0.6.2 手动指挥：进入实时战场（battle_demo2 引擎由 LC.LiveBattle 以 Shadow DOM 挂载）
-  U.startLiveBattle = function () {
-    var s = LC.state, pa = U.pendingAttack; if (!s || !pa) return;
-    var civ = s.civs[s.playerCiv];
-    if (!LC.LiveBattle || !LC.LiveBattle.open) { U.toast('实时战场模块未加载', 'bad'); return; }
-    var setup = G.liveBattleSetup ? G.liveBattleSetup(s, civ.id, pa.armyId, pa.targetIdx) : null;
-    if (!setup) { U.toast('这里没有可手动指挥的野战目标', 'bad'); return; }
-    U.closeOverlay();
-    LC.LiveBattle.open(setup, function (res) {
-      var out = G.applyLiveBattleResult(s, civ.id, setup.attArmyId, setup.defArmyId, setup.targetIdx, res);
-      U.pendingAttack = null;
-      if (!G.getArmy(s, U.selArmy)) U.selArmy = null;
-      U.selTile = setup.targetIdx; U.refreshReach(); U.validateSelection(); LC.Main.autosave(); U.render();
-      if (out && out.ok) U.toast(out.msg, out.winner === 'att' ? 'good' : 'bad');
-    });
   };
   // 0.5.0 交互式野战：逐阶段下令 / 撤退
   U.showBattleStage = function (b, stage) {

@@ -2,6 +2,16 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-19 第三批：删实时指挥 + 修 0.6 已知问题 + 平衡（VERSION 仍 0.6.3）
+- **实时指挥彻底删除**（用户拍板 A）：战前评估只剩自动结算（三阶段/阵型保留）；删 `js/ui/livebattle.js`、`tools/gen_livebattle.py`、`tests/e2e_livebattle_062.py`、`tests/play_062_ui.py`、`game_parts` 的 liveBattleSetup/applyLiveBattleResult 与导出、overlays/ui 的 `attack-live` 入口、index.html 引用、mechanics 第 33 节 8 项。three.min.js 仍留给 3D 地图（`battle_demo2/vendor/three.min.js`），单文件 1597.9→1529.8KB（省的是 livebattle.js 约 68KB，不是 1.4MB）。
+- **AI 经营**：`ai.js` 新增 `aiManageStrategic`（库存 >75% 上限卖至 60%、军粮比例按余粮/军需调 0.1 步进）、`aiEngineerTurn`（工程队修冶铁场/军马场/盐井/官仓/书院）+ 和平时征募工程队；`run()` 工程队走专门分支。
+- **地图**：`world:'multi'` 摆动海峡带内强制压低成海，尝试 48→64；`riverCellFords(tiles, cols, rows, chains)` 沿河顺序每 ≤5 格一个渡口、每条链至少 1 个。
+- **省**：`rebuildProvinces(st)`，`captureCity`/`upgradeTown`/旧档迁移时重建（城易主后省归属不再错位）。
+- **平衡**：`score` 加 安定×0.5 + 城墙城数×10；岁末赏赉门槛 800→1500（帮助文案、测试同步）。
+- **3D**：`gen_map3d_demo.py` 注入浅迷雾（未探明 0.94 / 已探明无视野 0.28 黑罩；非玩家城/军团/标签仅视野内显示）；`_sig` 只含 3D 实际字段并合并同帧重建。探针 `tests/probe_3d_fog_perf.py`：80×56 重建 372ms、rAF 41 帧/2s（≈16fps，无头软件渲染）。
+- **验证**：mechanics 378；STRESS 379（30×120，captures=7）；UI 16 套 16/16；e2e_map063 0 failures；3D 探针 0 failures；50 局套件 **50/50 存活**（之前 49/50）：龟缩 10/10 均分 429（仍 #5 垫底——单城不打奇观是策略自身）、均衡 1322.8、征服 920.8、爆铺 1557.5、文化 1139.9；单文件 1529.8KB，发布包重打。
+- **遗留/未做**：龟缩路线名次仍垫底（要解决需真正的“高筑城”玩法，而非数值微调）；3D 无头帧率约 16fps 为软件渲染值，真机 GPU 待测。
+
 ## 2026-12-19 工程维护（第二批：git / 拆分 game.js / UI 局部刷新与缓存 / 清旧包）
 - **git 基线**：首次启用 git（`main`），`.gitignore` 排除 `backups/`、各类 `shots/`、`generated/`、`王冠与山河*.html/.zip`；基线提交 `c2842e8`（411 文件）。git.exe 在 `C:\Program Files\Git\cmd\git.exe`（winget 装的，PATH 尚未刷新）。
 - **清旧包**：删除 0.4.2/0.6.0/0.6.2 单文件快照与 0.6.2、原型 0.5 完整/可玩包，释放 341.2MB；只留 0.6.3 三件发布物。

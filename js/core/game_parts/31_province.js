@@ -16,6 +16,14 @@
     var t = st.tiles[tileIdx]; if (!t || !t.cityId) return null;
     var c = getCity(st, t.cityId); return c && c.provinceId ? c.provinceId : null;
   }
+  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；城易主 / 镇升格 / 读旧档后调用。
+  function rebuildProvinces(st) {
+    st.provinces = []; st.provinceSeq = 0;
+    st.cities.forEach(function (c) { c.provinceId = null; });
+    st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
+    st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
+    return st.provinces;
+  }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
   function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }
   function taskYield(st, civ) {
@@ -209,4 +217,3 @@
     });
     return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp };
   }
-

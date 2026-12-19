@@ -1376,7 +1376,6 @@
       case 'zoom-reset': if (LC.Render) LC.Render.resetView(); break;
       case 'toggle-res': if (LC.Render) { LC.Render.showRes = (LC.Render.showRes === false); U.toast(LC.Render.showRes ? '资源与地貌标记：显示' : '资源与地貌标记：隐藏'); if (LC.Render.schedule) LC.Render.schedule(); } break;
       case 'attack-confirm': if (U.onAttackConfirm) U.onAttackConfirm(el.dataset.tactic); break;
-      case 'attack-live': if (U.startLiveBattle) U.startLiveBattle(); break;
       case 'attack-form': U.pendingFormation = el.dataset.form || ''; if (U.showAttackPreview) U.showAttackPreview(); break;
       case 'battle-order': if (U.onBattleOrder) U.onBattleOrder(el.dataset.tactic); break;
       case 'war-levy': { var lv0 = G.emergencyLevy(s, civ); U.after(lv0, { good: true }); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }

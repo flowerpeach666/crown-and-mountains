@@ -445,6 +445,7 @@
     if (civ.gold < cost) return { ok: false, msg: '升格为城需 ' + cost + ' 金' };
     civ.gold -= cost; city.kind = 'city'; city.spec = null;
     if (!civ.capitalCityId) { civ.capitalCityId = city.id; city.capital = true; }
+    if (st.provinces && st.provinces.length) rebuildProvinces(st);
     addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城。', civ.id);
     return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金），恢复营造与征募' };
   }
@@ -496,4 +497,3 @@
     addLog(st, 'war', civ.name + '释放了俘虏' + ch.name + '。', civ.id);
     return { ok: true, msg: ch.name + '获释（对方好感 +5）' };
   }
-

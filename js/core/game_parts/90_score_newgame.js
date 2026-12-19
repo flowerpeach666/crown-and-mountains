@@ -1,14 +1,15 @@
   // ---------- 评分 ----------
   function score(st, civ) {
     if (!civ) return 0;
-    var pop = 0, cities = 0, wonders = 0;
-    civ.cities.forEach(function (cid) { var c = getCity(st, cid); if (c) { pop += c.pop; cities++; wonders += (c.wonders || []).length; } });
+    var pop = 0, cities = 0, wonders = 0, walls = 0;
+    civ.cities.forEach(function (cid) { var c = getCity(st, cid); if (c) { pop += c.pop; cities++; wonders += (c.wonders || []).length; if (c.buildings && c.buildings.indexOf('walls') >= 0) walls++; } });
     var tiles = 0;
     for (var i = 0; i < st.tiles.length; i++) if (st.tiles[i].owner === civ.id) tiles++;
     // 0.4.3 计分调整：城市边际递减（前 3 城 8 分/城，之后 4 分/城）；科技、国策、奇观、威望加权；
     // 文化存量改为开方计分（仍有分量，但不再让后期文化存量独大、盖过疆域/奇观/武功）。
     var cityScore = cities <= 3 ? cities * 8 : 24 + (cities - 3) * 4;
-    var s = cityScore + tiles * 0.3 + pop * 2.0 + civ.techs.length * 6 + civ.focusDone.length * 5 + wonders * 30 + civ.prestige * 0.9 + civ.gold * 0.005 + Math.sqrt(Math.max(0, civ.culture || 0)) * 4;
+    // 0.6.3-fix：防守/内政路线不再只靠城数与奇观计分——安定度与城防（城墙）也计入
+    var s = cityScore + tiles * 0.3 + pop * 2.0 + civ.techs.length * 6 + civ.focusDone.length * 5 + wonders * 30 + civ.prestige * 0.9 + civ.gold * 0.005 + Math.sqrt(Math.max(0, civ.culture || 0)) * 4 + (civ.stability || 0) * 0.5 + walls * 10;
     return Math.round(s);
   }
   function evaluate(st) {
@@ -201,11 +202,9 @@
     // 0.6.3 之前没有省数据：按现有城/镇重建省（城为省城，镇并入最近省）
     st.provinceSeq = st.provinceSeq || 0;
     if (!st.provinces.length) {
-      st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
-      st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
+      rebuildProvinces(st);
     }
     ensureOriginalCapitals(st);
     updateFog(st);
     return st;
   }
-

@@ -2,6 +2,15 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-19 第三批：删实时指挥 + 修 0.6 已知问题 + 平衡（VERSION 仍 0.6.3）
+- **实时指挥彻底删除**：战前评估只保留自动结算（三阶段/阵型保留）；`js/ui/livebattle.js`、`tools/gen_livebattle.py`、`tests/e2e_livebattle_062.py`、`tests/play_062_ui.py`、`game_parts` 的 `liveBattleSetup/applyLiveBattleResult` 与导出、`overlays`/`ui` 的 `attack-live` 入口、`index.html` 引用、mechanics 第 33 节 8 项全删；three.min.js 仍留（3D 地图用），单文件只省约 68KB。以后若做实时战术，按主游戏规则数据另起炉灶重做。
+- **AI 资源经营**：ai.js 新增 `aiManageStrategic`（库存 >75% 上限卖至 60%；军粮比例：库存 >72% 降 0.1、<28% 或产不抵耗升 0.1，夹在 0.1～0.8）；`aiEngineerTurn` 派工程队修本国资源点专属改良；aiChooseQueue 和平时 18% 概率（有未开发资源点、无工程队/队列）征募工程队；`run()` 工程队走专门分支。
+- **计分与金币**：`score` 增加 `stability*0.5 + 城墙城数*10`（防守/内政路线计分）；岁末赏赉门槛 800→1500 金（帮助文案与测试同步）。
+- **地图**：`world:'multi'` 在摆动海峡带内强制压低成海（不靠概率减 0.30），尝试上限 48→64；`riverCellFords(tiles, cols, rows, chains)` 沿河顺序每 ≤5 格一个渡口、每条河链至少 1 个。
+- **省归属重算**：`rebuildProvinces(st)`（非镇城各自成省、镇并入同国最近省），在 `captureCity`、`upgradeTown`、旧档迁移时调用。
+- **3D**：浅迷雾与 2D 同规则（未探明 0.94 / 已探明无视野 0.28 黑罩；非玩家城、军团、标签只在视野内出现）；刷新签名只含 3D 实际字段并合并同帧多次重建；80×56 无头探针重建 372ms、rAF 41 帧/2s。
+- **验收数据**：mechanics 378 全过；STRESS 379（30×120，captures=7）；UI 16/16、map063 0 failures；50 局套件 50/50 存活（龟缩 10/10、均分 429 仍 #5 垫底；均衡 1322.8、征服 920.8、爆铺 1557.5、文化 1139.9）。
+
 ## 2026-12-19 工程维护（第二批：git / 拆分 / UI 局部刷新 / 清旧包）
 - **规则核心分片**：`js/core/game_parts/*.js`（12 片）为源，`js/core/game.js` 为 `tools/gen_game_js.py` 的生成物；12 片仍共享同一个 IIFE 闭包，运行时零改动；改规则改分片并重跑 `python tools/gen_game_js.py`（可 `--check` 校验）；页面/测试/构建仍只加载 `game.js`。
 - **UI 局部刷新**：`U.render` 对顶栏、页签、当前面板各自缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`，`resetForNewGame` 清缓存）；保焦点与滚动。

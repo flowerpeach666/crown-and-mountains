@@ -317,6 +317,7 @@
       var nc = getCity(st, defCiv.capitalCityId); if (nc) nc.capital = true;
     }
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
+    if (st.provinces) rebuildProvinces(st);
     return msg;
   }
   function banditLoot(st, attArmy, city, defCiv) {
@@ -393,4 +394,3 @@
     if (getArmy(st, attArmy.id)) gainArmyXp(st, attArmy, 25);
     return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
   }
-

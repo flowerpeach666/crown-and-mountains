@@ -88,6 +88,28 @@ body = body.replace(old_r, """  function __onResize() {
   window.addEventListener('resize', __onResize);""")
 body = body.replace('window.innerWidth', 'host.clientWidth').replace('window.innerHeight', 'host.clientHeight')
 
+# 7b. 0.6.3-fix 浅迷雾（与 2D 同规则）：未探明近黑、已探明无视野压暗；敌军/敌城只在视野内显示
+rep("  var region = st.tiles.slice();", """  var region = st.tiles.slice();
+  var __pv = st.civs && st.civs[st.playerCiv];
+  var __fog = !!(__pv && __pv.seen && __pv.visible);
+  function __tileSeen(ti) { return !__fog || !!__pv.seen[ti]; }
+  function __tileVisible(ti) { return !__fog || !!__pv.visible[ti]; }
+  function __ownerVisible(owner, tileIdx) { return owner === st.playerCiv || __tileVisible(tileIdx); }""")
+
+rep("""  st.cities.forEach(function (city) {
+    var t = st.tiles[city.tile]; if (!t) return;
+    var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };""",
+    """  st.cities.forEach(function (city) {
+    var t = st.tiles[city.tile]; if (!t) return;
+    if (!__ownerVisible(city.owner, city.tile)) return;
+    var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };""")
+
+rep("""    st.armies.forEach(function (a) {
+      var dt = pickArmyDisplayTile(a.tile); if (dt < 0) return;""",
+    """    st.armies.forEach(function (a) {
+      if (!__ownerVisible(a.owner, a.tile)) return;
+      var dt = pickArmyDisplayTile(a.tile); if (dt < 0) return;""")
+
 # 8. picking + close hooks + camera restore, appended before the loading hide / animate() call
 pick = r"""
   // ---------- 0.6.3 接入主游戏：3D 拾取 + 与 2D 共用选中/指令（左键选择、右键下令） ----------
@@ -151,7 +173,42 @@ pick = r"""
 """
 anchor = "  $('loading').style.display = 'none';\n  animate();"
 assert anchor in body
-body = body.replace(anchor, pick + "\n" + anchor)
+fog = r"""
+  // 0.6.3-fix 浅迷雾覆盖层：未探明盖 0.94 黑，已探明无视野盖 0.28 黑（与 2D LC.Render 一致）
+  if (LC.Map3D) LC.Map3D._fogInfo = { on: false, unseen: 0, seenOnly: 0 };
+  if (__fog) {
+    var __fUnseenPos = [], __fSeenPos = [];
+    var __fUnseenN = 0, __fSeenN = 0;
+    function __fPush(arr, a, b, c) { arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+    function __fMid(a, b) { var mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; return [mx, Math.max(SEA_Y + 0.012, terrainY(mx, mz)) + 0.10, mz]; }
+    function __fSub(arr, a, b, c, depth) {
+      if (depth <= 0) { __fPush(arr, a, b, c); return; }
+      var mab = __fMid(a, b), mbc = __fMid(b, c), mca = __fMid(c, a);
+      __fSub(arr, a, mab, mca, depth - 1); __fSub(arr, mab, b, mbc, depth - 1);
+      __fSub(arr, mca, mbc, c, depth - 1); __fSub(arr, mab, mbc, mca, depth - 1);
+    }
+    st.tiles.forEach(function (t) {
+      if (__tileVisible(t.i)) return;
+      var arr = __tileSeen(t.i) ? __fSeenPos : __fUnseenPos;
+      if (__tileSeen(t.i)) __fSeenN++; else __fUnseenN++;
+      var c = centerOf(t), cs = [];
+      for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], Math.max(SEA_Y + 0.012, terrainY(cc[0], cc[1])) + 0.10, cc[1]]); }
+      var ctr = [c.x, Math.max(SEA_Y + 0.012, terrainY(c.x, c.z)) + 0.10, c.z];
+      for (k = 0; k < 6; k++) __fSub(arr, ctr, cs[k], cs[(k + 1) % 6], 1);
+    });
+    function __fMesh(pos, opacity) {
+      if (!pos.length) return null;
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      var mat = new THREE.MeshBasicMaterial({ color: 0x070b0f, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      var mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 6; return mesh;
+    }
+    var __fm1 = __fMesh(__fUnseenPos, 0.94); if (__fm1) group.add(__fm1);
+    var __fm2 = __fMesh(__fSeenPos, 0.28); if (__fm2) group.add(__fm2);
+    if (LC.Map3D) LC.Map3D._fogInfo = { on: true, unseen: __fUnseenN, seenOnly: __fSeenN };
+  }
+"""
+body = body.replace(anchor, pick + "\n" + fog + "\n" + anchor)
 
 # CSS: scope root/body selectors to :host
 css = css.replace(':root{', ':host{').replace('html,body{', ':host{')
@@ -180,28 +237,39 @@ head = """/* 0.6.3 3D 近景：map_demos/map3d_full.html 原样搬入（由 tool
 """
 tail = """
   };
-  M3.close = function () { if (M3._close) M3._close(); };
+  M3.close = function () { if (__rfTimer) { clearTimeout(__rfTimer); __rfTimer = 0; } if (M3._close) M3._close(); };
   M3.toggle = function () { if (M3.active) M3.close(); else M3.open(); };
   M3._sig = function (st) {
     if (!st) return '';
-    var s = st.turn + '|' + st.cities.length + '|' + st.armies.length + '|' + st.playerCiv;
-    for (var i = 0; i < st.armies.length; i++) s += '|' + st.armies[i].id + ':' + st.armies[i].tile + ':' + st.armies[i].divisions.length;
-    for (var j = 0; j < st.cities.length; j++) s += '|' + st.cities[j].id + ':' + st.cities[j].pop + ':' + (st.cities[j].buildings ? st.cities[j].buildings.length : 0);
+    // 只纳入 3D 场景真正用到的字段（城/军团位置与归属、领地改良道路、影响迷雾的 pop>=7）
+    var s = st.playerCiv + '';
+    for (var i = 0; i < st.armies.length; i++) s += '|a' + st.armies[i].id + ':' + st.armies[i].owner + ':' + st.armies[i].tile + ':' + st.armies[i].divisions.length + ':' + (st.armies[i].fleet ? 1 : 0) + (st.armies[i].settler ? 1 : 0) + (st.armies[i].engineer ? 1 : 0);
+    for (var j = 0; j < st.cities.length; j++) { var c = st.cities[j]; s += '|c' + c.id + ':' + c.owner + ':' + c.tile + ':' + (c.capital ? 1 : 0) + ':' + (c.kind === 'town' ? 1 : 0) + ':' + (c.pop >= 7 ? 1 : 0); }
     for (var k = 0; k < st.tiles.length; k++) {
       var t = st.tiles[k];
-      if (t.owner !== null && t.owner !== undefined) s += '|' + k + ':' + (t.improvement || '') + ':' + (t.road ? 1 : 0) + ':' + (t.owner === undefined ? '' : t.owner);
+      if (t.owner !== null && t.owner !== undefined) s += '|t' + k + ':' + (t.improvement || '') + ':' + (t.road ? 1 : 0) + ':' + (t.owner === undefined ? '' : t.owner) + ':' + (t.cityId || '');
     }
     return s;
   };
+  var __rfTimer = 0;
   M3.refreshIfNeeded = function () {
     if (!M3.active) return;
     var st = LC.state; if (!st) return;
     var sig = M3._sig(st);
     if (sig === M3._sigNow) return;
-    M3._sigNow = sig;
-    M3._keepCam = M3._getCam ? M3._getCam() : null;
-    M3.close();
-    M3.open();
+    if (__rfTimer) return;
+    // 合并同一帧内的多次状态变化，避免连续重建整场景
+    __rfTimer = setTimeout(function () {
+      __rfTimer = 0;
+      if (!M3.active) return;
+      var s2 = LC.state; if (!s2) return;
+      var sg = M3._sig(s2);
+      if (sg === M3._sigNow) return;
+      M3._sigNow = sg;
+      M3._keepCam = M3._getCam ? M3._getCam() : null;
+      M3._close();
+      M3.open();
+    }, 0);
   };
 })();
 """

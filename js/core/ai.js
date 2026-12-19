@@ -92,6 +92,18 @@
         civ.cities.length + queuedSettlers + settlers < 5 && R.chance(st, 0.36 + civ.ai.expansion * 0.3)) {
       if (G.queueSettler(st, civ, city.id).ok) return;
     }
+    // 0.6.3-fix 工程队：有未开发的资源点时，偶尔征募一队去修专属改良（冶铁场/军马场/盐井/官仓/书院）
+    if (!atWar && city.pop >= 3 && city.kind !== 'town' && civ.gold >= 45 && R.chance(st, 0.18)) {
+      var hasEng = false, queuedEng = false;
+      st.armies.forEach(function (a) { if (a.owner === civ.id && a.engineer) hasEng = true; });
+      civ.cities.forEach(function (cid) { var c2 = G.getCity(st, cid); if (c2) c2.queue.forEach(function (q) { if (q.kind === 'engineer') queuedEng = true; }); });
+      var hasResTarget = false;
+      for (var ti = 0; ti < st.tiles.length && !hasResTarget; ti++) {
+        var tt = st.tiles[ti];
+        if (tt.owner === civ.id && tt.feature && !tt.improvement && aiEngineerImpFor(tt.feature) && !G.cityCenterAt(st, ti)) hasResTarget = true;
+      }
+      if (!hasEng && !queuedEng && hasResTarget) { if (G.queueEngineer(st, civ, city.id).ok) return; }
+    }
     // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
     if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.16)) {
       var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
@@ -430,6 +442,64 @@
       if (G.assignChar(st, civ, c.id, { type: 'task', id: task }).ok) used[c.id] = 1;
     });
   }
+  // ---------- 0.6.3-fix 资源经营 ----------
+  // 资源点对应的专属改良（imp.feature === 资源地貌）
+  function aiEngineerImpFor(feature) {
+    for (var id in C.IMPROVEMENTS) { var imp = C.IMPROVEMENTS[id]; if (imp && imp.feature === feature) return id; }
+    return null;
+  }
+  // 工程队：去本国资源点修专属改良
+  function aiEngineerTurn(st, civ, army) {
+    if (!army.engineer || army.owner !== civ.id) return;
+    var t = st.tiles[army.tile];
+    var here = (t && t.owner === civ.id && !G.cityCenterAt(st, army.tile) && t.feature && !t.improvement) ? aiEngineerImpFor(t.feature) : null;
+    if (here && G.improvementAllowed(t, here) && civ.gold >= (C.IMPROVEMENTS[here].cost || 0)) {
+      if (G.buildImprovement(st, civ, army, here).ok) return;
+    }
+    if (army.mp <= 0) return;
+    var best = null, bd = 999;
+    for (var i = 0; i < st.tiles.length; i++) {
+      var tt = st.tiles[i];
+      if (!tt || tt.owner !== civ.id || tt.improvement || !tt.feature) continue;
+      var imp = aiEngineerImpFor(tt.feature); if (!imp || !G.improvementAllowed(tt, imp)) continue;
+      if (G.cityCenterAt(st, i)) continue;
+      var d = M.tileDist(st, army.tile, i);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best === null) return;
+    var path = G.findPath(st, civ.id, army.tile, best, { settler: true });
+    if (!path) return;
+    if (path.cost <= army.mp) {
+      G.moveArmy(st, civ.id, army.id, best);
+      var a2 = G.getArmy(st, army.id);
+      if (a2 && a2.tile === best) {
+        var t2 = st.tiles[best], imp2 = t2 && t2.feature ? aiEngineerImpFor(t2.feature) : null;
+        if (imp2 && !t2.improvement && civ.gold >= (C.IMPROVEMENTS[imp2].cost || 0)) G.buildImprovement(st, civ, a2, imp2);
+      }
+    } else pathStep(st, civ.id, army, path.path);
+  }
+  // 军粮比例与资源贸易：库存偏高时卖出余量换金；军粮比例随余粮与军需微调
+  function aiManageStrategic(st, civ) {
+    if (!G.strategicSummary || !G.sellStrategic) return;
+    var sm = G.strategicSummary(st, civ);
+    var grain = sm.rows.grain;
+    if (grain) {
+      var r = civ.grainRatio === undefined ? 0.3 : civ.grainRatio;
+      var cap = grain.cap || 60;
+      if (grain.stock > cap * 0.72) r -= 0.1;
+      else if (grain.stock < cap * 0.28 || grain.prod < grain.use) r += 0.1;
+      r = Math.max(0.1, Math.min(C.GRAIN_RATIO_MAX || 0.8, Math.round(r * 10) / 10));
+      if (r !== civ.grainRatio) G.setGrainRatio(st, civ.id, r);
+    }
+    C.RESOURCE_ORDER.forEach(function (rid) {
+      var row = sm.rows[rid]; if (!row) return;
+      var cap = row.cap || 60;
+      if (row.stock > cap * 0.75) {
+        var qty = Math.floor(row.stock - cap * 0.6);
+        if (qty > 0) G.sellStrategic(st, civ.id, rid, qty);
+      }
+    });
+  }
   function run(st) {
     st._powerCache = null;
     aliveCivs(st).forEach(function (civ) {
@@ -443,6 +513,7 @@
       aiDiplomacy(st, civ);
       if (G.aiTrade) G.aiTrade(st, civ);
       if (G.aiReligion) G.aiReligion(st, civ);
+      aiManageStrategic(st, civ);
     });
     // 行动：逐国
     aliveCivs(st).forEach(function (civ) {
@@ -452,7 +523,8 @@
         if (army.owner !== civ.id) return;
         if (!civ.alive) return;
         if (!st.armies.some(function (a) { return a.id === army.id; })) return;
-        if (army.settler) aiSettlerTurn(st, civ, army);
+        if (army.engineer) aiEngineerTurn(st, civ, army);
+        else if (army.settler) aiSettlerTurn(st, civ, army);
         else aiArmyTurn(st, civ, army);
       });
     });
