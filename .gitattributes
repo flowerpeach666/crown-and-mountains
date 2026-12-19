@@ -1,0 +1,9 @@
+# 统一行尾：源码/文档用 LF，bat 用 CRLF，避免生成物校验与 diff 受 core.autocrlf 影响
+* text=auto
+*.js text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.bat text eol=crlf
