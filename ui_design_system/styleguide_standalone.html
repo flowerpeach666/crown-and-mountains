@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · UI 设计系统 v0.2</title>
+<style>
+/* ===== tokens.css ===== */
+/* =====================================================================
+   王冠与山河 · UI 设计系统 v0.2 — Design Tokens
+   独立文件：不接入游戏本体（css/style.css、js/、王冠与山河.html 均未改动）。
+   风格：墨蓝黑金属 + 鎏金角花 + 暗红牌匾 + 铜绿点缀；与羊皮纸大地图分开设计。
+   v0.2 相对 v0.1：底色压深、金提亮、新增铜绿 accent 与 SVG 角花几何 token。
+   ===================================================================== */
+:root {
+  /* ---------- 底色：墨蓝黑金属（由外到内、由暗到亮） ---------- */
+  --dk-bg-0: #05090c;          /* 应用最外层 / 弹窗遮罩底 */
+  --dk-bg-1: #09131a;          /* 顶栏、页签条等凹槽底 */
+  --dk-bg-2: #0e1c25;          /* 面板底 */
+  --dk-bg-3: #142733;          /* 面板上层 / 卡片底 */
+  --dk-bg-4: #1b3442;          /* 悬停、置顶层 */
+  --dk-bg-5: #234555;          /* 按下、选中 */
+
+  /* ---------- 鎏金：只给边框、层级与可点 ---------- */
+  --dk-bronze-900: #38290f;
+  --dk-bronze-700: #6a4f26;
+  --dk-bronze-500: #9b7a41;
+  --dk-bronze-400: #b5904f;
+  --dk-bronze-300: #d6b06a;
+  --dk-gold-200: #f0d492;
+  --dk-gold-100: #fbecc4;
+
+  /* ---------- 文字 ---------- */
+  --dk-text-1: #f0e9d8;        /* 正文、数值 */
+  --dk-text-2: #b9c3bf;        /* 次要说明 */
+  --dk-text-3: #83959a;        /* 标签、表头 */
+  --dk-text-4: #607378;        /* 占位、禁用 */
+  --dk-ink-on-gold: #2a1c0a;   /* 金底上的深字 */
+
+  /* ---------- 线 ---------- */
+  --dk-line-1: rgba(214, 176, 106, .14);
+  --dk-line-2: rgba(214, 176, 106, .30);
+  --dk-line-3: rgba(214, 176, 106, .52);
+  --dk-line-ink: rgba(0, 0, 0, .55);
+
+  /* ---------- 语义色（沿用游戏现有语义，色相微调偏古典） ---------- */
+  --dk-ok: #8cbd6f;
+  --dk-ok-ink: #b9e0a4;
+  --dk-warn: #e0ab4c;
+  --dk-bad: #d5604a;
+  --dk-bad-ink: #f3b1a2;
+  --dk-info: #77aedc;
+  --dk-info-ink: #aecfee;
+  --dk-arcane: #b290dc;
+  --dk-arcane-ink: #d2bdf0;
+
+  /* ---------- 印章红：强调、牌匾、国家色 ---------- */
+  --dk-seal: #8f2a1e;
+  --dk-seal-hi: #c65038;
+  --dk-seal-deep: #571a12;
+
+  /* ---------- 铜绿：第二点缀色（选中指示、次级图形） ---------- */
+  --dk-patina: #58a79d;
+  --dk-patina-ink: #9fd4cb;
+
+  /* ---------- 字体 ---------- */
+  --dk-serif: "Source Han Serif SC", "Noto Serif SC", "STZhongsong", "Songti SC",
+              "STSong", "SimSun", serif;
+  --dk-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB",
+             sans-serif;
+
+  /* ---------- 字号阶梯 ---------- */
+  --dk-fs-11: 11px;     /* 标注、图例 */
+  --dk-fs-12: 12px;     /* 辅助信息 */
+  --dk-fs-13: 13px;     /* 列表、按钮 */
+  --dk-fs-135: 13.5px;  /* 正文（与游戏一致） */
+  --dk-fs-15: 15px;     /* 卡片标题 */
+  --dk-fs-18: 18px;     /* 面板标题 */
+  --dk-fs-22: 22px;     /* 弹窗标题 */
+  --dk-fs-28: 28px;     /* 大标题 */
+  --dk-fs-40: 40px;     /* 开始界面标题 */
+
+  /* ---------- 行高 ---------- */
+  --dk-lh-tight: 1.25;
+  --dk-lh: 1.55;
+  --dk-lh-loose: 1.75;
+
+  /* ---------- 间距（4 基准） ---------- */
+  --dk-sp-1: 4px;
+  --dk-sp-2: 8px;
+  --dk-sp-3: 12px;
+  --dk-sp-4: 16px;
+  --dk-sp-5: 20px;
+  --dk-sp-6: 24px;
+  --dk-sp-8: 32px;
+
+  /* ---------- 圆角 ---------- */
+  --dk-r-1: 2px;        /* 标签、chip */
+  --dk-r-2: 4px;        /* 按钮、输入 */
+  --dk-r-3: 6px;        /* 卡片 */
+  --dk-r-4: 10px;       /* 弹窗 */
+  --dk-r-pill: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --dk-sh-sm: 0 2px 6px rgba(0, 0, 0, .4);
+  --dk-sh-md: 0 12px 30px rgba(0, 0, 0, .52);
+  --dk-sh-lg: 0 28px 80px rgba(0, 0, 0, .7);
+  --dk-sh-glow: 0 0 0 1px rgba(214, 176, 106, .4), 0 0 16px rgba(214, 176, 106, .22);
+
+  /* ---------- 动效 ---------- */
+  --dk-dur-fast: 120ms;
+  --dk-dur: 180ms;
+  --dk-dur-slow: 260ms;
+  --dk-ease: cubic-bezier(.2, .7, .3, 1);
+
+  /* ---------- 角花几何 ---------- */
+  --dk-orn-size: 48px;   /* 四角 SVG 角花背景尺寸（角花收在 padding 内） */
+  --dk-inner-offset: 4px;
+  --dk-inner-offset-modal: 5px;
+}
+
+</style>
+<style>
+/* ===== ornaments.css ===== */
+/* 由 gen_ornaments.py 生成：四角 Art Deco 角花（SVG data URI）。
+   改角花造型改 gen_ornaments.py 后重跑，不要手改本文件。 */
+:root {
+  --dk-orn-tl: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%280%2032%2032%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M2%2064%20V10%20Q2%202%2010%202%20H64%22%20stroke%3D%22%23e6c07c%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M8%2064%20V16%20Q8%208%2016%208%20H64%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M13%2036%20V13%20H36%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.32%22%2F%3E%3Cpath%20d%3D%22M18%2012.5%20L23.5%2018%20L18%2023.5%20L12.5%2018%20Z%22%20fill%3D%22%23f3d999%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%221.2%22%20fill%3D%22%23f3d999%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --dk-orn-tr: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%2890%2032%2032%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M2%2064%20V10%20Q2%202%2010%202%20H64%22%20stroke%3D%22%23e6c07c%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M8%2064%20V16%20Q8%208%2016%208%20H64%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M13%2036%20V13%20H36%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.32%22%2F%3E%3Cpath%20d%3D%22M18%2012.5%20L23.5%2018%20L18%2023.5%20L12.5%2018%20Z%22%20fill%3D%22%23f3d999%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%221.2%22%20fill%3D%22%23f3d999%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --dk-orn-br: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%28180%2032%2032%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M2%2064%20V10%20Q2%202%2010%202%20H64%22%20stroke%3D%22%23e6c07c%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M8%2064%20V16%20Q8%208%2016%208%20H64%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M13%2036%20V13%20H36%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.32%22%2F%3E%3Cpath%20d%3D%22M18%2012.5%20L23.5%2018%20L18%2023.5%20L12.5%2018%20Z%22%20fill%3D%22%23f3d999%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%221.2%22%20fill%3D%22%23f3d999%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --dk-orn-bl: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20transform%3D%22rotate%28270%2032%2032%29%22%20fill%3D%22none%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M2%2064%20V10%20Q2%202%2010%202%20H64%22%20stroke%3D%22%23e6c07c%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M8%2064%20V16%20Q8%208%2016%208%20H64%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M13%2036%20V13%20H36%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%221%22%20opacity%3D%22.32%22%2F%3E%3Cpath%20d%3D%22M18%2012.5%20L23.5%2018%20L18%2023.5%20L12.5%2018%20Z%22%20fill%3D%22%23f3d999%22%20stroke%3D%22%23cfa966%22%20stroke-width%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%221.2%22%20fill%3D%22%23f3d999%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+
+</style>
+<style>
+/* ===== ui-kit.css ===== */
+/* =====================================================================
+   王冠与山河 · UI 设计系统 v0.2 — 组件样式
+   依赖 tokens.css + ornaments.css。类名沿用游戏现有命名（.btn / .card / .chip / .tag /
+   .bar / .tab / .modal / .toast / .nation-card …），方便后续整体换皮时
+   直接替换 css/style.css；新增的装饰件以 .dk- 开头。
+   独立样张文件，不接入游戏本体。
+   ===================================================================== */
+
+/* ---------- 通用文字工具 ---------- */
+.dk-serif { font-family: var(--dk-serif); }
+.dk-sans { font-family: var(--dk-sans); }
+.dk-num { font-variant-numeric: tabular-nums; }
+.dk-muted { color: var(--dk-text-2); }
+.dk-faint { color: var(--dk-text-3); }
+.dk-gold { color: var(--dk-gold-200); }
+.dk-seal { color: var(--dk-seal-hi); }
+.small { font-size: 12px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.dk-flex { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* =====================================================================
+   1. 框体：金属面板 / 牌匾 / 分隔饰
+   ===================================================================== */
+.dk-panel {
+  position: relative;
+  background-color: var(--dk-bg-2);
+  background-image:
+    radial-gradient(130% 90% at 50% 0%, rgba(110, 168, 190, .12), transparent 62%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #1b3340 0%, #11222c 48%, #0c1922 100%);
+  border: 1px solid rgba(214, 176, 106, .42);
+  border-radius: var(--dk-r-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    inset 0 0 0 1px rgba(0, 0, 0, .5),
+    var(--dk-sh-md);
+  padding: 18px 22px;
+}
+/* 内嵌细线 + 四角 Art Deco 角花（SVG data URI，见 ornaments.css） */
+.dk-panel::before,
+.modal::before {
+  content: "";
+  position: absolute;
+  inset: var(--dk-inner-offset);
+  border: 1px solid rgba(214, 176, 106, .12);
+  border-radius: 1px;
+  pointer-events: none;
+}
+.dk-panel::after,
+.modal::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    var(--dk-orn-tl), var(--dk-orn-tr), var(--dk-orn-br), var(--dk-orn-bl);
+  background-size: var(--dk-orn-size) var(--dk-orn-size);
+  background-position:
+    left top, right top, right bottom, left bottom;
+  background-repeat: no-repeat;
+  opacity: .92;
+}
+.dk-panel.flush { padding: 0; }
+.dk-panel.light { background-image: linear-gradient(180deg, #13242e, #0f1c25); }
+
+/* 牌匾：暗红底 + 铜金边 + 内金线，用于弹窗标题 / 开始界面 */
+.dk-cartouche {
+  position: relative;
+  display: inline-block;
+  padding: 8px 30px;
+  color: var(--dk-gold-100);
+  font-family: var(--dk-serif);
+  font-weight: 700;
+  letter-spacing: .18em;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #9a3326 0%, #6f261d 55%, #45140f 100%);
+  border: 1px solid var(--dk-bronze-300);
+  box-shadow:
+    inset 0 0 0 3px #5a1c15,
+    inset 0 0 0 4px rgba(240, 212, 146, .55),
+    0 10px 26px rgba(0, 0, 0, .6);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .55);
+}
+.dk-cartouche::before,
+.dk-cartouche::after {
+  content: "◆";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 7px;
+  line-height: 1;
+  color: rgba(240, 212, 146, .8);
+}
+.dk-cartouche::before { left: 9px; }
+.dk-cartouche::after { right: 9px; }
+
+/* 菱形分隔饰：线 — ◆ — 线 */
+.dk-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dk-bronze-300);
+  font-size: 8px;
+  line-height: 1;
+}
+.dk-rule::before,
+.dk-rule::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--dk-line-2));
+}
+.dk-rule::after { background: linear-gradient(90deg, var(--dk-line-2), transparent); }
+
+/* 切角：在主按钮 / 牌位上做 Art Deco 削角 */
+.dk-cut {
+  clip-path: polygon(
+    7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px),
+    calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px
+  );
+}
+
+/* =====================================================================
+   2. 卡片
+   ===================================================================== */
+.card {
+  position: relative;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(110, 168, 190, .07), transparent 60%),
+    linear-gradient(180deg, rgba(24, 48, 60, .74), rgba(11, 23, 31, .78));
+  border: 1px solid rgba(214, 176, 106, .16);
+  border-radius: var(--dk-r-3);
+  padding: 10px 12px;
+  margin-bottom: 9px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 0 0 1px rgba(0, 0, 0, .3);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 14px; right: 14px; top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 212, 146, .5), transparent);
+  pointer-events: none;
+}
+.card.tight { padding: 8px 10px; }
+.card-title {
+  font-family: var(--dk-serif);
+  font-size: var(--dk-fs-15);
+  font-weight: 700;
+  color: var(--dk-gold-200);
+  letter-spacing: .06em;
+  margin-bottom: 6px;
+}
+.sub-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--dk-bronze-300);
+  letter-spacing: .14em;
+  margin: 12px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--dk-line-1);
+}
+.sub-title::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--dk-bronze-300);
+  flex: 0 0 auto;
+}
+.hr { border: none; border-top: 1px solid var(--dk-line-1); margin: 10px 0; }
+.empty { color: var(--dk-text-4); font-size: 12px; padding: 12px 4px; text-align: center; letter-spacing: .08em; }
+.empty::before { content: "— "; }
+.empty::after { content: " —"; }
+.note {
+  font-size: 11.5px;
+  color: var(--dk-text-2);
+  background: rgba(255, 255, 255, .025);
+  border-left: 2px solid var(--dk-bronze-500);
+  padding: 5px 9px;
+  border-radius: 0 var(--dk-r-1) var(--dk-r-1) 0;
+  margin: 6px 0;
+  line-height: 1.6;
+}
+.note.good { border-left-color: var(--dk-ok); color: var(--dk-ok-ink); }
+.note.warn { border-left-color: var(--dk-warn); color: var(--dk-gold-200); }
+.note.bad { border-left-color: var(--dk-bad); color: var(--dk-bad-ink); }
+
+/* =====================================================================
+   3. 按钮
+   ===================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #27414f 0%, #162a35 55%, #10212b 100%);
+  color: var(--dk-text-1);
+  border: 1px solid rgba(214, 176, 106, .34);
+  border-radius: var(--dk-r-2);
+  padding: 4px 11px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(0, 0, 0, .35),
+              0 1px 2px rgba(0, 0, 0, .4);
+  transition: background var(--dk-dur-fast) var(--dk-ease),
+              border-color var(--dk-dur-fast) var(--dk-ease),
+              color var(--dk-dur-fast) var(--dk-ease),
+              filter var(--dk-dur-fast) var(--dk-ease);
+}
+.btn:hover {
+  background: linear-gradient(180deg, #304f60 0%, #1d3440 55%, #152733 100%);
+  border-color: rgba(240, 212, 146, .7);
+  color: var(--dk-gold-100);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(0, 0, 0, .35),
+              0 0 12px rgba(214, 176, 106, .14);
+}
+.btn:active { transform: translateY(1px); filter: brightness(.95); }
+.btn:focus-visible { outline: 2px solid var(--dk-bronze-300); outline-offset: 1px; }
+.btn.gold {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #f8e2a8 0%, #e0b772 40%, #b78a48 72%, #96702f 100%);
+  border-color: var(--dk-gold-100);
+  color: var(--dk-ink-on-gold);
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  box-shadow: inset 0 0 0 2px rgba(110, 78, 28, .28), inset 0 1px 0 rgba(255, 255, 255, .65),
+              0 2px 12px rgba(214, 176, 106, .28), 0 6px 18px rgba(0, 0, 0, .35);
+}
+.btn.gold:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(180deg, #fbe7b1 0%, #e5bd79 40%, #bd8e4c 72%, #9a7332 100%);
+  border-color: var(--dk-gold-100);
+  color: var(--dk-ink-on-gold);
+  filter: brightness(1.04);
+  box-shadow: inset 0 0 0 2px rgba(110, 78, 28, .28), inset 0 1px 0 rgba(255, 255, 255, .7),
+              0 2px 14px rgba(240, 212, 146, .45), 0 6px 18px rgba(0, 0, 0, .35);
+}
+.btn.ghost { background: transparent; border-color: var(--dk-line-1); color: var(--dk-text-2); box-shadow: none; }
+.btn.ghost:hover { background: rgba(255, 255, 255, .03); border-color: var(--dk-line-2); color: var(--dk-text-1); }
+.btn.danger { background: rgba(158, 58, 44, .18); border-color: rgba(209, 96, 75, .45); color: var(--dk-bad-ink); }
+.btn.danger:hover { background: rgba(158, 58, 44, .32); border-color: var(--dk-seal-hi); color: #ffd0c4; }
+.btn.lg { padding: 9px 22px; font-size: 14px; letter-spacing: .12em; }
+.btn.sm { padding: 3px 9px; font-size: 12px; }
+.btn.tiny { padding: 1px 7px; font-size: 11px; }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.45); }
+.btn:disabled:hover { transform: none; filter: grayscale(.45); }
+
+/* 主行动 CTA：结束本年（切角金键） */
+.endturn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 9px 22px;
+  font-family: var(--dk-serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--dk-ink-on-gold);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 45%),
+    linear-gradient(180deg, #fbe6b0 0%, #e0b772 44%, #b78a48 74%, #95702f 100%);
+  border: none;
+  box-shadow: inset 0 0 0 1px #f7e6b8, inset 0 1px 0 rgba(255, 255, 255, .6),
+              inset 0 -1px 0 rgba(0, 0, 0, .3);
+  cursor: pointer;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px),
+                     calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  transition: filter var(--dk-dur-fast) var(--dk-ease);
+}
+.endturn:hover { filter: brightness(1.07); }
+.endturn:active { transform: translateY(1px); }
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--dk-text-3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 4px;
+  line-height: 1.2;
+}
+.icon-btn:hover { color: var(--dk-gold-200); }
+
+/* 地图控件按钮（竖排在地图左上） */
+.mapbtn {
+  min-width: 44px;
+  padding: 3px 9px;
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  background: rgba(7, 13, 17, .82);
+  color: var(--dk-text-1);
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-2);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+  transition: border-color var(--dk-dur-fast) var(--dk-ease), color var(--dk-dur-fast) var(--dk-ease);
+}
+.mapbtn:hover { border-color: var(--dk-bronze-300); color: var(--dk-gold-200); }
+.mapbtn.on {
+  color: var(--dk-ink-on-gold);
+  font-weight: 700;
+  background: linear-gradient(180deg, #edd199 0%, #c39c58 100%);
+  border-color: var(--dk-gold-100);
+}
+
+/* =====================================================================
+   4. 标签 / 徽章 / 资源 chip
+   ===================================================================== */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(7, 13, 17, .55);
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-1);
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--dk-text-1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+}
+.chip .lab { color: var(--dk-text-3); font-size: 11px; letter-spacing: .04em; }
+.chip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip .delta { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.chip.gold { border-color: var(--dk-line-3); }
+.chip.gold b { color: var(--dk-gold-200); }
+.chip.gold::before {
+  content: "";
+  width: 5px; height: 5px;
+  transform: rotate(45deg);
+  background: var(--dk-gold-200);
+  box-shadow: 0 0 6px rgba(240, 212, 146, .6);
+  flex: 0 0 auto;
+}
+.delta.pos { color: var(--dk-ok); }
+.delta.neg { color: var(--dk-bad); }
+
+.tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--dk-r-1);
+  font-size: 10.5px;
+  line-height: 1.7;
+  background: rgba(255, 255, 255, .04);
+  color: var(--dk-text-2);
+  border: 1px solid var(--dk-line-1);
+  white-space: nowrap;
+  letter-spacing: .02em;
+}
+.tag.gold { background: rgba(212, 177, 113, .12); color: var(--dk-gold-200); border-color: rgba(212, 177, 113, .32); }
+.tag.red { background: rgba(209, 96, 75, .14); color: var(--dk-bad-ink); border-color: rgba(209, 96, 75, .34); }
+.tag.green { background: rgba(131, 184, 110, .12); color: var(--dk-ok-ink); border-color: rgba(131, 184, 110, .3); }
+.tag.blue { background: rgba(116, 169, 214, .12); color: var(--dk-info-ink); border-color: rgba(116, 169, 214, .3); }
+.tag.purple { background: rgba(171, 141, 211, .12); color: var(--dk-arcane-ink); border-color: rgba(171, 141, 211, .3); }
+
+.trait {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 1px 3px 1px 0;
+  border-radius: var(--dk-r-1);
+  font-size: 10.5px;
+  background: rgba(116, 169, 214, .1);
+  color: var(--dk-info-ink);
+  border: 1px solid rgba(116, 169, 214, .25);
+  cursor: help;
+}
+.trait.bad { background: rgba(209, 96, 75, .12); color: var(--dk-bad-ink); border-color: rgba(209, 96, 75, .3); }
+
+/* =====================================================================
+   5. 数据展示：进度条 / 统计格
+   ===================================================================== */
+.bar {
+  height: 6px;
+  background: rgba(0, 0, 0, .45);
+  border-radius: var(--dk-r-pill);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .04);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
+}
+.bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--dk-r-pill);
+  background: linear-gradient(90deg, var(--dk-bronze-400), var(--dk-gold-200));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.bar.green > i { background: linear-gradient(90deg, #4f7c4a, var(--dk-ok)); }
+.bar.red > i { background: linear-gradient(90deg, #8e3a2c, var(--dk-bad)); }
+.bar.blue > i { background: linear-gradient(90deg, #3d6590, var(--dk-info)); }
+.bar.tall { height: 10px; }
+
+.statgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.stat {
+  background: rgba(0, 0, 0, .22);
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-2);
+  padding: 4px 5px;
+  text-align: center;
+}
+.stat .v { display: block; font-weight: 700; font-size: 14px; color: var(--dk-text-1); font-variant-numeric: tabular-nums; }
+.stat .k { display: block; font-size: 10.5px; color: var(--dk-text-3); }
+.stat.hi .v { color: var(--dk-gold-200); }
+
+/* =====================================================================
+   6. 页签
+   ===================================================================== */
+.tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 0 6px;
+  background: linear-gradient(180deg, #0f1c24 0%, #0c171e 100%);
+  border-bottom: 1px solid var(--dk-line-2);
+}
+.tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 9px 12px 8px;
+  font-family: var(--dk-serif);
+  font-size: 13px;
+  letter-spacing: .12em;
+  color: var(--dk-text-3);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dk-dur-fast) var(--dk-ease), background var(--dk-dur-fast) var(--dk-ease);
+}
+.tab:hover { color: var(--dk-text-1); }
+.tab.active {
+  color: var(--dk-gold-200);
+  border-bottom-color: var(--dk-bronze-300);
+  background: linear-gradient(180deg, transparent, rgba(212, 177, 113, .08));
+  text-shadow: 0 0 12px rgba(240, 212, 146, .35);
+}
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: -3px;
+  width: 5px; height: 5px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--dk-gold-200);
+  box-shadow: 0 0 8px rgba(240, 212, 146, .6);
+}
+.tab .alert {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--dk-seal-hi);
+  vertical-align: middle;
+  box-shadow: 0 0 6px rgba(192, 74, 56, .6);
+}
+
+/* =====================================================================
+   7. 列表行
+   ===================================================================== */
+.bldg-row, .queue-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--dk-line-1);
+}
+.bldg-row:last-child, .queue-row:last-child { border-bottom: none; }
+.bldg-row .bname { font-size: 12.5px; min-width: 66px; }
+.bldg-row .bdesc { flex: 1 1 auto; font-size: 11px; color: var(--dk-text-2); min-width: 0; }
+.bldg-row.locked { opacity: .5; }
+.queue-row .qname { flex: 1 1 auto; font-size: 12.5px; }
+.queue-row .qprog { flex: 0 0 auto; font-size: 11px; color: var(--dk-text-3); font-variant-numeric: tabular-nums; }
+
+.tech-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--dk-r-2);
+  margin-bottom: 3px;
+}
+.tech-row .tname { flex: 0 0 84px; font-weight: 600; font-size: 12.5px; }
+.tech-row .tdesc { flex: 1 1 auto; font-size: 11px; color: var(--dk-text-2); }
+.tech-row .tcost { flex: 0 0 auto; font-size: 11px; color: var(--dk-text-3); font-variant-numeric: tabular-nums; }
+.tech-row.done { opacity: .7; }
+.tech-row.active {
+  background: rgba(212, 177, 113, .07);
+  border-color: var(--dk-line-2);
+  border-left: 2px solid var(--dk-bronze-300);
+}
+.tech-row.available { cursor: pointer; background: rgba(255, 255, 255, .02); border-color: var(--dk-line-1); }
+.tech-row.available:hover { background: rgba(116, 169, 214, .08); border-color: rgba(116, 169, 214, .3); }
+.tech-row.locked { opacity: .5; }
+
+.char-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--dk-line-1);
+}
+.char-row:last-child { border-bottom: none; }
+.char-row .cname { flex: 0 0 auto; font-size: 12.5px; line-height: 1.4; }
+.char-row .cage { flex: 0 0 auto; color: var(--dk-text-3); font-size: 11px; min-width: 34px; }
+.char-row .cstats { flex: 1 1 170px; font-size: 10.5px; color: var(--dk-text-2); line-height: 1.55; }
+.char-row .opinion { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; font-size: 11px; }
+
+.civ-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--dk-line-1);
+}
+.civ-row:last-child { border-bottom: none; }
+.civ-row .cname { font-family: var(--dk-serif); font-size: 15px; font-weight: 700; }
+.civ-row .cmeta { font-size: 11px; color: var(--dk-text-2); }
+.civ-row .cacts { margin-left: auto; display: flex; gap: 4px; }
+
+.log-entry {
+  display: flex;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--dk-line-1);
+}
+.log-entry .lt { flex: 0 0 40px; text-align: right; color: var(--dk-text-3); font-variant-numeric: tabular-nums; }
+.log-entry .lx { flex: 1 1 auto; color: #c9d3dc; word-break: break-word; }
+.log-entry.k-war .lx { color: #e6b3a6; }
+.log-entry.k-diplo .lx { color: #d5c3a1; }
+.log-entry.k-focus .lx, .log-entry.k-tech .lx { color: #bcd3ea; }
+.log-entry.k-system .lx { color: var(--dk-gold-200); }
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--dk-line-1);
+  font-size: 12px;
+}
+.rank-row .rk { width: 18px; color: var(--dk-bronze-300); font-weight: 700; }
+.rank-row .rn { flex: 1 1 auto; }
+.rank-row.dead { opacity: .45; }
+.rank-row.me .rn { color: var(--dk-gold-200); font-weight: 700; }
+
+/* =====================================================================
+   8. 输入 / 选择 / 步进器
+   ===================================================================== */
+select,
+input[type="text"],
+input[type="number"] {
+  background: #0c1820;
+  color: var(--dk-text-1);
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-2);
+  padding: 4px 8px;
+  font-size: 12.5px;
+  font-family: inherit;
+  max-width: 100%;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45);
+  transition: border-color var(--dk-dur-fast) var(--dk-ease), box-shadow var(--dk-dur-fast) var(--dk-ease);
+}
+select:hover, input:hover { border-color: var(--dk-line-3); }
+select:focus, input:focus {
+  outline: none;
+  border-color: var(--dk-bronze-300);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), 0 0 0 2px rgba(212, 177, 113, .16);
+}
+input::placeholder { color: var(--dk-text-4); }
+.stepper { display: inline-flex; align-items: center; gap: 3px; }
+.stepper button {
+  width: 22px; height: 22px; padding: 0; font-size: 13px; line-height: 1;
+  color: var(--dk-text-1); background: linear-gradient(180deg, #243c4a, #172b36);
+  border: 1px solid var(--dk-line-2); border-radius: var(--dk-r-1); cursor: pointer;
+}
+.stepper button:hover { border-color: var(--dk-bronze-300); color: var(--dk-gold-200); }
+.stepper .cnt { min-width: 18px; text-align: center; font-weight: 700; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   9. 弹窗
+   ===================================================================== */
+.modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 96vw);
+  max-height: 92vh;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(120, 170, 190, .1), transparent 60%),
+    linear-gradient(180deg, #1b3340 0%, #10212b 55%, #0c1a22 100%);
+  border: 1px solid rgba(214, 176, 106, .5);
+  border-radius: var(--dk-r-4);
+  box-shadow: var(--dk-sh-lg), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.modal.wide { width: min(900px, 96vw); }
+.modal.narrow { width: min(520px, 96vw); }
+.modal::before { inset: 5px; border-radius: 6px; }
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 58px 12px 26px;
+  background: linear-gradient(180deg, rgba(143, 42, 30, .32), rgba(143, 42, 30, 0) 78%);
+  border-bottom: 1px solid var(--dk-line-2);
+}
+.modal-title {
+  font-family: var(--dk-serif);
+  font-size: var(--dk-fs-22);
+  font-weight: 700;
+  color: var(--dk-gold-200);
+  letter-spacing: .08em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 18px rgba(240, 212, 146, .25);
+}
+.modal-sub { color: var(--dk-text-3); font-size: 12px; margin-left: auto; white-space: nowrap; }
+.modal-body { padding: 16px 26px; overflow-y: auto; min-height: 0; }
+.modal-actions { padding: 12px 26px 18px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.modal-x {
+  position: absolute; top: 13px; right: 18px;
+  background: transparent; border: none; color: var(--dk-text-3);
+  font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px;
+}
+.modal-x:hover { color: var(--dk-gold-200); }
+
+.choice-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  color: var(--dk-text-1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .015));
+  border: 1px solid var(--dk-line-1);
+  border-left: 3px solid var(--dk-bronze-500);
+  border-radius: var(--dk-r-2);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background var(--dk-dur-fast) var(--dk-ease),
+              border-color var(--dk-dur-fast) var(--dk-ease);
+}
+.choice-btn:hover { background: rgba(212, 177, 113, .09); border-color: var(--dk-line-2); border-left-color: var(--dk-gold-200); }
+.choice-btn .chk { display: block; font-size: 11px; color: var(--dk-text-3); margin-top: 2px; }
+.choice-btn .chk .pos { color: var(--dk-ok); }
+.choice-btn .chk .neg { color: var(--dk-bad); }
+
+.notice-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: #cfd8e1; }
+.notice-list li { margin-bottom: 4px; }
+.notice-list li::marker { color: var(--dk-bronze-300); }
+.result-text { font-size: 13.5px; line-height: var(--dk-lh-loose); color: #e4dccb; white-space: pre-wrap; }
+.effect-line { font-size: 12px; color: var(--dk-gold-200); margin-top: 6px; letter-spacing: .04em; }
+.big-text {
+  font-family: var(--dk-serif);
+  font-size: 26px;
+  letter-spacing: .2em;
+  color: var(--dk-gold-100);
+  text-align: center;
+  margin: 6px 0 2px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+
+/* ---------- 城市页头 ---------- */
+.city-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.city-head .cname {
+  font-family: var(--dk-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  color: var(--dk-gold-200);
+}
+
+/* =====================================================================
+   10. 浮层：Toast / Tooltip / 图例 / 小地图框
+   ===================================================================== */
+.toast {
+  max-width: 560px;
+  padding: 7px 13px;
+  font-size: 12.5px;
+  color: var(--dk-text-1);
+  background: linear-gradient(180deg, rgba(26, 46, 58, .96), rgba(13, 26, 34, .96));
+  border: 1px solid var(--dk-line-2);
+  border-left: 3px solid var(--dk-bronze-300);
+  border-radius: var(--dk-r-1);
+  box-shadow: var(--dk-sh-md);
+  animation: dkToastIn .18s ease-out;
+}
+.toast.bad { border-left-color: var(--dk-bad); }
+.toast.good { border-left-color: var(--dk-ok); }
+@keyframes dkToastIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.dk-tip {
+  pointer-events: none;
+  max-width: 260px;
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dk-text-1);
+  background: rgba(8, 15, 20, .97);
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-2);
+  box-shadow: var(--dk-sh-md);
+}
+.dk-tip b { display: block; color: var(--dk-gold-200); font-family: var(--dk-serif); letter-spacing: .06em; margin-bottom: 2px; }
+.dk-tip .dk-tip-sub { color: var(--dk-text-3); font-size: 11px; }
+
+.maplegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: flex-end;
+  max-width: 62%;
+  padding: 4px 9px;
+  font-size: 10.5px;
+  color: #aebbc8;
+  background: rgba(7, 13, 17, .62);
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-1);
+}
+.maplegend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.maplegend i { display: inline-block; width: 9px; height: 9px; border-radius: 1px; }
+
+/* 小地图框：外框金属 + 内影 */
+.dk-minimap {
+  position: relative;
+  width: 220px;
+  height: 150px;
+  padding: 5px;
+  background: linear-gradient(180deg, #1a2d39, #101f29);
+  border: 1px solid var(--dk-line-3);
+  border-radius: var(--dk-r-2);
+  box-shadow: var(--dk-sh-md), inset 0 0 0 1px rgba(0, 0, 0, .5);
+}
+.dk-minimap::before {
+  content: "";
+  position: absolute; inset: 3px;
+  border: 1px solid var(--dk-line-1);
+  pointer-events: none;
+}
+.dk-minimap > i {
+  display: block;
+  width: 100%; height: 100%;
+  border-radius: 1px;
+  background:
+    radial-gradient(circle at 30% 35%, #7f7355 0 22%, transparent 23%),
+    radial-gradient(circle at 68% 55%, #5d6f4c 0 26%, transparent 27%),
+    linear-gradient(160deg, #2a4a5c, #16303f 60%, #0f2430);
+  opacity: .85;
+}
+
+/* =====================================================================
+   11. 开始界面（选国）
+   ===================================================================== */
+.start-screen {
+  width: min(1040px, 97vw);
+  max-height: 95vh;
+  overflow-y: auto;
+  padding: 26px 30px 24px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #1c3445 0%, #111e28 55%, #0b141b 100%);
+  border: 1px solid var(--dk-line-3);
+  border-radius: var(--dk-r-4);
+  box-shadow: var(--dk-sh-lg), inset 0 0 0 4px rgba(0, 0, 0, .35), inset 0 0 0 5px rgba(212, 177, 113, .18);
+}
+.start-title {
+  font-family: var(--dk-serif);
+  font-size: var(--dk-fs-40);
+  font-weight: 700;
+  letter-spacing: .26em;
+  color: var(--dk-gold-100);
+  text-align: center;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .65);
+}
+.start-sub {
+  text-align: center;
+  color: #a9b8c7;
+  font-size: 13px;
+  letter-spacing: .22em;
+  margin: 4px 0 14px;
+}
+.nation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(178px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.nation-card {
+  position: relative;
+  padding: 0 0 10px;
+  text-align: left;
+  color: var(--dk-text-1);
+  background: linear-gradient(180deg, rgba(22, 42, 53, .8), rgba(10, 20, 27, .85));
+  border: 1px solid var(--dk-line-2);
+  border-radius: var(--dk-r-3);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--dk-dur-fast) var(--dk-ease),
+              border-color var(--dk-dur-fast) var(--dk-ease),
+              box-shadow var(--dk-dur-fast) var(--dk-ease);
+}
+.nation-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--dk-bronze-300);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .5), 0 0 0 1px rgba(212, 177, 113, .2);
+}
+.nation-flag { height: 5px; }
+.nation-body { padding: 9px 12px 0; }
+.nation-name {
+  font-family: var(--dk-serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--dk-gold-200);
+  letter-spacing: .08em;
+}
+.nation-dyn { font-size: 11px; color: var(--dk-text-3); }
+.nation-ruler { font-size: 12.5px; margin: 5px 0 2px; }
+.nation-stats { display: flex; gap: 6px; flex-wrap: wrap; font-size: 10.5px; color: var(--dk-text-2); margin: 4px 0; }
+.nation-stats b { color: var(--dk-text-1); }
+.nation-traits { min-height: 18px; }
+.nation-go {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--dk-line-1);
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: .24em;
+  color: var(--dk-bronze-300);
+}
+.start-foot { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; font-size: 11.5px; color: var(--dk-text-3); }
+
+/* =====================================================================
+   12. 国策树节点（未来 SVG 节点的配色规范样张，非游戏实际 SVG）
+   ===================================================================== */
+.dk-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-family: var(--dk-serif);
+  font-size: 12.5px;
+  letter-spacing: .06em;
+  color: var(--dk-text-2);
+  background: linear-gradient(180deg, rgba(22, 42, 53, .85), rgba(12, 25, 33, .85));
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-2);
+}
+.dk-node.done { color: var(--dk-ok-ink); border-color: rgba(131, 184, 110, .35); }
+.dk-node.active { color: var(--dk-gold-100); border-color: var(--dk-bronze-300); box-shadow: var(--dk-sh-glow); }
+.dk-node.available { color: var(--dk-info-ink); border-color: rgba(116, 169, 214, .35); cursor: pointer; }
+.dk-node.available:hover { background: rgba(116, 169, 214, .1); }
+.dk-node.locked { color: var(--dk-text-4); border-style: dashed; }
+
+/* =====================================================================
+   13. 滚动条
+   ===================================================================== */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3a5464, #2a3f4c);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #4a6a7c, #34505f); background-clip: padding-box; border: 2px solid transparent; }
+
+</style>
+<style>
+/* ===== styleguide.css ===== */
+/* 设计系统样张页的版式（只服务 styleguide.html，不是游戏组件） */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  color: var(--dk-text-1);
+  font-family: var(--dk-sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 6px),
+    radial-gradient(1100px 560px at 72% -12%, rgba(50, 100, 122, .32), transparent 60%),
+    radial-gradient(900px 520px at -12% 32%, rgba(143, 42, 30, .13), transparent 55%),
+    radial-gradient(1400px 900px at 50% 120%, rgba(20, 50, 65, .4), transparent 60%),
+    var(--dk-bg-0);
+  background-attachment: fixed;
+}
+a { color: var(--dk-bronze-300); }
+
+/* ---------- 页头 ---------- */
+.sg-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  max-width: 1500px;
+  margin: 26px auto 0;
+  padding: 30px 44px 28px;
+  border: 1px solid rgba(214, 176, 106, .42);
+  border-radius: 6px;
+  background:
+    radial-gradient(90% 140% at 12% 0%, rgba(70, 130, 150, .22), transparent 60%),
+    radial-gradient(70% 120% at 100% 100%, rgba(143, 42, 30, .25), transparent 60%),
+    linear-gradient(180deg, #122a36 0%, #0c1c26 60%, #08151c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 20px 50px rgba(0, 0, 0, .5);
+}
+.sg-top::before {
+  content: "";
+  position: absolute; inset: 5px;
+  border: 1px solid rgba(214, 176, 106, .14);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.sg-top::after {
+  content: "";
+  position: absolute; inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--dk-orn-tl), var(--dk-orn-tr), var(--dk-orn-br), var(--dk-orn-bl);
+  background-size: 64px 64px;
+  background-position: left top, right top, right bottom, left bottom;
+  background-repeat: no-repeat;
+}
+.sg-emblem { width: 66px; height: 66px; flex: 0 0 auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.sg-kicker { color: var(--dk-bronze-300); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+.sg-title {
+  margin: 3px 0 0;
+  font-family: var(--dk-serif);
+  font-size: 30px;
+  letter-spacing: .16em;
+  background: linear-gradient(180deg, #fff3cf 0%, #f0d492 45%, #b8904f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, .55));
+}
+.sg-title em {
+  font-style: normal; font-weight: 400; font-size: 15px; letter-spacing: .1em; margin-left: 12px;
+  color: var(--dk-bronze-300);
+  -webkit-text-fill-color: var(--dk-bronze-300);
+}
+.sg-meta {
+  margin-left: auto;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--dk-text-3);
+  line-height: 1.8;
+  padding-left: 22px;
+  border-left: 1px solid var(--dk-line-2);
+}
+.sg-meta b { color: var(--dk-text-2); font-weight: 500; }
+
+/* ---------- 两栏 ---------- */
+.sg-layout {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 34px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 14px 40px 100px;
+}
+.sg-nav { position: sticky; top: 18px; align-self: start; border-left: 1px solid var(--dk-line-2); padding: 2px 0 2px 16px; }
+.sg-nav h3 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dk-text-3);
+  letter-spacing: .24em;
+}
+.sg-nav a {
+  display: flex;
+  gap: 9px;
+  padding: 5px 0;
+  color: var(--dk-text-2);
+  text-decoration: none;
+  font-size: 12.5px;
+  letter-spacing: .05em;
+  transition: color var(--dk-dur-fast);
+}
+.sg-nav a span { color: var(--dk-text-4); font-variant-numeric: tabular-nums; font-size: 11px; padding-top: 2px; }
+.sg-nav a:hover { color: var(--dk-gold-200); }
+.sg-nav .sg-nav-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--dk-line-1); font-size: 11px; color: var(--dk-text-4); line-height: 1.7; }
+
+/* ---------- 章节 ---------- */
+.sg-sec { margin-bottom: 58px; scroll-margin-top: 16px; }
+.sg-sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.sg-sec-head .no {
+  font-family: var(--dk-serif);
+  font-size: 13px;
+  color: var(--dk-gold-100);
+  letter-spacing: .12em;
+  border: 1px solid var(--dk-bronze-300);
+  padding: 2px 10px;
+  border-radius: var(--dk-r-1);
+  background: linear-gradient(180deg, #9a3326 0%, #5f1f17 100%);
+  box-shadow: inset 0 0 0 2px #5a1c15, inset 0 0 0 3px rgba(240, 212, 146, .4),
+              0 4px 10px rgba(0, 0, 0, .45);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5);
+}
+.sg-sec-head h2 {
+  margin: 0;
+  font-family: var(--dk-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--dk-gold-200);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 0 20px rgba(240, 212, 146, .18);
+}
+.sg-sec-head p { margin: 0; color: var(--dk-text-3); font-size: 12px; }
+.sg-sec-head .sg-sec-rule { flex: 1 1 auto; }
+
+.sg-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 10px;
+  color: var(--dk-bronze-300);
+  font-size: 12px;
+  letter-spacing: .16em;
+}
+.sg-sub::before { content: ""; width: 5px; height: 5px; transform: rotate(45deg); background: var(--dk-bronze-300); }
+.sg-sub small { color: var(--dk-text-4); letter-spacing: .02em; font-size: 11px; }
+
+.demo {
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(20, 42, 54, .28), rgba(8, 18, 24, .3));
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+}
+.demo + .demo { margin-top: 10px; }
+.demo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-col { display: flex; flex-direction: column; gap: 10px; }
+.sg-caption { margin-top: 8px; color: var(--dk-text-4); font-size: 11px; line-height: 1.6; }
+.sg-code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  color: var(--dk-bronze-300);
+  background: rgba(0, 0, 0, .35);
+  padding: 1px 5px;
+  border-radius: var(--dk-r-1);
+}
+
+/* 色板 */
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.sg-swatch {
+  border: 1px solid var(--dk-line-1);
+  border-radius: var(--dk-r-2);
+  overflow: hidden;
+  background: rgba(0, 0, 0, .25);
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.sg-swatch:hover {
+  transform: translateY(-2px);
+  border-color: var(--dk-line-2);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .45);
+}
+.sg-swatch .chipcol { height: 54px; border-bottom: 1px solid var(--dk-line-1); }
+.sg-swatch .meta { padding: 7px 10px; }
+.sg-swatch .meta b { display: block; font-size: 12px; font-weight: 600; color: var(--dk-text-1); }
+.sg-swatch .meta span { display: block; font-size: 10.5px; color: var(--dk-text-3); font-family: Consolas, monospace; }
+
+/* 字体样板 */
+.sg-type-row { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--dk-line-1); }
+.sg-type-row:last-child { border-bottom: none; }
+.sg-type-row .lbl { color: var(--dk-text-3); font-size: 11px; font-family: Consolas, monospace; }
+.sg-type-row .spec { line-height: 1.35; }
+.sg-t-display { font-family: var(--dk-serif); font-size: 40px; letter-spacing: .26em; font-weight: 700; color: var(--dk-gold-100); }
+.sg-t-h1 { font-family: var(--dk-serif); font-size: 28px; letter-spacing: .14em; font-weight: 700; color: var(--dk-gold-200); }
+.sg-t-h2 { font-family: var(--dk-serif); font-size: 22px; letter-spacing: .08em; font-weight: 700; color: var(--dk-gold-200); }
+.sg-t-h3 { font-family: var(--dk-serif); font-size: 15px; letter-spacing: .06em; font-weight: 700; color: var(--dk-gold-200); }
+.sg-t-body { font-size: 13.5px; color: var(--dk-text-1); }
+.sg-t-sm { font-size: 12px; color: var(--dk-text-2); }
+.sg-t-cap { font-size: 11px; color: var(--dk-text-3); letter-spacing: .06em; }
+
+/* 组合预览 */
+.sg-mock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(214, 176, 106, .38);
+  border-radius: 9px;
+  box-shadow: 0 0 0 6px #0b1820, 0 0 0 7px rgba(214, 176, 106, .22), var(--dk-sh-lg);
+  background: var(--dk-bg-0);
+}
+.sg-mock::after {
+  content: "";
+  position: absolute; inset: -7px;
+  border-radius: 15px;
+  pointer-events: none;
+  background-image: var(--dk-orn-tl), var(--dk-orn-tr), var(--dk-orn-br), var(--dk-orn-bl);
+  background-size: 52px 52px;
+  background-position: left top, right top, right bottom, left bottom;
+  background-repeat: no-repeat;
+}
+.sg-mock-top {
+  display: flex;
+  flex-direction: column;
+  border-radius: 9px 9px 0 0;
+  background:
+    radial-gradient(100% 200% at 0% 0%, rgba(70, 130, 150, .16), transparent 55%),
+    linear-gradient(180deg, #1b3340 0%, #0e1c26 100%);
+  border-bottom: 1px solid var(--dk-line-2);
+  box-shadow: inset 0 -1px 0 rgba(240, 212, 146, .28);
+}
+.sg-mock-row { display: flex; align-items: center; gap: 12px; padding: 7px 16px; }
+.sg-mock-row + .sg-mock-row { border-top: 1px solid var(--dk-line-1); padding-top: 6px; padding-bottom: 7px; }
+.sg-mock-brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sg-mock-crest { width: 30px; height: 30px; flex: 0 0 auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+.sg-mock-brand .logo {
+  font-family: var(--dk-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: var(--dk-gold-100);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .6);
+}
+.sg-mock-brand .sub { font-size: 11px; color: var(--dk-text-3); letter-spacing: .1em; }
+.sg-mock-civ { display: flex; align-items: center; gap: 7px; padding-left: 12px; border-left: 1px solid var(--dk-line-2); white-space: nowrap; }
+.sg-mock-civ .name { font-family: var(--dk-serif); font-size: 16px; font-weight: 700; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--dk-seal-hi); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); flex: 0 0 auto; }
+.sg-mock-menu { display: flex; gap: 5px; margin-left: auto; }
+.sg-mock-res { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; }
+.sg-mock-row .endturn { padding: 7px 18px; font-size: 13px; }
+.sg-mock-next { font-size: 11.5px; color: var(--dk-text-3); }
+
+.sg-mock-body { display: flex; min-height: 430px; border-radius: 0 0 9px 9px; overflow: hidden; }
+.sg-mock-map {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(ellipse at 45% 38%, rgba(255, 246, 220, .35), transparent 55%),
+    repeating-linear-gradient(60deg, rgba(90, 60, 20, .05) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(-60deg, rgba(90, 60, 20, .05) 0 1px, transparent 1px 26px),
+    radial-gradient(ellipse at 45% 38%, #e6d6b1 0%, #cfb98d 52%, #a98f61 100%);
+  color: #5a4423;
+  box-shadow: inset 0 0 90px rgba(70, 45, 12, .35);
+}
+.sg-mock-map::before {
+  content: "";
+  position: absolute; inset: 14px;
+  border: 1px solid rgba(90, 60, 20, .35);
+  pointer-events: none;
+}
+.sg-mock-map .ph-cover {
+  position: relative;
+  text-align: center;
+  font-family: var(--dk-serif);
+  letter-spacing: .18em;
+}
+.sg-mock-map .ph-cover b { display: block; font-size: 22px; }
+.sg-mock-map .ph-cover span { display: block; margin-top: 6px; font-size: 11.5px; opacity: .75; letter-spacing: .1em; }
+.sg-mock-map .ph-legend { position: absolute; left: 22px; top: 20px; display: flex; flex-direction: column; gap: 4px; }
+.sg-mock-map .ph-hint {
+  position: absolute; left: 22px; bottom: 20px;
+  font-size: 11.5px; color: #5a4423; opacity: .78;
+  background: rgba(255, 250, 235, .45); border: 1px solid rgba(90, 60, 20, .3);
+  padding: 3px 9px; border-radius: 2px;
+}
+.sg-mock-side {
+  flex: 0 0 340px;
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #10212b 0%, #0c1a22 100%);
+  border-left: 1px solid rgba(214, 176, 106, .38);
+}
+.sg-mock-side .tabs { padding: 0 4px; }
+.sg-mock-side .tab { padding: 9px 9px 8px; font-size: 12.5px; letter-spacing: .06em; }
+.sg-mock-sidebody { padding: 10px 12px 14px; overflow: hidden; }
+
+/* 小工具 */
+.sg-note { color: var(--dk-text-3); font-size: 11.5px; line-height: 1.7; margin-top: 8px; }
+.sg-tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.sg-flex { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sg-spacer { flex: 1 1 auto; }
+.sg-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.sg-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.sg-scrollbox { max-height: 360px; overflow: auto; padding-right: 4px; }
+
+@media (max-width: 1100px) {
+  .sg-layout { grid-template-columns: 1fr; padding: 14px 22px 80px; }
+  .sg-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 14px; border-left: none; padding-left: 0; }
+  .sg-nav h3, .sg-nav .sg-nav-foot { display: none; }
+  .sg-2col, .sg-3col { grid-template-columns: 1fr; }
+  .sg-mock-side { flex-basis: 300px; width: 300px; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="sg-top">
+  <svg class="sg-emblem" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#cfa966" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="25" fill="none" stroke="#cfa966" stroke-width=".7" opacity=".55"/>
+    <path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#e9cd93" stroke="#f7e6b8" stroke-width="1"/>
+    <rect x="19" y="44" width="26" height="3" fill="#cfa966"/>
+    <circle cx="17" cy="25" r="2" fill="#f7e6b8"/>
+    <circle cx="32" cy="20" r="2" fill="#f7e6b8"/>
+    <circle cx="47" cy="25" r="2" fill="#f7e6b8"/>
+  </svg>
+  <div>
+    <div class="sg-kicker">Crown &amp; Realm · Interface Design System</div>
+    <h1 class="sg-title">王冠与山河<em>UI 设计系统 v0.2</em></h1>
+  </div>
+  <div class="sg-meta"><b>独立样张</b> · 不接入游戏本体<br>基调：深青灰金属 + 古铜金 · 与羊皮纸大地图分开设计</div>
+</header>
+
+<div class="sg-layout">
+  <nav class="sg-nav">
+    <h3>目录</h3>
+    <a href="#s01"><span>01</span>基调与原则</a>
+    <a href="#s02"><span>02</span>色彩</a>
+    <a href="#s03"><span>03</span>字体</a>
+    <a href="#s04"><span>04</span>按钮</a>
+    <a href="#s05"><span>05</span>面板与卡片</a>
+    <a href="#s06"><span>06</span>顶栏</a>
+    <a href="#s07"><span>07</span>侧栏与列表</a>
+    <a href="#s08"><span>08</span>弹窗</a>
+    <a href="#s09"><span>09</span>浮层</a>
+    <a href="#s10"><span>10</span>开始界面</a>
+    <a href="#s11"><span>11</span>状态与节点</a>
+    <a href="#s12"><span>12</span>动效与落地</a>
+    <div class="sg-nav-foot">
+      tokens.css · ui-kit.css<br>
+      styleguide.css · 本页样式<br>
+      规范正文见 README.md
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ============================ 01 基调 ============================ -->
+    <section class="sg-sec" id="s01">
+      <div class="sg-sec-head">
+        <span class="no">01</span>
+        <h2>基调与原则</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+      </div>
+
+      <div class="sg-3col">
+        <div class="dk-panel">
+          <div class="card-title">金属为底，纸为图</div>
+          <p class="sg-note">深青灰金属框只属于 UI 层；大地图走羊皮纸手绘（样张 1）。两者不互相铺底，羊皮纹理不进入面板。</p>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">金只给层级与可点</div>
+          <p class="sg-note">古铜金只用于边框、标题、主按钮、选中态；正文用象牙白 / 灰绿。一屏里金色面积控制在 5% 以内。</p>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">装饰退到边角</div>
+          <p class="sg-note">角饰、牌匾、菱形分隔只放在框体和标题位上，不侵占信息区；先保证密度与可读，再谈纹样。</p>
+        </div>
+      </div>
+
+      <div class="sg-sub">材质三件套 <small>拉丝金属底 · 铜金双线框 · 暗红牌匾</small></div>
+      <div class="sg-3col">
+        <div class="dk-panel flush" style="height:76px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1d3340,#0f1e28)"></div>
+        <div class="dk-panel" style="height:76px;display:flex;align-items:center;justify-content:center"><span class="sg-code">.dk-panel</span></div>
+        <div style="display:flex;align-items:center;justify-content:center;height:76px"><span class="dk-cartouche">军 国 大 事</span></div>
+      </div>
+
+      <div class="sg-sub">组合预览 <small>深色 UI 压在羊皮纸地图上的关系（地图为占位）</small></div>
+      <div class="sg-mock">
+        <div class="sg-mock-top">
+          <div class="sg-mock-row">
+            <div class="sg-mock-brand"><svg class="sg-mock-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg><span class="logo">王冠与山河</span><span class="sub">第 60 年 · 第 60 回合</span></div>
+            <div class="sg-mock-civ"><i class="dot"></i><span class="name">山阳</span></div>
+            <div class="sg-mock-menu">
+              <button class="btn ghost sm">指引</button>
+              <button class="btn ghost sm">帮助</button>
+              <button class="btn ghost sm">存档</button>
+              <button class="btn ghost sm">读档</button>
+            </div>
+          </div>
+          <div class="sg-mock-row">
+            <div class="sg-mock-res">
+              <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+              <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+              <span class="chip"><span class="lab">研</span><b>未选课题</b></span>
+              <span class="chip"><span class="lab">文化</span><b>1717</b><span class="delta pos">+62.8</span></span>
+              <span class="chip"><span class="lab">威望</span><b>151</b></span>
+              <span class="chip"><span class="lab">稳定</span><b>100</b></span>
+              <span class="chip"><span class="lab">军力</span><b>2619</b></span>
+              <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+            </div>
+            <span class="sg-mock-next">下一目标　占领所有原始首都或灭尽列国</span>
+            <button class="endturn">结束本年 ▸</button>
+          </div>
+        </div>
+        <div class="sg-mock-body">
+          <div class="sg-mock-map">
+            <div class="ph-legend">
+              <button class="mapbtn">＋</button>
+              <button class="mapbtn">－</button>
+              <button class="mapbtn">全图</button>
+              <button class="mapbtn on">资源</button>
+            </div>
+            <div class="dk-minimap" style="position:absolute;right:18px;top:16px"><i></i></div>
+            <div class="ph-cover"><b>大地图区</b><span>羊皮纸手绘风 · 由地图会话出图，此处仅占位</span></div>
+            <div class="ph-hint">点击军团 → 金边格移动；红格弹出战前评估，确认后才开战</div>
+          </div>
+          <div class="sg-mock-side">
+            <nav class="tabs">
+              <span class="tab active">城市</span>
+              <span class="tab">国策<i class="alert"></i></span>
+              <span class="tab">军团</span>
+              <span class="tab">朝堂</span>
+              <span class="tab">科技</span>
+              <span class="tab">外交</span>
+              <span class="tab">国史</span>
+              <span class="tab">纪事</span>
+            </nav>
+            <div class="sg-mock-sidebody">
+              <div class="city-head">
+                <div style="flex:1 1 auto">
+                  <div class="cname">★ 山阳</div>
+                  <div class="dk-faint small">山阳 · 都城 · 建于第 1 年</div>
+                </div>
+                <span class="tag gold">本国城邑</span>
+              </div>
+              <div class="dk-flex" style="justify-content:space-between;font-size:11.5px;color:var(--dk-text-2);margin:6px 0 4px">
+                <span>城防 <b class="dk-num">260 / 260</b></span><span>防守战力 95</span>
+              </div>
+              <div class="bar green"><i style="width:100%"></i></div>
+              <div class="statgrid" style="margin-top:10px">
+                <div class="stat"><span class="v">+16.4</span><span class="k">粮（净）</span></div>
+                <div class="stat"><span class="v">+76</span><span class="k">生产</span></div>
+                <div class="stat"><span class="v">+44.1</span><span class="k">金收</span></div>
+                <div class="stat"><span class="v">+26.7</span><span class="k">科研</span></div>
+                <div class="stat"><span class="v">+15.7</span><span class="k">文化</span></div>
+              </div>
+              <div class="sub-title">营造队列</div>
+              <div class="empty">队列空闲</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 02 色彩 ============================ -->
+    <section class="sg-sec" id="s02">
+      <div class="sg-sec-head">
+        <span class="no">02</span>
+        <h2>色彩</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>80% 深青灰 · 15% 文字 · 5% 铜金</p>
+      </div>
+
+      <div class="sg-sub">底色 · 深青灰金属</div>
+      <div class="sg-swatches">
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-0)"></div><div class="meta"><b>bg-0 最外层</b><span>#070d11</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-1)"></div><div class="meta"><b>bg-1 凹槽</b><span>#0b151c</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-2)"></div><div class="meta"><b>bg-2 面板</b><span>#10202a</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-3)"></div><div class="meta"><b>bg-3 卡片</b><span>#162a35</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-4)"></div><div class="meta"><b>bg-4 悬停</b><span>#1d3643</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-5)"></div><div class="meta"><b>bg-5 按下</b><span>#254655</span></div></div>
+      </div>
+
+      <div class="sg-sub">古铜金 · 边框、层级、可点</div>
+      <div class="sg-swatches">
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-900)"></div><div class="meta"><b>bronze-900</b><span>#3d2e17</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-700)"></div><div class="meta"><b>bronze-700</b><span>#6b5229</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-500)"></div><div class="meta"><b>bronze-500</b><span>#977740</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-400)"></div><div class="meta"><b>bronze-400</b><span>#b08a4e</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-300)"></div><div class="meta"><b>bronze-300</b><span>#cfa966</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-gold-200)"></div><div class="meta"><b>gold-200</b><span>#e9cd93</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-gold-100)"></div><div class="meta"><b>gold-100</b><span>#f7e6b8</span></div></div>
+      </div>
+
+      <div class="sg-2col" style="margin-top:14px">
+        <div>
+          <div class="sg-sub">文字</div>
+          <div class="sg-swatches">
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-1)"></div><div class="meta"><b>text-1 正文</b><span>#ede6d4</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-2)"></div><div class="meta"><b>text-2 次要</b><span>#b4bfbc</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-3)"></div><div class="meta"><b>text-3 标签</b><span>#7f9297</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-4)"></div><div class="meta"><b>text-4 禁用</b><span>#5e7177</span></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sg-sub">语义色</div>
+          <div class="sg-swatches">
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-ok)"></div><div class="meta"><b>ok 增长</b><span>#83b86e</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-warn)"></div><div class="meta"><b>warn 警示</b><span>#d9a54a</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bad)"></div><div class="meta"><b>bad 减损</b><span>#d1604b</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-info)"></div><div class="meta"><b>info 信息</b><span>#74a9d6</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-arcane)"></div><div class="meta"><b>arcane 玄学</b><span>#ab8dd3</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-seal)"></div><div class="meta"><b>seal 印章红</b><span>#9e3a2c</span></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">语义色只做状态提示（涨跌、警示、外交），不做大面积填充；颜色之外必须同时有符号或文字（▲ / ▼ / 正负号），照顾色弱。</p>
+    </section>
+
+    <!-- ============================ 03 字体 ============================ -->
+    <section class="sg-sec" id="s03">
+      <div class="sg-sec-head">
+        <span class="no">03</span>
+        <h2>字体</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>标题衬线 + 加字距；正文无衬线；数字等宽</p>
+      </div>
+      <div class="demo">
+        <div class="sg-type-row"><span class="lbl">Display 40</span><span class="spec sg-t-display">王冠与山河</span></div>
+        <div class="sg-type-row"><span class="lbl">H1 28</span><span class="spec sg-t-h1">宣战通报</span></div>
+        <div class="sg-type-row"><span class="lbl">H2 22</span><span class="spec sg-t-h2">山阳 · 营造队列</span></div>
+        <div class="sg-type-row"><span class="lbl">H3 15</span><span class="spec sg-t-h3">大宋 · 第一军团</span></div>
+        <div class="sg-type-row"><span class="lbl">Body 13.5</span><span class="spec sg-t-body">粮草折损三成，前锋减员二百，余部退回渡口休整。金 816（+173）</span></div>
+        <div class="sg-type-row"><span class="lbl">Body-sm 12</span><span class="spec sg-t-sm">将领勇武 4，领军时攻 +2.4%、防 +1.6%</span></div>
+        <div class="sg-type-row"><span class="lbl">Caption 11</span><span class="spec sg-t-cap">草原 · 平原 · 沙漠平原 · 森林 · 丘陵 · 山地</span></div>
+      </div>
+      <p class="sg-caption">
+        衬线：<span class="sg-code">"Source Han Serif SC", "Noto Serif SC", "STZhongsong", "Songti SC", "STSong", "SimSun", serif</span>；正文：<span class="sg-code">"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif</span>。标题字距 .08–.26em，正文 .02em 以内；所有数值加 <span class="sg-code">font-variant-numeric: tabular-nums</span>，避免跳位。
+      </p>
+    </section>
+
+    <!-- ============================ 04 按钮 ============================ -->
+    <section class="sg-sec" id="s04">
+      <div class="sg-sec-head">
+        <span class="no">04</span>
+        <h2>按钮</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>主金 · 次青 · 幽灵 · 危险 · 禁用</p>
+      </div>
+
+      <div class="demo demo-row">
+        <button class="btn gold">确认出征</button>
+        <button class="btn">颁布命令</button>
+        <button class="btn ghost">取消</button>
+        <button class="btn danger">废除国策</button>
+        <button class="btn" disabled>兵力不足</button>
+      </div>
+      <div class="demo demo-row">
+        <button class="endturn">结束本年 ▸</button>
+        <button class="btn gold lg">开始推演</button>
+        <button class="btn sm">小号</button>
+        <button class="btn tiny">极小</button>
+        <div style="width:180px"><button class="btn wide">通栏按钮</button></div>
+        <button class="icon-btn" title="帮助">?</button>
+        <button class="icon-btn" title="关闭">✕</button>
+      </div>
+      <div class="demo demo-row">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="mapbtn">＋</button>
+          <button class="mapbtn">－</button>
+          <button class="mapbtn">全图</button>
+          <button class="mapbtn on">资源</button>
+        </div>
+        <div class="dk-cut" style="padding:10px 18px;background:linear-gradient(180deg,#243c4a,#172b36);border:1px solid var(--dk-line-2);color:var(--dk-text-1)">切角容器 .dk-cut</div>
+      </div>
+      <p class="sg-caption">
+        主按钮（<span class="sg-code">.btn.gold</span> / <span class="sg-code">.endturn</span>）每屏最多 1–2 个，只给「结束本年」「确认」这类推进动作。状态：悬停提亮金边 120ms，按下下沉 1px，键盘焦点 2px 金描边，禁用降饱和 42%。
+      </p>
+    </section>
+
+    <!-- ============================ 05 面板与卡片 ============================ -->
+    <section class="sg-sec" id="s05">
+      <div class="sg-sec-head">
+        <span class="no">05</span>
+        <h2>面板与卡片</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>外线 1px · 内线 inset 4px · SVG 角花 48px</p>
+      </div>
+
+      <div class="sg-2col">
+        <div class="dk-panel">
+          <div class="card-title">深青灰金属面板</div>
+          <p class="dk-muted" style="margin:0 0 8px;font-size:12.5px">用于弹窗、独立信息块、左侧主面板。底为拉丝渐变，外框 1px 铜金线，内嵌 1px 细线，四角 L 形角饰。</p>
+          <div class="note">面板内不要再套满边框的卡片；同层信息用空隙和细分隔线区分。</div>
+          <div class="sg-flex" style="margin-top:10px">
+            <span class="tag gold">都城</span><span class="tag green">治安良好</span><span class="tag red">粮荒</span><span class="tag blue">通商</span><span class="tag purple">学派</span><span class="tag">休耕</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">城市要览</div>
+          <div class="sub-title">产出</div>
+          <div class="statgrid">
+            <div class="stat"><span class="v">+16.4</span><span class="k">粮净</span></div>
+            <div class="stat"><span class="v">+76</span><span class="k">生产</span></div>
+            <div class="stat"><span class="v">+44.1</span><span class="k">金收</span></div>
+            <div class="stat"><span class="v">+26.7</span><span class="k">科研</span></div>
+            <div class="stat"><span class="v">+15.7</span><span class="k">文化</span></div>
+          </div>
+          <div class="sub-title">进度条</div>
+          <div class="demo-col" style="gap:6px">
+            <div class="bar"><i style="width:62%"></i></div>
+            <div class="bar green"><i style="width:82%"></i></div>
+            <div class="bar red"><i style="width:35%"></i></div>
+            <div class="bar blue"><i style="width:48%"></i></div>
+          </div>
+          <div class="sub-title">特质</div>
+          <div><span class="trait">勇武</span><span class="trait">吏治</span><span class="trait">通商</span><span class="trait bad">怯懦</span><span class="trait bad">体弱</span></div>
+        </div>
+      </div>
+
+      <div class="sg-sub">资源 chip 与标签</div>
+      <div class="demo demo-row">
+        <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+        <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+        <span class="chip"><span class="lab">稳定</span><b>100</b><span class="delta neg">-4</span></span>
+        <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+        <span class="chip"><span class="lab">明年</span><b>寒潮</b></span>
+      </div>
+    </section>
+
+    <!-- ============================ 06 顶栏 ============================ -->
+    <section class="sg-sec" id="s06">
+      <div class="sg-sec-head">
+        <span class="no">06</span>
+        <h2>顶栏</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>两行：品牌 + 菜单 / 资源 + 下一目标 + 结束本年</p>
+      </div>
+      <div class="sg-mock" style="border-radius:var(--dk-r-2)">
+        <div class="sg-mock-top" style="border-bottom:none">
+          <div class="sg-mock-row">
+            <div class="sg-mock-brand"><svg class="sg-mock-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg><span class="logo">王冠与山河</span><span class="sub">第 60 年 · 第 60 回合</span></div>
+            <div class="sg-mock-civ"><i class="dot"></i><span class="name">山阳</span><span class="dk-faint" style="font-size:11.5px">东都氏 · 东郭定寒（61 岁）</span></div>
+            <div class="sg-mock-menu">
+              <button class="btn ghost sm">指引</button>
+              <button class="btn ghost sm">帮助</button>
+              <button class="btn ghost sm">存档</button>
+              <button class="btn ghost sm">读档</button>
+              <button class="btn ghost sm">导出</button>
+              <button class="btn ghost sm">导入</button>
+            </div>
+          </div>
+          <div class="sg-mock-row">
+            <div class="sg-mock-res">
+              <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+              <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+              <span class="chip"><span class="lab">研</span><b>未选课题</b></span>
+              <span class="chip"><span class="lab">研点</span><b>76</b><span class="delta pos">+98.2</span></span>
+              <span class="chip"><span class="lab">文化</span><b>1717</b><span class="delta pos">+62.8</span></span>
+              <span class="chip"><span class="lab">威望</span><b>151</b></span>
+              <span class="chip"><span class="lab">稳定</span><b>100</b></span>
+              <span class="chip"><span class="lab">军力</span><b>2619</b></span>
+              <span class="chip"><span class="lab">水师</span><b>0</b></span>
+              <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+              <span class="chip"><span class="lab">明年</span><b>寒潮</b></span>
+              <span class="chip"><span class="lab">分数</span><b>747</b></span>
+              <span class="chip"><span class="lab">时代</span><b>一统</b></span>
+            </div>
+            <button class="endturn">结束本年 ▸</button>
+          </div>
+          <div class="sg-mock-row" style="padding-top:0;border-top:none">
+            <span class="sg-mock-next">下一目标　占领所有原始首都或灭尽列国（或坚持到第 100 年）</span>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">顶栏底与页签条同属「凹槽层」（bg-1）；资源 chip 不描边加重，只有金、研这类关键项用 <span class="sg-code">.chip.gold</span>。行高：主行 36px，资源行 34px，目标行 22px。</p>
+    </section>
+
+    <!-- ============================ 07 侧栏与列表 ============================ -->
+    <section class="sg-sec" id="s07">
+      <div class="sg-sec-head">
+        <span class="no">07</span>
+        <h2>侧栏与列表</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>页签 + 城市面板 + 建筑 / 科技 / 朝臣 / 外交 / 纪事行</p>
+      </div>
+
+      <nav class="tabs" style="margin-bottom:12px">
+        <span class="tab active">城市</span>
+        <span class="tab">国策<i class="alert"></i></span>
+        <span class="tab">军团</span>
+        <span class="tab">朝堂</span>
+        <span class="tab">科技</span>
+        <span class="tab">外交</span>
+        <span class="tab">国史</span>
+        <span class="tab">纪事</span>
+      </nav>
+
+      <div class="sg-2col">
+        <div>
+          <div class="card">
+            <div class="city-head">
+              <div style="flex:1 1 auto">
+                <div class="cname">★ 山阳</div>
+                <div class="dk-faint small">山阳 · 都城 · 建于第 1 年</div>
+              </div>
+              <span class="tag gold">本国城邑</span>
+            </div>
+            <div class="dk-flex" style="justify-content:space-between;font-size:11.5px;color:var(--dk-text-2);margin:6px 0 4px">
+              <span>城防 <b class="dk-num">260 / 260</b></span><span>防守战力 95（城防 95 + 驻军 0）</span>
+            </div>
+            <div class="bar green"><i style="width:100%"></i></div>
+            <div class="sub-title" style="margin-top:12px">营造队列 <span class="dk-faint" style="letter-spacing:0;font-size:11px">生产存量 916</span></div>
+            <div class="queue-row"><span class="qname">粮仓</span><span class="qprog">34%</span><span class="tag gold">进行中</span></div>
+            <div class="queue-row"><span class="qname">市场</span><span class="qprog">排队中</span><span class="btn tiny ghost">上移</span></div>
+            <div class="sub-title">可营建</div>
+            <div class="bldg-row"><span class="bname">农田</span><span class="bdesc">粮 +1 · 成本 30 · 2 回合</span><button class="btn sm gold">营造</button></div>
+            <div class="bldg-row"><span class="bname">矿场</span><span class="bdesc">生产 +1 · 成本 36 · 3 回合</span><button class="btn sm gold">营造</button></div>
+            <div class="bldg-row locked"><span class="bname">学宫</span><span class="bdesc">需「学术」科技</span><button class="btn sm" disabled>未解锁</button></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="sub-title" style="margin-top:0">科技</div>
+            <div class="tech-row done"><span class="tname">农耕</span><span class="tdesc">农田可建 · 粮 +10%</span><span class="tcost">已完成</span></div>
+            <div class="tech-row active"><span class="tname">冶铁</span><span class="tdesc">矿场 +1 产 · 解锁军马场</span><span class="tcost">42 / 120</span></div>
+            <div class="tech-row available"><span class="tname">织造</span><span class="tdesc">城市金收 +8%</span><span class="tcost">80 研点</span></div>
+            <div class="tech-row locked"><span class="tname">航海</span><span class="tdesc">需先研「帆缆」</span><span class="tcost">—</span></div>
+
+            <div class="sub-title">朝堂</div>
+            <div class="char-row"><span class="cname">东郭勃沐</span><span class="cage">41</span><span class="cstats">治 3 · 谋 4 · 武 11 · 魅 4 · 忠 4</span><span class="opinion" style="color:var(--dk-ok)">+12</span></div>
+            <div class="char-row"><span class="cname">边铁</span><span class="cage">33</span><span class="cstats">治 6 · 谋 7 · 武 9 · 魅 5 · 忠 2</span><span class="opinion" style="color:var(--dk-bad)">-8</span></div>
+
+            <div class="sub-title">外交</div>
+            <div class="civ-row">
+              <i class="dot" style="background:#6fa3d2"></i>
+              <div><div class="cname">北原</div><div class="cmeta">关系 23.4 · 停战至第 65 年</div></div>
+              <div class="cacts"><button class="btn sm">赠礼</button><button class="btn sm ghost">通商</button><button class="btn sm danger">宣战</button></div>
+            </div>
+            <div class="civ-row">
+              <i class="dot" style="background:#c9a25a"></i>
+              <div><div class="cname">赤霄</div><div class="cmeta">关系 -11.2 · 交战中</div></div>
+              <div class="cacts"><button class="btn sm danger">求和</button></div>
+            </div>
+
+            <div class="sub-title">纪事</div>
+            <div class="log-entry k-war"><span class="lt">60</span><span class="lx">赤霄攻白鹿，城防 −58。</span></div>
+            <div class="log-entry k-diplo"><span class="lt">60</span><span class="lx">北原遣使，献马三十匹。</span></div>
+            <div class="log-entry k-system"><span class="lt">59</span><span class="lx">山阳粮仓落成，仓廪充实。</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">列表行统一：行高 30–34px，纵向分隔用 <span class="sg-code">--dk-line-1</span> 实线 1px，不再用白色虚线；行尾按钮居右对齐；禁用行整行降至 50% 透明度而不是整体变灰。</p>
+    </section>
+
+    <!-- ============================ 08 弹窗 ============================ -->
+    <section class="sg-sec" id="s08">
+      <div class="sg-sec-head">
+        <span class="no">08</span>
+        <h2>弹窗</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>头 · 体 · 动作三段；选项按钮左侧金边</p>
+      </div>
+      <div class="sg-2col">
+        <div class="modal" style="width:100%;max-height:none">
+          <button class="modal-x" title="关闭">✕</button>
+          <div class="modal-head">
+            <div class="modal-title">宣战通报</div>
+            <div class="modal-sub">第 60 年 · 春</div>
+          </div>
+          <div class="modal-body">
+            <p class="result-text" style="margin-top:0">赤霄向我国宣战。</p>
+            <ul class="notice-list">
+              <li>军力对比：我方 2619，敌方 3380（劣势）</li>
+              <li>最近目标：白鹿（城防 120）</li>
+              <li>建议：紧急征召，或向邻国求和</li>
+            </ul>
+            <div class="effect-line">宣战代价：威望 −5，稳定 −2</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn ghost">去外交页</button>
+            <button class="btn gold">紧急征召（60 金）</button>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <div class="demo">
+            <div class="choice-btn">接受求和<br><span class="chk">北原停战 5 年 · 关系 <span class="pos">+15</span></span></div>
+            <div class="choice-btn">拒绝<br><span class="chk">关系 <span class="neg">−25</span> · 来年可能再战</span></div>
+          </div>
+          <div class="demo" style="text-align:center">
+            <div class="dk-cartouche">大 国 典 仪</div>
+            <div class="big-text" style="margin-top:14px">天 下 一 统</div>
+            <div class="effect-line">历经 127 年 · 六世 · 功业第一</div>
+          </div>
+          <div class="demo">
+            <div class="note warn">提示：结束本年将提醒未选国策、未选科研、有余行动力的军团。</div>
+            <div class="note bad">警告：白鹿城防已低于 30%，敌军两格之内。</div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">弹窗圆角 10px，外框 1px 铜金线，内线 inset 5px，四角 L 角饰；标题 22px 衬线加字距；动作区右对齐，主按钮放最右。宽度三档：narrow 520 / 默认 680 / wide 900。</p>
+    </section>
+
+    <!-- ============================ 09 浮层 ============================ -->
+    <section class="sg-sec" id="s09">
+      <div class="sg-sec-head">
+        <span class="no">09</span>
+        <h2>浮层</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>Toast · Tooltip · 图例 · 小地图框</p>
+      </div>
+      <div class="sg-2col">
+        <div class="demo demo-col">
+          <div class="toast">山阳粮仓落成：粮 +2。</div>
+          <div class="toast good">宣战通报已送达 · 建议紧急征召。</div>
+          <div class="toast bad">国库不足，无法施行此令。</div>
+        </div>
+        <div class="demo demo-col">
+          <div class="dk-tip">
+            <b>白鹿 · 城防 120</b>
+            赤霄所属。人口 12，驻军 3 队。可强攻，建议先断其粮道。
+            <div class="dk-tip-sub">左键选中 · 右键取消</div>
+          </div>
+          <div class="maplegend">
+            <span><i style="background:#8a9a6b"></i>草原</span>
+            <span><i style="background:#b8b47a"></i>平原</span>
+            <span><i style="background:#6b8f5a"></i>森林</span>
+            <span><i style="background:#9c8f7a"></i>山地</span>
+            <span><i style="background:#4a7fa8"></i>浅海</span>
+            <span><i style="background:#244a69"></i>深海</span>
+          </div>
+          <div class="dk-minimap" style="width:200px;height:136px"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 10 开始界面 ============================ -->
+    <section class="sg-sec" id="s10">
+      <div class="sg-sec-head">
+        <span class="no">10</span>
+        <h2>开始界面</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>标题 + 种子 + 选国卡</p>
+      </div>
+      <div class="start-screen" style="width:100%;max-height:none">
+        <div class="start-title">王冠与山河</div>
+        <div class="start-sub">历史推演沙盒 · 原型 0.5</div>
+        <div class="seed-row" style="display:flex;justify-content:center;gap:8px;align-items:center;margin-bottom:14px">
+          <label class="dk-muted" style="font-size:12px">地图种子</label>
+          <input type="text" value="青芜-7361" style="width:190px">
+          <button class="btn">换一个</button>
+        </div>
+        <div class="nation-grid">
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#c8553d"></div>
+            <div class="nation-body">
+              <div class="nation-name">山阳</div>
+              <div class="nation-dyn">东都氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 东郭定寒</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>16</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag gold">险要</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#4f7fa8"></div>
+            <div class="nation-body">
+              <div class="nation-name">北原</div>
+              <div class="nation-dyn">公孙氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 公孙照</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>18</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag blue">富庶</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#6f8f5a"></div>
+            <div class="nation-body">
+              <div class="nation-name">赤霄</div>
+              <div class="nation-dyn">韩氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 韩朔</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>15</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag red">尚武</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+        </div>
+        <div class="start-foot">
+          <button class="btn ghost sm">载入存档</button>
+          <button class="btn ghost sm">玩法说明</button>
+          <button class="btn ghost sm">导入存档</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 11 状态与节点 ============================ -->
+    <section class="sg-sec" id="s11">
+      <div class="sg-sec-head">
+        <span class="no">11</span>
+        <h2>状态与节点</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>国策节点四态 · 行状态</p>
+      </div>
+      <div class="demo demo-row">
+        <span class="dk-node done">◆ 农耕已立</span>
+        <span class="dk-node active">◆ 冶铁</span>
+        <span class="dk-node available">◇ 织造</span>
+        <span class="dk-node locked">✕ 航海</span>
+      </div>
+      <div class="demo demo-row" style="margin-top:10px">
+        <span class="tag green">已完成</span><span class="tag gold">进行中</span><span class="tag blue">可研究</span><span class="tag">未解锁</span><span class="tag red">受阻</span>
+      </div>
+      <p class="sg-caption">四态靠「边框色 + 形状符号 + 文字」三重区分：完成 = 绿、实线、◆；进行中 = 金、实线、盾形光晕；可选 = 蓝、实线、◇；未解锁 = 灰、虚线、✕。国策树 SVG 节点沿用同一组颜色与描边宽度（1.5px）。</p>
+    </section>
+
+    <!-- ============================ 12 动效与落地 ============================ -->
+    <section class="sg-sec" id="s12">
+      <div class="sg-sec-head">
+        <span class="no">12</span>
+        <h2>动效与落地</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>克制、短、只做反馈</p>
+      </div>
+      <div class="sg-2col">
+        <div class="dk-panel">
+          <div class="card-title">动效参数</div>
+          <div class="demo-col" style="gap:6px;font-size:12.5px">
+            <div>悬停 / 焦点：<span class="sg-code">120ms</span></div>
+            <div>弹窗入场：<span class="sg-code">180ms</span> · 淡入 + 上移 8px</div>
+            <div>Toast 入场：<span class="sg-code">180ms</span> · 淡入 + 上移 6px</div>
+            <div>按压：<span class="sg-code">translateY(1px)</span></div>
+            <div>缓动：<span class="sg-code">cubic-bezier(.2,.7,.3,1)</span></div>
+            <div>不做：呼吸光、循环闪烁、大面积视差</div>
+          </div>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">落地顺序（待地图会话定稿后）</div>
+          <ol class="notice-list" style="padding-left:20px">
+            <li>把 <span class="sg-code">tokens.css</span> 变量并入 <span class="sg-code">css/style.css</span> 顶部</li>
+            <li>整段替换 <span class="sg-code">css/style.css</span> 的组件样式</li>
+            <li>顶栏 / 侧栏 DOM 不变，只换样式；需要新结构再小改</li>
+            <li>地图控件、小地图、图例按地图会话的新布局重新定位</li>
+            <li>跑 UI E2E 10 套 + 单文件 e2e_ui7，截图对比</li>
+          </ol>
+        </div>
+      </div>
+      <p class="sg-caption">本页是独立样张：<span class="sg-code">D:\game\ui_design_system\</span>，未改 <span class="sg-code">王冠与山河.html</span>、<span class="sg-code">css\</span>、<span class="sg-code">js\</span>。</p>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>

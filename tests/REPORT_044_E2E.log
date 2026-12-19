@@ -1,0 +1,278 @@
+﻿
+=== RUN e2e_ui.py
+PASS - 页面标题
+PASS - 开始界面出现
+PASS - 五张国家卡
+PASS - 开始界面无 JS 错误
+PASS - 换种子后重生成
+PASS - 重生成后仍五国
+PASS - 点击国家卡后进入游戏
+PASS - 新局显示指引弹窗
+PASS - 指引关闭后进入主界面
+PASS - 八个页签（含国史）
+PASS - 初始回合 1
+PASS - 地图图例已填充
+PASS - 四条国策支线切换按钮
+PASS - 当前支线 6 个节点
+PASS - 初始有可用国策
+PASS - 点击国策节点开始推行
+PASS - 初始有可选科技
+PASS - 点击科技开始研究
+PASS - 开局默认选中都城
+PASS - 增建建筑入队
+PASS - 征募扣金
+PASS - 部队入队
+PASS - 取消队列项
+PASS - 新建编制编辑器打开
+PASS - 保存新编制
+PASS - 新编制名称生效
+PASS - 朝堂列出朝臣
+PASS - 授官丞相生效
+PASS - 外交列出四国
+PASS - 赠礼写入纪事
+PASS - 点击地图军队被选中
+PASS - 选中军队自动切到军团页
+PASS - 军队有可达格
+PASS - 点击金边格后军队抵达（或会合）
+PASS - 结束本年推进回合 #1
+PASS - 结束本年推进回合 #2
+PASS - 结束本年推进回合 #3
+PASS - 推演持续进行
+PASS - 自动存档写入 localStorage
+PASS - 手动存档写入
+PASS - 读档后国库一致
+PASS - 纪事有记录
+PASS - 全程无 JS 运行时错误
+========================================
+E2E ALL PASSED
+=== END e2e_ui.py exit=0
+=== RUN e2e_ui2.py
+PASS - 直接开局
+PASS - 国君可亲征担任主将
+PASS - 可解除主将
+PASS - 存在可外放的成年朝臣
+PASS - 城市页可指派令长
+PASS - 令长与城市互相关联
+PASS - 令长上任后生产不降（按治国加成）
+PASS - 顶栏有帮助按钮
+PASS - 玩法说明弹窗打开
+PASS - 帮助关闭后回到游戏
+PASS - 切换支线后仍 6 节点
+PASS - 支线切换状态生效
+PASS - 事件出现三个选项
+PASS - 事件弹窗可见
+PASS - 选择后显示结果
+PASS - 选择后 pendingEvent 清空
+PASS - 事件效果：金 -25
+PASS - 事件效果：稳定 +6
+PASS - 事件结果关闭
+PASS - 判定选项显示成功率
+PASS - 结果显示判定成败
+PASS - 功业评定弹窗
+PASS - 评定列出五国排名
+PASS - 继续沙盒恢复状态
+PASS - 继续沙盒关闭弹窗
+PASS - 强制触发年度事件
+PASS - 岁末结算弹窗出现
+PASS - 回合推进到 3
+PASS - 刷新后自动读档恢复回合
+PASS - 读档后国家一致
+PASS - 手动读档恢复状态
+PASS - 读档不产生异常
+PASS - 回到开始界面
+PASS - 有自动存档时显示继续按钮
+PASS - 开始界面可打开帮助
+PASS - 从开始界面关闭帮助后返回开始界面
+PASS - 继续上次推演可用
+PASS - 亡国弹窗
+PASS - 亡国后可重开
+PASS - 重开新局回到开始界面
+PASS - 重开后清掉自动存档
+PASS - 全程无 JS 运行时错误
+========================================
+E2E2 ALL PASSED
+=== END e2e_ui2.py exit=0
+=== RUN e2e_ui3.py
+sim result: {'turn': 46, 'alive': True, 'cities': 20, 'armies': 32, 'aliveCivs': 5, 'playerCities': 5}
+PASS - 自动推演进行到中后期
+PASS - 玩家在中后期仍然存活（重开局可换种子）
+PASS - 页签 focus 渲染无错
+PASS - 页签 focus 有内容
+PASS - 页签 army 渲染无错
+PASS - 页签 court 渲染无错
+PASS - 页签 court 有内容
+PASS - 页签 tech 渲染无错
+PASS - 页签 tech 有内容
+PASS - 页签 diplo 渲染无错
+PASS - 页签 diplo 有内容
+PASS - 页签 log 渲染无错
+PASS - 页签 log 有内容
+PASS - 页签 city 渲染无错
+PASS - 支线 governance 渲染 6 节点
+PASS - 支线 military 渲染 6 节点
+PASS - 支线 culture 渲染 6 节点
+PASS - 支线 expansion 渲染 6 节点
+PASS - 城市卡片 1 可打开
+PASS - 城市卡片 2 可打开
+PASS - 城市卡片 3 可打开
+PASS - 城市卡片 4 可打开
+PASS - 军团卡片 1 打开无错
+PASS - 军团卡片 2 打开无错
+PASS - 军团卡片 3 打开无错
+PASS - 军团卡片 4 打开无错
+PASS - 后期朝堂至少一名朝臣
+PASS - 后期结束本年可用
+PASS - 长局全程无 JS 运行时错误
+========================================
+E2E3 ALL PASSED
+=== END e2e_ui3.py exit=0
+=== RUN e2e_ui4.py
+FAIL - 开始界面有三个地图尺度 
+PASS - 大图 48×32 生成
+PASS - 小图 28×19 生成
+PASS - 中图 38×25 生成
+PASS - 换种子后仍在开始界面
+PASS - 开局使用所选地图尺度
+PASS - 地图含河流
+PASS - 地图含关隘与战略点
+PASS - 地图含渡口
+PASS - 放大按钮生效
+PASS - 缩小按钮生效
+PASS - 全图按钮复位缩放
+setup: {'army': 'army18', 'target': 732, 'ring': 733, 'enemy': 1, 'cityHp': 130, 'cityMax': 130, 'attackReach': True, 'name': '白鹿'}
+PASS - 成功布置攻城局面
+PASS - 目标城在可达格并标记为可进攻
+PASS - 点击目标先弹出战前评估
+PASS - 评估中列出三种战术
+PASS - 评估中分列攻守战力拆解
+PASS - 评估逐项列出国策/主将/克制等来源
+PASS - 已处于战争状态
+PASS - 弹出评估时尚未开战（城防未变）
+PASS - 「再想想」关闭评估弹窗
+PASS - 取消后军队仍在原地、未耗行军力
+PASS - 确认后弹出战报
+PASS - 战报包含攻城结果
+PASS - 战报显示战力与城防明细
+PASS - 战报关闭后回到游戏
+PASS - 战前评估/战报流程无 JS 错误
+merge setup: {'army': 'army18', 'a2': 'army87', 'divs': 8, 'hasBtn': True}
+PASS - 布置相邻友军
+PASS - 军团页出现显式「与此军会合」按钮
+PASS - 会合后小军团并入
+PASS - 会合后主力多出一队
+PASS - 会合后选中项切到合并后的军团
+PASS - 全程无 JS 运行时错误
+========================================
+E2E4 FAILURES: 1
+ - 开始界面有三个地图尺度
+=== END e2e_ui4.py exit=1
+=== RUN e2e_ui5.py
+PASS - 城市页出现工程队按钮
+PASS - 工程队入队
+PASS - 工程队生产完成
+PASS - 工程队面板出现可用的修路按钮
+PASS - 修路：地块获得驰道
+PASS - 找到可改良的本国地块
+PASS - 工程队修成地块改良
+town setup: {'army': 'army88', 'site': 10, 'btn': True}
+PASS - 拓荒队面板出现「在此建镇」
+PASS - 点击建镇后生成镇并打开镇面板
+PASS - 城市页显示镇面板
+PASS - 镇择定商埠专精
+PASS - 镇升格为城
+PASS - 朝堂页显示朝臣任务汇总
+PASS - 存在可派差遣的闲居朝臣
+PASS - 朝堂下拉可派朝臣任务（通商）
+PASS - 任务汇总显示当前合计效果
+PASS - 港口城市出现营造战船按钮
+PASS - 战船建成，水师 +1
+PASS - 战船成为水面上可选中的水师单位
+PASS - 顶栏显示水师数量
+PASS - 全程无 JS 运行时错误
+========================================
+E2E5 ALL PASSED
+=== END e2e_ui5.py exit=0
+=== RUN e2e_ui6.py
+PASS - 首局从开始界面进入
+PASS - 首局指引关闭后遮罩隐藏
+PASS - 弹出功业评定
+PASS - 重开新局回到开始界面
+PASS - 第二局点击国家后进入新局
+PASS - 第二局开局后遮罩隐藏、可直接操作
+PASS - 第二局主界面可用
+PASS - 第三局点击国家后进入新局
+PASS - 第三局无卡死遮罩
+PASS - loadauto 读档成功
+PASS - 读档后不残留开局遮罩
+PASS - 全程无 JS 运行时错误
+========================================
+E2E6 ALL PASSED
+=== END e2e_ui6.py exit=0
+=== RUN e2e_ui7.py
+PASS - 八个页签（含国史）
+PASS - 国史页显示国史、历代国君与亡国者列传
+PASS - 国史页有当前国君史官评语
+PASS - 灭国弹出「国殇」典礼
+PASS - 亡国者列传录入 1 条
+PASS - 典礼关闭后回到游戏
+PASS - 国史页新增亡国者列传条目
+PASS - 历代国君显示史评
+PASS - 君主驾崩后国史记录延续
+PASS - 单文件 HTML 可独立开局
+PASS - 单文件 HTML 含完整界面
+PASS - 单文件无任何外部 css/js 依赖
+PASS - 单文件 HTML 可正常结束本年
+PASS - 单文件/国史流程无 JS 错误
+========================================
+E2E7 ALL PASSED
+=== END e2e_ui7.py exit=0
+=== RUN e2e_ui8.py
+PASS - 未完成时点结束本年会弹确认框
+PASS - 确认框列出未选国策、未选科研、未用行军力
+PASS - 确认框文案与两个按钮齐全
+PASS - 选「回去处理」跳到国策页
+PASS - 返回后关闭确认框
+PASS - 确认后正常进入下一年
+PASS - 朝臣属性允许换行、不再省略号截断
+PASS - 朝臣属性内容完整可见
+PASS - 点击研究并立即完成时提示「科研完成」
+PASS - 全程无 JS 运行时错误
+========================================
+E2E8 ALL PASSED
+=== END e2e_ui8.py exit=0
+=== RUN e2e_ui9.py
+PASS - 开始界面出现「自捏君主」按钮
+PASS - 自捏君主面板打开
+PASS - 点数合计实时显示 36/36
+PASS - 超出点数时提示超出
+PASS - 点数超限时不能开局
+PASS - 自捏君主开局生效（姓名/性别/18岁/3词条/五维）
+PASS - 朝堂页出现察举求贤卡片
+PASS - 朝堂页显示国君与朝臣成长（Lv./经验）
+PASS - 点击培养：国君 +45 经验并扣 20 金
+PASS - 下诏求贤扣 30 金并进入三年冷却
+PASS - 全程无 JS 运行时错误
+========================================
+E2E9 ALL PASSED
+=== END e2e_ui9.py exit=0
+=== RUN e2e_ui10.py
+PASS - 顶栏显示天时天气
+PASS - 城市页出现世界奇观区块
+PASS - 可营造大金字塔按钮可见
+PASS - 点击营造：奇观入队并扣金
+PASS - 奇观营造完成并记入城市
+PASS - 满足条件后国策页出现风味国策
+PASS - 风味国策支线按钮可切换
+PASS - 切换到华夏风味支线并显示节点
+PASS - 军团面板出现预设自动行军按钮
+PASS - 点击后进入选目标模式
+PASS - 点地图目标格后写入行军令
+PASS - 设置后退出选目标模式
+PASS - 军团面板显示已设行军令与取消按钮
+PASS - 资源按钮可切换资源/地貌标记显示
+PASS - 全程无 JS 运行时错误
+========================================
+E2E10 ALL PASSED
+=== END e2e_ui10.py exit=0
+
+=== RERUN e2e_ui4.py (after updating 4 map sizes assertion): E2E4 ALL PASSED exit=0

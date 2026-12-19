@@ -1,0 +1,10 @@
+START E062_turtle_suite01 {"version": "0.6.2", "seed": "长河-5074", "year": 1, "turn": 1, "civ": "长瀛", "dynasty": "子", "ruler": "子照", "age": 18, "capital": "长瀛", "gold": 80, "size": "38x25"}
+MILESTONE E062_turtle_suite01 2 cities 1 score 34 rank 1 alive True gold 91 techs 0 focus 0 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 20 cities 1 score 102 rank 5 alive True gold 25 techs 4 focus 3 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 40 cities 1 score 191 rank 5 alive True gold 59 techs 8 focus 7 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 60 cities 1 score 252 rank 5 alive True gold 10 techs 11 focus 9 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 80 cities 1 score 290 rank 5 alive True gold 55 techs 12 focus 12 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 100 cities 1 score 314 rank 5 alive True gold 145 techs 14 focus 15 wonders 0 wars 0
+MILESTONE E062_turtle_suite01 121 cities 1 score 364 rank 5 alive True gold 103 techs 15 focus 20 wonders 0 wars 0
+FINAL E062_turtle_suite01 year 121 alive True score 364 rank 5 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\play062_part_E.json

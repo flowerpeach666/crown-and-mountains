@@ -1,0 +1,2489 @@
+[
+ {
+  "session": {
+   "tag": "B055_wide_suite04",
+   "profile": "wide",
+   "seed": "suite-04",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.5",
+   "seed": "云梦-1880",
+   "year": 1,
+   "turn": 1,
+   "civ": "青冥",
+   "dynasty": "陈",
+   "ruler": "陈照",
+   "age": 18,
+   "capital": "青冥",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.5",
+   "seed": "云梦-1880",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "青冥",
+   "ruler": "陆瑶靖",
+   "rulerAge": 50,
+   "rulerLv": 10,
+   "cities": 6,
+   "cityList": [
+    "青冥:16:mine",
+    "代中:16:mine",
+    "长南:16:mine",
+    "故城陵:16:mine",
+    "永平:16:mine",
+    "晋城庄:16:mine"
+   ],
+   "pop": 96,
+   "gold": 822,
+   "manpower": 2048,
+   "techs": 23,
+   "techList": [
+    "currency",
+    "agriculture",
+    "irrigation",
+    "writing",
+    "bureaucracy",
+    "rites",
+    "bronze",
+    "masonry",
+    "navigation",
+    "iron",
+    "riding",
+    "philosophy",
+    "guilds",
+    "seafaring",
+    "banking",
+    "engineering",
+    "strategy",
+    "stirrups",
+    "academy",
+    "exam",
+    "printing",
+    "gunpowder",
+    "nationalism"
+   ],
+   "focusDone": 26,
+   "focusList": [
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "ha1",
+    "ha2",
+    "ha3",
+    "e6",
+    "e7",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "c1",
+    "c2",
+    "c3a",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "m1",
+    "m2"
+   ],
+   "culture": {
+    "share": 29.445052226705165,
+    "influence": 10850.227019260003,
+    "wonders": 0,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy",
+     "law_policy",
+     "maritime_policy"
+    ],
+    "owned": 10,
+    "slots": 10,
+    "opening": [
+     "w_thrifty",
+     "b_scholar",
+     "p_cruel"
+    ],
+    "roll": [
+     "w_craven",
+     "w_greedy",
+     "w_thrifty",
+     "w_sickly",
+     "b_scholar",
+     "b_orator",
+     "b_lazy",
+     "p_paranoid",
+     "p_cruel",
+     "g_sage"
+    ],
+    "log": {
+     "bought": 10,
+     "toggled": 0,
+     "rushed": 87
+    }
+   },
+   "prestige": 556,
+   "stability": 92,
+   "wonders": 0,
+   "divisions": 41,
+   "score": 1368,
+   "rank": 1,
+   "leader": "青冥",
+   "leaderScore": 1368,
+   "rows": [
+    {
+     "name": "青冥",
+     "alive": true,
+     "score": 1368,
+     "cities": 6,
+     "pop": 96,
+     "techs": 23
+    },
+    {
+     "name": "玄梁",
+     "alive": true,
+     "score": 1001,
+     "cities": 5,
+     "pop": 80,
+     "techs": 22
+    },
+    {
+     "name": "陇西",
+     "alive": true,
+     "score": 863,
+     "cities": 5,
+     "pop": 79,
+     "techs": 21
+    },
+    {
+     "name": "上谷",
+     "alive": true,
+     "score": 841,
+     "cities": 6,
+     "pop": 72,
+     "techs": 21
+    },
+    {
+     "name": "河内",
+     "alive": true,
+     "score": 757,
+     "cities": 5,
+     "pop": 69,
+     "techs": 20
+    }
+   ],
+   "wars": [
+    2
+   ],
+   "warCount": 4,
+   "raidReports": 3,
+   "peaceCount": 4,
+   "tributeCount": 4,
+   "battleWins": 13,
+   "battleLoss": 32,
+   "levyLog": 4,
+   "cityTaken": 2,
+   "cityLost": 3,
+   "modalTitle": "盛世 · 列国第一",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "青冥岁末赏赉三军群臣，用金 600，威望 +6。",
+    "青冥完成国策「常备军制」。",
+    "青冥在青冥编成「步弓队」。",
+    "青冥在代中编成「步弓队」。",
+    "河内在河内编成「步弓队」。",
+    "河内在河内编成「步弓队」。",
+    "河内在雍里编成「步弓队」。",
+    "玄梁在郢门北编成「步弓队」。",
+    "上谷在上谷编成「步卒队」。",
+    "青冥的女儿陆彻泓已成年。",
+    "河内的女儿姒悠已成年。",
+    "【攻城】河内（突击）强攻青冥的青冥：攻方 2573 对守方 276（城防 109 + 驻军 170），城防 -58，守军折损 1 队，攻方折损 2 队。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [
+    "highScore"
+   ],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 36.83827206712368,
+    "balance": 17.881819351342003,
+    "volume": 184.56699841593948,
+    "exports": 101.22440888364073,
+    "imports": 83.34258953229873,
+    "activeRoutes": 3,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 31.141671999780556,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 4,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "religion": {
+    "id": "merchants",
+    "faith": 30,
+    "favorUntil": 124,
+    "favorRemain": 3,
+    "temples": 5,
+    "log": {
+     "chosen": 1,
+     "favor": 14,
+     "missions": 6
+    }
+   },
+   "greats": [
+    {
+     "name": "姜徽",
+     "type": "writer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 102
+    },
+    {
+     "name": "晏定和",
+     "type": "general",
+     "alive": true,
+     "prisoner": false,
+     "armyId": "army156",
+     "office": null,
+     "governs": null,
+     "cooldown": 121
+    }
+   ],
+   "greatLog": {
+    "awarded": 0,
+    "used": 10
+   },
+   "tutorial": {
+    "reward": true,
+    "tasks": [
+     {
+      "id": "focus",
+      "done": true
+     },
+     {
+      "id": "research",
+      "done": true
+     },
+     {
+      "id": "court",
+      "done": true
+     },
+     {
+      "id": "religion",
+      "done": true
+     },
+     {
+      "id": "trade",
+      "done": true
+     }
+    ]
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "B055_wide_suite04",
+    "profile": "爆铺开拓",
+    "seed": "suite-04",
+    "custom": true,
+    "warAlerts": 5,
+    "levies": 5,
+    "events": [
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "heir_study",
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "enemy_defector",
+      "title": "敌将请降",
+      "label": "假意应允"
+     },
+     {
+      "id": "enemy_peace",
+      "title": "敌国请成",
+      "label": "受其金帛，休兵息民"
+     },
+     {
+      "id": "levy_mutiny",
+      "title": "征役哗变",
+      "label": "减免徭役"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "label": "扣押来使"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "recommend_talent",
+      "title": "察举贤才",
+      "label": "亲策于殿，择优录用"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "密查旧牒真伪"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "draft_ledger_fraud",
+      "title": "上计虚报",
+      "label": "下诏申饬，令其自纠"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "draft_grain_convoy",
+      "title": "漕粮漂没",
+      "label": "锁拿押运，根究私货"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "厚币征召"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "密查旧牒真伪"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "固守边塞"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "label": "严查克扣"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "遣使劝农"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "id": "border_general",
+      "title": "边将请战",
+      "label": "令其固守"
+     },
+     {
+      "id": "draft_ledger_fraud",
+      "title": "上计虚报",
+      "label": "遣绣衣使者暗访"
+     },
+     {
+      "id": "recommend_talent",
+      "title": "察举贤才",
+      "label": "亲策于殿，择优录用"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     }
+    ],
+    "peaceOffers": [
+     {
+      "accept": true,
+      "tribute": 150,
+      "foe": "上谷",
+      "my": 5299,
+      "their": 10023
+     }
+    ],
+    "peaceAccepted": 1,
+    "peaceRejected": 0,
+    "tributeDemands": [
+     {
+      "accept": true,
+      "amount": 120,
+      "from": 3
+     },
+     {
+      "accept": true,
+      "amount": 120,
+      "from": 3
+     }
+    ],
+    "tributeAccepted": 2,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "盛世 · 列国第一",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "陈照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "青冥:3:mine"
+     ],
+     "pop": 3,
+     "gold": 97,
+     "manpower": 27,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 30.806724763019933,
+      "influence": 16.88881875,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 10,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 34,
+     "rank": 1,
+     "leader": "青冥",
+     "leaderScore": 34,
+     "rows": [
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 34,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 30,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 30,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "君上陈照执掌青冥，史称陈氏。",
+      "本局天命词条：节俭（白）、博学（蓝）、暴虐（紫）。",
+      "【商贸】青冥与陇西签订商路协定。",
+      "【商贸】青冥与河内签订商路协定。",
+      "【商贸】青冥与玄梁签订商路协定。",
+      "【商贸】青冥与上谷签订商路协定。",
+      "青冥择定「财神商道」为国教。",
+      "陇西择定「敬天教」为国教。",
+      "河内择定「财神商道」为国教。",
+      "玄梁择定「山川信仰」为国教。",
+      "上谷择定「祖先崇拜」为国教。",
+      "【引导】开局五项任务完成：奖励 30 金、5 威望。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 50.47514216206983,
+      "balance": 0.09950652405147586,
+      "volume": 10.471237031249998,
+      "exports": 5.285371777650737,
+      "imports": 5.185865253599261,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.613530990044247,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "陈照",
+     "rulerAge": 37,
+     "rulerLv": 7,
+     "cities": 6,
+     "cityList": [
+      "青冥:7:mine",
+      "代中:5:mine",
+      "长南:5:mine",
+      "并州:4:mine",
+      "故城陵:4:mine",
+      "永平:4:mine"
+     ],
+     "pop": 29,
+     "gold": 171,
+     "manpower": 20,
+     "techs": 7,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a"
+     ],
+     "culture": {
+      "share": 18.33098631250927,
+      "influence": 128.806646975,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy"
+      ],
+      "owned": 2,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 2,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 12,
+     "stability": 78,
+     "wonders": 0,
+     "divisions": 2,
+     "score": 227,
+     "rank": 1,
+     "leader": "青冥",
+     "leaderScore": 227,
+     "rows": [
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 227,
+       "cities": 6,
+       "pop": 29,
+       "techs": 7
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 216,
+       "cities": 5,
+       "pop": 18,
+       "techs": 2
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 201,
+       "cities": 4,
+       "pop": 14,
+       "techs": 4
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 176,
+       "cities": 5,
+       "pop": 16,
+       "techs": 3
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 167,
+       "cities": 4,
+       "pop": 16,
+       "techs": 4
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 1,
+     "raidReports": 1,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【野战】河内胜青冥于丘陵（稳守）：前哨守方小胜（攻18/守51），主力守方小胜（攻33/守126），追击守方小胜（攻17/守123）。青冥折损1队，河内折损0队。",
+      "青冥的故城陵建成「工坊」。",
+      "陇西在陇西编成「步弓队」。",
+      "河内研成「青铜铸造」。",
+      "河内的河内建成「学宫」。",
+      "河内的雍里建成「粮仓」。",
+      "玄梁完成国策「什伍之制」。",
+      "玄梁的玄梁人口增至 6。",
+      "上谷在上谷编成「步弓队」。",
+      "上谷在永驿川编成「步卒队」。",
+      "【攻城】河内（突击）强攻青冥的并州：攻方 101 对守方 36（城防 26 + 驻军 13），城防 -58，守军折损 1 队，攻方折损 1 队。",
+      "陈康被青冥以 86 金赎回。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 44.51108551273497,
+      "balance": 6.81824469383136,
+      "volume": 46.402243674462966,
+      "exports": 26.610244184147163,
+      "imports": 19.791999490315803,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 8.218398146572355,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "陈照",
+     "rulerAge": 57,
+     "rulerLv": 10,
+     "cities": 6,
+     "cityList": [
+      "青冥:12:mine",
+      "代中:7:mine",
+      "长南:9:mine",
+      "故城陵:9:mine",
+      "永平:7:mine",
+      "邺乡:3:mine"
+     ],
+     "pop": 47,
+     "gold": 846,
+     "manpower": 91,
+     "techs": 13,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds"
+     ],
+     "focusDone": 8,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "ha1",
+      "ha2",
+      "ha3"
+     ],
+     "culture": {
+      "share": 15.179670194507624,
+      "influence": 492.99153268500004,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 6
+      }
+     },
+     "prestige": 81,
+     "stability": 84,
+     "wonders": 0,
+     "divisions": 15,
+     "score": 405,
+     "rank": 2,
+     "leader": "玄梁",
+     "leaderScore": 487,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 487,
+       "cities": 5,
+       "pop": 40,
+       "techs": 10
+      },
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 405,
+       "cities": 6,
+       "pop": 47,
+       "techs": 13
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 386,
+       "cities": 5,
+       "pop": 33,
+       "techs": 9
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 378,
+       "cities": 5,
+       "pop": 39,
+       "techs": 12
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 377,
+       "cities": 5,
+       "pop": 30,
+       "techs": 9
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 1,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 8,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "青冥的故城陵建成「行会公所」。",
+      "陇西的并城堡建成「学宫」。",
+      "河内的雍里人口增至 9。",
+      "河内的扬台皋人口增至 7。",
+      "河内的朔丘丘人口增至 8。",
+      "玄梁在玄梁编成「步弓队」。",
+      "玄梁在云邑编成「步弓队」。",
+      "上谷在上谷编成「步卒队」。",
+      "上谷的文丘人口增至 8。",
+      "上谷的齐原建成「市集」。",
+      "陇西的魏沐懿病逝，年80。",
+      "【市井童谣】市井童谣：令乐府采其声，改词而歌。新词写的是五谷丰登。小儿们唱得很熟，只是偶尔还会漏出两句旧调。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 34.8567338841879,
+      "balance": 5.51237228707096,
+      "volume": 80.70322163310904,
+      "exports": 43.10779696009,
+      "imports": 37.59542467301904,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 13.230563657133514,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 34,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 2,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "陈康",
+     "rulerAge": 61,
+     "rulerLv": 6,
+     "cities": 6,
+     "cityList": [
+      "青冥:16:mine",
+      "代中:9:mine",
+      "长南:13:mine",
+      "故城陵:15:mine",
+      "永平:10:mine",
+      "邺乡:6:mine"
+     ],
+     "pop": 69,
+     "gold": 840,
+     "manpower": 50,
+     "techs": 17,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy"
+     ],
+     "focusDone": 12,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e6",
+      "e7",
+      "g1",
+      "g2"
+     ],
+     "culture": {
+      "share": 17.402647426641,
+      "influence": 1414.2265858750002,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 26
+      }
+     },
+     "prestige": 159,
+     "stability": 97,
+     "wonders": 0,
+     "divisions": 40,
+     "score": 616,
+     "rank": 2,
+     "leader": "玄梁",
+     "leaderScore": 687,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 687,
+       "cities": 5,
+       "pop": 66,
+       "techs": 15
+      },
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 616,
+       "cities": 6,
+       "pop": 69,
+       "techs": 17
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 564,
+       "cities": 6,
+       "pop": 58,
+       "techs": 14
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 506,
+       "cities": 4,
+       "pop": 36,
+       "techs": 15
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 493,
+       "cities": 5,
+       "pop": 53,
+       "techs": 14
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "玄梁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "玄梁研成「远洋术」。",
+      "玄梁在玄梁编成「步弓队」。",
+      "玄梁在岐池编成「步卒队」。",
+      "玄梁的岐池人口增至 12。",
+      "上谷在上谷编成「步弓队」。",
+      "上谷的文丘人口增至 12。",
+      "【史评】史官曰：程武骁在位35年，史臣以为明君；境内粗安。",
+      "【国丧】玄梁国君程武骁薨，年73。程瑄即位。",
+      "玄梁国君程瑄与郑衍景成婚。",
+      "【整军】陇西的陇西军百战成军，升至 Lv.2（攻防 +5%）。",
+      "【陷城】陇西攻陷上谷的云门！"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 33.26964406082688,
+      "balance": 3.547382301646998,
+      "volume": 111.49781016370548,
+      "exports": 57.522596232676236,
+      "imports": 53.97521393102924,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 17.59760258549096,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 34,
+      "favorUntil": 57,
+      "favorRemain": 0,
+      "temples": 2,
+      "log": {
+       "chosen": 1,
+       "favor": 2,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "姜徽",
+     "rulerAge": 47,
+     "rulerLv": 3,
+     "cities": 6,
+     "cityList": [
+      "青冥:16:mine",
+      "代中:13:mine",
+      "长南:16:mine",
+      "故城陵:16:mine",
+      "永平:13:mine",
+      "邺乡:9:mine"
+     ],
+     "pop": 83,
+     "gold": 828,
+     "manpower": 791,
+     "techs": 20,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam"
+     ],
+     "focusDone": 16,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6"
+     ],
+     "culture": {
+      "share": 22.73214449441995,
+      "influence": 3521.12609291,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 46
+      }
+     },
+     "prestige": 244,
+     "stability": 90,
+     "wonders": 0,
+     "divisions": 48,
+     "score": 839,
+     "rank": 1,
+     "leader": "青冥",
+     "leaderScore": 839,
+     "rows": [
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 839,
+       "cities": 6,
+       "pop": 83,
+       "techs": 20
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 809,
+       "cities": 5,
+       "pop": 74,
+       "techs": 19
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 688,
+       "cities": 5,
+       "pop": 55,
+       "techs": 19
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 683,
+       "cities": 5,
+       "pop": 70,
+       "techs": 18
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 599,
+       "cities": 5,
+       "pop": 61,
+       "techs": 17
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "青冥岁末赏赉三军群臣，用金 400，威望 +4。",
+      "陇西岁末赏赉三军群臣，用金 100，威望 +1。",
+      "陇西在陇西编成「重甲队」。",
+      "陇西在明园编成「步弓队」。",
+      "陇西的上池宁人口增至 12。",
+      "河内在河内编成「重甲队」。",
+      "河内的扬台皋人口增至 11。",
+      "玄梁在玄梁编成「步弓队」。",
+      "玄梁在莫阴编成「步弓队」。",
+      "上谷完成国策「察举贤才」。",
+      "上谷在上谷编成「重甲队」。",
+      "玄梁的女儿程衡已成年。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 32.868953433907656,
+      "balance": 2.5858571840156515,
+      "volume": 133.6064698047566,
+      "exports": 68.09616349438613,
+      "imports": 65.51030631037048,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 20.808117723548005,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 8,
+      "favorUntil": 84,
+      "favorRemain": 4,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 6,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "姜徽",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 82
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 3
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "青冥",
+     "ruler": "陆瑶靖",
+     "rulerAge": 29,
+     "rulerLv": 2,
+     "cities": 7,
+     "cityList": [
+      "青冥:16:mine",
+      "代中:16:mine",
+      "长南:16:mine",
+      "故城陵:16:mine",
+      "永平:16:mine",
+      "邺乡:8:mine",
+      "晋城庄:12:mine"
+     ],
+     "pop": 100,
+     "gold": 869,
+     "manpower": 1419,
+     "techs": 22,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder"
+     ],
+     "focusDone": 21,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4"
+     ],
+     "culture": {
+      "share": 26.84537338014927,
+      "influence": 6758.6069128625,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 66
+      }
+     },
+     "prestige": 408,
+     "stability": 78,
+     "wonders": 0,
+     "divisions": 56,
+     "score": 1146,
+     "rank": 1,
+     "leader": "青冥",
+     "leaderScore": 1146,
+     "rows": [
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 1146,
+       "cities": 7,
+       "pop": 100,
+       "techs": 22
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 891,
+       "cities": 5,
+       "pop": 80,
+       "techs": 20
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 770,
+       "cities": 5,
+       "pop": 76,
+       "techs": 20
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 765,
+       "cities": 5,
+       "pop": 64,
+       "techs": 20
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 661,
+       "cities": 5,
+       "pop": 67,
+       "techs": 18
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 2,
+     "raidReports": 3,
+     "peaceCount": 1,
+     "tributeCount": 3,
+     "battleWins": 2,
+     "battleLoss": 3,
+     "levyLog": 2,
+     "cityTaken": 1,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "青冥在青冥编成「步弓队」。",
+      "青冥的晋城庄人口增至 12。",
+      "陇西研成「科举取士」。",
+      "陇西在陇西编成「重甲队」。",
+      "陇西在明园编成「步弓队」。",
+      "河内在河内编成「重甲队」。",
+      "上谷在永驿川编成「步弓队」。",
+      "上谷的云门人口增至 8。",
+      "陇西的薛霄病逝，年64。",
+      "【边报】上谷在边境集结兵马，似有向我国用兵之意（约 2 年后）。",
+      "【时代】进入「盛世」时代。",
+      "【军中怨望】军中怨望：严查克扣。查案牵连甚广，军中将校人人自危，营中流言更盛。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 35.60751308924131,
+      "balance": 15.192170951593766,
+      "volume": 160.65220279288252,
+      "exports": 87.92218687223814,
+      "imports": 72.73001592064438,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 27.04414956030654,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 20,
+      "favorUntil": 104,
+      "favorRemain": 4,
+      "temples": 5,
+      "log": {
+       "chosen": 1,
+       "favor": 10,
+       "missions": 2
+      }
+     },
+     "greats": [
+      {
+       "name": "姜徽",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 102
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 7
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "云梦-1880",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "青冥",
+     "ruler": "陆瑶靖",
+     "rulerAge": 50,
+     "rulerLv": 10,
+     "cities": 6,
+     "cityList": [
+      "青冥:16:mine",
+      "代中:16:mine",
+      "长南:16:mine",
+      "故城陵:16:mine",
+      "永平:16:mine",
+      "晋城庄:16:mine"
+     ],
+     "pop": 96,
+     "gold": 822,
+     "manpower": 2048,
+     "techs": 23,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder",
+      "nationalism"
+     ],
+     "focusDone": 26,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "m1",
+      "m2"
+     ],
+     "culture": {
+      "share": 29.445052226705165,
+      "influence": 10850.227019260003,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "w_thrifty",
+       "b_scholar",
+       "p_cruel"
+      ],
+      "roll": [
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "w_sickly",
+       "b_scholar",
+       "b_orator",
+       "b_lazy",
+       "p_paranoid",
+       "p_cruel",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 87
+      }
+     },
+     "prestige": 556,
+     "stability": 92,
+     "wonders": 0,
+     "divisions": 41,
+     "score": 1368,
+     "rank": 1,
+     "leader": "青冥",
+     "leaderScore": 1368,
+     "rows": [
+      {
+       "name": "青冥",
+       "alive": true,
+       "score": 1368,
+       "cities": 6,
+       "pop": 96,
+       "techs": 23
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 1001,
+       "cities": 5,
+       "pop": 80,
+       "techs": 22
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 863,
+       "cities": 5,
+       "pop": 79,
+       "techs": 21
+      },
+      {
+       "name": "上谷",
+       "alive": true,
+       "score": 841,
+       "cities": 6,
+       "pop": 72,
+       "techs": 21
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 757,
+       "cities": 5,
+       "pop": 69,
+       "techs": 20
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 4,
+     "raidReports": 3,
+     "peaceCount": 4,
+     "tributeCount": 4,
+     "battleWins": 13,
+     "battleLoss": 32,
+     "levyLog": 4,
+     "cityTaken": 2,
+     "cityLost": 3,
+     "modalTitle": "盛世 · 列国第一",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "青冥岁末赏赉三军群臣，用金 600，威望 +6。",
+      "青冥完成国策「常备军制」。",
+      "青冥在青冥编成「步弓队」。",
+      "青冥在代中编成「步弓队」。",
+      "河内在河内编成「步弓队」。",
+      "河内在河内编成「步弓队」。",
+      "河内在雍里编成「步弓队」。",
+      "玄梁在郢门北编成「步弓队」。",
+      "上谷在上谷编成「步卒队」。",
+      "青冥的女儿陆彻泓已成年。",
+      "河内的女儿姒悠已成年。",
+      "【攻城】河内（突击）强攻青冥的青冥：攻方 2573 对守方 276（城防 109 + 驻军 170），城防 -58，守军折损 1 队，攻方折损 2 队。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [
+      "highScore"
+     ],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 36.83827206712368,
+      "balance": 17.881819351342003,
+      "volume": 184.56699841593948,
+      "exports": 101.22440888364073,
+      "imports": 83.34258953229873,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 31.141671999780556,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 30,
+      "favorUntil": 124,
+      "favorRemain": 3,
+      "temples": 5,
+      "log": {
+       "chosen": 1,
+       "favor": 14,
+       "missions": 6
+      }
+     },
+     "greats": [
+      {
+       "name": "姜徽",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 102
+      },
+      {
+       "name": "晏定和",
+       "type": "general",
+       "alive": true,
+       "prisoner": false,
+       "armyId": "army156",
+       "office": null,
+       "governs": null,
+       "cooldown": 121
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 10
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+]

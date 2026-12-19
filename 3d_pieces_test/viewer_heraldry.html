@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · 步兵 · 水彩纹章棋子样张</title>
+<style>
+  :root{
+    --bg:#0e1c24; --panel:rgba(12,22,28,.82); --line:rgba(184,146,84,.35);
+    --gold:#c9a25a; --gold-hi:#ecd39a; --ink:#efe6d2; --muted:#9aa39d;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .frame{position:absolute;inset:16px;border:1px solid rgba(201,162,90,.25);border-radius:6px;
+    pointer-events:none;z-index:2}
+  .frame:before,.frame:after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold);opacity:.7}
+  .frame:before{left:-1px;top:-1px;border-right:none;border-bottom:none}
+  .frame:after{right:-1px;bottom:-1px;border-left:none;border-top:none}
+
+  .topbar{position:absolute;left:36px;right:36px;top:28px;display:flex;justify-content:space-between;
+    align-items:flex-start;pointer-events:none;z-index:5}
+  .brand h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700;
+    font-size:26px;letter-spacing:.2em;color:var(--gold-hi);text-shadow:0 2px 20px rgba(0,0,0,.55)}
+  .brand h1 small{font-size:13px;letter-spacing:.14em;color:var(--gold);font-weight:400;margin-left:12px;
+    vertical-align:middle}
+  .brand p{margin:8px 0 0;font-size:12px;letter-spacing:.13em;color:var(--muted)}
+  .brand .rule{width:60px;height:2px;margin-top:10px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .chip{margin-top:4px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;
+    background:var(--panel);font-size:12px;letter-spacing:.07em;color:var(--gold);
+    backdrop-filter:blur(8px);white-space:nowrap}
+
+  .info{position:absolute;left:36px;top:150px;z-index:5;max-width:330px;pointer-events:none;
+    border-left:2px solid var(--gold);padding:2px 0 2px 15px}
+  .info .name{font-family:"Noto Serif SC","Songti SC",serif;font-size:18px;letter-spacing:.13em;color:var(--gold-hi)}
+  .info .desc{font-size:12px;line-height:1.85;color:var(--muted);margin-top:6px;letter-spacing:.04em}
+  .info .note{font-size:11px;color:#6f7c7a;margin-top:8px;letter-spacing:.04em}
+
+  .dock{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:6;
+    display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);
+    border-radius:14px;background:var(--panel);backdrop-filter:blur(12px);
+    box-shadow:0 10px 34px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 30px);flex-wrap:wrap;justify-content:center}
+  .btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);
+    font:inherit;font-size:13px;letter-spacing:.07em;padding:8px 14px;border-radius:9px;cursor:pointer;transition:.16s;white-space:nowrap}
+  .btn:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+  .btn.active{color:#1a1409;background:linear-gradient(180deg,#ecd39a,#c9a25a);font-weight:600}
+  .dock .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+  .dock .hint{font-size:11px;color:#7d8a88;letter-spacing:.05em;padding:0 4px;white-space:nowrap}
+
+  #loading{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;gap:14px;
+    align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#16303a,#0a1218)}
+  #loading .ring{width:36px;height:36px;border-radius:50%;border:2px solid rgba(201,162,90,.2);
+    border-top-color:var(--gold);animation:spin 1s linear infinite}
+  #loading .txt{font-family:"Noto Serif SC",serif;font-size:14px;letter-spacing:.24em;color:var(--gold)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #error{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(8,14,18,.95);padding:24px;text-align:center}
+  #error .box{max-width:560px;border:1px solid var(--line);border-radius:14px;padding:26px 30px;
+    background:#122029;line-height:1.9;font-size:14px}
+  #error b{color:var(--gold-hi)}
+  #error code{background:#0a1218;border:1px solid #273a40;border-radius:5px;padding:2px 7px;color:var(--gold-hi)}
+  .back{position:absolute;right:36px;bottom:34px;z-index:5;font-size:12px;color:var(--gold);
+    text-decoration:none;letter-spacing:.08em;border-bottom:1px solid rgba(201,162,90,.4);padding-bottom:2px}
+  .back:hover{color:var(--gold-hi)}
+  body.paper .brand h1{color:#3a2a18;text-shadow:none}
+  body.paper .brand h1 small{color:#7a4f25}
+  body.paper .brand p,body.paper .info .desc{color:#5a4a35}
+  body.paper .brand .rule{background:linear-gradient(90deg,#6b4a2a,transparent)}
+  body.paper .info{border-left-color:#6b4a2a}
+  body.paper .info .name{color:#3a2a18}
+  body.paper .info .note{color:#6a5a44}
+  body.paper .back{color:#5b3c1b;border-bottom-color:rgba(91,60,27,.45)}
+  @media (max-width:760px){
+    .topbar{left:20px;right:20px;top:20px}.brand h1{font-size:19px}.brand h1 small{display:block;margin:4px 0 0}
+    .chip{display:none}.info{display:none}.back{display:none}
+    .dock{bottom:14px;padding:6px 8px}.btn{padding:7px 9px;font-size:12px}.dock .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="frame"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>步兵<small>水彩纹章棋子 · 单兵种风格样张</small></h1>
+    <p>羊皮纸手绘风大地图 · 深青灰古铜金 UI</p>
+    <div class="rule"></div>
+  </div>
+  <div class="chip">A 纹章盾旗 · B 羊皮纸六角底座 · C 纸绘墨线</div>
+</div>
+
+<div class="info">
+  <div class="name">纹章盾 + 旗号 + 步字牌</div>
+  <div class="desc">赭红水彩色 #c8553d（游戏国色）；墨线交叉矛盾徽；小旗与底座前沿刻「步」，远看也能认出兵种。</div>
+  <div class="note">glTF 2.0 · 内嵌贴图 · 单兵种样张，游戏本体未改动</div>
+</div>
+
+<div class="dock">
+  <button class="btn" id="btnRotate">自动旋转</button>
+  <button class="btn" id="btnReset">复位视角</button>
+  <span class="sep"></span>
+  <button class="btn active" id="btnThemeUi">UI 青灰底</button>
+  <button class="btn" id="btnThemePaper">地图羊皮纸底</button>
+  <span class="sep"></span>
+  <span class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+</div>
+<a class="back" href="viewer.html">← 返回四个兵种</a>
+
+<div id="loading">
+  <div class="ring"></div>
+  <div class="txt">正在展开羊皮纸</div>
+</div>
+<div id="error"><div class="box" id="errorBox"></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var errorEl = document.getElementById('error');
+  var errorBox = document.getElementById('errorBox');
+  function showError(html) {
+    document.getElementById('loading').style.display = 'none';
+    errorBox.innerHTML = html;
+    errorEl.style.display = 'flex';
+  }
+
+  if (location.protocol === 'file:') {
+    showError(
+      '<b>请通过本地 HTTP 打开</b><br>' +
+      '双击本目录的 <code>play_3d.bat</code>，然后访问：<br>' +
+      '<code>http://127.0.0.1:8787/viewer_heraldry.html</code>'
+    );
+    return;
+  }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (e) {
+    showError('<b>WebGL 初始化失败</b><br>' + String(e && e.message || e));
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+  document.getElementById('app').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var THEME = {
+    ui:    { bg: 0x0e1c24, ground: 0x12262e, ring: 0xa67f45 },
+    paper: { bg: 0xcdbb96, ground: 0xc4b18a, ring: 0x6b4a2a }
+  };
+  var themeName = 'ui';
+  scene.background = new THREE.Color(THEME.ui.bg);
+
+  var camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3.5;
+  controls.maxDistance = 22;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.target.set(0.15, 1.38, 0.05);
+
+  function frame() {
+    var aspect = window.innerWidth / window.innerHeight;
+    var vfov = camera.fov * Math.PI / 180;
+    var dist = Math.max(2.35 / Math.tan(vfov / 2), 2.3 / (Math.tan(vfov / 2) * Math.max(aspect, 0.55)));
+    dist = Math.max(dist * 1.04, 6.1);
+    var dir = new THREE.Vector3(0.42, 0.29, 0.86).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir, dist);
+    controls.update();
+  }
+
+  var hemi = new THREE.HemisphereLight(0xdfe8ff, 0x2b2318, 0.38);
+  scene.add(hemi);
+  var key = new THREE.DirectionalLight(0xfff0d8, 0.95);
+  key.position.set(5.5, 9.5, 7.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -7;
+  key.shadow.camera.right = 7;
+  key.shadow.camera.top = 7;
+  key.shadow.camera.bottom = -5;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 30;
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0x9fb6d8, 0.24);
+  fill.position.set(-6, 5, 4);
+  scene.add(fill);
+  var rim = new THREE.DirectionalLight(0xffd9a0, 0.34);
+  rim.position.set(-4, 6, -7);
+  scene.add(rim);
+
+  var ground = new THREE.Mesh(
+    new THREE.CircleGeometry(26, 72),
+    new THREE.MeshStandardMaterial({ color: 0x12262e, roughness: 0.98, metalness: 0.0 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(3.05, 3.11, 128),
+    new THREE.MeshStandardMaterial({ color: 0xa67f45, roughness: 0.55, metalness: 0.45 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.004;
+  scene.add(ring);
+
+  var modelRoot = new THREE.Group();
+  scene.add(modelRoot);
+
+  var loader = new THREE.GLTFLoader();
+  var ready = false;
+  loader.load('models/infantry_heraldry.glb', function (gltf) {
+    gltf.scene.traverse(function (o) {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (o.material && o.material.map) {
+          o.material.map.anisotropy = 4;
+        }
+      }
+    });
+    modelRoot.add(gltf.scene);
+    ready = true;
+    document.getElementById('loading').style.display = 'none';
+  }, undefined, function (err) {
+    showError('<b>模型加载失败：infantry_heraldry.glb</b><br>' + String(err && err.message || err) +
+      '<br>确认是通过 <code>play_3d.bat</code> 启动的本地服务。');
+  });
+
+  function setTheme(name) {
+    themeName = name;
+    var t = THEME[name];
+    scene.background = new THREE.Color(t.bg);
+    ground.material.color.set(t.ground).convertSRGBToLinear();
+    ring.material.color.set(t.ring).convertSRGBToLinear();
+    document.getElementById('btnThemeUi').classList.toggle('active', name === 'ui');
+    document.getElementById('btnThemePaper').classList.toggle('active', name === 'paper');
+    document.body.style.background = '#' + t.bg.toString(16).padStart(6, '0');
+    document.body.classList.toggle('paper', name === 'paper');
+  }
+  // 材质颜色在线性空间：首次设置手动转一次
+  ground.material.color.convertSRGBToLinear();
+  ring.material.color.convertSRGBToLinear();
+
+  var rotateBtn = document.getElementById('btnRotate');
+  rotateBtn.addEventListener('click', function () {
+    controls.autoRotate = !controls.autoRotate;
+    controls.autoRotateSpeed = 0.9;
+    rotateBtn.classList.toggle('active', controls.autoRotate);
+  });
+  document.getElementById('btnReset').addEventListener('click', frame);
+  document.getElementById('btnThemeUi').addEventListener('click', function () { setTheme('ui'); });
+  document.getElementById('btnThemePaper').addEventListener('click', function () { setTheme('paper'); });
+  if (new URLSearchParams(location.search).get('theme') === 'paper') setTheme('paper');
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  frame();
+  (function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  })();
+
+  window.__HERALDRY_READY__ = function () { return ready; };
+})();
+</script>
+</body>
+</html>

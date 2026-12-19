@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>王冠与山河 · 改良与道路模型</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#141b1c;color:#efe6d2;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#info{position:fixed;left:26px;top:20px;z-index:3;pointer-events:none}
+#info h1{margin:0 0 6px;font-family:"Noto Serif SC","SimSun",serif;color:#e6cf9a;font-size:21px;letter-spacing:.08em}
+#info p{margin:0;font-size:12px;color:#a8b0a8;line-height:1.7}
+#hint{position:fixed;right:24px;bottom:20px;z-index:3;color:#7d8a86;font-size:11px}
+</style></head><body>
+<div id="info"><h1>地块改良 · 资源点 · 道路</h1><p>全部由地图数据驱动：tile.improvement / tile.feature / tile.road / bridgeEdges；近景显示 3D，2D 只保留淡雅符号与线。</p></div>
+<div id="hint">拖拽旋转 · 滚轮缩放</div>
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
+<script src="improvement_models.js"></script>
+<script>
+var rng = Math.random;
+  function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var _hc = {};
+  function hexLin(hex) {
+    if (_hc[hex]) return _hc[hex];
+    var n = parseInt(hex.slice(1), 16);
+    var v = [srgbToLin((n >> 16) & 255), srgbToLin((n >> 8) & 255), srgbToLin(n & 255)];
+    _hc[hex] = v; return v;
+  }
+  function tint(c, m) { return [c[0] * m, c[1] * m, c[2] * m]; }
+
+  function BlockMesh() { this.pos = []; this.nor = []; this.col = []; this.edges = []; }
+  BlockMesh.prototype.tri = function (a, b, c, col) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this.col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  };
+  BlockMesh.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
+  BlockMesh.prototype.edge = function (a, b) { this.edges.push(a[0], a[1], a[2], b[0], b[1], b[2]); };
+  BlockMesh.prototype.build = function (opts) {
+    opts = opts || {};
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    var m = opts.basic
+      ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
+      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: opts.rough === undefined ? 0.9 : opts.rough, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = !!opts.cast; mesh.receiveShadow = opts.receive !== false;
+    return mesh;
+  };
+  BlockMesh.prototype.buildEdges = function (color, opacity) {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.edges, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: linColor(color || '#2b1c12'), transparent: true, opacity: opacity === undefined ? 0.32 : opacity }));
+  };
+
+
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+var scene = new THREE.Scene(); scene.background = new THREE.Color(0x141b1c); scene.fog = new THREE.Fog(0x1b2424, 26, 60);
+var camera = new THREE.PerspectiveCamera(36, window.innerWidth/window.innerHeight, 0.1, 140);
+camera.position.set(0, 20, 22);
+var controls = new THREE.OrbitControls(camera, renderer.domElement); controls.target.set(0, 0.6, 0.8); controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 6; controls.maxDistance = 42; controls.maxPolarAngle = 1.42;
+scene.add(new THREE.HemisphereLight(0xfff5e4, 0x4b4336, 0.55));
+var sun = new THREE.DirectionalLight(0xfff1d6, 1.2); sun.position.set(-10, 18, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0005; scene.add(sun);
+var fill = new THREE.DirectionalLight(0xdfe9f5, 0.3); fill.position.set(10, 8, -8); scene.add(fill);
+var ground = new THREE.Mesh(new THREE.BoxGeometry(40,0.5,32), new THREE.MeshStandardMaterial({color:new THREE.Color(0x8b8474), roughness:0.97})); ground.position.y=-0.25; ground.receiveShadow=true; scene.add(ground);
+var items = [
+ ['improvement','farm','农田'],['improvement','pasture','牧场'],['improvement','mine','矿场'],['improvement','lumber','林场'],['improvement','fort','堡垒'],
+ ['improvement','ironworks','冶铁场'],['improvement','horsefarm','军马场'],['improvement','saltwell','盐井'],['improvement','stategranary','官仓'],['improvement','shuyuan','书院'],
+ ['feature','pass','关隘'],['feature','ford','渡口'],['feature','iron','铁矿'],['feature','horse','牧马地'],['feature','salt','盐场'],
+ ['feature','grain','粮仓之地'],['feature','scholar','文脉之地'],['road','','道路'],['bridge','','桥']
+];
+var bm = new BlockMesh();
+var civCol = hexLin('#b86843');
+function yFn(x,z){ return 0.05; }
+for (var i=0;i<items.length;i++) {
+  var row = Math.floor(i/5), col = i%5;
+  var x = (col-2)*4.0, z = (row-1.5)*4.6;
+  var it=items[i];
+  if (it[0] === 'improvement' || it[0] === 'feature') {
+    var isFarm = it[0] === 'improvement' && it[1] === 'farm';
+    var fy = function (px, pz) { return 0.08; };
+    if (!isFarm) LCProps.foundation(bm, x, z, 0.62, 0.12, null, fy);
+    LCProps.build(bm, it[0], it[1], x, z, isFarm ? 0.08 : 0.12, 1.25, civCol, isFarm ? fy : null);
+  }
+  else if (it[0]==='road') LCProps.road(bm,[[x-1.2,z-0.9],[x-0.2,z],[x+1.2,z+0.9]],0.42,hexLin('#d8b274'),yFn);
+  else if (it[0]==='bridge') LCProps.bridge(bm,[x-1.2,z-0.5],[x+1.2,z+0.5],0.5,yFn);
+}
+var mesh = bm.build({rough:0.94,cast:true,receive:true}); scene.add(mesh);
+function labelSprite(text){
+  var cv=document.createElement('canvas'); cv.width=512; cv.height=96; var g=cv.getContext('2d');
+  g.fillStyle='rgba(12,18,20,0.82)'; g.fillRect(0,0,512,96); g.strokeStyle='rgba(201,162,90,0.5)'; g.lineWidth=4; g.strokeRect(3,3,506,90);
+  g.fillStyle='#ecd39a'; g.font='600 42px "Noto Serif SC","SimSun",serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,256,50);
+  var tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; var mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});
+  var sp=new THREE.Sprite(mat); sp.scale.set(2.6,0.49,1); return sp;
+}
+for (i=0;i<items.length;i++) { row=Math.floor(i/5); col=i%5; var sp=labelSprite(items[i][2]); sp.position.set((col-2)*4.0, 2.15, (row-1.5)*4.6); scene.add(sp); }
+window.addEventListener('resize', function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+</script></body></html>

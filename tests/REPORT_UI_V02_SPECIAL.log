@@ -1,0 +1,67 @@
+﻿=== tests\e2e_ux_055.py ===
+PASS - opening five-turn guide appears
+PASS - topbar has a more/less collapse button
+PASS - topbar secondary chips open and close
+PASS - help text covers the new systems
+PASS - five task completion marks the guide as rewarded
+PASS - guide card disappears after reward
+UX UI SUMMARY: 0 failures
+=== tests\e2e_great_054.py ===
+PASS - religion panel appears in focus tab
+PASS - religion choice button locks a religion
+PASS - faith favor button appears after choosing a religion
+PASS - buy-favor uses faith and starts a timed favor
+PASS - great-person panel and ability button appear
+PASS - great-person active ability applies its culture effect
+GREAT/RELIGION UI SUMMARY: 0 failures
+=== tests\e2e_culture_053.py ===
+PASS - culture influence and policy card panels render
+PASS - opening trait roll is visible
+PASS - policy-buy button purchases a card
+PASS - focus-rush spends 25 culture for +1 progress
+PASS - culture victory popup appears
+PASS - culture victory can continue into sandbox
+CULTURE UI SUMMARY: 0 failures
+=== tests\e2e_trade_052.py ===
+PASS - diplomacy trade panel renders
+PASS - a trade partner is available
+PASS - trade-sign button signs an active route
+PASS - trade panel shows volume after signing
+PASS - tariff button raises the tariff
+PASS - dumping button starts a trade war
+PASS - embargo button cuts trade
+PASS - economic victory threshold button adjusts the rule
+PASS - economic victory popup appears
+PASS - economic victory can continue into sandbox
+TRADE UI SUMMARY: 0 failures
+=== tests\e2e_victory_051.py ===
+PASS - domination victory popup
+PASS - domination continue sandbox keeps playing
+PASS - unification victory popup
+PASS - unification continue sandbox keeps playing
+PASS - high-score victory popup
+PASS - high-score continue sandbox marks end handled
+VICTORY UI SUMMARY: 0 failures
+=== ui_design_system\test_v02_title.py ===
+title visible: True
+intro visible: True
+start screen: True
+start-foot buttons: 导入存档|自捏君主|玩法说明|返回主菜单
+console: []
+=== ui_design_system\test_v02_ingame.py ===
+title visible: False
+intro visible: True
+start screen: True
+state: True tabs: 8
+console: []
+=== ui_design_system\test_v02_tabs.py ===
+tab focus console: 0
+tab army console: 0
+tab court console: 0
+tab tech console: 0
+tab diplo console: 0
+tab annals console: 0
+tab log console: 0
+console: []
+=== ui_design_system\test_v02_focus.py ===
+console: []

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · 山脉积木 Demo</title>
+<style>
+  :root{
+    --bg:#0d1a22; --panel:rgba(10,20,26,.86); --line:rgba(184,146,84,.36);
+    --gold:#c9a25a; --gold-hi:#ecd39a; --ink:#efe6d2; --muted:#98a3a0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .frame{position:absolute;inset:14px;border:1px solid rgba(201,162,90,.22);border-radius:6px;pointer-events:none;z-index:3}
+  .frame:before,.frame:after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--gold);opacity:.7}
+  .frame:before{left:-1px;top:-1px;border-right:none;border-bottom:none}
+  .frame:after{right:-1px;bottom:-1px;border-left:none;border-top:none}
+
+  .topbar{position:absolute;left:34px;right:34px;top:24px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .brand h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700;
+    font-size:23px;letter-spacing:.16em;color:var(--gold-hi);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+  .brand h1 small{font-size:12px;letter-spacing:.1em;color:var(--gold);font-weight:400;margin-left:10px}
+  .brand .rule{width:56px;height:2px;margin-top:9px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .chip{margin-top:4px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+    font-size:11px;letter-spacing:.06em;color:var(--gold);backdrop-filter:blur(8px);white-space:nowrap}
+
+  .note{position:absolute;left:34px;top:104px;z-index:5;max-width:360px;pointer-events:none;
+    border-left:2px solid var(--gold);padding:2px 0 2px 13px;background:linear-gradient(90deg,rgba(10,20,26,.68),rgba(10,20,26,0))}
+  .note b{font-family:"Noto Serif SC","Songti SC",serif;font-size:15px;letter-spacing:.1em;color:var(--gold-hi);font-weight:600}
+  .note p{margin:5px 0 0;font-size:12px;line-height:1.78;color:var(--muted);letter-spacing:.03em}
+
+  .stats{position:absolute;right:34px;top:88px;z-index:5;width:206px;padding:11px 14px;border:1px solid var(--line);
+    border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+  .stats h2{margin:0 0 7px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;letter-spacing:.14em;
+    color:var(--gold);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .stats .row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;line-height:1.85;color:var(--muted)}
+  .stats .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+  .dock{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:7px;
+    padding:8px 13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(12px);
+    box-shadow:0 10px 34px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 26px);flex-wrap:wrap;justify-content:center}
+  .btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;
+    letter-spacing:.05em;padding:8px 12px;border-radius:9px;cursor:pointer;transition:.16s;white-space:nowrap}
+  .btn:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+  .btn.active{color:#1a1409;background:linear-gradient(180deg,#ecd39a,#c9a25a);font-weight:600}
+  .dock .sep{width:1px;height:22px;background:var(--line);margin:0 3px}
+  .dock .hint{font-size:11px;color:#6f7c7a;letter-spacing:.03em;padding:0 3px;white-space:nowrap}
+
+  #loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,#16303a,#0a1218);letter-spacing:.22em;color:var(--gold);
+    font-family:"Noto Serif SC",serif;font-size:14px}
+  @media (max-width:960px){
+    .stats{display:none}.note{display:none}.topbar{left:18px;right:18px;top:16px}.brand h1{font-size:18px}
+    .brand h1 small{display:block;margin:3px 0 0}.chip{display:none}.dock{bottom:12px;padding:6px 8px}
+    .btn{padding:7px 8px;font-size:12px}.dock .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="frame"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>山脉积木<small>单独 Demo · 积木拼接 + 尖顶</small></h1>
+    <div class="rule"></div>
+  </div>
+  <div class="chip">分层六棱积木 + 尖顶 · 干净配色 · 立体投影</div>
+</div>
+
+<div class="note">
+  <b>做法</b>
+  <p>每座山 = 3 层旋转错位的六棱台积木（下层深、上层浅，逐层收窄留出台阶）+ 1 个陡峭尖顶；雪线以上换成雪白。相邻山峰高低错落、前后两排叠成山脊，块与块之间保留硬边和投影。棱线可开关。</p>
+</div>
+
+<div class="stats">
+  <h2>实时指标</h2>
+  <div class="row"><span>山峰积木块</span><b id="stPeaks">–</b></div>
+  <div class="row"><span>渲染三角面</span><b id="stTris">–</b></div>
+  <div class="row"><span>Draw calls</span><b id="stCalls">–</b></div>
+  <div class="row"><span>生成耗时</span><b id="stGen">–</b></div>
+  <div class="row"><span>FPS（本机）</span><b id="stFps">–</b></div>
+  <div class="row"><span>相机仰角</span><b id="stPitch">–</b></div>
+</div>
+
+<div class="dock">
+  <button class="btn active" data-view="raised">抬高视角</button>
+  <button class="btn" data-view="top">全图俯视</button>
+  <span class="sep"></span>
+  <button class="btn active" id="btnEdges">显示棱线</button>
+  <button class="btn" id="btnSeed">换一组山脉</button>
+  <span class="sep"></span>
+  <span class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+</div>
+
+<div id="loading">正在搭积木…</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ------------------------------------------------------------ color / rng
+  function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var _cache = {};
+  function hexLin(hex) {
+    if (_cache[hex]) return _cache[hex];
+    var n = parseInt(hex.slice(1), 16);
+    var v = [srgbToLin((n >> 16) & 255), srgbToLin((n >> 8) & 255), srgbToLin(n & 255)];
+    _cache[hex] = v; return v;
+  }
+  function tint(c, m) { return [c[0] * m, c[1] * m, c[2] * m]; }
+  function linColor(hex) { var l = hexLin(hex); return new THREE.Color(l[0], l[1], l[2]); }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ------------------------------------------------------------ renderer / scene
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { $('loading').textContent = 'WebGL 初始化失败'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  $('app').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1a22);
+  var camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.3, 200);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 8; controls.maxDistance = 60;
+  controls.minPolarAngle = 0.06; controls.maxPolarAngle = 1.42;
+  controls.screenSpacePanning = false;
+
+  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x4a4034, 0.36));
+  var sun = new THREE.DirectionalLight(0xfff3dd, 1.35);
+  sun.position.set(-8, 11, -7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -9; sun.shadow.camera.right = 9;
+  sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -7;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.camera.updateProjectionMatrix();
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xe4ecf6, 0.42); fill.position.set(8, 7, 10); scene.add(fill);
+
+  // ------------------------------------------------------------ block mesh builder
+  function BlockMesh() { this.pos = []; this.nor = []; this.col = []; this.edges = []; }
+  BlockMesh.prototype.tri = function (a, b, c, col) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this.col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  };
+  BlockMesh.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
+  BlockMesh.prototype.edge = function (a, b) { this.edges.push(a[0], a[1], a[2], b[0], b[1], b[2]); };
+  BlockMesh.prototype.build = function () {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.0, flatShading: true, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    return mesh;
+  };
+  BlockMesh.prototype.buildEdges = function () {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.edges, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x2b1e14, transparent: true, opacity: 0.55 }));
+  };
+
+  // ------------------------------------------------------------ peak kit
+  var STONE = ['#9c917e', '#b3a893', '#cbc2b0'];
+  var SNOW = ['#f7f3e9', '#f1ede3', '#e9e5da'];
+  var STONE_L = STONE.map(hexLin), SNOW_L = SNOW.map(hexLin);
+
+  function ring(cx, cz, y, r, n, rot, jitter, rng) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = rot + i / n * Math.PI * 2;
+      var rr = r * (1 + (rng() - 0.5) * jitter);
+      pts.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]);
+    }
+    return pts;
+  }
+  function ringCenter(ringPts) {
+    var x = 0, y = 0, z = 0, n = ringPts.length;
+    for (var i = 0; i < n; i++) { x += ringPts[i][0]; y += ringPts[i][1]; z += ringPts[i][2]; }
+    return [x / n, y / n, z / n];
+  }
+  function addPeak(bm, rng, opt) {
+    var cx = opt.x, cz = opt.z, s = opt.s, H = opt.h, y0 = opt.y0, snowFrom = opt.snowFrom, n = 6;
+    var tiers = [
+      { y0: 0.00, y1: 0.26, r0: 1.02, r1: 0.88 },
+      { y0: 0.26, y1: 0.54, r0: 0.74, r1: 0.60 },
+      { y0: 0.54, y1: 0.79, r0: 0.52, r1: 0.37 }
+    ];
+    var rot = rng() * Math.PI * 2;
+    for (var t = 0; t < tiers.length; t++) {
+      var ti = tiers[t];
+      var bot = ring(cx, cz, y0 + ti.y0 * H, ti.r0 * s, n, rot, 0.10, rng);
+      var ox = (rng() - 0.5) * 0.06 * s, oz = (rng() - 0.5) * 0.06 * s;
+      var top = ring(cx + ox, cz + oz, y0 + ti.y1 * H, ti.r1 * s, n, rot + 0.35, 0.10, rng);
+      var c = (t >= snowFrom ? SNOW_L[t] : STONE_L[t]);
+      c = tint(c, 0.96 + rng() * 0.08);
+      for (var i = 0; i < n; i++) {
+        var j = (i + 1) % n;
+        bm.quad(bot[i], bot[j], top[j], top[i], c);
+      }
+      // 顶盖（露出的台阶）
+      var ctr = ringCenter(top);
+      for (i = 0; i < n; i++) bm.tri(top[i], top[(i + 1) % n], ctr, tint(c, 0.98));
+      for (i = 0; i < n; i++) { bm.edge(bot[i], bot[(i + 1) % n]); bm.edge(top[i], top[(i + 1) % n]); }
+      rot += 0.4 + rng() * 0.22;
+    }
+    // 尖顶
+    var tipY = y0 + 0.79 * H;
+    var ring0 = ring(cx, cz, tipY, 0.30 * s, n, rot, 0.08, rng);
+    var apex = [cx + (rng() - 0.5) * 0.12 * s, y0 + H, cz + (rng() - 0.5) * 0.12 * s];
+    var tipCol = tint(snowFrom <= 3 ? SNOW_L[0] : STONE_L[2], 0.97 + rng() * 0.06);
+    for (var k = 0; k < n; k++) {
+      var kk = (k + 1) % n;
+      bm.tri(ring0[k], ring0[kk], apex, tipCol);
+      bm.edge(ring0[k], ring0[kk]);
+      bm.edge(ring0[k], apex);
+    }
+  }
+
+  // ------------------------------------------------------------ scene build
+  var mapGroup = null, edgeLines = null, showEdges = true, viewMode = 'raised', seed = 20261218;
+  var PLINTH_TOP = 0.34;
+
+  function disposeGroup(g) {
+    g.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
+    });
+  }
+
+  function buildRange(s) {
+    var rng = mulberry32(s + 42);
+    var bm = new BlockMesh();
+    var peaks = [];
+    function add(x, z, sc, h) {
+      peaks.push({ x: x + (rng() - 0.5) * 0.4, z: z + (rng() - 0.5) * 0.35,
+                   s: sc * (0.93 + rng() * 0.14), h: h * (0.93 + rng() * 0.14) });
+    }
+    // 主脊
+    add(-4.8, 0.4, 0.80, 1.9);
+    add(-3.2, 0.0, 0.95, 2.6);
+    add(-1.5, 0.3, 1.05, 3.4);
+    add(0.4, -0.2, 0.92, 2.8);
+    add(2.2, 0.2, 1.0, 3.1);
+    add(4.0, -0.1, 0.86, 2.1);
+    add(5.5, 0.3, 0.72, 1.6);
+    // 后排
+    add(-3.9, -1.3, 0.78, 1.6);
+    add(-2.3, -1.5, 0.82, 1.9);
+    add(-0.6, -1.6, 0.86, 2.1);
+    add(1.1, -1.5, 0.80, 1.7);
+    add(2.9, -1.4, 0.80, 1.6);
+    add(4.6, -1.2, 0.72, 1.2);
+    // 前排矮丘（山脚）
+    add(-3.6, 1.1, 0.62, 1.15);
+    add(-1.9, 1.3, 0.68, 1.35);
+    add(-0.2, 1.4, 0.70, 1.4);
+    add(1.7, 1.3, 0.66, 1.2);
+    add(3.5, 1.2, 0.60, 1.0);
+
+    peaks.forEach(function (p) {
+      var snowFrom = p.h >= 2.9 ? 2 : 3;
+      addPeak(bm, rng, { x: p.x, z: p.z, s: p.s, h: p.h, y0: PLINTH_TOP - 0.02, snowFrom: snowFrom });
+    });
+
+    var group = new THREE.Group();
+    var blockMesh = bm.build();
+    group.add(blockMesh);
+    edgeLines = bm.buildEdges(); edgeLines.visible = showEdges;
+    group.add(edgeLines);
+
+    // 底座：圆形积木台
+    var plinth = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.6, 0.34, 72),
+      new THREE.MeshStandardMaterial({ color: linColor('#c9bca0'), roughness: 0.92, metalness: 0 }));
+    plinth.position.y = 0.17; plinth.receiveShadow = true;
+    group.add(plinth);
+    // 底台深色薄边
+    var rim = new THREE.Mesh(new THREE.CylinderGeometry(9.66, 9.72, 0.10, 72),
+      new THREE.MeshStandardMaterial({ color: linColor('#6a5a44'), roughness: 0.9, metalness: 0 }));
+    rim.position.y = 0.05; rim.receiveShadow = true;
+    group.add(rim);
+
+    return { group: group, peaks: peaks.length, tris: bm.pos.length / 9 + (72 * 4) };
+  }
+
+  function setView(v) {
+    viewMode = v;
+    var target = new THREE.Vector3(-0.3, 1.6, 0);
+    var polar, az, dist;
+    if (v === 'top') { polar = 0.16; az = 0; dist = 21; }
+    else { polar = 1.0; az = -0.55; dist = 17.5; }
+    var sp = Math.sin(polar);
+    camera.position.set(target.x + Math.sin(az) * sp * dist, target.y + Math.cos(polar) * dist, target.z + Math.cos(az) * sp * dist);
+    controls.target.copy(target); controls.update();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
+  }
+
+  function rebuild() {
+    if (mapGroup) { scene.remove(mapGroup); disposeGroup(mapGroup); mapGroup = null; }
+    $('loading').style.display = 'flex';
+    var t0 = performance.now();
+    var res = buildRange(seed);
+    var ms = performance.now() - t0;
+    mapGroup = res.group; scene.add(mapGroup);
+    $('stPeaks').textContent = String(res.peaks);
+    $('stGen').textContent = ms.toFixed(1) + ' ms';
+    setView(viewMode);
+    $('loading').style.display = 'none';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  $('btnEdges').addEventListener('click', function () {
+    showEdges = !showEdges; $('btnEdges').classList.toggle('active', showEdges);
+    if (edgeLines) edgeLines.visible = showEdges;
+  });
+  $('btnSeed').addEventListener('click', function () { seed = (seed * 48271 + 12345) % 2147483647; rebuild(); });
+
+  var frames = 0, lastT = performance.now(), fps = null;
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+    frames++;
+    var now = performance.now();
+    if (now - lastT > 600) {
+      fps = frames * 1000 / (now - lastT); frames = 0; lastT = now;
+      if (fps > 0.5) $('stFps').textContent = fps.toFixed(0);
+      $('stTris').textContent = renderer.info.render.triangles.toLocaleString();
+      $('stCalls').textContent = String(renderer.info.render.calls);
+      $('stPitch').textContent = (90 - THREE.MathUtils.radToDeg(controls.getPolarAngle())).toFixed(0) + '°';
+    }
+  }
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('view') === 'top') viewMode = 'top';
+  rebuild();
+  animate();
+  window.__MOUNTAIN_DEMO_READY__ = true;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2522 @@
+[
+ {
+  "session": {
+   "tag": "B055_wide_suite04",
+   "profile": "wide",
+   "seed": "suite-04",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.5",
+   "seed": "suite-04",
+   "year": 1,
+   "turn": 1,
+   "civ": "东垣",
+   "dynasty": "慕容",
+   "ruler": "慕容照",
+   "age": 18,
+   "capital": "东垣",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.5",
+   "seed": "suite-04",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "东垣",
+   "ruler": "慕容和明",
+   "rulerAge": 40,
+   "rulerLv": 4,
+   "cities": 6,
+   "cityList": [
+    "东垣:16:mine",
+    "云阴安:16:mine",
+    "岐阳:16:mine",
+    "平渡:15:mine",
+    "益泽:13:mine",
+    "魏安下:16:mine"
+   ],
+   "pop": 92,
+   "gold": 878,
+   "manpower": 2696,
+   "techs": 23,
+   "techList": [
+    "currency",
+    "agriculture",
+    "irrigation",
+    "writing",
+    "bureaucracy",
+    "rites",
+    "bronze",
+    "masonry",
+    "navigation",
+    "iron",
+    "riding",
+    "philosophy",
+    "guilds",
+    "seafaring",
+    "banking",
+    "engineering",
+    "strategy",
+    "stirrups",
+    "academy",
+    "exam",
+    "printing",
+    "gunpowder",
+    "nationalism"
+   ],
+   "focusDone": 26,
+   "focusList": [
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "eg1",
+    "eg2",
+    "eg3",
+    "e6",
+    "e7",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "c1",
+    "c2",
+    "c3a",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "m1",
+    "m2"
+   ],
+   "culture": {
+    "share": 38.010465750829404,
+    "influence": 11369.532915827498,
+    "wonders": 0,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy",
+     "law_policy",
+     "maritime_policy"
+    ],
+    "owned": 10,
+    "slots": 10,
+    "opening": [
+     "b_scholar",
+     "b_orator",
+     "w_craven"
+    ],
+    "roll": [
+     "w_thrifty",
+     "w_diligent",
+     "w_craven",
+     "w_greedy",
+     "b_orator",
+     "b_scholar",
+     "b_lazy",
+     "p_paranoid",
+     "p_pious",
+     "g_conqueror"
+    ],
+    "log": {
+     "bought": 10,
+     "toggled": 0,
+     "rushed": 90
+    }
+   },
+   "prestige": 553,
+   "stability": 94,
+   "wonders": 0,
+   "divisions": 36,
+   "score": 1366,
+   "rank": 1,
+   "leader": "东垣",
+   "leaderScore": 1366,
+   "rows": [
+    {
+     "name": "东垣",
+     "alive": true,
+     "score": 1366,
+     "cities": 6,
+     "pop": 92,
+     "techs": 23
+    },
+    {
+     "name": "重明",
+     "alive": true,
+     "score": 871,
+     "cities": 4,
+     "pop": 64,
+     "techs": 20
+    },
+    {
+     "name": "云梁",
+     "alive": true,
+     "score": 790,
+     "cities": 5,
+     "pop": 57,
+     "techs": 20
+    },
+    {
+     "name": "陇西",
+     "alive": true,
+     "score": 728,
+     "cities": 5,
+     "pop": 60,
+     "techs": 18
+    },
+    {
+     "name": "济北",
+     "alive": true,
+     "score": 713,
+     "cities": 3,
+     "pop": 46,
+     "techs": 17
+    }
+   ],
+   "wars": [],
+   "warCount": 1,
+   "raidReports": 1,
+   "peaceCount": 2,
+   "tributeCount": 2,
+   "battleWins": 3,
+   "battleLoss": 21,
+   "levyLog": 1,
+   "cityTaken": 0,
+   "cityLost": 0,
+   "modalTitle": "盛世 · 列国第一",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "东垣在东垣编成「步弓队」。",
+    "东垣在云阴安编成「步弓队」。",
+    "东垣在岐阳编成「步弓队」。",
+    "东垣在魏安下编成「步弓队」。",
+    "重明在重明编成「重甲队」。",
+    "重明在蓟南编成「重甲队」。",
+    "云梁的故渡建成「太学」。",
+    "云梁的蓟林东人口增至 3。",
+    "云梁的兴中建成「太学」。",
+    "云梁的陇西建成「太学」。",
+    "陇西完成国策「编修史书」。",
+    "济北在济北编成「重甲队」。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [
+    "highScore"
+   ],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 41.495505621805016,
+    "balance": 38.31316937528217,
+    "volume": 217.13807065407963,
+    "exports": 127.7256200146809,
+    "imports": 89.41245063939873,
+    "activeRoutes": 4,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 39.53101164510691,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 4,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "religion": {
+    "id": "merchants",
+    "faith": 28,
+    "favorUntil": 123,
+    "favorRemain": 2,
+    "temples": 4,
+    "log": {
+     "chosen": 1,
+     "favor": 17,
+     "missions": 0
+    }
+   },
+   "greats": [
+    {
+     "name": "傅琮勤",
+     "type": "merchant",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 82
+    },
+    {
+     "name": "荀慎",
+     "type": "writer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 83
+    }
+   ],
+   "greatLog": {
+    "awarded": 0,
+    "used": 13
+   },
+   "tutorial": {
+    "reward": true,
+    "tasks": [
+     {
+      "id": "focus",
+      "done": true
+     },
+     {
+      "id": "research",
+      "done": true
+     },
+     {
+      "id": "court",
+      "done": true
+     },
+     {
+      "id": "religion",
+      "done": true
+     },
+     {
+      "id": "trade",
+      "done": true
+     }
+    ]
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "B055_wide_suite04",
+    "profile": "爆铺开拓",
+    "seed": "suite-04",
+    "custom": true,
+    "warAlerts": 1,
+    "levies": 1,
+    "events": [
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "亲往断案"
+     },
+     {
+      "id": "plague",
+      "title": "瘟疫流行",
+      "label": "分置病坊，往来隔断"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "old_dream",
+      "title": "老臣梦谏",
+      "label": "敛容纳其言"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "设观星台，验测三年"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "密查火因，究其怠慢"
+     },
+     {
+      "id": "recommend_talent",
+      "title": "察举贤才",
+      "label": "亲策于殿，择优录用"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "亲往断案"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "autumn_hunt",
+      "title": "秋狝大典",
+      "label": "罢猎，以省民力"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "召儒老辩难于明堂"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "两房皆黜，别择贤者承爵"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "plague",
+      "title": "瘟疫流行",
+      "label": "祷于神庙"
+     },
+     {
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "label": "许嫁邻邦"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "draft_grain_convoy",
+      "title": "漕粮漂没",
+      "label": "锁拿押运，根究私货"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "召儒老辩难于明堂"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "开仓赈饥"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "发兵逐北"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "偏袒大都"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "密查旧牒真伪"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "label": "亲巡军营"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     }
+    ],
+    "peaceOffers": [],
+    "peaceAccepted": 0,
+    "peaceRejected": 0,
+    "tributeDemands": [
+     {
+      "accept": true,
+      "amount": 120,
+      "from": 2
+     }
+    ],
+    "tributeAccepted": 1,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "盛世 · 列国第一",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "东垣:3:mine"
+     ],
+     "pop": 3,
+     "gold": 97,
+     "manpower": 27,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 32.1227502604527,
+      "influence": 17.6537625,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 10,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 35,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 35,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 35,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "君上慕容照执掌东垣，史称慕容氏。",
+      "本局天命词条：博学（蓝）、善辩（蓝）、怯懦（白）。",
+      "【商贸】东垣与重明签订商路协定。",
+      "【商贸】东垣与云梁签订商路协定。",
+      "【商贸】东垣与陇西签订商路协定。",
+      "东垣择定「财神商道」为国教。",
+      "【喜讯】陇西国君虞沛喜得公子，赐名琬。",
+      "重明择定「山川信仰」为国教。",
+      "云梁择定「敬天教」为国教。",
+      "陇西择定「山川信仰」为国教。",
+      "济北择定「文庙学统」为国教。",
+      "【引导】开局五项任务完成：奖励 30 金、5 威望。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 50.64256913877981,
+      "balance": 0.1101024428166184,
+      "volume": 8.567361562499999,
+      "exports": 4.3387320026583085,
+      "imports": 4.22862955984169,
+      "activeRoutes": 3,
+      "agreements": 3,
+      "hold": 0,
+      "gold": 1.3249647974530336,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 3,
+      "tariff": 3,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容照",
+     "rulerAge": 37,
+     "rulerLv": 7,
+     "cities": 6,
+     "cityList": [
+      "东垣:7:mine",
+      "云阴安:6:mine",
+      "岐阳:5:mine",
+      "平渡:4:mine",
+      "益泽:2:mine",
+      "魏安下:3:mine"
+     ],
+     "pop": 27,
+     "gold": 225,
+     "manpower": 31,
+     "techs": 8,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a"
+     ],
+     "culture": {
+      "share": 24.859152010117576,
+      "influence": 172.18564330000004,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy"
+      ],
+      "owned": 2,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 2,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 30,
+     "stability": 77,
+     "wonders": 0,
+     "divisions": 6,
+     "score": 241,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 241,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 241,
+       "cities": 6,
+       "pop": 27,
+       "techs": 8
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 203,
+       "cities": 3,
+       "pop": 14,
+       "techs": 5
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 199,
+       "cities": 4,
+       "pop": 20,
+       "techs": 6
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 171,
+       "cities": 4,
+       "pop": 14,
+       "techs": 5
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 168,
+       "cities": 4,
+       "pop": 14,
+       "techs": 5
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 1,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "云梁的故渡建成「工坊」。",
+      "陇西的瀛渡建成「工坊」。",
+      "陇西的兴中人口增至 4。",
+      "陇西的定阳丘人口增至 4。",
+      "济北的盛平人口增至 3。",
+      "东垣的公子慕容懿已成年。",
+      "重明的女儿司马哲恂已成年。",
+      "济北的慕容玮病逝，年69。",
+      "【攻城】云梁（突击）强攻陇西的瀛渡：攻方 138 对守方 27（城防 29 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【攻城】陇西（突击）强攻云梁的云梁：攻方 119 对守方 27（城防 29 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【攻城】流寇（突击）强攻云梁的陇西：攻方 46 对守方 32（城防 32 + 驻军 0），城防 -42，守军折损 0 队，攻方折损 0 队。",
+      "【老兵上书】老兵上书：召见，问边关事。老兵跛足入殿，讲到阵亡的同袍，几度哽咽。君上命人记下他所言。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 40.31952514523927,
+      "balance": 10.77381374695446,
+      "volume": 64.0292776817485,
+      "exports": 37.40154571435148,
+      "imports": 26.62773196739702,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 11.569078649081519,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容恺玮",
+     "rulerAge": 41,
+     "rulerLv": 3,
+     "cities": 6,
+     "cityList": [
+      "东垣:15:mine",
+      "云阴安:13:mine",
+      "岐阳:12:mine",
+      "平渡:7:mine",
+      "益泽:3:mine",
+      "魏安下:11:mine"
+     ],
+     "pop": 61,
+     "gold": 833,
+     "manpower": 115,
+     "techs": 14,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring"
+     ],
+     "focusDone": 8,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3"
+     ],
+     "culture": {
+      "share": 23.187722572220416,
+      "influence": 727.4636315625002,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 9
+      }
+     },
+     "prestige": 112,
+     "stability": 89,
+     "wonders": 0,
+     "divisions": 24,
+     "score": 485,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 485,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 485,
+       "cities": 6,
+       "pop": 61,
+       "techs": 14
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 386,
+       "cities": 4,
+       "pop": 32,
+       "techs": 11
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 386,
+       "cities": 3,
+       "pop": 23,
+       "techs": 8
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 379,
+       "cities": 5,
+       "pop": 40,
+       "techs": 11
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 341,
+       "cities": 4,
+       "pop": 28,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 1,
+     "battleWins": 1,
+     "battleLoss": 1,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "陇西的云梁建成「行会公所」。",
+      "济北完成国策「合纵连横」。",
+      "东垣的卢烈烈病逝，年70。",
+      "【史评】史官曰：慕容照在位38年，性勤勉，史臣以为英主；境内粗安。",
+      "【国丧】东垣国君慕容照薨，年57。慕容恺玮即位。",
+      "东垣国君慕容恺玮与南宫定衡成婚。",
+      "云梁的韩度昂病逝，年78。",
+      "济北的赵璇璜病逝，年81。",
+      "【宣战】云梁向陇西宣战！",
+      "【攻城】陇西（突击）强攻云梁的故渡：攻方 134 对守方 57（城防 57 + 驻军 0），城防 -56，守军折损 0 队，攻方折损 0 队。",
+      "【整军】陇西的陇西军百战成军，升至 Lv.3（攻防 +10%）。",
+      "【大将恃功】大将恃功：设宴安抚。酒过三巡，君上执其手言笑甚欢。卫献琬酒醒之后，倒也收敛了几分。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 40.794866692518355,
+      "balance": 22.675939485097913,
+      "volume": 126.27070748179493,
+      "exports": 74.47332348344642,
+      "imports": 51.79738399834851,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 23.054502754727626,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 20,
+      "favorUntil": 43,
+      "favorRemain": 3,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 1,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容恺玮",
+     "rulerAge": 61,
+     "rulerLv": 8,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "云阴安:16:mine",
+      "岐阳:16:mine",
+      "平渡:9:mine",
+      "益泽:5:mine",
+      "魏安下:16:mine"
+     ],
+     "pop": 78,
+     "gold": 874,
+     "manpower": 474,
+     "techs": 19,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy"
+     ],
+     "focusDone": 12,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "e6",
+      "e7",
+      "g1",
+      "g2"
+     ],
+     "culture": {
+      "share": 31.516555637587366,
+      "influence": 2443.0613393675003,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 29
+      }
+     },
+     "prestige": 210,
+     "stability": 95,
+     "wonders": 0,
+     "divisions": 48,
+     "score": 739,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 739,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 739,
+       "cities": 6,
+       "pop": 78,
+       "techs": 19
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 554,
+       "cities": 4,
+       "pop": 49,
+       "techs": 14
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 526,
+       "cities": 5,
+       "pop": 57,
+       "techs": 14
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 503,
+       "cities": 3,
+       "pop": 34,
+       "techs": 12
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 452,
+       "cities": 4,
+       "pop": 41,
+       "techs": 13
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 1,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "陇西在定阳丘编成「步卒队」。",
+      "陇西的云梁人口增至 15。",
+      "济北完成国策「纵横捭阖」。",
+      "济北在济北编成「重甲队」。",
+      "济北的盛平人口增至 10。",
+      "陇西的虞敬病逝，年63。",
+      "【史评】史官曰：芈定在位18年，性多疑，史臣以为英主。",
+      "【国丧】济北国君芈定薨，年63。芈恭绮即位。",
+      "济北国君芈恭绮与嬴康璇成婚。",
+      "重明祈请「山川丰年」，神眷降临（5 年）。",
+      "云梁祈请「风调雨顺」，神眷降临（5 年）。",
+      "【宗女和亲】宗女和亲：许嫁邻邦。送亲车队绵延十里，两国边境的烽燧也冷清了下来。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 41.32859738001235,
+      "balance": 34.460860831018906,
+      "volume": 180.84146183946896,
+      "exports": 107.65116133524393,
+      "imports": 73.19030050422502,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 33.35051711971469,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 20,
+      "favorUntil": 63,
+      "favorRemain": 3,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 5,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "傅琮勤",
+       "type": "merchant",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": "chancellor",
+       "governs": null,
+       "cooldown": 62
+      },
+      {
+       "name": "荀慎",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 63
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 5
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容瑜",
+     "rulerAge": 35,
+     "rulerLv": 5,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "云阴安:16:mine",
+      "岐阳:16:mine",
+      "平渡:12:mine",
+      "益泽:9:mine",
+      "魏安下:16:mine"
+     ],
+     "pop": 85,
+     "gold": 824,
+     "manpower": 1606,
+     "techs": 20,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam"
+     ],
+     "focusDone": 16,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6"
+     ],
+     "culture": {
+      "share": 36.563632215694646,
+      "influence": 5197.649185512499,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 49
+      }
+     },
+     "prestige": 314,
+     "stability": 100,
+     "wonders": 0,
+     "divisions": 48,
+     "score": 955,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 955,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 955,
+       "cities": 6,
+       "pop": 85,
+       "techs": 20
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 660,
+       "cities": 4,
+       "pop": 59,
+       "techs": 17
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 648,
+       "cities": 5,
+       "pop": 47,
+       "techs": 17
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 598,
+       "cities": 3,
+       "pop": 40,
+       "techs": 15
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 574,
+       "cities": 5,
+       "pop": 50,
+       "techs": 16
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "云梁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "云梁在兴中编成「步弓队」。",
+      "云梁在陇西编成「步弓队」。",
+      "陇西岁末赏赉三军群臣，用金 100，威望 +1。",
+      "陇西在云梁编成「重甲队」。",
+      "陇西的瀛渡建成「市集」。",
+      "济北的盛平人口增至 14。",
+      "【史评】史官曰：芈恭绮在位20年，史臣以为中主；末年民心离散。",
+      "【国丧】济北国君芈恭绮薨，年73。芈绥匡即位。",
+      "济北国君芈绥匡与商璟成婚。",
+      "重明祈请「山川丰年」，神眷降临（5 年）。",
+      "【边市初开】边市初开：许民自由贸易。边城一月之内多了三家酒楼、两座马市，关吏数钱数得手软。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 43.36079886314846,
+      "balance": 38.582727595544384,
+      "volume": 212.56294002786942,
+      "exports": 125.57283381170691,
+      "imports": 86.99010621616253,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 38.878455226503775,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 20,
+      "favorUntil": 83,
+      "favorRemain": 3,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 9,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "傅琮勤",
+       "type": "merchant",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": "chancellor",
+       "governs": null,
+       "cooldown": 82
+      },
+      {
+       "name": "荀慎",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": "city15",
+       "cooldown": 83
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 13
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容瑜",
+     "rulerAge": 55,
+     "rulerLv": 10,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "云阴安:16:mine",
+      "岐阳:16:mine",
+      "平渡:14:mine",
+      "益泽:11:mine",
+      "魏安下:16:mine"
+     ],
+     "pop": 89,
+     "gold": 819,
+     "manpower": 2565,
+     "techs": 22,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder"
+     ],
+     "focusDone": 21,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4"
+     ],
+     "culture": {
+      "share": 37.52734628459779,
+      "influence": 7901.7535247675005,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 69
+      }
+     },
+     "prestige": 444,
+     "stability": 100,
+     "wonders": 0,
+     "divisions": 48,
+     "score": 1171,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 1171,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 1171,
+       "cities": 6,
+       "pop": 89,
+       "techs": 22
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 736,
+       "cities": 4,
+       "pop": 63,
+       "techs": 19
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 721,
+       "cities": 5,
+       "pop": 53,
+       "techs": 17
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 657,
+       "cities": 3,
+       "pop": 44,
+       "techs": 16
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 652,
+       "cities": 5,
+       "pop": 55,
+       "techs": 17
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "云梁祈请「风调雨顺」，神眷降临（5 年）。",
+      "东垣岁末赏赉三军群臣，用金 500，威望 +5。",
+      "云梁在故渡编成「重甲队」。",
+      "云梁的陇西人口增至 15。",
+      "陇西在定阳丘编成「步弓队」。",
+      "陇西在云梁编成「重甲队」。",
+      "云梁的荀翊渊病逝，年62。",
+      "云梁国君秦庄恂与谢懋骁成婚。",
+      "重明祈请「山川丰年」，神眷降临（5 年）。",
+      "济北祈请「文运昌盛」，神眷降临（5 年）。",
+      "【时代】进入「盛世」时代。",
+      "【两宗争爵】两宗争爵：密查旧牒真伪。两份旧牒竟都查不出破绽，反是查案之人收了两家不少“程仪”。宗室窃笑，朝议哗然。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 43.0708064858878,
+      "balance": 41.50471638322985,
+      "volume": 225.96994017054413,
+      "exports": 133.737328276887,
+      "imports": 92.23261189365716,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 41.41245587019899,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 20,
+      "favorUntil": 103,
+      "favorRemain": 3,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 13,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "傅琮勤",
+       "type": "merchant",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 82
+      },
+      {
+       "name": "荀慎",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 13
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "suite-04",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "东垣",
+     "ruler": "慕容和明",
+     "rulerAge": 40,
+     "rulerLv": 4,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "云阴安:16:mine",
+      "岐阳:16:mine",
+      "平渡:15:mine",
+      "益泽:13:mine",
+      "魏安下:16:mine"
+     ],
+     "pop": 92,
+     "gold": 878,
+     "manpower": 2696,
+     "techs": 23,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder",
+      "nationalism"
+     ],
+     "focusDone": 26,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "m1",
+      "m2"
+     ],
+     "culture": {
+      "share": 38.010465750829404,
+      "influence": 11369.532915827498,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "b_scholar",
+       "b_orator",
+       "w_craven"
+      ],
+      "roll": [
+       "w_thrifty",
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "b_orator",
+       "b_scholar",
+       "b_lazy",
+       "p_paranoid",
+       "p_pious",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 90
+      }
+     },
+     "prestige": 553,
+     "stability": 94,
+     "wonders": 0,
+     "divisions": 36,
+     "score": 1366,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 1366,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 1366,
+       "cities": 6,
+       "pop": 92,
+       "techs": 23
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 871,
+       "cities": 4,
+       "pop": 64,
+       "techs": 20
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 790,
+       "cities": 5,
+       "pop": 57,
+       "techs": 20
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 728,
+       "cities": 5,
+       "pop": 60,
+       "techs": 18
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 713,
+       "cities": 3,
+       "pop": 46,
+       "techs": 17
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 1,
+     "peaceCount": 2,
+     "tributeCount": 2,
+     "battleWins": 3,
+     "battleLoss": 21,
+     "levyLog": 1,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "盛世 · 列国第一",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "东垣在东垣编成「步弓队」。",
+      "东垣在云阴安编成「步弓队」。",
+      "东垣在岐阳编成「步弓队」。",
+      "东垣在魏安下编成「步弓队」。",
+      "重明在重明编成「重甲队」。",
+      "重明在蓟南编成「重甲队」。",
+      "云梁的故渡建成「太学」。",
+      "云梁的蓟林东人口增至 3。",
+      "云梁的兴中建成「太学」。",
+      "云梁的陇西建成「太学」。",
+      "陇西完成国策「编修史书」。",
+      "济北在济北编成「重甲队」。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [
+      "highScore"
+     ],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 41.495505621805016,
+      "balance": 38.31316937528217,
+      "volume": 217.13807065407963,
+      "exports": 127.7256200146809,
+      "imports": 89.41245063939873,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 39.53101164510691,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "merchants",
+      "faith": 28,
+      "favorUntil": 123,
+      "favorRemain": 2,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 17,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "傅琮勤",
+       "type": "merchant",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 82
+      },
+      {
+       "name": "荀慎",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 13
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+]

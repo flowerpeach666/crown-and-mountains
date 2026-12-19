@@ -1,0 +1,1500 @@
+[
+ {
+  "session": {
+   "tag": "B051_wide_suite04",
+   "profile": "wide",
+   "seed": "suite-04",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.1",
+   "seed": "suite-04",
+   "year": 1,
+   "turn": 1,
+   "civ": "东垣",
+   "dynasty": "慕容",
+   "ruler": "慕容照",
+   "age": 18,
+   "capital": "东垣",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.1",
+   "seed": "suite-04",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "东垣",
+   "ruler": "慕容昊匡",
+   "rulerAge": 41,
+   "rulerLv": 8,
+   "cities": 8,
+   "cityList": [
+    "东垣:16:mine",
+    "岐陵丘:16:mine",
+    "襄关:16:mine",
+    "豫东:12:mine",
+    "晋溪水:16:mine",
+    "洛堡丘:16:mine",
+    "重明:16:mine",
+    "沧里:16:mine"
+   ],
+   "pop": 124,
+   "gold": 894,
+   "manpower": 2793,
+   "techs": 23,
+   "techList": [
+    "currency",
+    "agriculture",
+    "irrigation",
+    "writing",
+    "bureaucracy",
+    "rites",
+    "bronze",
+    "masonry",
+    "navigation",
+    "iron",
+    "riding",
+    "philosophy",
+    "guilds",
+    "seafaring",
+    "banking",
+    "engineering",
+    "strategy",
+    "stirrups",
+    "academy",
+    "exam",
+    "printing",
+    "gunpowder",
+    "nationalism"
+   ],
+   "focusDone": 20,
+   "focusList": [
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "eg1",
+    "eg2",
+    "eg3",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "c1",
+    "c2",
+    "c3a",
+    "c4",
+    "c5",
+    "m1",
+    "m2"
+   ],
+   "culture": 9086,
+   "prestige": 392,
+   "stability": 100,
+   "wonders": 0,
+   "divisions": 64,
+   "score": 1319,
+   "rank": 1,
+   "leader": "东垣",
+   "leaderScore": 1319,
+   "rows": [
+    {
+     "name": "东垣",
+     "alive": true,
+     "score": 1319,
+     "cities": 8,
+     "pop": 124,
+     "techs": 23
+    },
+    {
+     "name": "济北",
+     "alive": true,
+     "score": 878,
+     "cities": 5,
+     "pop": 61,
+     "techs": 20
+    },
+    {
+     "name": "重明",
+     "alive": true,
+     "score": 821,
+     "cities": 5,
+     "pop": 78,
+     "techs": 20
+    },
+    {
+     "name": "陇西",
+     "alive": true,
+     "score": 664,
+     "cities": 6,
+     "pop": 46,
+     "techs": 18
+    },
+    {
+     "name": "云梁",
+     "alive": true,
+     "score": 661,
+     "cities": 3,
+     "pop": 43,
+     "techs": 19
+    }
+   ],
+   "wars": [],
+   "warCount": 6,
+   "raidReports": 2,
+   "peaceCount": 6,
+   "tributeCount": 0,
+   "battleWins": 6,
+   "battleLoss": 12,
+   "levyLog": 2,
+   "cityTaken": 2,
+   "cityLost": 0,
+   "modalTitle": "盛世 · 列国第一",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "东垣岁末赏赉三军群臣，用金 400，威望 +4。",
+    "重明府库空虚，军饷拖欠，人心浮动。",
+    "云梁府库空虚，军饷拖欠，人心浮动。",
+    "云梁的易里人口增至 11。",
+    "云梁的文南建成「行会公所」。",
+    "陇西在陇西编成「重甲队」。",
+    "陇西的东林建成「神庙」。",
+    "陇西的瀛平康人口增至 9。",
+    "济北在济北编成「步弓队」。",
+    "济北的雁堡都人口增至 16。",
+    "【喜讯】东垣国君慕容昊匡喜得公子，赐名璆燮。",
+    "【攻城】陇西（突击）强攻重明的文邑渡：攻方 3838 对守方 152（城防 90 + 驻军 71），城防 -58，守军折损 0 队，攻方折损 4 队。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [
+    "highScore"
+   ],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "B051_wide_suite04",
+    "profile": "爆铺开拓",
+    "seed": "suite-04",
+    "custom": true,
+    "warAlerts": 2,
+    "levies": 2,
+    "events": [
+     {
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "label": "扣押来使"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "heir_study",
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "draft_grain_convoy",
+      "title": "漕粮漂没",
+      "label": "锁拿押运，根究私货"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "遣将御之"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "label": "许嫁邻邦"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "开仓赈济"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "密查火因，究其怠慢"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "camp_feast",
+      "title": "军中宴饮",
+      "label": "遣使责问，申明军纪"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "开仓赈饥"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "recommend_talent",
+      "title": "察举贤才",
+      "label": "亲策于殿，择优录用"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "偏袒大都"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "发兵逐北"
+     },
+     {
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "old_dream",
+      "title": "老臣梦谏",
+      "label": "敛容纳其言"
+     }
+    ],
+    "peaceOffers": [],
+    "peaceAccepted": 0,
+    "peaceRejected": 0,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "盛世 · 列国第一",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "东垣:3:mine"
+     ],
+     "pop": 3,
+     "gold": 66,
+     "manpower": 27,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": 1,
+     "prestige": 5,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 29,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 29,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上慕容照执掌东垣，史称慕容氏。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容照",
+     "rulerAge": 37,
+     "rulerLv": 6,
+     "cities": 6,
+     "cityList": [
+      "东垣:7:mine",
+      "岐陵丘:6:mine",
+      "襄关:5:mine",
+      "豫东:3:mine",
+      "晋溪水:4:mine",
+      "洛堡丘:2:mine"
+     ],
+     "pop": 27,
+     "gold": 203,
+     "manpower": 19,
+     "techs": 7,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a"
+     ],
+     "culture": 123,
+     "prestige": 18,
+     "stability": 70,
+     "wonders": 0,
+     "divisions": 5,
+     "score": 239,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 239,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 239,
+       "cities": 6,
+       "pop": 27,
+       "techs": 7
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 233,
+       "cities": 4,
+       "pop": 15,
+       "techs": 6
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 206,
+       "cities": 5,
+       "pop": 22,
+       "techs": 6
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 183,
+       "cities": 5,
+       "pop": 18,
+       "techs": 4
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 165,
+       "cities": 5,
+       "pop": 9,
+       "techs": 5
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 9,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "陇西研成「农耕术」。",
+      "陇西的陇西建成「神庙」。",
+      "济北完成国策「铁骑纵横」。",
+      "济北在济北编成「步卒队」。",
+      "济北的济北人口增至 6。",
+      "东垣的南宫恬匡病逝，年63。",
+      "重明的女儿司马昭珂已成年。",
+      "陇西的公子虞峻已成年。",
+      "济北的慕容玮病逝，年69。",
+      "【宣战】云梁向重明宣战！",
+      "【寇警】流寇攻破陇西的东林外郭，劫走 63 金后散去。",
+      "陇西满足条件，可择定风味国策「华夏 · 礼乐天下」（已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑）。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容恺玮",
+     "rulerAge": 40,
+     "rulerLv": 10,
+     "cities": 6,
+     "cityList": [
+      "东垣:13:mine",
+      "岐陵丘:11:mine",
+      "襄关:10:mine",
+      "豫东:5:mine",
+      "晋溪水:10:mine",
+      "洛堡丘:5:mine"
+     ],
+     "pop": 54,
+     "gold": 797,
+     "manpower": 82,
+     "techs": 14,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2"
+     ],
+     "culture": 605,
+     "prestige": 97,
+     "stability": 77,
+     "wonders": 0,
+     "divisions": 20,
+     "score": 491,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 491,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 491,
+       "cities": 6,
+       "pop": 54,
+       "techs": 14
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 436,
+       "cities": 4,
+       "pop": 27,
+       "techs": 9
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 359,
+       "cities": 6,
+       "pop": 36,
+       "techs": 10
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 342,
+       "cities": 4,
+       "pop": 28,
+       "techs": 11
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 272,
+       "cities": 5,
+       "pop": 16,
+       "techs": 7
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 1,
+     "battleWins": 1,
+     "battleLoss": 9,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "东垣的卢烈烈病逝，年70。",
+      "【史评】史官曰：慕容照在位38年，性勤勉，史臣以为英主；境内粗安。",
+      "【国丧】东垣国君慕容照薨，年57。慕容恺玮即位。",
+      "东垣国君慕容恺玮与韩琊悠成婚。",
+      "【喜讯】东垣国君慕容恺玮喜得公子，赐名砺崇。",
+      "云梁的韩度昂病逝，年78。",
+      "【喜讯】云梁国君秦冲喜得千金，赐名璞朗。",
+      "陇西的女儿虞献已成年。",
+      "济北的赵璇璜病逝，年81。",
+      "【议和】云梁与重明停战议和。",
+      "【宣战】济北向陇西宣战！",
+      "【河堤告急】河堤告急：征发民夫，加筑新堤。新堤比旧堤高出一丈，沿河百姓夜里终于能睡个安稳觉。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容恺玮",
+     "rulerAge": 60,
+     "rulerLv": 10,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "岐陵丘:16:mine",
+      "襄关:16:mine",
+      "豫东:6:mine",
+      "晋溪水:16:mine",
+      "洛堡丘:10:mine"
+     ],
+     "pop": 80,
+     "gold": 910,
+     "manpower": 209,
+     "techs": 18,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups"
+     ],
+     "focusDone": 11,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "g1",
+      "g2",
+      "g3a"
+     ],
+     "culture": 1707,
+     "prestige": 131,
+     "stability": 89,
+     "wonders": 0,
+     "divisions": 48,
+     "score": 687,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 687,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 687,
+       "cities": 6,
+       "pop": 80,
+       "techs": 18
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 605,
+       "cities": 6,
+       "pop": 68,
+       "techs": 14
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 539,
+       "cities": 3,
+       "pop": 29,
+       "techs": 12
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 463,
+       "cities": 5,
+       "pop": 46,
+       "techs": 14
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 434,
+       "cities": 6,
+       "pop": 31,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 2,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "东垣完成国策「轻徭薄赋」。",
+      "重明的文南建成「水渠」。",
+      "重明在云梁编成「重甲队」。",
+      "云梁研成「航海术」。",
+      "陇西岁末赏赉三军群臣，用金 100，威望 +1。",
+      "陇西在陇西编成「步卒队」。",
+      "陇西的雁堡都建成「官署」。",
+      "【奇观】济北在邺乡建成世界奇观「大运河」！金收 +12%、生产 +8%，威望 +15。",
+      "陇西的虞敬病逝，年63。",
+      "【史评】史官曰：芈定在位18年，性仁厚，史臣以为英主。",
+      "【国丧】济北国君芈定薨，年63。芈昭即位（年幼，由朝臣辅政）。",
+      "【外邦商旅】外邦商旅：开关互市。市廛烟火更盛，异域之物渐入寻常人家。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容砺崇",
+     "rulerAge": 40,
+     "rulerLv": 5,
+     "cities": 6,
+     "cityList": [
+      "东垣:16:mine",
+      "岐陵丘:16:mine",
+      "襄关:16:mine",
+      "豫东:9:mine",
+      "晋溪水:16:mine",
+      "洛堡丘:16:mine"
+     ],
+     "pop": 89,
+     "gold": 791,
+     "manpower": 1180,
+     "techs": 20,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam"
+     ],
+     "focusDone": 13,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5"
+     ],
+     "culture": 3294,
+     "prestige": 187,
+     "stability": 97,
+     "wonders": 0,
+     "divisions": 49,
+     "score": 841,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 841,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 841,
+       "cities": 6,
+       "pop": 89,
+       "techs": 20
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 725,
+       "cities": 6,
+       "pop": 84,
+       "techs": 18
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 671,
+       "cities": 5,
+       "pop": 45,
+       "techs": 16
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 575,
+       "cities": 5,
+       "pop": 56,
+       "techs": 16
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 475,
+       "cities": 4,
+       "pop": 27,
+       "techs": 14
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 4,
+     "raidReports": 1,
+     "peaceCount": 4,
+     "tributeCount": 1,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 1,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "陇西在陇西组建拓荒队。",
+      "济北研成「灌溉」。",
+      "济北在济北编成「步卒队」。",
+      "济北的邺乡建成「太学」。",
+      "济北的雁堡都建成「城墙」。",
+      "济北的雁堡都人口增至 10。",
+      "济北的云陵建成「市集」。",
+      "【喜讯】东垣国君慕容砺崇喜得公子，赐名昊匡。",
+      "【宣战】云梁向东垣宣战！",
+      "【寇警】一股流寇啸聚山林，号为赤眉。",
+      "【军中宴饮】军中宴饮：遣使责问，申明军纪。使者持节至军，诸将敛容听命，酒宴自此而罢。",
+      "东垣紧急征召乡勇，在东垣编成一队新军（耗 38 金、26 人力）。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "东垣",
+     "ruler": "慕容砺崇",
+     "rulerAge": 60,
+     "rulerLv": 10,
+     "cities": 8,
+     "cityList": [
+      "东垣:16:mine",
+      "岐陵丘:16:mine",
+      "襄关:16:mine",
+      "豫东:11:mine",
+      "晋溪水:16:mine",
+      "洛堡丘:16:mine",
+      "重明:16:mine",
+      "沧里:11:mine"
+     ],
+     "pop": 118,
+     "gold": 858,
+     "manpower": 1246,
+     "techs": 22,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder"
+     ],
+     "focusDone": 17,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2",
+      "c3a",
+      "c4"
+     ],
+     "culture": 5627,
+     "prestige": 303,
+     "stability": 97,
+     "wonders": 0,
+     "divisions": 62,
+     "score": 1125,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 1125,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 1125,
+       "cities": 8,
+       "pop": 118,
+       "techs": 22
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 769,
+       "cities": 5,
+       "pop": 77,
+       "techs": 19
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 760,
+       "cities": 4,
+       "pop": 51,
+       "techs": 19
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 617,
+       "cities": 4,
+       "pop": 47,
+       "techs": 17
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 596,
+       "cities": 6,
+       "pop": 39,
+       "techs": 17
+      }
+     ],
+     "wars": [],
+     "warCount": 5,
+     "raidReports": 2,
+     "peaceCount": 5,
+     "tributeCount": 1,
+     "battleWins": 5,
+     "battleLoss": 11,
+     "levyLog": 2,
+     "cityTaken": 2,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "东垣的沧里建成「水渠」。",
+      "重明的文邑渡建成「钱庄」。",
+      "云梁在文南编成「步卒队」。",
+      "陇西研成「航海术」。",
+      "陇西在陇西编成「步弓队」。",
+      "陇西的瀛平康人口增至 6。",
+      "济北在济北编成「重甲队」。",
+      "济北在邺乡编成「步卒队」。",
+      "东垣的鲍璋病逝，年70。",
+      "重明的公子司马翀已成年。",
+      "云梁的公子秦宣已成年。",
+      "【时代】进入「盛世」时代。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    },
+    {
+     "version": "0.5.1",
+     "seed": "suite-04",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "东垣",
+     "ruler": "慕容昊匡",
+     "rulerAge": 41,
+     "rulerLv": 8,
+     "cities": 8,
+     "cityList": [
+      "东垣:16:mine",
+      "岐陵丘:16:mine",
+      "襄关:16:mine",
+      "豫东:12:mine",
+      "晋溪水:16:mine",
+      "洛堡丘:16:mine",
+      "重明:16:mine",
+      "沧里:16:mine"
+     ],
+     "pop": 124,
+     "gold": 894,
+     "manpower": 2793,
+     "techs": 23,
+     "techList": [
+      "currency",
+      "agriculture",
+      "irrigation",
+      "writing",
+      "bureaucracy",
+      "rites",
+      "bronze",
+      "masonry",
+      "navigation",
+      "iron",
+      "riding",
+      "philosophy",
+      "guilds",
+      "seafaring",
+      "banking",
+      "engineering",
+      "strategy",
+      "stirrups",
+      "academy",
+      "exam",
+      "printing",
+      "gunpowder",
+      "nationalism"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "eg1",
+      "eg2",
+      "eg3",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "m1",
+      "m2"
+     ],
+     "culture": 9086,
+     "prestige": 392,
+     "stability": 100,
+     "wonders": 0,
+     "divisions": 64,
+     "score": 1319,
+     "rank": 1,
+     "leader": "东垣",
+     "leaderScore": 1319,
+     "rows": [
+      {
+       "name": "东垣",
+       "alive": true,
+       "score": 1319,
+       "cities": 8,
+       "pop": 124,
+       "techs": 23
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 878,
+       "cities": 5,
+       "pop": 61,
+       "techs": 20
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 821,
+       "cities": 5,
+       "pop": 78,
+       "techs": 20
+      },
+      {
+       "name": "陇西",
+       "alive": true,
+       "score": 664,
+       "cities": 6,
+       "pop": 46,
+       "techs": 18
+      },
+      {
+       "name": "云梁",
+       "alive": true,
+       "score": 661,
+       "cities": 3,
+       "pop": 43,
+       "techs": 19
+      }
+     ],
+     "wars": [],
+     "warCount": 6,
+     "raidReports": 2,
+     "peaceCount": 6,
+     "tributeCount": 0,
+     "battleWins": 6,
+     "battleLoss": 12,
+     "levyLog": 2,
+     "cityTaken": 2,
+     "cityLost": 0,
+     "modalTitle": "盛世 · 列国第一",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "东垣岁末赏赉三军群臣，用金 400，威望 +4。",
+      "重明府库空虚，军饷拖欠，人心浮动。",
+      "云梁府库空虚，军饷拖欠，人心浮动。",
+      "云梁的易里人口增至 11。",
+      "云梁的文南建成「行会公所」。",
+      "陇西在陇西编成「重甲队」。",
+      "陇西的东林建成「神庙」。",
+      "陇西的瀛平康人口增至 9。",
+      "济北在济北编成「步弓队」。",
+      "济北的雁堡都人口增至 16。",
+      "【喜讯】东垣国君慕容昊匡喜得公子，赐名璆燮。",
+      "【攻城】陇西（突击）强攻重明的文邑渡：攻方 3838 对守方 152（城防 90 + 驻军 71），城防 -58，守军折损 0 队，攻方折损 4 队。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [
+      "highScore"
+     ],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0
+    }
+   ]
+  }
+ }
+]

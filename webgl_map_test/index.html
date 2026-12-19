@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · WebGL 2.5D 地图试验</title>
+<style>
+  :root{
+    --bg:#0c171e; --panel:rgba(10,20,26,.84); --line:rgba(184,146,84,.36);
+    --gold:#c9a25a; --gold-hi:#ecd39a; --ink:#efe6d2; --muted:#98a3a0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .frame{position:absolute;inset:14px;border:1px solid rgba(201,162,90,.22);border-radius:6px;
+    pointer-events:none;z-index:3}
+  .frame:before,.frame:after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--gold);opacity:.7}
+  .frame:before{left:-1px;top:-1px;border-right:none;border-bottom:none}
+  .frame:after{right:-1px;bottom:-1px;border-left:none;border-top:none}
+
+  .topbar{position:absolute;left:34px;right:34px;top:26px;display:flex;justify-content:space-between;
+    align-items:flex-start;pointer-events:none;z-index:5}
+  .brand h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700;
+    font-size:24px;letter-spacing:.18em;color:var(--gold-hi);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+  .brand h1 small{font-size:12px;letter-spacing:.12em;color:var(--gold);font-weight:400;margin-left:10px}
+  .brand p{margin:7px 0 0;font-size:12px;letter-spacing:.1em;color:var(--muted)}
+  .brand .rule{width:56px;height:2px;margin-top:9px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .chip{margin-top:4px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;
+    background:var(--panel);font-size:11px;letter-spacing:.06em;color:var(--gold);backdrop-filter:blur(8px);white-space:nowrap}
+
+  .stats{position:absolute;right:34px;top:92px;z-index:5;width:206px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);
+    box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+  .stats h2{margin:0 0 8px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;letter-spacing:.16em;
+    color:var(--gold);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:7px}
+  .stats .row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;
+    line-height:1.9;color:var(--muted)}
+  .stats .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+  #labelLayer{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .clabel{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;
+    padding:2px 8px 3px;border-radius:4px;background:rgba(240,229,203,.92);border:1px solid rgba(60,40,22,.85);
+    box-shadow:0 2px 6px rgba(0,0,0,.35);color:#2c1c10;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    letter-spacing:.08em;font-size:12px;line-height:1.25}
+  .clabel .cp{margin-left:5px;font-size:10px;color:#7a5a30;font-family:Georgia,serif;letter-spacing:0}
+
+  .dock{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;
+    display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);
+    border-radius:14px;background:var(--panel);backdrop-filter:blur(12px);
+    box-shadow:0 10px 34px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 28px);flex-wrap:wrap;justify-content:center}
+  .btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);
+    font:inherit;font-size:12.5px;letter-spacing:.06em;padding:8px 13px;border-radius:9px;cursor:pointer;transition:.16s;white-space:nowrap}
+  .btn:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+  .btn.active{color:#1a1409;background:linear-gradient(180deg,#ecd39a,#c9a25a);font-weight:600}
+  .dock .sep{width:1px;height:24px;background:var(--line);margin:0 3px}
+  .dock .lab{font-size:11px;letter-spacing:.1em;color:#6f7c7a;margin:0 2px}
+  .dock .hint{font-size:11px;color:#6f7c7a;letter-spacing:.04em;padding:0 3px;white-space:nowrap}
+
+  #loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,#16303a,#0a1218);font-family:"Noto Serif SC",serif;
+    letter-spacing:.22em;color:var(--gold);font-size:14px}
+  #error{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(8,14,18,.95);padding:24px;text-align:center}
+  #error .box{max-width:560px;border:1px solid var(--line);border-radius:14px;padding:26px 30px;
+    background:#122029;line-height:1.9;font-size:14px}
+  @media (max-width:860px){
+    .stats{display:none}.topbar{left:18px;right:18px;top:18px}.brand h1{font-size:18px}
+    .brand h1 small{display:block;margin:3px 0 0}.chip{display:none}.dock{bottom:12px;padding:6px 8px}
+    .btn{padding:7px 9px;font-size:12px}.dock .hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="frame"></div>
+<div id="labelLayer"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <h1>WebGL 2.5D 地图试验<small>抬高视角 · 大图 · 手绘色</small></h1>
+    <p>六角格地形抬升 · 水彩国色 · 墨线边界 · 军团盾徽 · 城市标签</p>
+    <div class="rule"></div>
+  </div>
+  <div class="chip">Three.js r128 本地 · 全程序化生成 · 无贴图文件</div>
+</div>
+
+<div class="stats">
+  <h2>实时指标</h2>
+  <div class="row"><span>地形块</span><b id="stTiles">–</b></div>
+  <div class="row"><span>程序三角面</span><b id="stMesh">–</b></div>
+  <div class="row"><span>渲染三角面</span><b id="stTris">–</b></div>
+  <div class="row"><span>Draw calls</span><b id="stCalls">–</b></div>
+  <div class="row"><span>地形生成</span><b id="stGen">–</b></div>
+  <div class="row"><span>FPS（本机）</span><b id="stFps">–</b></div>
+  <div class="row"><span>相机仰角</span><b id="stPitch">–</b></div>
+  <div class="row"><span>贴图 / 几何体</span><b id="stMem">–</b></div>
+</div>
+
+<div class="dock">
+  <button class="btn active" data-view="raised">2.5D 抬高视角</button>
+  <button class="btn" data-view="top">全图俯视</button>
+  <span class="sep"></span>
+  <span class="lab">规模</span>
+  <button class="btn" data-size="28">小 28×19</button>
+  <button class="btn" data-size="38">中 38×25</button>
+  <button class="btn active" data-size="64">大 64×40</button>
+  <span class="sep"></span>
+  <button class="btn active" id="btnGrid">网格线</button>
+  <button class="btn active" id="btnLabels">城市名</button>
+  <span class="sep"></span>
+  <span class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+</div>
+
+<div id="loading">正在生成地形…</div>
+<div id="error"><div class="box" id="errorBox"></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ------------------------------------------------------------ palette（取自游戏 content.js TERRAIN / CIV_COLORS）
+  var PALETTE = {
+    ocean: '#1d3d5c', coast: '#2f6488', grassland: '#86a35e', plains: '#b0b374',
+    forest: '#4d774d', hills: '#9d8c63', mountain: '#8d9096', desert: '#d2bb80',
+    tundra: '#9ba8a6', marsh: '#58776b', plateau: '#a89a7c'
+  };
+  var CIV_COLORS = ['#c8553d', '#3f7cac', '#d9a441', '#6a994e', '#8e5ea2'];
+  var CITY_NAMES = ['云州', '岚城', '青川', '赤津', '白鹿', '虎关', '龙原', '雁门', '临海', '安邑',
+    '平阳', '曲梁', '南郑', '朔方', '渔阳', '上郡', '武陵', '陈仓'];
+  var R_HEX = 1.0, SQ3 = Math.sqrt(3);
+
+  // ------------------------------------------------------------ color / rng / noise
+  function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var _hexCache = {};
+  function hexLin(hex) {
+    if (_hexCache[hex]) return _hexCache[hex];
+    var n = parseInt(hex.slice(1), 16);
+    var v = [srgbToLin((n >> 16) & 255), srgbToLin((n >> 8) & 255), srgbToLin(n & 255)];
+    _hexCache[hex] = v; return v;
+  }
+  var CIV_LIN = CIV_COLORS.map(hexLin);
+  function tint(c, m) { return [c[0] * m, c[1] * m, c[2] * m]; }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hash(ix, iz, seed) {
+    var h = Math.imul(ix, 374761393) + Math.imul(iz, 668265263) + Math.imul(seed, 1442695041);
+    h = (h ^ (h >>> 13)) >>> 0; h = Math.imul(h, 1274126177) >>> 0;
+    h = (h ^ (h >>> 16)) >>> 0;
+    return h / 4294967296;
+  }
+  function vnoise(x, z, seed) {
+    var xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi;
+    var u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+    var a = hash(xi, zi, seed), b = hash(xi + 1, zi, seed), c = hash(xi, zi + 1, seed), d = hash(xi + 1, zi + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, z, seed, oct) {
+    var s = 0, amp = 1, n = 0; oct = oct || 4;
+    for (var i = 0; i < oct; i++) {
+      s += amp * vnoise(x, z, seed + i * 97); n += amp; amp *= 0.5; x *= 2.03; z *= 2.03;
+    }
+    return s / n;
+  }
+
+  // ------------------------------------------------------------ geometry builder
+  function Builder() { this.pos = []; this.nor = []; this.col = []; }
+  Builder.prototype.tri = function (a, b, c, col) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    var P = this.pos, N = this.nor, C = this.col;
+    P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    C.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  };
+  Builder.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
+  Builder.prototype.cone = function (cx, cy, cz, r, h, seg, col, baseCap) {
+    for (var i = 0; i < seg; i++) {
+      var a1 = i / seg * Math.PI * 2, a2 = (i + 1) / seg * Math.PI * 2;
+      var p1 = [cx + r * Math.cos(a1), cy, cz + r * Math.sin(a1)];
+      var p2 = [cx + r * Math.cos(a2), cy, cz + r * Math.sin(a2)];
+      var apex = [cx, cy + h, cz];
+      this.tri(p1, p2, apex, col);
+      if (baseCap) this.tri(p2, p1, [cx, cy, cz], col);
+    }
+  };
+  Builder.prototype.box = function (cx, cy, cz, sx, sy, sz, col, rotY) {
+    var co = Math.cos(rotY || 0), si = Math.sin(rotY || 0);
+    function P(x, y, z) { return [cx + x * co + z * si, cy + y, cz - x * si + z * co]; }
+    var hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    var v = [P(-hx, -hy, -hz), P(hx, -hy, -hz), P(hx, hy, -hz), P(-hx, hy, -hz),
+             P(-hx, -hy, hz), P(hx, -hy, hz), P(hx, hy, hz), P(-hx, hy, hz)];
+    var q = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [4, 5, 1, 0], [3, 2, 6, 7]];
+    for (var i = 0; i < q.length; i++) this.quad(v[q[i][0]], v[q[i][1]], v[q[i][2]], v[q[i][3]], col);
+  };
+  Builder.prototype.toMesh = function (opts) {
+    opts = opts || {};
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    var mat;
+    if (opts.basic) mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    else mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: opts.roughness === undefined ? 0.95 : opts.roughness, metalness: 0, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(g, mat);
+    mesh.frustumCulled = false;
+    return mesh;
+  };
+
+  // ------------------------------------------------------------ renderer / scene
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (e) {
+    $('loading').style.display = 'none';
+    $('errorBox').innerHTML = '<b>WebGL 初始化失败</b><br>' + String(e && e.message || e);
+    $('error').style.display = 'flex';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.98;
+  $('app').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c171e);
+  var camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 1500);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 9;
+  controls.maxDistance = 460;
+  controls.minPolarAngle = 0.06;
+  controls.maxPolarAngle = 1.36;
+  controls.screenSpacePanning = false;
+
+  scene.add(new THREE.HemisphereLight(0xe8f0ff, 0x4a3a28, 0.50));
+  var sun = new THREE.DirectionalLight(0xfff1d8, 0.78);
+  sun.position.set(60, 110, 45);
+  scene.add(sun);
+  var cool = new THREE.DirectionalLight(0x9fc3e0, 0.22);
+  cool.position.set(-70, 40, -55);
+  scene.add(cool);
+
+  var labelLayer = $('labelLayer');
+  var labels = [];
+  var mapGroup = null;
+  var curRadius = 60;
+  var curSize = { cols: 64, rows: 40 };
+  var gridLines = null;
+  var showGrid = true, showLabels = true;
+  var viewMode = 'raised';
+  var SEED = 20261218;
+
+  // ------------------------------------------------------------ map builder
+  function buildMap(cols, rows, seed) {
+    var rng = mulberry32(seed);
+    var tiles = new Array(cols * rows);
+    var idxAt = new Map();
+    var width = SQ3 * R_HEX * (cols + 0.5), depth = 1.5 * R_HEX * rows;
+    var ox = width / 2 - 0.4, oz = depth / 2;
+
+    function terrainOf(e, m, nz) {
+      if (e < 0.36) return 'ocean';
+      if (e < 0.395) return 'coast';
+      if (e > 0.76) return 'mountain';
+      if (e > 0.67) return m > 0.45 ? 'plateau' : 'hills';
+      if (nz < -0.58 && e < 0.55) return 'tundra';
+      if (m < 0.30) return 'desert';
+      if (m > 0.60) return 'forest';
+      if (e > 0.55) return 'hills';
+      return m > 0.47 ? 'grassland' : 'plains';
+    }
+    var H0 = { ocean: 0.02, coast: 0.06, grassland: 0.24, plains: 0.23, forest: 0.28, hills: 0.48,
+               mountain: 0.98, desert: 0.22, tundra: 0.26, plateau: 0.80, marsh: 0.16 };
+
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = SQ3 * R_HEX * (c + 0.5 * (r & 1)) - ox;
+        var z = 1.5 * R_HEX * r - oz;
+        var nx = (c + 0.5) / cols * 2 - 1, nz = (r + 0.5) / rows * 2 - 1;
+        var e0 = fbm(c * 0.085 + seed * 0.37, r * 0.10 + seed * 0.11, seed, 4);
+        var d = Math.sqrt(nx * nx * 0.82 + nz * nz);
+        var fall = Math.max(0, 1 - Math.pow(Math.min(1, d), 2.0));
+        var e = 0.15 + e0 * 0.70 * fall + 0.12 * fall;
+        var m = fbm(c * 0.13 + seed + 31, r * 0.16 + seed + 7, seed + 21, 3);
+        var type = terrainOf(e, m, nz);
+        var land = type !== 'ocean' && type !== 'coast';
+        var h = H0[type] + (land ? Math.max(0, e - 0.40) * 0.40 : 0) + (rng() - 0.5) * 0.022;
+        var key = Math.round(x * 1000) + ',' + Math.round(z * 1000);
+        var tile = { c: c, r: r, i: r * cols + c, x: x, z: z, type: type, h: h, owner: -1, land: land, key: key };
+        tiles[tile.i] = tile; idxAt.set(key, tile.i);
+      }
+    }
+
+    // ---- 国家（5 个）：种子点取最近陆地，按最近距离 + 噪声抖动划归属
+    function nearestLand(u, v) {
+      var bc = Math.round(u * (cols - 1)), br = Math.round(v * (rows - 1)), best = null, bd = 1e9;
+      for (var i = 0; i < tiles.length; i++) {
+        var t = tiles[i]; if (!t.land) continue;
+        var d2 = (t.c - bc) * (t.c - bc) + (t.r - br) * (t.r - br);
+        if (d2 < bd) { bd = d2; best = t; }
+      }
+      return best;
+    }
+    var seedPts = [[0.27, 0.30], [0.70, 0.28], [0.50, 0.55], [0.28, 0.72], [0.73, 0.70]];
+    var civSeeds = seedPts.map(function (p) { return nearestLand(p[0], p[1]); });
+    var TH = 0.30 * Math.max(cols, rows);
+    tiles.forEach(function (t) {
+      if (!t.land) return;
+      var best = -1, bd = 1e9;
+      civSeeds.forEach(function (s, i) {
+        if (!s) return;
+        var d2 = (t.c - s.c) * (t.c - s.c) + (t.r - s.r) * (t.r - s.r);
+        if (d2 < bd) { bd = d2; best = i; }
+      });
+      var jitter = (fbm(t.c * 0.19, t.r * 0.22, seed + 55, 2) - 0.5) * (0.20 * Math.max(cols, rows));
+      if (best >= 0 && Math.sqrt(bd) + jitter < TH) t.owner = best;
+    });
+
+    // ---- 最近邻
+    var dirs = [[SQ3 * R_HEX, 0], [SQ3 * R_HEX / 2, 1.5 * R_HEX], [-SQ3 * R_HEX / 2, 1.5 * R_HEX],
+                [-SQ3 * R_HEX, 0], [-SQ3 * R_HEX / 2, -1.5 * R_HEX], [SQ3 * R_HEX / 2, -1.5 * R_HEX]];
+    function neighborOf(t, k) {
+      var d = dirs[(k + 1) % 6];
+      var key = Math.round((t.x + d[0]) * 1000) + ',' + Math.round((t.z + d[1]) * 1000);
+      var ni = idxAt.get(key);
+      return ni === undefined ? null : tiles[ni];
+    }
+
+    // ---- 城市 / 军团
+    var cities = [], armies = [], nameI = 0;
+    function addCity(tile, owner, capital) {
+      var city = { x: tile.x, z: tile.z, y: tile.h, name: CITY_NAMES[nameI % CITY_NAMES.length],
+                   pop: 5 + Math.floor(rng() * 12), owner: owner, capital: capital };
+      nameI++; cities.push(city); tile.city = true; return city;
+    }
+    civSeeds.forEach(function (st, ci) {
+      var owned = tiles.filter(function (t) { return t.owner === ci && t.land; });
+      if (!owned.length) return;
+      var existing = [];
+      var cap = (st && st.owner === ci) ? st : owned[Math.floor(rng() * owned.length)];
+      existing.push(cap); addCity(cap, ci, true);
+      var want = cols * rows >= 900 ? 3 : 2;
+      for (var k = 1; k < want; k++) {
+        var bestT = null, bestScore = -1;
+        for (var q = 0; q < 40; q++) {
+          var cand = owned[Math.floor(rng() * owned.length)];
+          if (cand.city) continue;
+          var dmin = 1e9;
+          existing.forEach(function (e) {
+            var dd = (e.c - cand.c) * (e.c - cand.c) + (e.r - cand.r) * (e.r - cand.r);
+            if (dd < dmin) dmin = dd;
+          });
+          if (dmin > bestScore) { bestScore = dmin; bestT = cand; }
+        }
+        if (bestT && bestScore > 4) { existing.push(bestT); addCity(bestT, ci, false); }
+      }
+      // 2 支军团：优先贴边地块
+      var border = owned.filter(function (t) {
+        for (var k = 0; k < 6; k++) { var n = neighborOf(t, k); if (n && n.owner !== ci) return true; }
+        return false;
+      });
+      var pool = border.length ? border : owned;
+      var used = [];
+      for (var a = 0; a < 2; a++) {
+        var pick = null;
+        for (var tries = 0; tries < 12; tries++) {
+          var cand2 = pool[Math.floor(rng() * pool.length)];
+          if (used.indexOf(cand2) < 0) { pick = cand2; break; }
+        }
+        if (!pick) continue;
+        used.push(pick);
+        armies.push({ x: pick.x, z: pick.z, y: pick.h, owner: ci, count: 3 + Math.floor(rng() * 8) });
+      }
+    });
+
+    // ---- 地形几何
+    var terrainB = new Builder(), decorB = new Builder(), borderB = new Builder();
+    var gridPts = [];
+    var R_TOP = R_HEX * 0.95;
+    tiles.forEach(function (t) {
+      var base = hexLin(PALETTE[t.type]);
+      var v = 0.93 + rng() * 0.14;
+      var colTop = tint(base, v);
+      if (t.owner >= 0 && t.land) colTop = mix(colTop, CIV_LIN[t.owner], 0.34);
+      var colSide = t.land ? tint(colTop, 0.72) : tint(colTop, 0.84);
+      var top = [], bot = [];
+      for (var k = 0; k < 6; k++) {
+        var ang = Math.PI / 6 + k * Math.PI / 3;
+        var px = t.x + Math.cos(ang) * R_TOP, pz = t.z + Math.sin(ang) * R_TOP;
+        top.push([px, t.h, pz]); bot.push([px, 0, pz]);
+      }
+      t.top = top;
+      var center = [t.x, t.h + 0.035, t.z];
+      for (k = 0; k < 6; k++) {
+        terrainB.tri(center, top[k], top[(k + 1) % 6], colTop);
+        terrainB.quad(top[k], top[(k + 1) % 6], bot[(k + 1) % 6], bot[k], colSide);
+        gridPts.push(top[k][0], top[k][1] + 0.025, top[k][2], top[(k + 1) % 6][0], top[(k + 1) % 6][1] + 0.025, top[(k + 1) % 6][2]);
+      }
+    });
+
+    // ---- 山 / 树
+    var rockCol = hexLin('#7f858d'), snowCol = hexLin('#eef2f4');
+    var treeCols = [hexLin('#3d5c35'), hexLin('#486a3a'), hexLin('#537642')];
+    tiles.forEach(function (t) {
+      if (t.type === 'mountain') {
+        var ox2 = (rng() - 0.5) * 0.24, oz2 = (rng() - 0.5) * 0.24;
+        var s = 0.85 + rng() * 0.35;
+        decorB.cone(t.x + ox2, t.h - 0.02, t.z + oz2, 0.46 * s, 0.78 * s, 6, tint(rockCol, 0.9 + rng() * 0.18));
+        decorB.cone(t.x + ox2, t.h - 0.02 + 0.52 * s, t.z + oz2, 0.19 * s, 0.30 * s, 6, snowCol);
+      } else if (t.type === 'forest') {
+        for (var k = 0; k < 2; k++) {
+          var tx = t.x + (rng() - 0.5) * 0.70, tz = t.z + (rng() - 0.5) * 0.70;
+          var th = 0.42 + rng() * 0.22, tr = 0.17 + rng() * 0.07;
+          decorB.cone(tx, t.h, tz, tr, th, 6, tint(treeCols[Math.floor(rng() * 3)], 0.9 + rng() * 0.16));
+        }
+      }
+    });
+
+    // ---- 城市建筑
+    var stone = hexLin('#d5c39f');
+    cities.forEach(function (ct) {
+      var roof = tint(CIV_LIN[ct.owner], 0.86);
+      var rot = (rng() - 0.5) * 0.8;
+      var h = ct.y;
+      decorB.box(ct.x, h + 0.28, ct.z, 0.62, 0.56, 0.60, tint(stone, 0.95), rot);
+      decorB.box(ct.x + 0.25, h + 0.36, ct.z - 0.05, 0.24, 0.72, 0.24, tint(stone, 0.80), rot);
+      decorB.box(ct.x - 0.25, h + 0.34, ct.z + 0.06, 0.22, 0.66, 0.22, tint(stone, 0.80), rot);
+      decorB.cone(ct.x + 0.25, h + 0.72, ct.z - 0.05, 0.19, 0.26, 4, roof);
+      decorB.cone(ct.x - 0.25, h + 0.67, ct.z + 0.06, 0.18, 0.24, 4, roof);
+      decorB.cone(ct.x, h + 0.56, ct.z, 0.42, 0.26, 4, roof);
+      decorB.box(ct.x, h + 1.06, ct.z, 0.035, 0.52, 0.035, hexLin('#2b1c11'));
+      decorB.box(ct.x + 0.17, h + 1.19, ct.z, 0.32, 0.17, 0.03, CIV_LIN[ct.owner]);
+    });
+
+    // ---- 国界墨线
+    var ink = hexLin('#2b1c11');
+    tiles.forEach(function (t) {
+      for (var k = 0; k < 6; k++) {
+        var n = neighborOf(t, k);
+        if (!n || n.owner === t.owner) continue;
+        if (n.i < t.i) continue;
+        if (!t.land && !n.land) continue;
+        var a = t.top[k], b = t.top[(k + 1) % 6];
+        var mx = (a[0] + b[0]) / 2 - t.x, mz = (a[2] + b[2]) / 2 - t.z;
+        var l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+        var w = 0.055, y = Math.max(t.h, n.h) + 0.07;
+        borderB.quad([a[0] + mx * w, y, a[2] + mz * w], [b[0] + mx * w, y, b[2] + mz * w],
+                     [b[0] - mx * w, y, b[2] - mz * w], [a[0] - mx * w, y, a[2] - mz * w], ink);
+      }
+    });
+
+    var terrainMesh = terrainB.toMesh({ roughness: 0.96 });
+    var decorMesh = decorB.toMesh({ roughness: 0.90 });
+    var borderMesh = borderB.toMesh({ basic: true });
+
+    var gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gridPts, 3));
+    gridLines = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({
+      color: 0x24160c, transparent: true, opacity: 0.42, depthWrite: false
+    }));
+    gridLines.visible = showGrid;
+
+    // ---- 军团盾徽 sprite
+    function makeBanner(color, num) {
+      var cv = document.createElement('canvas'); cv.width = 192; cv.height = 256;
+      var g = cv.getContext('2d');
+      function shield() {
+        g.beginPath(); g.moveTo(34, 24); g.lineTo(158, 24); g.lineTo(158, 146);
+        g.quadraticCurveTo(152, 204, 96, 238); g.quadraticCurveTo(40, 204, 34, 146); g.closePath();
+      }
+      g.save(); g.translate(0, 7); shield(); g.fillStyle = 'rgba(0,0,0,.38)'; g.fill(); g.restore();
+      shield(); g.fillStyle = color; g.fill();
+      var gr = g.createLinearGradient(0, 24, 0, 238);
+      gr.addColorStop(0, 'rgba(255,255,255,.20)'); gr.addColorStop(1, 'rgba(0,0,0,.24)');
+      g.fillStyle = gr; shield(); g.fill();
+      shield(); g.lineWidth = 11; g.strokeStyle = '#2b1c11'; g.stroke();
+      g.save(); g.translate(96, 122); g.scale(0.85, 0.85); g.translate(-96, -122);
+      shield(); g.lineWidth = 4; g.strokeStyle = 'rgba(243,232,205,.82)'; g.stroke(); g.restore();
+      g.font = 'bold 118px Georgia, "Times New Roman", serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 9; g.strokeStyle = '#2b1c11'; g.strokeText(String(num), 96, 112);
+      g.fillStyle = '#f3e8cd'; g.fillText(String(num), 96, 112);
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; tex.minFilter = THREE.LinearFilter;
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      sp.scale.set(1.5, 2.0, 1);
+      return sp;
+    }
+
+    var group = new THREE.Group();
+    group.add(terrainMesh, decorMesh, borderMesh, gridLines);
+    armies.forEach(function (a) {
+      var sp = makeBanner(CIV_COLORS[a.owner], a.count);
+      sp.position.set(a.x, a.y + 1.55, a.z);
+      sp.renderOrder = 6;
+      group.add(sp);
+    });
+
+    return { group: group, tiles: cols * rows, radius: Math.hypot(width / 2, depth / 2) + 1.5,
+             tris: (terrainB.pos.length + decorB.pos.length + borderB.pos.length) / 9,
+             cities: cities, armies: armies };
+  }
+
+  // ------------------------------------------------------------ scene management
+  function disposeGroup(g) {
+    g.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+          if (m.map) m.map.dispose();
+          m.dispose();
+        });
+      }
+    });
+  }
+  function clearLabels() {
+    while (labelLayer.firstChild) labelLayer.removeChild(labelLayer.firstChild);
+    labels = [];
+  }
+
+  function fitDistance(radius) {
+    var vf = camera.fov * Math.PI / 180;
+    var hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+    return radius / Math.sin(Math.min(vf, hf) / 2) * 0.96;
+  }
+
+  function setView(mode) {
+    viewMode = mode;
+    var full = fitDistance(curRadius);
+    var target = new THREE.Vector3(0, 0.4, 0);
+    var polar, az, dist;
+    if (mode === 'top') { polar = 0.10; az = 0; dist = full * 1.0; }
+    else { polar = 0.92; az = -0.55; dist = Math.max(full * 0.33, 16); }
+    var sp = Math.sin(polar);
+    camera.position.set(target.x + Math.sin(az) * sp * dist, target.y + Math.cos(polar) * dist,
+                        target.z + Math.cos(az) * sp * dist);
+    controls.target.copy(target);
+    controls.update();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === mode);
+    });
+  }
+
+  function rebuild(cols, rows) {
+    if (mapGroup) { scene.remove(mapGroup); disposeGroup(mapGroup); mapGroup = null; }
+    clearLabels();
+    curSize.cols = cols; curSize.rows = rows;
+    var t0 = performance.now();
+    var res = buildMap(cols, rows, SEED);
+    $('stGen').textContent = (performance.now() - t0).toFixed(0) + ' ms';
+    mapGroup = res.group;
+    scene.add(mapGroup);
+    curRadius = res.radius;
+    res.cities.forEach(function (c) {
+      var el = document.createElement('div');
+      el.className = 'clabel';
+      el.innerHTML = '<span class="cn">' + c.name + '</span><span class="cp">' + c.pop + '</span>';
+      el.style.display = showLabels ? 'block' : 'none';
+      labelLayer.appendChild(el);
+      labels.push({ el: el, x: c.x, y: c.y + 1.62, z: c.z });
+    });
+    $('stTiles').textContent = res.tiles.toLocaleString();
+    $('stMesh').textContent = Math.round(res.tris).toLocaleString();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-size]'), function (b) {
+      b.classList.toggle('active', Number(b.getAttribute('data-size')) === cols);
+    });
+    setView(viewMode);
+  }
+
+  // ------------------------------------------------------------ UI events
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-size]'), function (b) {
+    var cols = Number(b.getAttribute('data-size'));
+    var map = { 28: 19, 38: 25, 64: 40 };
+    b.addEventListener('click', function () { rebuild(cols, map[cols]); });
+  });
+  $('btnGrid').addEventListener('click', function () {
+    showGrid = !showGrid; $('btnGrid').classList.toggle('active', showGrid);
+    if (gridLines) gridLines.visible = showGrid;
+  });
+  $('btnLabels').addEventListener('click', function () {
+    showLabels = !showLabels; $('btnLabels').classList.toggle('active', showLabels);
+    labels.forEach(function (l) { l.el.style.display = showLabels ? 'block' : 'none'; });
+  });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ------------------------------------------------------------ labels + render loop
+  var _v = new THREE.Vector3();
+  function updateLabels() {
+    if (!showLabels) return;
+    var W = window.innerWidth, H = window.innerHeight;
+    for (var i = 0; i < labels.length; i++) {
+      var l = labels[i];
+      _v.set(l.x, l.y, l.z).project(camera);
+      if (_v.z > 1 || _v.z < -1 || Math.abs(_v.x) > 1.05 || Math.abs(_v.y) > 1.05) {
+        l.el.style.display = 'none';
+      } else {
+        l.el.style.display = 'block';
+        l.el.style.left = ((_v.x * 0.5 + 0.5) * W).toFixed(1) + 'px';
+        l.el.style.top = ((-_v.y * 0.5 + 0.5) * H).toFixed(1) + 'px';
+      }
+    }
+  }
+
+  var frames = 0, lastT = performance.now(), fps = null;
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+    updateLabels();
+    frames++;
+    var now = performance.now();
+    if (now - lastT > 500) {
+      fps = frames * 1000 / (now - lastT); frames = 0; lastT = now;
+      if (fps > 0.5) $('stFps').textContent = fps.toFixed(0);
+      $('stTris').textContent = renderer.info.render.triangles.toLocaleString();
+      $('stCalls').textContent = String(renderer.info.render.calls);
+      $('stPitch').textContent = (90 - THREE.MathUtils.radToDeg(controls.getPolarAngle())).toFixed(0) + '°';
+      $('stMem').textContent = renderer.info.memory.textures + ' / ' + renderer.info.memory.geometries;
+    }
+  }
+
+  // ------------------------------------------------------------ go
+  var q = new URLSearchParams(location.search);
+  var sizeMap = { 28: 19, 38: 25, 64: 40 };
+  var startCols = (q.get('size') === 'small') ? 28 : (q.get('size') === 'mid' ? 38 : 64);
+  rebuild(startCols, sizeMap[startCols]);
+  if (q.get('view') === 'top') setView('top');
+  $('loading').style.display = 'none';
+  animate();
+  window.__MAP_TEST_READY__ = true;
+})();
+</script>
+</body>
+</html>

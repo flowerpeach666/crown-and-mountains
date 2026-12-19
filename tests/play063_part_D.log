@@ -1,0 +1,10 @@
+START D063_conquest_suite08 {"version": "0.6.3", "seed": "suite-08", "year": 1, "turn": 1, "civ": "山阳", "dynasty": "姬", "ruler": "姬照", "age": 18, "capital": "山阳", "gold": 80, "size": "66x43"}
+MILESTONE D063_conquest_suite08 2 cities 1 score 34 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 20 cities 2 score 124 rank 5 alive True gold 44 techs 2 focus 3 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 40 cities 3 score 252 rank 5 alive True gold 146 techs 10 focus 7 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 60 cities 3 score 390 rank 5 alive True gold 870 techs 14 focus 9 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 80 cities 3 score 560 rank 5 alive True gold 846 techs 18 focus 15 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 100 cities 3 score 744 rank 4 alive True gold 884 techs 19 focus 20 wonders 0 wars 0
+MILESTONE D063_conquest_suite08 121 cities 3 score 890 rank 3 alive True gold 883 techs 21 focus 23 wonders 0 wars 0
+FINAL D063_conquest_suite08 year 121 alive True score 890 rank 3 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\play063_part_D.json

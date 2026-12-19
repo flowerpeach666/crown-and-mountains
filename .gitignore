@@ -1,0 +1,19 @@
+# 备份与运行产物
+backups/
+tests/edge-*/
+__pycache__/
+*.pyc
+node_modules/
+
+# 大体积截图/素材
+shots/
+map_demos/shots/
+battle_demo2/shots/
+ui_design_system/shots/
+3d_pieces_test/shots/
+webgl_map_test/shots/
+generated/
+
+# 发布产物（可用 tools/build_single.py 与 tools/package_release.py 重建）
+王冠与山河*.html
+王冠与山河*.zip

@@ -1,0 +1,2405 @@
+[
+ {
+  "session": {
+   "tag": "D055_conquest_suite08",
+   "profile": "conquest",
+   "seed": "suite-08",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.5",
+   "seed": "长河-2541",
+   "year": 1,
+   "turn": 1,
+   "civ": "北朔",
+   "dynasty": "程",
+   "ruler": "程照",
+   "age": 18,
+   "capital": "北朔",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.5",
+   "seed": "长河-2541",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "北朔",
+   "ruler": "程怀悌",
+   "rulerAge": 55,
+   "rulerLv": 10,
+   "cities": 3,
+   "cityList": [
+    "北朔:16:mine",
+    "洛平上:16:mine",
+    "嘉乡:16:mine"
+   ],
+   "pop": 48,
+   "gold": 582,
+   "manpower": 1418,
+   "techs": 20,
+   "techList": [
+    "bronze",
+    "iron",
+    "riding",
+    "agriculture",
+    "writing",
+    "rites",
+    "currency",
+    "masonry",
+    "navigation",
+    "irrigation",
+    "bureaucracy",
+    "philosophy",
+    "seafaring",
+    "engineering",
+    "stirrups",
+    "strategy",
+    "guilds",
+    "academy",
+    "banking",
+    "printing"
+   ],
+   "focusDone": 23,
+   "focusList": [
+    "m1",
+    "m2",
+    "m3a",
+    "m4",
+    "m5",
+    "ha1",
+    "ha2",
+    "ha3",
+    "m6",
+    "m7",
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "e6",
+    "e7",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "g6"
+   ],
+   "culture": {
+    "share": 12.387475410952737,
+    "influence": 3814.5760130725007,
+    "wonders": 0,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy"
+    ],
+    "owned": 8,
+    "slots": 8,
+    "opening": [
+     "g_unifier",
+     "w_thrifty",
+     "w_craven"
+    ],
+    "roll": [
+     "w_diligent",
+     "w_craven",
+     "w_greedy",
+     "w_thrifty",
+     "b_scholar",
+     "b_lazy",
+     "b_suspicious",
+     "p_strategist",
+     "p_cruel",
+     "g_unifier"
+    ],
+    "log": {
+     "bought": 8,
+     "toggled": 0,
+     "rushed": 75
+    }
+   },
+   "prestige": 199,
+   "stability": 57,
+   "wonders": 0,
+   "divisions": 42,
+   "score": 758,
+   "rank": 3,
+   "leader": "江夏",
+   "leaderScore": 1275,
+   "rows": [
+    {
+     "name": "江夏",
+     "alive": true,
+     "score": 1275,
+     "cities": 7,
+     "pop": 109,
+     "techs": 23
+    },
+    {
+     "name": "武陵",
+     "alive": true,
+     "score": 851,
+     "cities": 5,
+     "pop": 68,
+     "techs": 20
+    },
+    {
+     "name": "北朔",
+     "alive": true,
+     "score": 758,
+     "cities": 3,
+     "pop": 48,
+     "techs": 20
+    },
+    {
+     "name": "重明",
+     "alive": true,
+     "score": 592,
+     "cities": 4,
+     "pop": 35,
+     "techs": 16
+    },
+    {
+     "name": "山阳",
+     "alive": true,
+     "score": 544,
+     "cities": 3,
+     "pop": 21,
+     "techs": 16
+    }
+   ],
+   "wars": [
+    2
+   ],
+   "warCount": 7,
+   "raidReports": 1,
+   "peaceCount": 9,
+   "tributeCount": 1,
+   "battleWins": 2,
+   "battleLoss": 5,
+   "levyLog": 0,
+   "cityTaken": 0,
+   "cityLost": 0,
+   "modalTitle": "功业评定",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "武陵府库空虚，军饷拖欠，人心浮动。",
+    "山阳的清桥建成「兵营」。",
+    "重明府库空虚，军饷拖欠，人心浮动。",
+    "江夏府库空虚，军饷拖欠，人心浮动。",
+    "江夏的南北建成「钱庄」。",
+    "江夏的南北人口增至 13。",
+    "【喜讯】武陵国君沈瑜喜得千金，赐名肃恺。",
+    "江夏的女儿姬泽徽已成年。",
+    "【边报】武陵在边境集结兵马，似有向我国用兵之意（约 1 年后）。",
+    "江夏祈请「文运昌盛」，神眷降临（5 年）。",
+    "【寇警】一股流寇啸聚山林，号为赤眉。",
+    "【属邑争水】属邑争水：偏袒大都。上游大户得水，下游小邑愤愤不平。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 23.597319631514903,
+    "balance": -7.961080856017965,
+    "volume": 78.21496859743698,
+    "exports": 35.1269438707095,
+    "imports": 43.08802472672747,
+    "activeRoutes": 2,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 12.748702904062505,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 4,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "religion": {
+    "id": "ancestors",
+    "faith": 38,
+    "favorUntil": 120,
+    "favorRemain": 0,
+    "temples": 3,
+    "log": {
+     "chosen": 1,
+     "favor": 11,
+     "missions": 0
+    }
+   },
+   "greats": [
+    {
+     "name": "乐绮",
+     "type": "writer",
+     "alive": true,
+     "prisoner": false,
+     "armyId": "army18",
+     "office": null,
+     "governs": null,
+     "cooldown": 125
+    }
+   ],
+   "greatLog": {
+    "awarded": 0,
+    "used": 7
+   },
+   "tutorial": {
+    "reward": true,
+    "tasks": [
+     {
+      "id": "focus",
+      "done": true
+     },
+     {
+      "id": "research",
+      "done": true
+     },
+     {
+      "id": "court",
+      "done": true
+     },
+     {
+      "id": "religion",
+      "done": true
+     },
+     {
+      "id": "trade",
+      "done": true
+     }
+    ]
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "D055_conquest_suite08",
+    "profile": "军事征服",
+    "seed": "suite-08",
+    "custom": true,
+    "warAlerts": 0,
+    "levies": 0,
+    "events": [
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "密查火因，究其怠慢"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "draft_grain_convoy",
+      "title": "漕粮漂没",
+      "label": "锁拿押运，根究私货"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "厚币征召"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "enemy_defector",
+      "title": "敌将请降",
+      "label": "假意应允"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "援引礼法，当廷决之"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "密查火因，究其怠慢"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "开仓赈饥"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "密察诸子"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "固守边塞"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "彻查到底"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "label": "严查克扣"
+     },
+     {
+      "id": "camp_feast",
+      "title": "军中宴饮",
+      "label": "遣使责问，申明军纪"
+     },
+     {
+      "id": "border_general",
+      "title": "边将请战",
+      "label": "令其固守"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "heir_study",
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "亲往问道"
+     },
+     {
+      "id": "trait_cruel",
+      "title": "暴虐之君",
+      "label": "宽刑安民"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "偏袒大都"
+     }
+    ],
+    "peaceOffers": [
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 2281,
+      "their": 1317
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 4968,
+      "their": 2544
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 5162,
+      "their": 2612
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 5476,
+      "their": 2612
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 5507,
+      "their": 2580
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 7141,
+      "their": 2549
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "山阳",
+      "my": 7373,
+      "their": 3713
+     }
+    ],
+    "peaceAccepted": 0,
+    "peaceRejected": 7,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "功业评定",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "北朔:3:mine"
+     ],
+     "pop": 3,
+     "gold": 90,
+     "manpower": 8,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 31.301190419515933,
+      "influence": 17.086695,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 10,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 34,
+     "rank": 1,
+     "leader": "北朔",
+     "leaderScore": 34,
+     "rows": [
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 34,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "君上程照执掌北朔，史称程氏。",
+      "本局天命词条：天命所归（金）、节俭（白）、怯懦（白）。",
+      "【商贸】北朔与武陵签订商路协定。",
+      "【商贸】北朔与山阳签订商路协定。",
+      "【商贸】北朔与重明签订商路协定。",
+      "【商贸】北朔与江夏签订商路协定。",
+      "北朔择定「祖先崇拜」为国教。",
+      "武陵择定「山川信仰」为国教。",
+      "山阳择定「祖先崇拜」为国教。",
+      "重明择定「敬天教」为国教。",
+      "江夏择定「文庙学统」为国教。",
+      "【引导】开局五项任务完成：奖励 30 金、5 威望。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 50.254497850249415,
+      "balance": 0.04623471193844697,
+      "volume": 9.083517187499998,
+      "exports": 4.564875949719223,
+      "imports": 4.518641237780776,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.6189127472324785,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程照",
+     "rulerAge": 37,
+     "rulerLv": 2,
+     "cities": 2,
+     "cityList": [
+      "北朔:6:mine",
+      "洛平上:2:mine"
+     ],
+     "pop": 8,
+     "gold": 45,
+     "manpower": 39,
+     "techs": 2,
+     "techList": [
+      "bronze",
+      "iron"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a"
+     ],
+     "culture": {
+      "share": 17.934103156267366,
+      "influence": 99.61862015,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 25,
+     "stability": 66,
+     "wonders": 0,
+     "divisions": 6,
+     "score": 125,
+     "rank": 5,
+     "leader": "江夏",
+     "leaderScore": 167,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 167,
+       "cities": 4,
+       "pop": 15,
+       "techs": 4
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 161,
+       "cities": 3,
+       "pop": 11,
+       "techs": 6
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 153,
+       "cities": 4,
+       "pop": 15,
+       "techs": 3
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 151,
+       "cities": 3,
+       "pop": 10,
+       "techs": 4
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 125,
+       "cities": 2,
+       "pop": 8,
+       "techs": 2
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山阳的清桥人口增至 4。",
+      "山阳的南北人口增至 4。",
+      "重明研成「铸币」。",
+      "重明在重明编成「步弓队」。",
+      "重明的下溪谷建成「兵营」。",
+      "江夏的南津人口增至 3。",
+      "北朔的陆烈旻病逝，年62。",
+      "江夏的祁彻璋病逝，年61。",
+      "【喜讯】江夏国君姬怀徽喜得公子，赐名璞。",
+      "【议和】武陵与重明停战议和。",
+      "江夏在莫野西筑城立邑。",
+      "【太庙雷火】太庙雷火：密查火因，究其怠慢。查出庙祝多年侵修庙之资，粮木皆以次充好。君上命斩首恶，清点账册，舆情为之一转。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 23.645941100007914,
+      "balance": -6.183139043692076,
+      "volume": 27.501973166958017,
+      "exports": 10.659417061632972,
+      "imports": 16.84255610532505,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 4.000502923408927,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程照",
+     "rulerAge": 57,
+     "rulerLv": 3,
+     "cities": 2,
+     "cityList": [
+      "北朔:10:mine",
+      "洛平上:7:mine"
+     ],
+     "pop": 17,
+     "gold": 39,
+     "manpower": 95,
+     "techs": 10,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2"
+     ],
+     "culture": {
+      "share": 7.789747301702686,
+      "influence": 247.67764729500004,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy"
+      ],
+      "owned": 4,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 4,
+       "toggled": 0,
+       "rushed": 1
+      }
+     },
+     "prestige": 47,
+     "stability": 62,
+     "wonders": 0,
+     "divisions": 10,
+     "score": 249,
+     "rank": 5,
+     "leader": "江夏",
+     "leaderScore": 514,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 514,
+       "cities": 5,
+       "pop": 35,
+       "techs": 12
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 347,
+       "cities": 5,
+       "pop": 30,
+       "techs": 9
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 328,
+       "cities": 5,
+       "pop": 28,
+       "techs": 12
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 317,
+       "cities": 5,
+       "pop": 32,
+       "techs": 9
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 249,
+       "cities": 2,
+       "pop": 17,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      3
+     ],
+     "warCount": 4,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山阳在山阳编成「步弓队」。",
+      "重明在重明编成「步弓队」。",
+      "重明的嘉乡建成「兵营」。",
+      "江夏研成「航海术」。",
+      "江夏在江夏编成「重甲队」。",
+      "江夏的寿康建成「官署」。",
+      "江夏的南津建成「官署」。",
+      "江夏的南津人口增至 8。",
+      "江夏的莫野西建成「粮仓」。",
+      "江夏的蓟桥东建成「市集」。",
+      "武陵的芈匡病逝，年74。",
+      "重明的姒康病逝，年81。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 17.993979863420055,
+      "balance": -15.208618502663459,
+      "volume": 49.27176766295877,
+      "exports": 17.03157458014766,
+      "imports": 32.24019308281112,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 6.578510623545641,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 28,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 2,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程照",
+     "rulerAge": 77,
+     "rulerLv": 3,
+     "cities": 3,
+     "cityList": [
+      "北朔:16:mine",
+      "洛平上:15:mine",
+      "嘉乡:15:mine"
+     ],
+     "pop": 46,
+     "gold": 213,
+     "manpower": 48,
+     "techs": 14,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering"
+     ],
+     "focusDone": 9,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m6"
+     ],
+     "culture": {
+      "share": 7.816588424002645,
+      "influence": 612.6025007600002,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 14
+      }
+     },
+     "prestige": 88,
+     "stability": 72,
+     "wonders": 0,
+     "divisions": 21,
+     "score": 412,
+     "rank": 3,
+     "leader": "江夏",
+     "leaderScore": 830,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 830,
+       "cities": 6,
+       "pop": 71,
+       "techs": 17
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 579,
+       "cities": 5,
+       "pop": 55,
+       "techs": 12
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 412,
+       "cities": 3,
+       "pop": 46,
+       "techs": 14
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 399,
+       "cities": 4,
+       "pop": 31,
+       "techs": 14
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 396,
+       "cities": 4,
+       "pop": 34,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 5,
+     "raidReports": 0,
+     "peaceCount": 4,
+     "tributeCount": 0,
+     "battleWins": 2,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 1,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "重明的洛苑人口增至 2。",
+      "江夏在江夏编成「步弓队」。",
+      "江夏的江夏人口增至 14。",
+      "江夏在寿康编成「步弓队」。",
+      "江夏的寿康人口增至 13。",
+      "江夏的蓟桥东人口增至 12。",
+      "北朔的田朗沐病逝，年60。",
+      "江夏的姬渊病逝，年66。",
+      "【整军】武陵的沈和武部百战成军，升至 Lv.2（攻防 +5%）。",
+      "【陷城】武陵攻陷重明的邺里！",
+      "【时代】进入「一统」时代。",
+      "【祥瑞现世】祥瑞现世：斥为虚妄。君上曰：“嘉禾白鹿，何补于民？”儒生失望，方士噤声。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 29.506520155799365,
+      "balance": -7.926328760749989,
+      "volume": 105.09075708222879,
+      "exports": 48.582214160739404,
+      "imports": 56.50854292148939,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 17.524107533688735,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 1,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 32,
+      "favorUntil": 58,
+      "favorRemain": 0,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 2,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程怀悌",
+     "rulerAge": 14,
+     "rulerLv": 1,
+     "cities": 3,
+     "cityList": [
+      "北朔:16:mine",
+      "洛平上:16:mine",
+      "嘉乡:16:mine"
+     ],
+     "pop": 48,
+     "gold": 74,
+     "manpower": 238,
+     "techs": 17,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds"
+     ],
+     "focusDone": 15,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m6",
+      "m7",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5"
+     ],
+     "culture": {
+      "share": 8.82811284635698,
+      "influence": 1236.3970688725005,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 34
+      }
+     },
+     "prestige": 134,
+     "stability": 45,
+     "wonders": 0,
+     "divisions": 36,
+     "score": 538,
+     "rank": 3,
+     "leader": "江夏",
+     "leaderScore": 1060,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 1060,
+       "cities": 7,
+       "pop": 103,
+       "techs": 20
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 706,
+       "cities": 5,
+       "pop": 63,
+       "techs": 16
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 538,
+       "cities": 3,
+       "pop": 48,
+       "techs": 17
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 459,
+       "cities": 4,
+       "pop": 33,
+       "techs": 15
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 415,
+       "cities": 3,
+       "pop": 23,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 5,
+     "raidReports": 0,
+     "peaceCount": 7,
+     "tributeCount": 0,
+     "battleWins": 2,
+     "battleLoss": 6,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "武陵岁末赏赉三军群臣，用金 100，威望 +1。",
+      "武陵在武陵编成「步弓队」。",
+      "重明在重明编成「重甲队」。",
+      "江夏岁末赏赉三军群臣，用金 100，威望 +1。",
+      "江夏在江夏编成「步弓队」。",
+      "江夏在寿康编成「重甲队」。",
+      "江夏的寿康人口增至 16。",
+      "【史评】史官曰：程琮在位14年，性暴虐，史臣以为英主。",
+      "【国丧】北朔国君程琮薨，年65。程怀悌即位（年幼，由朝臣辅政）。",
+      "武陵的沈和武病逝，年71。",
+      "山阳的鲍简病逝，年73。",
+      "【边民内附】边民内附：遣返其土。边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 28.413930115845698,
+      "balance": -11.792570683271414,
+      "volume": 115.64059113807852,
+      "exports": 51.924010227403556,
+      "imports": 63.71658091067497,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 18.845763604642762,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 1,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 32,
+      "favorUntil": 80,
+      "favorRemain": 0,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 5,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "北朔",
+     "ruler": "程怀悌",
+     "rulerAge": 34,
+     "rulerLv": 6,
+     "cities": 3,
+     "cityList": [
+      "北朔:16:mine",
+      "洛平上:16:mine",
+      "嘉乡:16:mine"
+     ],
+     "pop": 48,
+     "gold": 199,
+     "manpower": 662,
+     "techs": 19,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds",
+      "academy",
+      "banking"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m6",
+      "m7",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a"
+     ],
+     "culture": {
+      "share": 10.39468195153169,
+      "influence": 2263.3553809225004,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 54
+      }
+     },
+     "prestige": 173,
+     "stability": 50,
+     "wonders": 0,
+     "divisions": 42,
+     "score": 657,
+     "rank": 3,
+     "leader": "江夏",
+     "leaderScore": 1189,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 1189,
+       "cities": 7,
+       "pop": 110,
+       "techs": 22
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 793,
+       "cities": 5,
+       "pop": 66,
+       "techs": 19
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 657,
+       "cities": 3,
+       "pop": 48,
+       "techs": 19
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 519,
+       "cities": 4,
+       "pop": 35,
+       "techs": 15
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 502,
+       "cities": 3,
+       "pop": 26,
+       "techs": 16
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 8,
+     "raidReports": 0,
+     "peaceCount": 8,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "武陵在武陵编成「步弓队」。",
+      "武陵在文池邑编成「重甲队」。",
+      "武陵在荆城浦编成「步弓队」。",
+      "重明在重明编成「步弓队」。",
+      "江夏府库空虚，军饷拖欠，人心浮动。",
+      "武陵的秦瑄病逝，年66。",
+      "武陵国君沈沐与宇文景成婚。",
+      "山阳的荣哲玮病逝，年61。",
+      "山阳国君鲍承琰与芈显朗成婚。",
+      "武陵祈请「山川丰年」，神眷降临（5 年）。",
+      "【时代】进入「盛世」时代。",
+      "【军中怨望】军中怨望：严查克扣。查案牵连甚广，军中将校人人自危，营中流言更盛。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 25.662751491183222,
+      "balance": -12.447713555721407,
+      "volume": 101.32650206691395,
+      "exports": 44.43939425559627,
+      "imports": 56.88710781131768,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 16.211654935186928,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 1,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 32,
+      "favorUntil": 100,
+      "favorRemain": 0,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 8,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "乐绮",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": "army18",
+       "office": null,
+       "governs": null,
+       "cooldown": 100
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 2
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "长河-2541",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "北朔",
+     "ruler": "程怀悌",
+     "rulerAge": 55,
+     "rulerLv": 10,
+     "cities": 3,
+     "cityList": [
+      "北朔:16:mine",
+      "洛平上:16:mine",
+      "嘉乡:16:mine"
+     ],
+     "pop": 48,
+     "gold": 582,
+     "manpower": 1418,
+     "techs": 20,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds",
+      "academy",
+      "banking",
+      "printing"
+     ],
+     "focusDone": 23,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m6",
+      "m7",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6"
+     ],
+     "culture": {
+      "share": 12.387475410952737,
+      "influence": 3814.5760130725007,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "g_unifier",
+       "w_thrifty",
+       "w_craven"
+      ],
+      "roll": [
+       "w_diligent",
+       "w_craven",
+       "w_greedy",
+       "w_thrifty",
+       "b_scholar",
+       "b_lazy",
+       "b_suspicious",
+       "p_strategist",
+       "p_cruel",
+       "g_unifier"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 75
+      }
+     },
+     "prestige": 199,
+     "stability": 57,
+     "wonders": 0,
+     "divisions": 42,
+     "score": 758,
+     "rank": 3,
+     "leader": "江夏",
+     "leaderScore": 1275,
+     "rows": [
+      {
+       "name": "江夏",
+       "alive": true,
+       "score": 1275,
+       "cities": 7,
+       "pop": 109,
+       "techs": 23
+      },
+      {
+       "name": "武陵",
+       "alive": true,
+       "score": 851,
+       "cities": 5,
+       "pop": 68,
+       "techs": 20
+      },
+      {
+       "name": "北朔",
+       "alive": true,
+       "score": 758,
+       "cities": 3,
+       "pop": 48,
+       "techs": 20
+      },
+      {
+       "name": "重明",
+       "alive": true,
+       "score": 592,
+       "cities": 4,
+       "pop": 35,
+       "techs": 16
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 544,
+       "cities": 3,
+       "pop": 21,
+       "techs": 16
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 7,
+     "raidReports": 1,
+     "peaceCount": 9,
+     "tributeCount": 1,
+     "battleWins": 2,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "功业评定",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "武陵府库空虚，军饷拖欠，人心浮动。",
+      "山阳的清桥建成「兵营」。",
+      "重明府库空虚，军饷拖欠，人心浮动。",
+      "江夏府库空虚，军饷拖欠，人心浮动。",
+      "江夏的南北建成「钱庄」。",
+      "江夏的南北人口增至 13。",
+      "【喜讯】武陵国君沈瑜喜得千金，赐名肃恺。",
+      "江夏的女儿姬泽徽已成年。",
+      "【边报】武陵在边境集结兵马，似有向我国用兵之意（约 1 年后）。",
+      "江夏祈请「文运昌盛」，神眷降临（5 年）。",
+      "【寇警】一股流寇啸聚山林，号为赤眉。",
+      "【属邑争水】属邑争水：偏袒大都。上游大户得水，下游小邑愤愤不平。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 23.597319631514903,
+      "balance": -7.961080856017965,
+      "volume": 78.21496859743698,
+      "exports": 35.1269438707095,
+      "imports": 43.08802472672747,
+      "activeRoutes": 2,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 12.748702904062505,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 4,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "ancestors",
+      "faith": 38,
+      "favorUntil": 120,
+      "favorRemain": 0,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 11,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "乐绮",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": "army18",
+       "office": null,
+       "governs": null,
+       "cooldown": 125
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 7
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+]

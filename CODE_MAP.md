@@ -1,0 +1,80 @@
+# CODE_MAP · 代码地图（改哪里看这里）
+
+> 用于新会话快速定位；除非要改核心，不必通读 `game.js` 等大文件。改完任何 JS/CSS 记得重建单文件并跑测试（见 HANDOFF）。
+
+## 顶层文件
+| 路径 | 作用 |
+|---|---|
+| `index.html` | 页面骨架：`#topbar`、`#mapCanvas`、`#miniMap`（220×150）、`#mapCtrls`（＋/－/全图/资源）、`#tabs`、`#tabContent`、`#overlay`、`#toasts`、`#errlog`；脚本加载顺序：rng → content → map → game → chronicle → ai → ui → overlays → render → main |
+| `css/style.css` | 全部样式：顶栏、侧栏、页签、`.char-block` 朝臣卡、`#miniMap`、模态、按钮等 |
+| `js/core/rng.js` | 确定性随机（`LC.Rng`：`rand/randInt/chance/pick/shuffle/hashStr/randRange`） |
+| `js/core/content.js` | 全部静态内容表（`LC.C`）与 `deriveTemplate`：TERRAIN、WEATHERS、WONDERS、TRAITS、OFFICES、TASKS、TOWN_SPECS、IMPROVEMENTS、BUILDINGS、TECHS、FOCUS_BRANCHES、FLAVOR_FOCUS、COUNTER、TACTICS、UNIT_TYPES（含 warship/transport）、FEATURES、EVENTS（59）、STAT_KEYS（martial/prowess/intrigue/stewardship/charisma）、`SCORE_FORMULA_TEXT`（分数说明单一来源） |
+| `js/core/map.js` | `LC.Map`：六角坐标、`SIZES`（28×19 / 38×25 / 48×32 / **60×40 huge（0.4.4）**）、`generate`（`buildAttempt`、`applyNewTerrains`、`carvePasses`、`carveRivers`→河格/riverChains、`placeFords`、`riverCellFords`、`placeFeatures`、`analyzeMap`；山脊噪声按图幅归一化） |
+| `js/core/game.js` | 规则核心（约 4300 行）：详见下表；读档补齐走 `G.migrateState` |
+| `js/core/chronicle.js` | `LC.Chronicle`：`rulerEulogy` 史评、`currentReview`、`onCivDestroyed`（写入 `st.epitaphs`、`st.ceremony`） |
+| `js/core/ai.js` | AI：`aiChooseQueue`（含拓荒上限 5、争奇观 16%）、`aiCourt`（官职→军团→令长→朝臣任务）、`aiDiplomacy`（0.4.3 起宣战前 `warReachable` 检查）、`pathStep`/`armyPath`（0.4.3 己方城中心可通行、`maxStep` 绕行）、`reachFromCities`（城市出发陆军可达 BFS，流寇/海寇共用）、`spawnBandit`、`spawnPirate`（海寇舰队）、`bandits` |
+| `js/ui/ui.js` | `LC.UI`：顶栏、八页签、地图点击、全部按钮 action/change、朝堂/军团/城市/国策/科技/外交/国史/纪事面板、结束本年确认、自捏君主、行军令等 |
+| `js/ui/overlays.js` | 开始界面（地图尺度/自捏/国家卡）、玩法说明/指引、战前评估（`showAttackPreview/onAttackConfirm`）、战报（`showBattleResult`）、事件、岁末结算（`showSummary`，含 notices）、功业评定、亡国、国殇典礼、`checkStates` |
+| `js/ui/render.js` | `LC.Render`：Canvas 相机（缩放/平移/`tileScreenPos`）、`draw`（地形底、斜纹+国界、细节、战略点徽记、改良、河流、道路桥、可达高亮、城市、军队、行军令虚线、小地图）、`drawMini`（离屏平滑）、`tileTip` |
+| `js/ui/main.js` | 启动、存档（localStorage）、导出/导入、`loadStateObject`、URL 参数（autostart/loadauto） |
+| `tools/build_single.py` | 把 CSS/JS 内联生成 `王冠与山河.html`（单文件） |
+| `content_drafts/events_0.4.js` | 8 个事件草案（已并入 content.js，保留作存档） |
+| `generated/images/` | 画风样张（image-da255a86 样张1 羊皮纸、image-99bb4614 样张2 暗色油画立体、image-0559c759 样张3 军事 UI） |
+
+## game.js 关键函数索引
+- 基础：`nid/getChar/getCiv/getCity/getArmy/getTemplate`、`makeChar/charStats`、`getRuler/getHeir/getCourtiers/getChildren`、`modsZero/addMods/getMods`。
+- 人物成长（0.4）：`customRulerInfo/applyCustomRuler`、`gainCharXp`、`trainChar`、`talentChance`、`seekTalent`、`gainArmyXp`；年增长在 `processCharacters`。
+- 经济：`cityYields`（含天气/人口文教加成/奇观加成由 getMods）、`civIncome`、`processCity`、`processEconomy`、`taskYield`、`townConv`、`cityHasCoast`。
+- 建筑/生产：`queueBuilding/queueDivision/queueSettler/queueEngineer/queueShip/queueTransport/queueWonder`、`wonderBuildable`、`completeProduction`、`spawnFleetShip`、`spawnDivisionAt`、`cancelQueue`。
+- 国策/科技：`startFocus/focusState/completeFocus`、`flavorUnlocked/activeFlavorBranch/flavorBranchesFor/checkFlavorUnlocks`（风味国策，FLAVOR_FOCUS 也进 `C.FOCUS_BY_ID`）、`startResearch/completeTech/allocateResearch`。
+- 外交/事件：`declareWar/sendGift/tryPeace/setPeace/isWar`、`marriageTie`、`resolveEventChoice`、`eventText`、`choiceChance`、`applyEffects`。
+- 战斗/军团：`powerDetail`（base/modPart/leaderPart(武略+勇武+特质)/cavMult/riverMult/flankMult/levelPct/counterAvg；天气与奇观在此或 getMods 生效）、`armyPower`、`previewAttack`、`autoTactic`、`fieldBattle`、`assaultCity`、`captureCity`、`destroyCiv`、`retreatArmy`、`captureLeader`。
+- 移动/水师：`tileAllowed(st,civId,t,fleet)`、`stepMoveCost(st,from,to,civId,fleet)`、`findPath`（`opts.maxStep` 单步上限、`opts.assumeWar` 宣战前把他国领土视为可通行）、`reachableTiles`、`moveArmy`、`mergeArmies/mergeIntoHost`、`embarkArmy/disembarkFleet/fleetCapacity`、`processMoveOrders(st, onlyId)`（预设行军令，endTurn 重置 MP 后执行；设置时可只推进该军）。
+- 城市/镇：`canFoundCity(st,civId,tileIdx,opts)`、`foundCity(st,civ,army,opts)`、`createCity`、`claimTiles`、`specializeTown/upgradeTown`。
+- 回合/结算：`endTurn`（顺序：各经济→人物→resetMP→processMoveOrders→AI.run→AI.bandits→checkFlavorUnlocks→事件→turn++/year++→weather=rollWeather→resetMP→finished）、`rollWeather`、`score/evaluate`、`newGame`、`beginGame`。
+- 0.4.3 计分/金去处：`civIncome` 军饷超 20 队每队 +0.8%（封顶 ×2，返回 `upkeepMult`/`fieldDivs`）；`processEconomy` 国库 >800 岁末赏赉，超出部分每 100 金折 1 威望；`score` 城市前 3 城 8/城之后 4/城、科技 6、国策 5、奇观 30、威望 0.9、文化 4×√存量、金 0.005。
+- 0.4.4：`ALL_UNIT_ORDER`/`compOf`/`addComp`/`powerDetail` 纳入 warship/transport（海战战力不再 0）；`embarkArmy` 拓荒队占 1 运输位（`cargo.settler`）、`disembarkFleet` 生成拓荒队；`improvementAllowed(tile, impId)` 支持 `imp.feature`（5 种特殊资源改良：冶铁场/军马场/盐井/官仓/书院）；`applyCustomRuler` 重排君后/子女年龄；`resolveSize` 上限 72×48。
+- `LC.Game._internal` 暴露测试用的内部函数（`newArmy/processEconomy/destroyCiv/removeChar` 等）。
+
+## UI 关键定位（ui.js）
+- 顶部渲染/页签：`U.render`（顶栏含 天时、水师）、`U.tabHTML` 或按 tab 分支；`#tabContent`。
+- 面板：`U.cityHTML`（含镇面板/水师卡/工程队/征募/世界奇观/建筑/地方治理）、`U.focusHTML`+`U.focusSvg`（常规 4 支 + 已解锁风味支线 + 条件提示）、`U.armyHTML`（军团成长、预设行军令、水师/工程队/拓荒队分支、登船/登陆/会合）、`U.courtHTML`（国君卡、官职、朝臣任务、察举求贤卡、朝臣卡 `.char-row.char-block`、战俘）、`U.techHTML`、`U.diploHTML`（关系显示 1 位小数、联姻/赠礼/宣战/议和）、`U.annalsHTML`、`U.logHTML`。
+- 交互：`U.handleMapClick`（选军/可达移动/红格→战前评估/行军令选目标立即前进）、`U.handleAction`（全部 data-action 的 switch）、`U.handleChange`（授职/研究/编制/国君成长等）。
+- 回合流程：`U.endTurnChecks`（国策、科研、余行动力军团、空闲城市、可培养人才）、`U.showEndTurnConfirm`、`U.jumpToCheck`、`U.endTurn`。
+- 自捏君主：`U.showCustomRuler`、`U.updateCustomSum`、action `custom-ruler/custom-start/custom-cancel`。
+- 其他：`U.showGuide`/`U.showHelp` 在 overlays.js；`U.showAttackPreview` 等也在 overlays.js。
+
+- 0.5.0 战争/微操：`FIELD_STAGES` + `fieldBattleInit/DoStage/Conclude`（自动 `fieldBattle` 保留）+ `beginPlayerFieldBattle/playerFieldBattleNext/fieldBattleRetreat`（交互野战）；`C.FORMATIONS/FORMATION_BY_ID`（锋矢/方圆/鹤翼）；`declareWar` 停战冷却/威望稳定代价/warAlerts；`setPeace` 写 truceUntil/lastPeaceYear；`answerPeaceOffer`、`demandTribute/answerTribute`；`warThreats`；`emergencyLevy`；`LC.AI.courtFor`（aiCourt 导出，一键委任）；`endTurn` 预骰 `nextWeather`；`buildBridge` 分级（10/25 金 + 营造术、耗 mp）与 `stepMoveCost` 航海涉渡大河。UI：overlays 的 `showWarAlert/showPeaceOffer/showTributeDemand/showBattleStage/onBattleOrder/finishBattle`、`pendingFormation/battleSession`；ui 的 `attack-form/battle-order/war-levy/war-diplo/peace-*/tribute-*/auto-assign` action 与顶栏「明年」天时。
+- 0.5.1 胜利/时代：`C.VICTORY_TYPES`/`VICTORY_ORDER`、`C.ERA_STAGES`；`st.originalCapitals/victories/victoryQueue/eraStage/eraEvents/autoEndDone/wonderGoals`；`checkVictory(st, atEnd)`（一统/统治/120 年高分＋`registerVictoryCheck` 接口）、`advanceEra`、`eraState`、`noteWonderLost/checkWonderGoals/activeWonderGoals`；`chronicle.js` 的 `endSummary`；overlays 的 `checkStates/showEraEvent/showFinal(title, victoryType)`；顶栏时代/下一目标/奇观目标；10 个 `late_*` 事件与科技/国策成本曲线。
+- 0.5.2 商贸：`ensureTrade/tradeInfo/worldTrade/tradeSummary/tradeWillingness/signTradePair/proposeTrade/cancelTrade/setTariff/setEmbargo/tradeDump/tradeMonopoly/economicRule/setEconomicRule/updateTradeState/aiTrade`；`C.ECONOMIC_VICTORY`；`st.economicRule`；`civ.tradeAgreements/tradeTariffs/tradeEmbargo/tradeDump/tradeMonopoly/tradeVictoryHold`；贸易金在 `civIncome` 计入；AI 贸易在 `ai.js` 回合循环调用 `G.aiTrade`；外交页 `U.diploHTML` 商贸面板与 `trade-*` action。
+- 0.5.3 文化：`C.POLICY_CARDS/POLICY_BY_ID/OPENING_TRAITS/OPENING_BY_ID/QUALITY_NAMES/CULTURE_VICTORY/FOCUS_RUSH_COST`；`rushFocus/policySlots/buyPolicy/togglePolicy/rollOpeningTraits/cultureInfluence/worldCulture/cultureSummary/updateCultureState`；`civ.policyOwned/policies/openingTraits/openingTraitRoll/cultureEarned/cultureVictoryHold`；`getMods` 加政策卡与天命词条；`eventEligible` 的 `rulerTrait/openingTrait`；8 个 `trait_*` 事件；国策树 7 层+3 支线+互斥；国策页文化/政策卡/词条/文化加速 UI。
+- 0.5.4 伟人/宗教：`C.GREAT_PEOPLE/GREAT` 特质、`C.RELIGIONS/RELIGION_IDS`；`checkGreatPeople/awardGreatPerson/useGreatAbility/chooseReligion/buyFavor/sendMission/aiReligion`；`civ.greatPeople/greatMilestones/battleWins/religion/faith/favorUntil`；`getMods` 加伟人特质、教派常驻与神眷；`civIncome.faith` 与神庙、同教商路 +10%；朝堂伟人卡/能力按钮、国策页信仰教派卡。
+- 0.5.5 收尾/UX：`tutorialTasks/checkTutorial`、`st.tutorialReward`；城市页任务卡；顶栏 `U.topMore` + `top-more` 折叠（`.tb-more`）；文化/信仰提示、地块 `TERRAIN_COMBAT_NOTE`；`overlays.showHelp` 补全 0.5.1～0.5.4 内容。
+- UI v0.2：`css/ui-v02.css`（tokens/ornaments/ui-kit/game_skin_block/indie_feel 拼装）；`js/ui/indie.js`（主菜单/过场/设置/暂停/合成音效）；`index.html` 的 `#appFrame`、`#mapWrap .map-frame`；`js/ui/ui.js` 分组顶栏与 `cp-*` 城市头；`js/ui/main.js` 先走主菜单；`tools/build_single.py` 多样式内联；`tests/cdp.py` 自动过主菜单/过场；备份 `ui_design_system/backup_before_v02/`；验收 `UI_v0.2接入与验收记录.md`。
+- 0.5.0-fix3：`sendGift` 双边加关系；`completeProduction` 奇观先建成者独占并取消他城队列/退预付款；`applyLossesR` 按整队扣战损（内部导出供测试）；`content.js` 新增 `desert_plains`、牧场改 +1 生产、镇专精数值；`map.js` 沙漠平原生成、`carvePasses` 区域连通优化、牧马地不落沙漠；`cityDefense` 纳入军镇/商埠修正；UI 水师分列战船/运输船、图例与沙漠平原细节；`render.js` 水师标记按编成分「舰/运/师」。
+
+## 测试与命令
+- 机制：`tests/mechanics_test.js`（当前 386 项，第 35 节为存档迁移；含 section 14 战争与地图、15/16 镇/任务/联姻、17 自捏/成长/求贤/文教/军队成长、18 奇观、19 风味国策、20 行军令、21 天气/新地形、22 0.4.3 计分/军饷/赏赉/findPath 选项、23 0.4.4 自捏家庭年龄/水师战力/拓荒队登船/超大图/资源特殊改良、24 0.5.0 阵型/分阶段野战/外交三小改/索贡/紧急征召/威胁/天气预告/桥分级与涉渡、25 0.5.0-fix3 赠礼/奇观竞造/整队战损/沙漠平原/牧场/镇专精、26 0.5.1 胜利/时代/后期事件/曲线/奇观目标/编年史、27 0.5.2 商贸/关税/禁运/商战/经济胜利、28 0.5.3 国策树/政策卡/开局词条/文化加速/文化胜利、29 0.5.4 伟人/宗教/神眷/传教、30 0.5.5 开局导入/一次性奖励；`STRESS=1` 加 30 种子压测，320 项）。
+- 核心：`tests/core_test.js`；地图：`tests/map_probe.js medium`。
+- UI E2E（CDP，`tests/cdp.py`）：`e2e_ui.py`（基础/朝堂/事件/结局等 43 项）、`ui2`（外交/国策/继承/结局 42 项）、`ui3`（长局 45 回合后遍历页签）、`ui4`（地图尺度/缩放/战前评估/战报/会合 33 项）、`ui5`（工程队/镇/任务/水师 21 项）、`ui6`（重开/读档遮罩 12 项）、`ui7`（国史/国殇/单文件 14 项）、`ui8`（回合确认/科研提示/属性显示 10 项）、`ui9`（自捏/培养/求贤 11 项）、`ui10`（天时/奇观/风味国策/行军令/资源开关 15 项）。
+- 试玩脚本：`tests/e2e_play_0.4.py`（旧版自动试玩）、`tests/e2e_play_0.4_final.py`（最终版自捏+建城+抢奇观，Edge 真实点击；端口 9351/profile edge-cdp-play3）、`tests/playthrough_0.4.js`（Node 自动推演）。
+- 固定 50 局套件：`tests/suite_50.js`（10 个固定种子 × 5 策略，逐种子调用 `playthrough_0.5_strategies.js`；`node tests\suite_50.js [tag]`，输出 `tests/suite_50_<tag>.md/.json`；0.4.3 结果见 `tests/suite_50_v0.4.3.md`、0.4.4 结果见 `tests/suite_50_v0.4.4.md`、0.5.0-fix1、fix2、fix3 结果分别见 `tests/suite_50_v0.5.0-fix1.md`、`tests/suite_50_v0.5.0-fix2.md`、`tests/suite_50_v0.5.0-fix3.md`、0.5.1 结果见 `tests/suite_50_v0.5.1.md`、0.5.2 结果见 `tests/suite_50_v0.5.2.md`、0.5.3 结果见 `tests/suite_50_v0.5.3.md`、0.5.4 结果见 `tests/suite_50_v0.5.4.md`、0.5.5 结果见 `tests/suite_50_v0.5.5.md`）。`playthrough_0.5_strategies.js` 的 `respondDiplomacy()` 会按策略回应宣战通报/索贡/求和，0.5.2 起玩家侧也会用贸易，0.5.3 起也会买政策卡/文化加速，0.5.4 起也会择教/请神眷/用伟人能力；旧 `tests/suite_50_v0.5.0.md` 的 50/50 因未回应弹窗已作废。`render.js` 的 fix2 规则：工程队不显示绿色建城格、孤立驰道画「道」标记、匹配的特殊改良徽记覆盖资源徽记。
+- 0.5.1 真实 UI 五局：`tests/play_051_ui.py`（结果 `tests/play_0.5.1_ui_results.json`，截图 `shots/play051_*`）；额外 `tests/e2e_victory_051.py`（三种胜利弹窗/继续沙盒）。
+- 0.5.2 真实 UI 五局：`tests/play_052_ui.py`（结果 `tests/play_0.5.2_ui_results.json`，截图 `shots/play052_*`，五局含签约/关税/商战动作）；额外 `tests/e2e_trade_052.py`（商贸面板、操作、经济胜利弹窗）。
+- 0.5.3 真实 UI 五局：`tests/play_053_ui.py`（结果 `tests/play_0.5.3_ui_results.json`，截图 `shots/play053_*`，五局含政策卡/文化加速）；额外 `tests/e2e_culture_053.py`（文化面板、政策卡、加速、文化胜利弹窗）。
+- 0.5.4 真实 UI 五局：`tests/play_054_ui.py`（结果 `tests/play_0.5.4_ui_results.json`，截图 `shots/play054_*`，五局含宗教/神眷/传教/伟人能力）；额外 `tests/e2e_great_054.py`（宗教与伟人 UI）。
+- 0.5.5 真实 UI 五局：`tests/play_055_ui.py`（结果 `tests/play_0.5.5_ui_results.json`（旧 UI）；UI v0.2 五局见 `tests/play_0.5.5_ui_v02_results.json`，截图 `shots/play055_*`，五局含开局任务/全系统）；额外 `tests/e2e_ux_055.py`（开局引导、顶栏更多、帮助）。
+- 0.5.0 单文件真实 UI 五局：`tests/play_050_ui.py`（Edge CDP；报告 `tests/play_0.5.0_ui_report.md`，结果 `tests/play_0.5.0_ui_results.json`，截图 `shots/play050_*`）。
+- 修复后试玩：`tests/e2e_play_0.4_fix1.py`（同一 UI 脚本、端口 9361/profile edge-cdp-fix1，输出 `tests/playthrough_0.4_fix1_report.md`）；`tests/playthrough_0.5_strategies.js`（Node 规则层五策略，用法 `node tests\playthrough_0.5_strategies.js [seed]`，输出 `tests/playthrough_0.5_results.json`）；汇总报告 `tests/playthrough_0.5_six_report.md`（0.4.2）/ `tests/playthrough_0.4.3_six_report.md`（0.4.3）；AI 战争诊断 `tests/diag_ai_wars.js` + `tests/diag_ai_wars.md`；0.4.2 快照复现 `tests/e2e_play_0.4_fix1_run2.py` + `tests/playthrough_0.4_fix1_recheck_run2.md` + `tests/snap_0.4.2.html`。
+- 报告：`tests/REPORT_0.4_FIX1.md`（最新修复后回归：13/13、230 UI 断言）；`tests/playthrough_0.4_final_report.md`、`tests/REPORT_0.4_FINAL.md`、`tests/REPORT_0.3_QA.md` 等历史报告。
+- 每次 E2E 后清 `tests/edge-*`、`tests/__pycache__`；重建单文件后再跑 `e2e_ui7.py`。
+
+## 常见修改入口
+- 改数值/内容 → `content.js`；改战斗/经济/移动规则 → `game.js`；改地图生成 → `map.js`；改按钮/界面 → `ui.js`/`overlays.js`；改画法 → `render.js`（+ `style.css`、`index.html`）；改 AI → `ai.js`；改测试 → `tests/`；改存档结构 → `game.js` 的 `newGame`/状态初始化 + `main.js` 的 `loadStateObject`；旧档缺字段统一补在 `game.js` 的 `migrateState(st)`（读档前由 `loadStateObject` 调用）。
+
+## 0.6 关键定位
+- **0.6.0 战略资源**：`content.js` 的 `RESOURCES/RESOURCE_ORDER/RESOURCE_GRADES/RESOURCE_FEATURE_RES/RESOURCE_RECRUIT_COST/RESOURCE_UPKEEP/ARMY_GRAIN_UPKEEP/GRAIN_RATIO_*/RESOURCE_INIT/IMPROVEMENTS.*.res`；`map.js` `placeFeatures` 掷 `tile.grade`；`game.js` `ensureStrategic/strategicProduction/strategicUpkeep/strategicSummary/settleStrategic/sellStrategic/sellStrategicOutput/setGrainRatio/resourcePrice/recruitResourceNeed`，`cityYields` 粮转军粮、`queueDivision` 扣料/`cancelQueue` 退半、`getMods` 缺口修正、`processEconomy` 岁末结算；`ui.js` 顶栏战略物资行、`U.showResourceLedger`（资源账弹窗）、征募卡需求、地块资源点信息、`res-*` action、`grain-ratio` change；`content.js` `TUTORIAL`（14 节，含战略资源、战争经营）；`overlays.js` `tutorialAllHTML/showTutorial/renderTutorial`；`indie.js` 主菜单「新手教程」。
+- **0.6.1 战争经营层**：`game.js` `ensureWarState/armySupplyInfo/tileOnFrontline/frontTiles/armyBattleShock/processArmyWarState`；`newArmy` 初始 `org/morale`；`powerDetail` 返回 `supply/supplyMult/orgMult/moraleMult/frontBonus/org/morale`；`stepMoveCost` ZoC +2；`fieldBattleConclude/assaultCity` 调用 `armyBattleShock`；`endTurn` 调 `processArmyWarState`。UI：`ui.js` `U.selArmies/U.setBoxSelection`、多选移动、军团页「战争经营」行；`render.js` Shift 框选（`R.box`）、战线/ZoC 绘制、多选高亮。
+- **0.6.2 实时战场**：`js/ui/livebattle.js`（由 `tools/gen_livebattle.py` 从 `battle_demo2/battle.js` 生成，Shadow DOM 挂载，`LC.LiveBattle.open(setup, onDone)` / `_close()` / `_current`）；`game.js` `liveBattleSetup/applyLiveBattleResult`；`overlays.js` `U.startLiveBattle` 与战前评估 `attack-live` 按钮；`ui.js` action `attack-live`；`index.html` 引入 `battle_demo2/vendor/three.min.js` 与 `livebattle.js`（单文件构建内联）。
+- 测试：`tests/mechanics_test.js` 第 31 节（0.6A，24 项）、第 32 节（0.6.1，9 项）、第 33 节（0.6.2，8 项）、第 34 节（0.6.3，15 项）；`tests/e2e_resources_060.py`、`tests/e2e_tutorial_060.py`、`tests/e2e_war061.py`、`tests/e2e_livebattle_062.py`、`tests/e2e_map063.py`；`tests/play_060_ui.py`、`tests/play_061_ui.py`、`tests/play_062_ui.py`、`tests/play_063_ui.py`；`tests/run_ui_suite_060.py`、`tests/run_play_parallel.py`。
+- **0.6.3 地图/天气/迷雾/3D**：`map.js` `SIZES.standard/grand`、`buildAttempt(…, world)`（multi 海峡）、`applyWorldFeatures`（离岸岛屿/内海）、`carveRivers`（填洼→流向→汇流→河宽+成湖）、`resolveSize` 默认 standard；`content.js` `TERRAIN.lake`；`game.js` `tileZone/zoneName/weatherAtTile/weatherOfCiv/climateNext/rollZoneWeather`（区域天气）、`updateFog/canSee/hasSeen`（迷雾，newGame/endTurn/移动后刷新）、`attachProvince/provinceIdOfTile`（省数据）、湖/河判定（`tileAllowed/stepMoveCost` 水师入湖、河格桥 `tile.bridge`、航海术涉渡河格、城旁淡水 +8% 增长）、`cityHasCoast` 收紧；`ai.js` 迷雾目标门槛；`render.js` 迷雾覆盖/敌军可见性/省界金线/tileTip 未探明/3D 不改；`canvas` 滤镜；`ui.js` `toggle-3d`、`previewSize` 默认 standard、迷雾下 handleMapClick 拒绝未探明 + 移动后 updateFog；`overlays.js` 尺寸默认 standard；`map3d.js`（由 `tools/gen_map3d_demo.py` 从 `map_demos/map3d_full.html` 生成：原样搬入 demo 渲染管线 + Shadow DOM 挂载 + 拾取/右键指令 + `LC.Map3D.open/close/toggle/refreshIfNeeded`）；`ui.js` `U.render` 末尾调 `refreshIfNeeded`；`index.html` 另引入 `map_demos/vendor/OrbitControls.js`、`map_demos/improvement_models.js`。对比探针 `tests/_probe_m3demo.py`（截图 `shots/m3_port_main.png` / `shots/m3_demo_ref.png`）。

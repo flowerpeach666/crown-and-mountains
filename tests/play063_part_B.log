@@ -1,0 +1,10 @@
+START B063_wide_suite04 {"version": "0.6.3", "seed": "suite-04", "year": 1, "turn": 1, "civ": "东垣", "dynasty": "慕容", "ruler": "慕容照", "age": 18, "capital": "东垣", "gold": 80, "size": "66x43"}
+MILESTONE B063_wide_suite04 2 cities 1 score 34 rank 1 alive True gold 97 techs 0 focus 0 wonders 0 wars 0
+MILESTONE B063_wide_suite04 20 cities 6 score 213 rank 1 alive True gold 552 techs 6 focus 3 wonders 0 wars 0
+MILESTONE B063_wide_suite04 40 cities 6 score 502 rank 1 alive True gold 892 techs 14 focus 8 wonders 0 wars 0
+MILESTONE B063_wide_suite04 60 cities 6 score 800 rank 1 alive True gold 836 techs 19 focus 12 wonders 0 wars 0
+MILESTONE B063_wide_suite04 80 cities 6 score 1059 rank 1 alive True gold 896 techs 21 focus 16 wonders 0 wars 0
+MILESTONE B063_wide_suite04 100 cities 6 score 1305 rank 1 alive True gold 889 techs 23 focus 21 wonders 0 wars 0
+MILESTONE B063_wide_suite04 121 cities 6 score 1541 rank 1 alive True gold 878 techs 23 focus 26 wonders 0 wars 0
+FINAL B063_wide_suite04 year 121 alive True score 1541 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\play063_part_B.json

@@ -1,0 +1,2522 @@
+[
+ {
+  "session": {
+   "tag": "A055_balanced_six1",
+   "profile": "balanced",
+   "seed": "six-1",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.5",
+   "seed": "six-1",
+   "year": 1,
+   "turn": 1,
+   "civ": "山阳",
+   "dynasty": "东郭",
+   "ruler": "东郭照",
+   "age": 18,
+   "capital": "山阳",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.5",
+   "seed": "six-1",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "山阳",
+   "ruler": "东郭琊昭",
+   "rulerAge": 44,
+   "rulerLv": 4,
+   "cities": 3,
+   "cityList": [
+    "山阳:16:mine",
+    "幽关关:16:mine",
+    "永溪水:16:mine"
+   ],
+   "pop": 48,
+   "gold": 813,
+   "manpower": 1577,
+   "techs": 23,
+   "techList": [
+    "agriculture",
+    "currency",
+    "writing",
+    "rites",
+    "bronze",
+    "riding",
+    "irrigation",
+    "masonry",
+    "navigation",
+    "iron",
+    "philosophy",
+    "bureaucracy",
+    "seafaring",
+    "guilds",
+    "strategy",
+    "engineering",
+    "stirrups",
+    "academy",
+    "banking",
+    "printing",
+    "exam",
+    "gunpowder",
+    "nationalism"
+   ],
+   "focusDone": 26,
+   "focusList": [
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "ha1",
+    "ha2",
+    "ha3",
+    "g5",
+    "g6",
+    "g7",
+    "c1",
+    "c2",
+    "c3a",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "m1",
+    "m2",
+    "m3a",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "e1",
+    "e2"
+   ],
+   "culture": {
+    "share": 26.439828359003688,
+    "influence": 9014.30677623,
+    "wonders": 2,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy",
+     "law_policy",
+     "maritime_policy"
+    ],
+    "owned": 10,
+    "slots": 10,
+    "opening": [
+     "p_administrator",
+     "p_strategist",
+     "w_craven"
+    ],
+    "roll": [
+     "w_sickly",
+     "w_greedy",
+     "w_craven",
+     "w_diligent",
+     "b_scholar",
+     "b_orator",
+     "b_just",
+     "p_administrator",
+     "p_strategist",
+     "g_tyrant"
+    ],
+    "log": {
+     "bought": 10,
+     "toggled": 0,
+     "rushed": 88
+    }
+   },
+   "prestige": 348,
+   "stability": 100,
+   "wonders": 2,
+   "divisions": 30,
+   "score": 1087,
+   "rank": 2,
+   "leader": "渔阳",
+   "leaderScore": 1129,
+   "rows": [
+    {
+     "name": "渔阳",
+     "alive": true,
+     "score": 1129,
+     "cities": 6,
+     "pop": 96,
+     "techs": 23
+    },
+    {
+     "name": "山阳",
+     "alive": true,
+     "score": 1087,
+     "cities": 3,
+     "pop": 48,
+     "techs": 23
+    },
+    {
+     "name": "赤雁",
+     "alive": true,
+     "score": 769,
+     "cities": 5,
+     "pop": 72,
+     "techs": 20
+    },
+    {
+     "name": "成周",
+     "alive": true,
+     "score": 768,
+     "cities": 5,
+     "pop": 66,
+     "techs": 19
+    },
+    {
+     "name": "燕然",
+     "alive": true,
+     "score": 570,
+     "cities": 2,
+     "pop": 24,
+     "techs": 20
+    }
+   ],
+   "wars": [],
+   "warCount": 4,
+   "raidReports": 1,
+   "peaceCount": 7,
+   "tributeCount": 2,
+   "battleWins": 1,
+   "battleLoss": 6,
+   "levyLog": 1,
+   "cityTaken": 0,
+   "cityLost": 0,
+   "modalTitle": "功业评定",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "山阳岁末赏赉三军群臣，用金 200，威望 +2。",
+    "山阳完成国策「远交近攻」。",
+    "渔阳在渔阳编成「重甲队」。",
+    "渔阳在嘉南编成「重甲队」。",
+    "燕然府库空虚，军饷拖欠，人心浮动。",
+    "成周岁末赏赉三军群臣，用金 100，威望 +1。",
+    "成周在清泽泽编成「重甲队」。",
+    "成周在燕然编成「步弓队」。",
+    "成周在燕然编成「重甲队」。",
+    "成周的邺下人口增至 13。",
+    "成周的成周建成「工坊」。",
+    "【议和】成周与燕然停战议和。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 34.15070232422616,
+    "balance": -9.896747328808303,
+    "volume": 183.93155046652683,
+    "exports": 87.01740156885927,
+    "imports": 96.91414889766757,
+    "activeRoutes": 4,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 28.814709991011643,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 0,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "religion": {
+    "id": "scholars",
+    "faith": 16,
+    "favorUntil": 124,
+    "favorRemain": 3,
+    "temples": 3,
+    "log": {
+     "chosen": 1,
+     "favor": 15,
+     "missions": 0
+    }
+   },
+   "greats": [
+    {
+     "name": "嬴琊",
+     "type": "engineer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 62
+    },
+    {
+     "name": "姒悠",
+     "type": "writer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 114
+    },
+    {
+     "name": "程珩朗",
+     "type": "merchant",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 106
+    }
+   ],
+   "greatLog": {
+    "awarded": 0,
+    "used": 23
+   },
+   "tutorial": {
+    "reward": true,
+    "tasks": [
+     {
+      "id": "focus",
+      "done": true
+     },
+     {
+      "id": "research",
+      "done": true
+     },
+     {
+      "id": "court",
+      "done": true
+     },
+     {
+      "id": "religion",
+      "done": true
+     },
+     {
+      "id": "trade",
+      "done": true
+     }
+    ]
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "A055_balanced_six1",
+    "profile": "均衡发展",
+    "seed": "six-1",
+    "custom": true,
+    "warAlerts": 4,
+    "levies": 4,
+    "events": [
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "label": "许嫁邻邦"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "厚币征召"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "援引礼法，当廷决之"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "levy_mutiny",
+      "title": "征役哗变",
+      "label": "减免徭役"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "援引礼法，当廷决之"
+     },
+     {
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "label": "扣押来使"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "援引礼法，当廷决之"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "label": "亲巡军营"
+     },
+     {
+      "id": "enemy_peace",
+      "title": "敌国请成",
+      "label": "受其金帛，休兵息民"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "plague",
+      "title": "瘟疫流行",
+      "label": "分置病坊，往来隔断"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "发兵逐北"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "遣使劝农"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "label": "许嫁邻邦"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "draft_ledger_fraud",
+      "title": "上计虚报",
+      "label": "下诏申饬，令其自纠"
+     },
+     {
+      "id": "autumn_hunt",
+      "title": "秋狝大典",
+      "label": "罢猎，以省民力"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     }
+    ],
+    "peaceOffers": [
+     {
+      "accept": true,
+      "tribute": 150,
+      "foe": "渔阳",
+      "my": 4732,
+      "their": 7870
+     }
+    ],
+    "peaceAccepted": 1,
+    "peaceRejected": 0,
+    "tributeDemands": [
+     {
+      "accept": true,
+      "amount": 130,
+      "from": 1
+     }
+    ],
+    "tributeAccepted": 1,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "功业评定",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "山阳:3:mine"
+     ],
+     "pop": 3,
+     "gold": 91,
+     "manpower": 5,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 31.330183420051966,
+      "influence": 17.06870625,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 10,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 34,
+     "rank": 1,
+     "leader": "山阳",
+     "leaderScore": 34,
+     "rows": [
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 34,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "本局天命词条：理财（紫）、知兵（紫）、怯懦（白）。",
+      "【商贸】山阳与渔阳签订商路协定。",
+      "【商贸】山阳与赤雁签订商路协定。",
+      "【商贸】山阳与燕然签订商路协定。",
+      "【商贸】山阳与成周签订商路协定。",
+      "山阳择定「文庙学统」为国教。",
+      "【喜讯】燕然国君荀渊璞喜得千金，赐名衡肃。",
+      "渔阳择定「文庙学统」为国教。",
+      "赤雁择定「文庙学统」为国教。",
+      "燕然择定「祖先崇拜」为国教。",
+      "成周择定「敬天教」为国教。",
+      "【引导】开局五项任务完成：奖励 30 金、5 威望。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 50.53161614588444,
+      "balance": 0.12620086323588708,
+      "volume": 11.869547625,
+      "exports": 5.997874244117943,
+      "imports": 5.871673380882056,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.9780364919265625,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭照",
+     "rulerAge": 37,
+     "rulerLv": 3,
+     "cities": 4,
+     "cityList": [
+      "山阳:7:mine",
+      "幽关关:4:mine",
+      "永溪水:3:mine",
+      "赵关:2:mine"
+     ],
+     "pop": 16,
+     "gold": 159,
+     "manpower": 21,
+     "techs": 6,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a"
+     ],
+     "culture": {
+      "share": 23.275633738485197,
+      "influence": 161.000496625,
+      "wonders": 1,
+      "hold": 0,
+      "policies": [
+       "light_tax"
+      ],
+      "owned": 1,
+      "slots": 8,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 1,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 39,
+     "stability": 71,
+     "wonders": 1,
+     "divisions": 4,
+     "score": 228,
+     "rank": 1,
+     "leader": "山阳",
+     "leaderScore": 228,
+     "rows": [
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 228,
+       "cities": 4,
+       "pop": 16,
+       "techs": 6
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 216,
+       "cities": 4,
+       "pop": 18,
+       "techs": 4
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 208,
+       "cities": 5,
+       "pop": 21,
+       "techs": 5
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 159,
+       "cities": 4,
+       "pop": 12,
+       "techs": 5
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 125,
+       "cities": 2,
+       "pop": 11,
+       "techs": 3
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "渔阳的渔阳人口增至 6。",
+      "渔阳的寿平建成「粮仓」。",
+      "燕然在郢乡编成「步卒队」。",
+      "燕然的邺下人口增至 4。",
+      "燕然的襄州人口增至 4。",
+      "成周的成周人口增至 7。",
+      "成周的清泽泽建成「兵营」。",
+      "成周的赵恭病逝，年69。",
+      "【攻城】流寇（稳守）强攻渔阳的曹庄受挫：攻方 6 对守方 23（城防 23 + 驻军 0），折损 0 队。",
+      "【整军】流寇的流寇军百战成军，升至 Lv.2（攻防 +5%）。",
+      "山阳满足条件，可择定风味国策「华夏 · 礼乐天下」（已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑）。",
+      "【时代】进入「一统」时代。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 37.395563282674196,
+      "balance": 1.5036912988880289,
+      "volume": 58.667254639879744,
+      "exports": 30.085472969383886,
+      "imports": 28.581781670495857,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 9.913169166907803,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭照",
+     "rulerAge": 57,
+     "rulerLv": 10,
+     "cities": 4,
+     "cityList": [
+      "山阳:16:mine",
+      "幽关关:14:mine",
+      "永溪水:12:mine",
+      "赵关:10:mine"
+     ],
+     "pop": 52,
+     "gold": 583,
+     "manpower": 40,
+     "techs": 14,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "philosophy",
+      "bureaucracy",
+      "seafaring",
+      "guilds"
+     ],
+     "focusDone": 8,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "g5"
+     ],
+     "culture": {
+      "share": 24.03334268232459,
+      "influence": 733.6817298600001,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 7
+      }
+     },
+     "prestige": 102,
+     "stability": 94,
+     "wonders": 2,
+     "divisions": 15,
+     "score": 503,
+     "rank": 1,
+     "leader": "山阳",
+     "leaderScore": 503,
+     "rows": [
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 503,
+       "cities": 4,
+       "pop": 52,
+       "techs": 14
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 495,
+       "cities": 5,
+       "pop": 45,
+       "techs": 12
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 376,
+       "cities": 5,
+       "pop": 44,
+       "techs": 9
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 315,
+       "cities": 5,
+       "pop": 31,
+       "techs": 10
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 205,
+       "cities": 2,
+       "pop": 19,
+       "techs": 6
+      }
+     ],
+     "wars": [
+      1
+     ],
+     "warCount": 2,
+     "raidReports": 1,
+     "peaceCount": 1,
+     "tributeCount": 1,
+     "battleWins": 0,
+     "battleLoss": 1,
+     "levyLog": 1,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "燕然的襄州人口增至 11。",
+      "成周研成「灌溉」。",
+      "成周完成国策「远交近攻」。",
+      "成周在成周编成「步卒队」。",
+      "成周的成周人口增至 11。",
+      "成周的清泽泽建成「工坊」。",
+      "燕然的商远病逝，年70。",
+      "【史评】史官曰：荀渊璞在位38年，性怯懦，史臣以为英主。",
+      "【国丧】燕然国君荀渊璞薨，年73。荀恪即位。",
+      "燕然国君荀恪与公孙定成婚。",
+      "赤雁祈请「文运昌盛」，神眷降临（5 年）。",
+      "【攻城】渔阳（突击）强攻山阳的永溪水：攻方 295 对守方 98（城防 82 + 驻军 20），城防 -58，守军折损 0 队，攻方折损 1 队。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 40.240650140126554,
+      "balance": 17.656129688594483,
+      "volume": 115.83948888168354,
+      "exports": 66.74780928513901,
+      "imports": 49.09167959654453,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 21.850215767209928,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 46,
+      "favorUntil": 40,
+      "favorRemain": 0,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 1,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "嬴琊",
+       "type": "engineer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": "chancellor",
+       "governs": null,
+       "cooldown": 42
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 3
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭定骞",
+     "rulerAge": 60,
+     "rulerLv": 3,
+     "cities": 3,
+     "cityList": [
+      "山阳:16:mine",
+      "幽关关:16:mine",
+      "赵关:16:mine"
+     ],
+     "pop": 48,
+     "gold": 861,
+     "manpower": 42,
+     "techs": 18,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "philosophy",
+      "bureaucracy",
+      "seafaring",
+      "guilds",
+      "strategy",
+      "engineering",
+      "stirrups",
+      "academy"
+     ],
+     "focusDone": 12,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2"
+     ],
+     "culture": {
+      "share": 21.94412218220162,
+      "influence": 1644.2174065350005,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 27
+      }
+     },
+     "prestige": 127,
+     "stability": 95,
+     "wonders": 2,
+     "divisions": 23,
+     "score": 603,
+     "rank": 2,
+     "leader": "渔阳",
+     "leaderScore": 735,
+     "rows": [
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 735,
+       "cities": 6,
+       "pop": 87,
+       "techs": 17
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 603,
+       "cities": 3,
+       "pop": 48,
+       "techs": 18
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 487,
+       "cities": 5,
+       "pop": 61,
+       "techs": 12
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 447,
+       "cities": 5,
+       "pop": 42,
+       "techs": 13
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 318,
+       "cities": 2,
+       "pop": 29,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      1
+     ],
+     "warCount": 3,
+     "raidReports": 2,
+     "peaceCount": 2,
+     "tributeCount": 1,
+     "battleWins": 2,
+     "battleLoss": 5,
+     "levyLog": 1,
+     "cityTaken": 0,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "渔阳岁末赏赉三军群臣，用金 100，威望 +1。",
+      "渔阳完成国策「编修史书」。",
+      "渔阳在渔阳编成「重甲队」。",
+      "渔阳在渔阳编成「步弓队」。",
+      "渔阳的嘉南建成「行会公所」。",
+      "渔阳的嘉南人口增至 16。",
+      "渔阳的延泽苑建成「行会公所」。",
+      "渔阳的寿平建成「行会公所」。",
+      "渔阳的曹庄建成「行会公所」。",
+      "赤雁在赤雁编成「步卒队」。",
+      "成周在成周编成「步卒队」。",
+      "渔阳的慕容瑶慎病逝，年65。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 33.55742892605913,
+      "balance": 7.2561677313244175,
+      "volume": 124.71000068225885,
+      "exports": 65.98308420679164,
+      "imports": 58.72691647546723,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 21.701856110928002,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 14,
+      "favorUntil": 63,
+      "favorRemain": 3,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 5,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "嬴琊",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 62
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 7
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭泓玮",
+     "rulerAge": 27,
+     "rulerLv": 6,
+     "cities": 4,
+     "cityList": [
+      "山阳:16:mine",
+      "幽关关:16:mine",
+      "赵关:16:mine",
+      "永溪水:16:mine"
+     ],
+     "pop": 64,
+     "gold": 866,
+     "manpower": 50,
+     "techs": 20,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "philosophy",
+      "bureaucracy",
+      "seafaring",
+      "guilds",
+      "strategy",
+      "engineering",
+      "stirrups",
+      "academy",
+      "banking",
+      "printing"
+     ],
+     "focusDone": 16,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "c6"
+     ],
+     "culture": {
+      "share": 27.335177684352725,
+      "influence": 3985.34022432,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 47
+      }
+     },
+     "prestige": 214,
+     "stability": 100,
+     "wonders": 2,
+     "divisions": 37,
+     "score": 835,
+     "rank": 1,
+     "leader": "山阳",
+     "leaderScore": 835,
+     "rows": [
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 835,
+       "cities": 4,
+       "pop": 64,
+       "techs": 20
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 825,
+       "cities": 5,
+       "pop": 80,
+       "techs": 19
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 601,
+       "cities": 5,
+       "pop": 65,
+       "techs": 17
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 586,
+       "cities": 5,
+       "pop": 52,
+       "techs": 17
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 399,
+       "cities": 2,
+       "pop": 32,
+       "techs": 13
+      }
+     ],
+     "wars": [
+      1
+     ],
+     "warCount": 3,
+     "raidReports": 2,
+     "peaceCount": 3,
+     "tributeCount": 0,
+     "battleWins": 2,
+     "battleLoss": 11,
+     "levyLog": 1,
+     "cityTaken": 1,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山阳在山阳编成「重甲队」。",
+      "渔阳研成「火药」。",
+      "渔阳在渔阳编成「步弓队」。",
+      "渔阳在渔阳编成「步弓队」。",
+      "赤雁研成「马镫」。",
+      "赤雁在赤雁编成「重甲队」。",
+      "燕然的燕然建成「行会公所」。",
+      "【喜讯】山阳国君东郭泓玮喜得千金，赐名贞勤。",
+      "【喜讯】渔阳国君陈悌喜得公子，赐名策衍。",
+      "燕然的荀悠璆病逝，年74。",
+      "成周的公子子贞已成年。",
+      "【攻城】渔阳（突击）强攻山阳的赵关：攻方 1935 对守方 86（城防 94 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 2 队。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 44.75944593997644,
+      "balance": 19.53493611451084,
+      "volume": 150.92678249336623,
+      "exports": 85.23085930393853,
+      "imports": 65.69592318942769,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 27.93083420915461,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 40,
+      "favorUntil": 80,
+      "favorRemain": 0,
+      "temples": 4,
+      "log": {
+       "chosen": 1,
+       "favor": 8,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "嬴琊",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 62
+      },
+      {
+       "name": "姒悠",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 84
+      },
+      {
+       "name": "程珩朗",
+       "type": "merchant",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 81
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 12
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "东郭泓玮",
+     "rulerAge": 47,
+     "rulerLv": 10,
+     "cities": 3,
+     "cityList": [
+      "山阳:16:mine",
+      "幽关关:16:mine",
+      "永溪水:16:mine"
+     ],
+     "pop": 48,
+     "gold": 799,
+     "manpower": 567,
+     "techs": 22,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "philosophy",
+      "bureaucracy",
+      "seafaring",
+      "guilds",
+      "strategy",
+      "engineering",
+      "stirrups",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "gunpowder"
+     ],
+     "focusDone": 21,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "m1",
+      "m2",
+      "m3a",
+      "m4"
+     ],
+     "culture": {
+      "share": 27.96588417894531,
+      "influence": 6566.794143329998,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 67
+      }
+     },
+     "prestige": 288,
+     "stability": 92,
+     "wonders": 2,
+     "divisions": 33,
+     "score": 955,
+     "rank": 2,
+     "leader": "渔阳",
+     "leaderScore": 1020,
+     "rows": [
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 1020,
+       "cities": 6,
+       "pop": 96,
+       "techs": 21
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 955,
+       "cities": 3,
+       "pop": 48,
+       "techs": 22
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 685,
+       "cities": 5,
+       "pop": 65,
+       "techs": 18
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 599,
+       "cities": 4,
+       "pop": 49,
+       "techs": 19
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 588,
+       "cities": 3,
+       "pop": 48,
+       "techs": 17
+      }
+     ],
+     "wars": [
+      1
+     ],
+     "warCount": 4,
+     "raidReports": 2,
+     "peaceCount": 2,
+     "tributeCount": 0,
+     "battleWins": 2,
+     "battleLoss": 14,
+     "levyLog": 2,
+     "cityTaken": 0,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "渔阳岁末赏赉三军群臣，用金 200，威望 +2。",
+      "渔阳完成国策「纵横捭阖」。",
+      "渔阳在渔阳编成「步弓队」。",
+      "渔阳在渔阳编成「重甲队」。",
+      "赤雁在赤雁编成「重甲队」。",
+      "成周在成周编成「步弓队」。",
+      "山阳的女儿东郭桓文已成年。",
+      "赤雁的女儿楚泽钧已成年。",
+      "【攻城】燕然（突击）强攻成周的成周：攻方 3161 对守方 318（城防 105 + 驻军 200），城防 -58，守军折损 3 队，攻方折损 4 队。",
+      "【攻城】成周（突击）强攻燕然的郢乡：攻方 938 对守方 60（城防 58 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 1 队。",
+      "【时代】进入「盛世」时代。",
+      "【贪墨大案】贪墨大案：只诛首恶。尚书弃市，余者贬谪。朝野称快，亦有人暗松一口气。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 37.7784139810367,
+      "balance": 2.939195531044504,
+      "volume": 139.90747285909924,
+      "exports": 71.42333419507187,
+      "imports": 68.48413866402737,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 23.540308329063272,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 10,
+      "favorUntil": 104,
+      "favorRemain": 4,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 12,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "嬴琊",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 62
+      },
+      {
+       "name": "姒悠",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 104
+      },
+      {
+       "name": "程珩朗",
+       "type": "merchant",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 101
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 20
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    },
+    {
+     "version": "0.5.5",
+     "seed": "six-1",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "山阳",
+     "ruler": "东郭琊昭",
+     "rulerAge": 44,
+     "rulerLv": 4,
+     "cities": 3,
+     "cityList": [
+      "山阳:16:mine",
+      "幽关关:16:mine",
+      "永溪水:16:mine"
+     ],
+     "pop": 48,
+     "gold": 813,
+     "manpower": 1577,
+     "techs": 23,
+     "techList": [
+      "agriculture",
+      "currency",
+      "writing",
+      "rites",
+      "bronze",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "philosophy",
+      "bureaucracy",
+      "seafaring",
+      "guilds",
+      "strategy",
+      "engineering",
+      "stirrups",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "gunpowder",
+      "nationalism"
+     ],
+     "focusDone": 26,
+     "focusList": [
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "e1",
+      "e2"
+     ],
+     "culture": {
+      "share": 26.439828359003688,
+      "influence": 9014.30677623,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "p_administrator",
+       "p_strategist",
+       "w_craven"
+      ],
+      "roll": [
+       "w_sickly",
+       "w_greedy",
+       "w_craven",
+       "w_diligent",
+       "b_scholar",
+       "b_orator",
+       "b_just",
+       "p_administrator",
+       "p_strategist",
+       "g_tyrant"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 88
+      }
+     },
+     "prestige": 348,
+     "stability": 100,
+     "wonders": 2,
+     "divisions": 30,
+     "score": 1087,
+     "rank": 2,
+     "leader": "渔阳",
+     "leaderScore": 1129,
+     "rows": [
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 1129,
+       "cities": 6,
+       "pop": 96,
+       "techs": 23
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 1087,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 769,
+       "cities": 5,
+       "pop": 72,
+       "techs": 20
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 768,
+       "cities": 5,
+       "pop": 66,
+       "techs": 19
+      },
+      {
+       "name": "燕然",
+       "alive": true,
+       "score": 570,
+       "cities": 2,
+       "pop": 24,
+       "techs": 20
+      }
+     ],
+     "wars": [],
+     "warCount": 4,
+     "raidReports": 1,
+     "peaceCount": 7,
+     "tributeCount": 2,
+     "battleWins": 1,
+     "battleLoss": 6,
+     "levyLog": 1,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "功业评定",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "山阳岁末赏赉三军群臣，用金 200，威望 +2。",
+      "山阳完成国策「远交近攻」。",
+      "渔阳在渔阳编成「重甲队」。",
+      "渔阳在嘉南编成「重甲队」。",
+      "燕然府库空虚，军饷拖欠，人心浮动。",
+      "成周岁末赏赉三军群臣，用金 100，威望 +1。",
+      "成周在清泽泽编成「重甲队」。",
+      "成周在燕然编成「步弓队」。",
+      "成周在燕然编成「重甲队」。",
+      "成周的邺下人口增至 13。",
+      "成周的成周建成「工坊」。",
+      "【议和】成周与燕然停战议和。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 34.15070232422616,
+      "balance": -9.896747328808303,
+      "volume": 183.93155046652683,
+      "exports": 87.01740156885927,
+      "imports": 96.91414889766757,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 28.814709991011643,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 16,
+      "favorUntil": 124,
+      "favorRemain": 3,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 15,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "嬴琊",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 62
+      },
+      {
+       "name": "姒悠",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 114
+      },
+      {
+       "name": "程珩朗",
+       "type": "merchant",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 106
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 23
+     },
+     "tutorial": {
+      "reward": true,
+      "tasks": [
+       {
+        "id": "focus",
+        "done": true
+       },
+       {
+        "id": "research",
+        "done": true
+       },
+       {
+        "id": "court",
+        "done": true
+       },
+       {
+        "id": "religion",
+        "done": true
+       },
+       {
+        "id": "trade",
+        "done": true
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+]

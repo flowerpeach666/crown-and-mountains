@@ -1,0 +1,1674 @@
+[
+ {
+  "session": {
+   "tag": "D052_conquest_suite08",
+   "profile": "conquest",
+   "seed": "suite-08",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.2",
+   "seed": "suite-08",
+   "year": 1,
+   "turn": 1,
+   "civ": "山阳",
+   "dynasty": "姬",
+   "ruler": "姬照",
+   "age": 18,
+   "capital": "山阳",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.2",
+   "seed": "suite-08",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "山阳",
+   "ruler": "姬澜",
+   "rulerAge": 73,
+   "rulerLv": 10,
+   "cities": 5,
+   "cityList": [
+    "山阳:16:mine",
+    "沧圃关:16:mine",
+    "代南镇:16:mine",
+    "韩丘阴:2:mine",
+    "莫陵:6:mine"
+   ],
+   "pop": 56,
+   "gold": 361,
+   "manpower": 56,
+   "techs": 21,
+   "techList": [
+    "bronze",
+    "iron",
+    "riding",
+    "agriculture",
+    "writing",
+    "rites",
+    "currency",
+    "masonry",
+    "navigation",
+    "irrigation",
+    "bureaucracy",
+    "philosophy",
+    "seafaring",
+    "engineering",
+    "stirrups",
+    "strategy",
+    "guilds",
+    "academy",
+    "banking",
+    "printing",
+    "exam"
+   ],
+   "focusDone": 20,
+   "focusList": [
+    "m1",
+    "m2",
+    "m3a",
+    "m4",
+    "m5",
+    "ha1",
+    "ha2",
+    "ha3",
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "c1",
+    "c2"
+   ],
+   "culture": 3985,
+   "prestige": 248,
+   "stability": 37,
+   "wonders": 0,
+   "divisions": 47,
+   "score": 883,
+   "rank": 2,
+   "leader": "玄梁",
+   "leaderScore": 1216,
+   "rows": [
+    {
+     "name": "玄梁",
+     "alive": true,
+     "score": 1216,
+     "cities": 8,
+     "pop": 109,
+     "techs": 23
+    },
+    {
+     "name": "山阳",
+     "alive": true,
+     "score": 883,
+     "cities": 5,
+     "pop": 56,
+     "techs": 21
+    },
+    {
+     "name": "成周",
+     "alive": true,
+     "score": 770,
+     "cities": 4,
+     "pop": 64,
+     "techs": 21
+    },
+    {
+     "name": "颍川",
+     "alive": true,
+     "score": 674,
+     "cities": 2,
+     "pop": 28,
+     "techs": 16
+    },
+    {
+     "name": "汝阴",
+     "alive": false,
+     "score": 0,
+     "cities": 0,
+     "pop": 0,
+     "techs": 10
+    }
+   ],
+   "wars": [
+    2
+   ],
+   "warCount": 6,
+   "raidReports": 3,
+   "peaceCount": 6,
+   "tributeCount": 0,
+   "battleWins": 41,
+   "battleLoss": 68,
+   "levyLog": 2,
+   "cityTaken": 13,
+   "cityLost": 11,
+   "modalTitle": "功业评定",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "玄梁的益水中人口增至 14。",
+    "颍川遣使向我国求和，待决。",
+    "【陷城】颍川攻陷山阳的幽里泽！",
+    "【攻城】山阳（稳守）强攻颍川的颍川受挫：攻方 140 对守方 201（城防 112 + 驻军 77），折损 0 队。",
+    "【攻城】山阳（稳守）强攻颍川的幽里泽受挫：攻方 16 对守方 1129（城防 84 + 驻军 969），折损 1 队。",
+    "山阳在山阳编成「重甲队」。",
+    "山阳在沧圃关编成「重甲队」。",
+    "玄梁在玄梁编成「重甲队」。",
+    "玄梁在东浦编成「步弓队」。",
+    "玄梁在云城康编成「步卒队」。",
+    "【边报】玄梁在边境集结兵马，似有向我国用兵之意（约 1 年后）。",
+    "【边民内附】边民内附：遣返其土。边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [],
+   "victoryQueue": 0,
+   "wonderGoals": [
+    "皇家图书馆"
+   ],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 33.2012655562043,
+    "balance": -8.07068520131866,
+    "volume": 77.07427958366011,
+    "exports": 34.50179719117072,
+    "imports": 42.572482392489384,
+    "activeRoutes": 2,
+    "agreements": 3,
+    "hold": 0,
+    "gold": 12.530611984911761,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 3,
+    "monopoly": 1,
+    "embargo": 0
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "D052_conquest_suite08",
+    "profile": "军事征服",
+    "seed": "suite-08",
+    "custom": true,
+    "warAlerts": 3,
+    "levies": 3,
+    "events": [
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "设观星台，验测三年"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "border_general",
+      "title": "边将请战",
+      "label": "令其固守"
+     },
+     {
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "密查火因，究其怠慢"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "拔剑自御"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "偏袒大都"
+     },
+     {
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "厚币征召"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "draft_prisoner_ransom",
+      "title": "俘囚议赎",
+      "label": "受金还俘，以充军资"
+     },
+     {
+      "id": "enemy_defector",
+      "title": "敌将请降",
+      "label": "斩使明志"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "密查旧牒真伪"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "密察诸子"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "label": "严查克扣"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "开仓赈饥"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "密查其党"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "彻查到底"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "固守边塞"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "enemy_defector",
+      "title": "敌将请降",
+      "label": "假意应允"
+     },
+     {
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "召还闲居"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     }
+    ],
+    "peaceOffers": [
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "玄梁",
+      "my": 1419,
+      "their": 639
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "玄梁",
+      "my": 1383,
+      "their": 751
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "汝阴",
+      "my": 1852,
+      "their": 382
+     },
+     {
+      "accept": true,
+      "tribute": 0,
+      "foe": "颍川",
+      "my": 4555,
+      "their": 1578
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "颍川",
+      "my": 6306,
+      "their": 2234
+     }
+    ],
+    "peaceAccepted": 1,
+    "peaceRejected": 4,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 1,
+    "final_modal": "功业评定",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "山阳:3:mine"
+     ],
+     "pop": 3,
+     "gold": 60,
+     "manpower": 5,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": 1,
+     "prestige": 5,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 29,
+     "rank": 1,
+     "leader": "山阳",
+     "leaderScore": 29,
+     "rows": [
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上姬照执掌山阳，史称姬氏。",
+      "【商贸】山阳与汝阴签订商路协定。",
+      "【商贸】山阳与颍川签订商路协定。",
+      "【商贸】山阳与成周签订商路协定。",
+      "【商贸】山阳与玄梁签订商路协定。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 49.88160741851583,
+      "balance": -0.023813169359432784,
+      "volume": 10.056867187499996,
+      "exports": 5.016527009070282,
+      "imports": 5.040340178429715,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.7817005491475306,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬照",
+     "rulerAge": 37,
+     "rulerLv": 2,
+     "cities": 3,
+     "cityList": [
+      "山阳:6:mine",
+      "沧圃关:3:mine",
+      "代南镇:2:mine"
+     ],
+     "pop": 11,
+     "gold": 84,
+     "manpower": 30,
+     "techs": 2,
+     "techList": [
+      "bronze",
+      "iron"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a"
+     ],
+     "culture": 46,
+     "prestige": 14,
+     "stability": 60,
+     "wonders": 0,
+     "divisions": 6,
+     "score": 131,
+     "rank": 5,
+     "leader": "颍川",
+     "leaderScore": 236,
+     "rows": [
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 236,
+       "cities": 5,
+       "pop": 22,
+       "techs": 5
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 214,
+       "cities": 5,
+       "pop": 21,
+       "techs": 6
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 174,
+       "cities": 2,
+       "pop": 9,
+       "techs": 5
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 167,
+       "cities": 4,
+       "pop": 14,
+       "techs": 5
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 131,
+       "cities": 3,
+       "pop": 11,
+       "techs": 2
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 6,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "成周的赵安人口增至 2。",
+      "玄梁完成国策「轻徭薄赋」。",
+      "玄梁的玄梁人口增至 8。",
+      "玄梁的新关人口增至 6。",
+      "玄梁的东浦建成「粮仓」。",
+      "玄梁的西水建成「粮仓」。",
+      "山阳的田泓病逝，年72。",
+      "山阳的姜悌瑄病逝，年59。",
+      "汝阴的女儿燕瑛沐已成年。",
+      "玄梁的女儿沈桓瑾已成年。",
+      "颍川在韩丘阴筑城立邑。",
+      "汝阴满足条件，可择定风味国策「华夏 · 礼乐天下」（已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑）。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 31.759848275158053,
+      "balance": -7.24189288685233,
+      "volume": 42.01049250215683,
+      "exports": 17.384299807652248,
+      "imports": 24.626192694504578,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 6.42489268275638,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬照",
+     "rulerAge": 57,
+     "rulerLv": 3,
+     "cities": 3,
+     "cityList": [
+      "山阳:10:mine",
+      "沧圃关:8:mine",
+      "代南镇:7:mine"
+     ],
+     "pop": 25,
+     "gold": 103,
+     "manpower": 25,
+     "techs": 11,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2"
+     ],
+     "culture": 324,
+     "prestige": 57,
+     "stability": 78,
+     "wonders": 0,
+     "divisions": 13,
+     "score": 326,
+     "rank": 4,
+     "leader": "颍川",
+     "leaderScore": 401,
+     "rows": [
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 401,
+       "cities": 5,
+       "pop": 48,
+       "techs": 10
+      },
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 387,
+       "cities": 6,
+       "pop": 51,
+       "techs": 11
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 343,
+       "cities": 4,
+       "pop": 29,
+       "techs": 9
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 326,
+       "cities": 3,
+       "pop": 25,
+       "techs": 11
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 237,
+       "cities": 1,
+       "pop": 9,
+       "techs": 9
+      }
+     ],
+     "wars": [
+      4
+     ],
+     "warCount": 3,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 8,
+     "battleLoss": 14,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山阳的山阳人口增至 10。",
+      "山阳的代南镇人口增至 7。",
+      "颍川岁末赏赉三军群臣，用金 100，威望 +1。",
+      "颍川在颍川编成「步弓队」。",
+      "玄梁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "玄梁在玄梁编成「步卒队」。",
+      "玄梁的玄梁人口增至 14。",
+      "玄梁的薛璆献病逝，年64。",
+      "玄梁遣使向我国求和，待决。",
+      "【攻城】汝阴（稳守）强攻颍川的益水中受挫：攻方 35 对守方 49（城防 51 + 驻军 0），折损 0 队。",
+      "【攻城】汝阴（稳守）强攻颍川的益水中受挫：攻方 38 对守方 56（城防 51 + 驻军 0），折损 0 队。",
+      "【近侍弄权】近侍弄权：不闻不问。近侍送来一份厚礼，君上收下了，朝臣们把话咽回了肚里。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 48.23022498527773,
+      "balance": -2.0757348025646465,
+      "volume": 58.64403060550559,
+      "exports": 28.284147901470476,
+      "imports": 30.359882704035122,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 10.113523223111784,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬晏恬",
+     "rulerAge": 60,
+     "rulerLv": 6,
+     "cities": 3,
+     "cityList": [
+      "山阳:15:mine",
+      "沧圃关:14:mine",
+      "代南镇:12:mine"
+     ],
+     "pop": 41,
+     "gold": 203,
+     "manpower": 77,
+     "techs": 14,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering"
+     ],
+     "focusDone": 11,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a"
+     ],
+     "culture": 926,
+     "prestige": 93,
+     "stability": 75,
+     "wonders": 0,
+     "divisions": 21,
+     "score": 478,
+     "rank": 3,
+     "leader": "玄梁",
+     "leaderScore": 630,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 630,
+       "cities": 6,
+       "pop": 73,
+       "techs": 16
+      },
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 547,
+       "cities": 5,
+       "pop": 60,
+       "techs": 15
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 478,
+       "cities": 3,
+       "pop": 41,
+       "techs": 14
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 477,
+       "cities": 4,
+       "pop": 47,
+       "techs": 14
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 280,
+       "cities": 1,
+       "pop": 14,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      1
+     ],
+     "warCount": 6,
+     "raidReports": 1,
+     "peaceCount": 5,
+     "tributeCount": 0,
+     "battleWins": 19,
+     "battleLoss": 19,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "成周在成周编成「重甲队」。",
+      "成周的成周人口增至 14。",
+      "玄梁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "玄梁在玄梁编成「步弓队」。",
+      "玄梁在玄梁编成「重甲队」。",
+      "玄梁的鲍峻籍病逝，年65。",
+      "【喜讯】玄梁国君沈彻喜得公子，赐名恪。",
+      "【议和】汝阴与颍川停战议和。",
+      "【边报】颍川在边境集结兵马，似有向我国用兵之意（约 2 年后）。",
+      "【攻城】汝阴（稳守）强攻玄梁的玄梁受挫：攻方 18 对守方 231（城防 97 + 驻军 115），折损 0 队。",
+      "【攻城】玄梁（突击）强攻汝阴的汝阴：攻方 1148 对守方 75（城防 79 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 3 队。",
+      "【时代】进入「一统」时代。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 33.90148292628902,
+      "balance": -4.875651708763947,
+      "volume": 90.20195017089918,
+      "exports": 42.66314923106762,
+      "imports": 47.53880093983157,
+      "activeRoutes": 3,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 15.316065786835743,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 3,
+      "monopoly": 0,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬澜",
+     "rulerAge": 32,
+     "rulerLv": 6,
+     "cities": 3,
+     "cityList": [
+      "山阳:16:mine",
+      "沧圃关:16:mine",
+      "汝阴:16:mine"
+     ],
+     "pop": 48,
+     "gold": 150,
+     "manpower": 57,
+     "techs": 18,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds",
+      "academy"
+     ],
+     "focusDone": 13,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5"
+     ],
+     "culture": 1830,
+     "prestige": 169,
+     "stability": 73,
+     "wonders": 1,
+     "divisions": 37,
+     "score": 675,
+     "rank": 3,
+     "leader": "玄梁",
+     "leaderScore": 728,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 728,
+       "cities": 6,
+       "pop": 78,
+       "techs": 18
+      },
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 685,
+       "cities": 6,
+       "pop": 76,
+       "techs": 16
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 675,
+       "cities": 3,
+       "pop": 48,
+       "techs": 18
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 600,
+       "cities": 4,
+       "pop": 61,
+       "techs": 18
+      },
+      {
+       "name": "汝阴",
+       "alive": false,
+       "score": 0,
+       "cities": 0,
+       "pop": 0,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 7,
+     "raidReports": 1,
+     "peaceCount": 4,
+     "tributeCount": 0,
+     "battleWins": 21,
+     "battleLoss": 22,
+     "levyLog": 1,
+     "cityTaken": 1,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【野战】山阳胜颍川于沙漠平原（突击）：前哨攻方小胜（攻24/守8），主力攻方小胜（攻63/守11）。颍川折损1队，山阳折损0队。",
+      "【攻城】山阳（突击）强攻颍川的益水中：攻方 115 对守方 80（城防 80 + 驻军 0），城防 -42，守军折损 0 队，攻方折损 0 队。",
+      "【攻城】山阳（突击）强攻颍川的代南镇：攻方 115 对守方 74（城防 81 + 驻军 0），城防 -44，守军折损 0 队，攻方折损 0 队。",
+      "【整军】山阳的山阳军百战成军，升至 Lv.2（攻防 +5%）。",
+      "【攻城】山阳（稳守）强攻颍川的代南镇受挫：攻方 73 对守方 85（城防 81 + 驻军 0），折损 0 队。",
+      "山阳研成「书院」。",
+      "颍川在颍川编成「步弓队」。",
+      "颍川的益水中建成「官署」。",
+      "成周研成「百家争鸣」。",
+      "成周在成周编成「重甲队」。",
+      "玄梁在玄梁编成「重甲队」。",
+      "玄梁在玄梁编成「步卒队」。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 31.192670247609545,
+      "balance": -10.163258404443802,
+      "volume": 64.11402786433271,
+      "exports": 26.97538472994446,
+      "imports": 37.13864313438826,
+      "activeRoutes": 2,
+      "agreements": 3,
+      "hold": 0,
+      "gold": 9.931975623285817,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 3,
+      "monopoly": 0,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "山阳",
+     "ruler": "姬澜",
+     "rulerAge": 52,
+     "rulerLv": 10,
+     "cities": 5,
+     "cityList": [
+      "山阳:16:mine",
+      "沧圃关:16:mine",
+      "益水中:13:mine",
+      "代南镇:13:mine",
+      "莫陵:7:mine"
+     ],
+     "pop": 65,
+     "gold": 718,
+     "manpower": 73,
+     "techs": 19,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds",
+      "academy",
+      "banking"
+     ],
+     "focusDone": 17,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2",
+      "g3a",
+      "g4"
+     ],
+     "culture": 2982,
+     "prestige": 214,
+     "stability": 24,
+     "wonders": 0,
+     "divisions": 35,
+     "score": 811,
+     "rank": 2,
+     "leader": "玄梁",
+     "leaderScore": 1041,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 1041,
+       "cities": 7,
+       "pop": 89,
+       "techs": 21
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 811,
+       "cities": 5,
+       "pop": 65,
+       "techs": 19
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 689,
+       "cities": 4,
+       "pop": 63,
+       "techs": 19
+      },
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 647,
+       "cities": 3,
+       "pop": 34,
+       "techs": 16
+      },
+      {
+       "name": "汝阴",
+       "alive": false,
+       "score": 0,
+       "cities": 0,
+       "pop": 0,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 6,
+     "raidReports": 2,
+     "peaceCount": 5,
+     "tributeCount": 0,
+     "battleWins": 36,
+     "battleLoss": 54,
+     "levyLog": 2,
+     "cityTaken": 10,
+     "cityLost": 8,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【攻城】颍川（突击）强攻山阳的韩丘阴：攻方 1545 对守方 24（城防 23 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 1 队。",
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为海沙帮，须遣水师清剿。",
+      "【野战】山阳胜颍川于沙漠平原（稳守）：前哨攻方小胜（攻160/守9），主力攻方小胜（攻382/守12），追击攻方小胜（攻422/守4）。颍川折损2队，山阳折损1队。",
+      "【攻城】山阳（突击）强攻颍川的幽里泽：攻方 326 对守方 92（城防 86 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "山阳在山阳编成「重甲队」。",
+      "颍川在颍川编成「重甲队」。",
+      "玄梁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "玄梁在玄梁编成「重甲队」。",
+      "玄梁的西水人口增至 11。",
+      "【陷城】颍川攻陷山阳的韩丘阴！",
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为黑水帮，须遣水师清剿。",
+      "【时代】进入「盛世」时代。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [
+      "皇家图书馆"
+     ],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 34.41259783143987,
+      "balance": -6.2822002868128095,
+      "volume": 74.220118521925,
+      "exports": 33.968959117556096,
+      "imports": 40.251159404368906,
+      "activeRoutes": 2,
+      "agreements": 3,
+      "hold": 0,
+      "gold": 12.278857496770863,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 3,
+      "monopoly": 1,
+      "embargo": 0
+     }
+    },
+    {
+     "version": "0.5.2",
+     "seed": "suite-08",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "山阳",
+     "ruler": "姬澜",
+     "rulerAge": 73,
+     "rulerLv": 10,
+     "cities": 5,
+     "cityList": [
+      "山阳:16:mine",
+      "沧圃关:16:mine",
+      "代南镇:16:mine",
+      "韩丘阴:2:mine",
+      "莫陵:6:mine"
+     ],
+     "pop": 56,
+     "gold": 361,
+     "manpower": 56,
+     "techs": 21,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "masonry",
+      "navigation",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "seafaring",
+      "engineering",
+      "stirrups",
+      "strategy",
+      "guilds",
+      "academy",
+      "banking",
+      "printing",
+      "exam"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2"
+     ],
+     "culture": 3985,
+     "prestige": 248,
+     "stability": 37,
+     "wonders": 0,
+     "divisions": 47,
+     "score": 883,
+     "rank": 2,
+     "leader": "玄梁",
+     "leaderScore": 1216,
+     "rows": [
+      {
+       "name": "玄梁",
+       "alive": true,
+       "score": 1216,
+       "cities": 8,
+       "pop": 109,
+       "techs": 23
+      },
+      {
+       "name": "山阳",
+       "alive": true,
+       "score": 883,
+       "cities": 5,
+       "pop": 56,
+       "techs": 21
+      },
+      {
+       "name": "成周",
+       "alive": true,
+       "score": 770,
+       "cities": 4,
+       "pop": 64,
+       "techs": 21
+      },
+      {
+       "name": "颍川",
+       "alive": true,
+       "score": 674,
+       "cities": 2,
+       "pop": 28,
+       "techs": 16
+      },
+      {
+       "name": "汝阴",
+       "alive": false,
+       "score": 0,
+       "cities": 0,
+       "pop": 0,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      2
+     ],
+     "warCount": 6,
+     "raidReports": 3,
+     "peaceCount": 6,
+     "tributeCount": 0,
+     "battleWins": 41,
+     "battleLoss": 68,
+     "levyLog": 2,
+     "cityTaken": 13,
+     "cityLost": 11,
+     "modalTitle": "功业评定",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "玄梁的益水中人口增至 14。",
+      "颍川遣使向我国求和，待决。",
+      "【陷城】颍川攻陷山阳的幽里泽！",
+      "【攻城】山阳（稳守）强攻颍川的颍川受挫：攻方 140 对守方 201（城防 112 + 驻军 77），折损 0 队。",
+      "【攻城】山阳（稳守）强攻颍川的幽里泽受挫：攻方 16 对守方 1129（城防 84 + 驻军 969），折损 1 队。",
+      "山阳在山阳编成「重甲队」。",
+      "山阳在沧圃关编成「重甲队」。",
+      "玄梁在玄梁编成「重甲队」。",
+      "玄梁在东浦编成「步弓队」。",
+      "玄梁在云城康编成「步卒队」。",
+      "【边报】玄梁在边境集结兵马，似有向我国用兵之意（约 1 年后）。",
+      "【边民内附】边民内附：遣返其土。边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [
+      "皇家图书馆"
+     ],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 33.2012655562043,
+      "balance": -8.07068520131866,
+      "volume": 77.07427958366011,
+      "exports": 34.50179719117072,
+      "imports": 42.572482392489384,
+      "activeRoutes": 2,
+      "agreements": 3,
+      "hold": 0,
+      "gold": 12.530611984911761,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 3,
+      "monopoly": 1,
+      "embargo": 0
+     }
+    }
+   ]
+  }
+ }
+]

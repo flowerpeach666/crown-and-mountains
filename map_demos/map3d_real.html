@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · 真实地图 3D 小区域试验</title>
+<style>
+  :root{--bg:#0d1a22;--panel:rgba(10,20,26,.86);--line:rgba(184,146,84,.36);--gold:#c9a25a;--gold-hi:#ecd39a;--ink:#efe6d2;--muted:#98a3a0}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .frame{position:absolute;inset:14px;border:1px solid rgba(201,162,90,.22);border-radius:6px;pointer-events:none;z-index:3}
+  .topbar{position:absolute;left:34px;right:34px;top:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .brand h1{margin:0;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-weight:700;font-size:22px;letter-spacing:.14em;color:var(--gold-hi);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+  .brand h1 small{font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:400;margin-left:10px}
+  .brand .rule{width:56px;height:2px;margin-top:8px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .chip{margin-top:4px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:11px;letter-spacing:.05em;color:var(--gold);backdrop-filter:blur(8px);white-space:nowrap}
+  .note{position:absolute;left:34px;top:98px;z-index:5;max-width:380px;pointer-events:none;border-left:2px solid var(--gold);padding:2px 0 2px 13px;background:linear-gradient(90deg,rgba(10,20,26,.7),rgba(10,20,26,0))}
+  .note b{font-family:"Noto Serif SC","Songti SC",serif;font-size:15px;letter-spacing:.1em;color:var(--gold-hi);font-weight:600}
+  .note p{margin:5px 0 0;font-size:12px;line-height:1.78;color:var(--muted);letter-spacing:.02em}
+  .stats{position:absolute;right:34px;top:84px;z-index:5;width:218px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none}
+  .stats h2{margin:0 0 7px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .stats .row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;line-height:1.85;color:var(--muted)}
+  .stats .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  #legend{position:absolute;right:34px;top:322px;z-index:5;width:218px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);pointer-events:none}
+  #legend h2{margin:0 0 5px;font-family:"Noto Serif SC","Songti SC",serif;font-size:12px;letter-spacing:.14em;color:var(--gold);font-weight:600}
+  #legend .lg{display:flex;align-items:center;gap:7px;font-size:11.5px;line-height:1.8;color:var(--muted)}
+  #legend .sw{width:10px;height:10px;border-radius:2px;flex:0 0 auto}
+  #labelLayer{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .clabel{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;padding:2px 8px 3px;border-radius:4px;background:rgba(245,235,210,.94);border:1px solid rgba(60,40,22,.85);box-shadow:0 2px 6px rgba(0,0,0,.35);color:#2c1c10;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;letter-spacing:.05em;font-size:11.5px;line-height:1.25}
+  .dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(12px);box-shadow:0 10px 34px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 26px);flex-wrap:wrap;justify-content:center}
+  .btn{appearance:none;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;letter-spacing:.05em;padding:8px 12px;border-radius:9px;cursor:pointer;transition:.16s;white-space:nowrap}
+  .btn:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+  .btn.active{color:#1a1409;background:linear-gradient(180deg,#ecd39a,#c9a25a);font-weight:600}
+  .dock .sep{width:1px;height:22px;background:var(--line);margin:0 3px}
+  .dock .hint{font-size:11px;color:#6f7c7a;padding:0 3px;white-space:nowrap}
+  #loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#16303a,#0a1218);letter-spacing:.18em;color:var(--gold);font-family:"Noto Serif SC",serif;font-size:14px;text-align:center;padding:30px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="frame"></div>
+<div id="labelLayer"></div>
+<div class="topbar">
+  <div class="brand"><h1>真实地图 · 3D 小区域<small>只读接入 LC 状态 · 连续高度场地形</small></h1><div class="rule"></div></div>
+  <div class="chip" id="chip">读取中…</div>
+</div>
+<div class="note"><b>连续地形 + 积木山丘城</b><p>调用 <code>LC.Game.newGame(seed,'medium')</code> 只读真实对局，取玩家都城周围 28×18（504 格）。<code>tile.terrain/elev</code> 生成为连续高度场（0.55 步长三角网格）：陆地高度与颜色用 IDW 平滑，水格通过水遍度平滑下沉，海/浅海用一整块连续水面让地形自然切出岸线（不再按格铺水、不再有岸边蓝刺）；山地格按间距挑主峰 + 石肩连成山脊，丘陵/高原放成串土坡，森林放积木松；城用整格六角城墙，领地国色罩染细分贴地、金色城界；<code>tile.terrain==='river'</code> 用整格流动水面，<code>st.riverEdges</code> 用格边细带。</p></div>
+<div class="stats"><h2>实时指标</h2>
+  <div class="row"><span>区域地块</span><b id="stTiles">–</b></div>
+  <div class="row"><span>城 / 山 / 林</span><b id="stCounts">–</b></div>
+  <div class="row"><span>渲染三角面</span><b id="stTris">–</b></div>
+  <div class="row"><span>Draw calls</span><b id="stCalls">–</b></div>
+  <div class="row"><span>生成耗时</span><b id="stGen">–</b></div>
+  <div class="row"><span>FPS（本机）</span><b id="stFps">–</b></div>
+</div>
+<div id="legend"><h2>区域内的国家</h2></div>
+<div class="dock">
+  <button class="btn active" data-view="raised">抬高视角</button>
+  <button class="btn" data-view="top">全图俯视</button>
+  <span class="sep"></span>
+  <button class="btn active" id="btnGrid">显示六角格</button>
+  <span class="sep"></span>
+  <span class="hint">拖拽旋转 · 滚轮缩放 · 右键平移</span>
+</div>
+<div id="loading">正在读取真实地图状态…</div>
+
+<script src="../js/core/rng.js"></script>
+<script src="../js/core/content.js"></script>
+<script src="../js/core/map.js"></script>
+<script src="../js/core/game.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function fail(msg) { $('loading').style.display = 'flex'; $('loading').textContent = msg; console.error(msg); }
+  if (!window.LC || !LC.Game || !LC.C || !LC.Map) { fail('核心脚本加载失败'); return; }
+
+  var Q = new URLSearchParams(location.search);
+  var seed = Q.get('seed') || 'demo';
+  var st;
+  try { st = LC.Game.newGame(seed, 'medium'); }
+  catch (e) { fail('生成对局失败：' + e.message); return; }
+  if (!st || !st.tiles || !st.cities || !st.cities.length) { fail('状态里没有地图'); return; }
+
+  var player = st.civs[st.playerCiv];
+  var cap = null;
+  for (var ci = 0; ci < st.cities.length; ci++) if (st.cities[ci].id === player.capitalCityId) cap = st.cities[ci];
+  if (!cap) cap = st.cities[0];
+  var capT = st.tiles[cap.tile];
+
+  // 区域：都城周围 28×18（约 500 格）
+  var RW = 28, RH = 18;
+  var q0 = Math.max(0, Math.min(st.cols - RW, capT.q - Math.floor(RW / 2)));
+  var r0 = Math.max(0, Math.min(st.rows - RH, capT.r - Math.floor(RH / 2)));
+  var region = [], inRegion = {};
+  for (var rr = r0; rr < r0 + RH; rr++) for (var qq = q0; qq < q0 + RW; qq++) {
+    var ti = rr * st.cols + qq, tt = st.tiles[ti];
+    if (tt) { region.push(tt); inRegion[ti] = true; }
+  }
+
+  // ---------- helpers ----------
+  function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var _hc = {};
+  function hexLin(hex) {
+    if (_hc[hex]) return _hc[hex];
+    var n = parseInt(hex.slice(1), 16);
+    var v = [srgbToLin((n >> 16) & 255), srgbToLin((n >> 8) & 255), srgbToLin(n & 255)];
+    _hc[hex] = v; return v;
+  }
+  function tint(c, m) { return [c[0] * m, c[1] * m, c[2] * m]; }
+  function mixC(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function linColor(hex) { var l = hexLin(hex); return new THREE.Color(l[0], l[1], l[2]); }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rng = mulberry32(0x9e3779b9 ^ (st.subSeed || 12345));
+
+  var S = 1.0, SQ3 = Math.sqrt(3), WATER_Y = -0.10, BOTTOM_Y = -0.35;
+  function centerOf(t) { return { x: SQ3 * S * (t.q + 0.5 * (t.r & 1)), z: 1.5 * S * t.r }; }
+  function cornerOf(cx, cz, k) { var a = Math.PI / 6 + k * Math.PI / 3; return [cx + Math.cos(a) * S, cz + Math.sin(a) * S]; }
+  function isWater(t) { var ter = LC.C.TERRAIN[t.terrain]; return !!(ter && ter.water); }
+  function tileH(t) {
+    if (isWater(t)) return WATER_Y;
+    var v = Math.max(0, Math.min(1, (t.elev - 0.345) / 0.25));
+    var h = 0.15 + v * 0.55;
+    if (t.terrain === 'hills') h += 0.30;
+    else if (t.terrain === 'plateau') h += 0.42;
+    else if (t.terrain === 'mountain') h += 0.16;
+    return h;
+  }
+
+  // 水面流动纹理
+  function makeWaterTexture() {
+    var W = 256, H = 512, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var grd = g.createLinearGradient(0, 0, W, 0);
+    grd.addColorStop(0, '#4a8fb6'); grd.addColorStop(0.5, '#5aa3c8'); grd.addColorStop(1, '#4a8fb6');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (var k = 0; k < 7; k++) {
+      var baseY = (k + 0.5) * H / 7, amp = 8 + (k % 3) * 3, phase = k * 1.37;
+      g.strokeStyle = 'rgba(196,228,242,' + (0.16 + (k % 3) * 0.05) + ')';
+      g.lineWidth = 3 + (k % 2) * 2; g.beginPath();
+      for (var x = 0; x <= W; x += 8) {
+        var y = baseY + Math.sin(x / W * Math.PI * 4 + phase) * amp;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    var rnd = mulberry32(4242);
+    for (var j = 0; j < 26; j++) {
+      var px = rnd() * W, py = rnd() * H;
+      g.strokeStyle = 'rgba(205,236,248,' + (0.10 + rnd() * 0.12) + ')';
+      g.lineWidth = 2; g.beginPath(); g.moveTo(px, py);
+      g.lineTo(px + 20 + rnd() * 30, py + (rnd() - 0.5) * 6); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- three setup ----------
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { fail('WebGL 初始化失败'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  $('app').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d1a22);
+  var camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 400);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.minDistance = 8; controls.maxDistance = 160;
+  controls.maxPolarAngle = 1.42;
+  controls.screenSpacePanning = false;
+
+  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x4a4034, 0.36));
+  var sun = new THREE.DirectionalLight(0xfff3dd, 1.3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xe4ecf6, 0.26); fill.position.set(30, 20, 40); scene.add(fill);
+
+  // ---------- BlockMesh ----------
+  function BlockMesh() { this.pos = []; this.nor = []; this.col = []; this.edges = []; }
+  BlockMesh.prototype.tri = function (a, b, c, col) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this.col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  };
+  BlockMesh.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
+  BlockMesh.prototype.edge = function (a, b) { this.edges.push(a[0], a[1], a[2], b[0], b[1], b[2]); };
+  BlockMesh.prototype.build = function (opts) {
+    opts = opts || {};
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: opts.rough === undefined ? 0.9 : opts.rough, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = !!opts.cast; mesh.receiveShadow = opts.receive !== false;
+    return mesh;
+  };
+  BlockMesh.prototype.buildEdges = function (color, opacity) {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.edges, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: linColor(color || '#2b1c12'), transparent: true, opacity: opacity === undefined ? 0.32 : opacity }));
+  };
+
+  // 点顶六角（尖角朝屏幕上下）：angles 30°+60k
+  var PEAK_ROT = Math.PI / 6;
+  function ring(cx, cz, y, r, n, rot, jitter, rngl) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = rot + i / n * Math.PI * 2;
+      var rr = r * (1 + ((rngl ? rngl() : rng()) - 0.5) * jitter);
+      pts.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]);
+    }
+    return pts;
+  }
+  function ringCenter(rp) { var x = 0, y = 0, z = 0; for (var i = 0; i < rp.length; i++) { x += rp[i][0]; y += rp[i][1]; z += rp[i][2]; } return [x / rp.length, y / rp.length, z / rp.length]; }
+
+  var STONE = ['#9c917e', '#b3a893', '#cbc2b0'].map(hexLin);
+  var SNOW = ['#f7f3e9', '#f1ede3', '#e9e5da'].map(hexLin);
+
+  function addPeak(bm, cx, cz, y0, sc, H, snowLine) {
+    var n = 6, tiers = [
+      { y0: 0, y1: 0.26, r0: 1.02, r1: 0.88 },
+      { y0: 0.26, y1: 0.54, r0: 0.74, r1: 0.60 },
+      { y0: 0.54, y1: 0.79, r0: 0.52, r1: 0.37 }
+    ];
+    var rot = PEAK_ROT + rng() * 0.15;
+    for (var t = 0; t < 3; t++) {
+      var ti = tiers[t];
+      var bot = ring(cx, cz, y0 + ti.y0 * H, ti.r0 * sc, n, rot, 0.09);
+      var ox = (rng() - 0.5) * 0.05 * sc, oz = (rng() - 0.5) * 0.05 * sc;
+      var top = ring(cx + ox, cz + oz, y0 + ti.y1 * H, ti.r1 * sc, n, rot + 0.3, 0.09);
+      var col = tint(t >= snowLine ? SNOW[t] : STONE[t], 0.96 + rng() * 0.08);
+      for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(bot[i], bot[j], top[j], top[i], col); bm.edge(bot[i], bot[j]); bm.edge(top[i], top[j]); }
+      var ctr = ringCenter(top);
+      for (i = 0; i < n; i++) bm.tri(top[i], top[(i + 1) % n], ctr, tint(col, 0.98));
+      rot += 0.4 + rng() * 0.2;
+    }
+    var tipY = y0 + 0.79 * H;
+    var r0 = ring(cx, cz, tipY, 0.30 * sc, n, rot, 0.07);
+    var apex = [cx + (rng() - 0.5) * 0.10 * sc, y0 + H, cz + (rng() - 0.5) * 0.10 * sc];
+    var tc = tint(snowLine <= 3 ? SNOW[0] : STONE[2], 0.97 + rng() * 0.05);
+    for (var k = 0; k < n; k++) { var kk = (k + 1) % n; bm.tri(r0[k], r0[kk], apex, tc); bm.edge(r0[k], apex); }
+  }
+  function addMound(bm, cx, cz, y, sc, col) {
+    var n = 6, rot = PEAK_ROT;
+    var rA = ring(cx, cz, y - 0.02, 0.62 * sc, n, rot, 0.08);
+    var rB = ring(cx, cz, y + 0.26 * sc, 0.40 * sc, n, rot + 0.2, 0.08);
+    var rC = ring(cx, cz, y + 0.44 * sc, 0.18 * sc, n, rot + 0.4, 0.08);
+    var c1 = tint(col, 0.95 + rng() * 0.08), c2 = tint(col, 1.02 + rng() * 0.06);
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(rA[i], rA[j], rB[j], rB[i], c1); bm.quad(rB[i], rB[j], rC[j], rC[i], c2); }
+    var ctr = ringCenter(rC);
+    for (i = 0; i < n; i++) bm.tri(rC[i], rC[(i + 1) % n], ctr, tint(c2, 1.04));
+  }
+  function addTree(bm, cx, cz, y, sc) {
+    var n = 6, rot = PEAK_ROT;
+    var trunk = tint(hexLin('#6b4b2e'), 0.95 + rng() * 0.1);
+    var t0 = ring(cx, cz, y - 0.02, 0.06 * sc, n, rot, 0.05);
+    var t1 = ring(cx, cz, y + 0.30 * sc, 0.045 * sc, n, rot, 0.05);
+    for (var i = 0; i < n; i++) bm.quad(t0[i], t0[(i + 1) % n], t1[(i + 1) % n], t1[i], trunk);
+    var g1 = tint(hexLin('#557847'), 0.93 + rng() * 0.12), g2 = tint(hexLin('#668f59'), 0.93 + rng() * 0.12);
+    var a0 = ring(cx, cz, y + 0.28 * sc, 0.40 * sc, n, rot, 0.08);
+    var a1 = ring(cx, cz, y + 0.66 * sc, 0.22 * sc, n, rot + 0.25, 0.08);
+    for (i = 0; i < n; i++) bm.quad(a0[i], a0[(i + 1) % n], a1[(i + 1) % n], a1[i], g1);
+    var a2 = ring(cx, cz, y + 0.66 * sc, 0.22 * sc, n, rot + 0.25, 0.0);
+    var apex = [cx, y + 1.12 * sc, cz];
+    for (i = 0; i < n; i++) bm.tri(a2[i], a2[(i + 1) % n], apex, g2);
+  }
+  // 整格城市（点顶六角，尖角朝上下；屋顶用国色）
+  function addCity(bm, cx, cz, baseY, civCol, sc, isCap) {
+    var n = 6, rot = PEAK_ROT;
+    var wall = hexLin('#d9cfb8'), wallD = hexLin('#c5b89e'), court = hexLin('#c0b294'), dark = hexLin('#3a2a1c');
+    var y0 = baseY, R_OUT = 0.84 * sc, R_IN = 0.70 * sc;
+    var yFloor = y0 + 0.07 * sc, yTop = yFloor + 0.16 * sc;
+    var b0 = ring(cx, cz, y0, R_OUT, n, rot, 0.0), b1 = ring(cx, cz, yFloor, R_OUT, n, rot, 0.0);
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(b0[i], b0[j], b1[j], b1[i], tint(wallD, 0.86)); }
+    var c0 = ringCenter(b1);
+    for (i = 0; i < n; i++) bm.tri(b1[i], b1[(i + 1) % n], c0, tint(court, 0.98));
+    var wo0 = ring(cx, cz, yFloor, R_OUT, n, rot, 0.0), wo1 = ring(cx, cz, yTop, R_OUT * 0.985, n, rot, 0.0);
+    var wi1 = ring(cx, cz, yTop, R_IN, n, rot, 0.0), wi0 = ring(cx, cz, yFloor, R_IN, n, rot, 0.0);
+    for (i = 0; i < n; i++) {
+      j = (i + 1) % n;
+      bm.quad(wo0[i], wo0[j], wo1[j], wo1[i], wall);
+      bm.quad(wo1[i], wo1[j], wi1[j], wi1[i], tint(wall, 0.93));
+      bm.quad(wi1[i], wi1[j], wi0[j], wi0[i], wallD);
+    }
+    // corner towers
+    for (i = 0; i < n; i++) {
+      var an = rot + i * Math.PI / 3;
+      var px = cx + Math.cos(an) * 0.72 * sc, pz = cz + Math.sin(an) * 0.72 * sc;
+      var t0 = ring(px, pz, yFloor, 0.075 * sc, n, an, 0.02), t1 = ring(px, pz, yTop + 0.18 * sc, 0.07 * sc, n, an, 0.02);
+      for (var k = 0; k < n; k++) { var jk = (k + 1) % n; bm.quad(t0[k], t0[jk], t1[jk], t1[k], tint(wallD, 0.95)); }
+      var rb = ring(px, pz, yTop + 0.18 * sc, 0.10 * sc, n, an + 0.2, 0.02);
+      var ap = [px, yTop + 0.35 * sc, pz];
+      for (k = 0; k < n; k++) { jk = (k + 1) % n; bm.tri(rb[k], rb[jk], ap, tint(civCol, 0.92 + rng() * 0.06)); }
+    }
+    // keep
+    var kk0 = ring(cx, cz, yFloor, 0.19 * sc, n, rot + 0.1, 0.03), kk1 = ring(cx, cz, yFloor + 0.42 * sc, 0.17 * sc, n, rot + 0.1, 0.03);
+    for (i = 0; i < n; i++) { j = (i + 1) % n; bm.quad(kk0[i], kk0[j], kk1[j], kk1[i], tint(wall, 0.95)); }
+    var kr = ring(cx, cz, yFloor + 0.42 * sc, 0.24 * sc, n, rot + 0.25, 0.03);
+    var kap = [cx, yFloor + 0.72 * sc, cz];
+    for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(kr[i], kr[j], kap, tint(civCol, 0.92 + rng() * 0.08)); }
+    // gate (facing +z edge: edge index 1 between corners 90°..150°? corners at 30,90,150 => edge 1 is east/lower; just put at +z side)
+    var gx = cx, gz = cz + 0.82 * sc;
+    var g0 = ring(gx, gz, yFloor, 0.085 * sc, 4, 0.4, 0.02), g1 = ring(gx, gz, yTop - 0.01, 0.085 * sc, 4, 0.4, 0.02);
+    for (i = 0; i < 4; i++) { j = (i + 1) % 4; bm.quad(g0[i], g0[j], g1[j], g1[i], dark); }
+    // flag
+    var pb = ring(cx, cz, yFloor + 0.7 * sc, 0.014 * sc, 4, 0, 0), pt = ring(cx, cz, yFloor + 1.05 * sc, 0.011 * sc, 4, 0, 0);
+    for (i = 0; i < 4; i++) { j = (i + 1) % 4; bm.quad(pb[i], pb[j], pt[j], pt[i], dark); }
+    var f1 = [cx, yFloor + 1.03 * sc, cz], f2 = [cx + 0.22 * sc, yFloor + 0.97 * sc, cz], f3 = [cx, yFloor + 0.89 * sc, cz];
+    bm.tri(f1, f2, f3, tint(civCol, 1.0));
+  }
+
+  // ---------- build meshes: continuous heightfield sourced from real tiles ----------
+  var t0 = performance.now();
+  var counts = { cities: 0, mountains: 0, forests: 0, riverEdges: 0, tiles: region.length };
+  var ownerCivs = {}, labelData = [];
+  var bmDetail = new BlockMesh();
+  var waterTex = makeWaterTexture();
+
+  var minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+  region.forEach(function (t) {
+    var c = centerOf(t);
+    minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x);
+    minZ = Math.min(minZ, c.z); maxZ = Math.max(maxZ, c.z);
+  });
+  var X0 = minX - SQ3 * S * 0.5 - 0.5, X1 = maxX + SQ3 * S * 0.5 + 0.5;
+  var Z0 = minZ - S - 0.5, Z1 = maxZ + S + 0.5;
+  var cx0 = (X0 + X1) / 2, cz0 = (Z0 + Z1) / 2, bw = X1 - X0, bd = Z1 - Z0;
+
+  function tileLandH(t) {
+    if (isWater(t)) return -0.45;
+    var v = Math.max(0, Math.min(1, (t.elev - 0.345) / 0.25));
+    var h = 0.16 + v * 0.45;
+    if (t.terrain === 'hills') h += 0.26;
+    else if (t.terrain === 'plateau') h += 0.34;
+    else if (t.terrain === 'mountain') h += 0.42;
+    else if (t.terrain === 'forest' || t.terrain === 'woodland') h += 0.05;
+    return h;
+  }
+  var tilePts = region.map(function (t) {
+    var c = centerOf(t);
+    return { x: c.x, z: c.z, h: tileLandH(t), water: isWater(t), col: hexLin((LC.C.TERRAIN[t.terrain] || LC.C.TERRAIN.plains).color), t: t };
+  });
+  function nearestTilePt(x, z) {
+    var best = tilePts[0], bd = 1e18;
+    for (var i = 0; i < tilePts.length; i++) {
+      var p = tilePts[i], dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz;
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+  function smooth01(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  // 网格顶点：陆地高度与颜色都做 IDW（忽略水格），水遍度决定平滑下沉 → 无硬切蓝刺
+  function sampleField(x, z) {
+    var SH = 0, WH = 0, SC = [0, 0, 0], WC = 0, SW = 0, WW = 0, near = null, nd = 1e18;
+    for (var i = 0; i < tilePts.length; i++) {
+      var p = tilePts[i], dx = x - p.x, dz = z - p.z, d2 = dx * dx + dz * dz;
+      if (d2 < nd) { nd = d2; near = p; }
+      if (d2 > 16) continue;
+      var gw = Math.exp(-d2 / (2 * 0.80 * 0.80));
+      WW += gw; if (p.water) SW += gw;
+      if (!p.water) {
+        var gh = Math.exp(-d2 / (2 * 0.95 * 0.95));
+        SH += gh * p.h; WH += gh;
+        var gc = Math.exp(-d2 / (2 * 1.15 * 1.15));
+        SC[0] += gc * p.col[0]; SC[1] += gc * p.col[1]; SC[2] += gc * p.col[2]; WC += gc;
+      }
+    }
+    var hLand = WH > 0 ? SH / WH : 0.22;
+    var col = WC > 0 ? [SC[0] / WC, SC[1] / WC, SC[2] / WC] : [0.25, 0.3, 0.18];
+    var w = WW > 0 ? SW / WW : 0;
+    var k = smooth01((w - 0.36) / (0.74 - 0.36));
+    var h = hLand * (1 - k) - 0.55 * k;
+    if (near && near.t.terrain === 'river') h = Math.min(h, WATER_Y - 0.22);
+    return { h: h, col: col };
+  }
+  var STEP = 0.55;
+  var NX = Math.max(8, Math.round((X1 - X0) / STEP) + 1), NZ = Math.max(8, Math.round((Z1 - Z0) / STEP) + 1);
+  var DGX = (X1 - X0) / (NX - 1), DGZ = (Z1 - Z0) / (NZ - 1);
+  var HG = [], CG = [];
+  for (var iz = 0; iz < NZ; iz++) {
+    HG[iz] = []; CG[iz] = [];
+    for (var ix = 0; ix < NX; ix++) {
+      var f = sampleField(X0 + DGX * ix, Z0 + DGZ * iz);
+      HG[iz][ix] = f.h; CG[iz][ix] = f.col;
+    }
+  }
+  function terrainY(x, z) {
+    var fx = (x - X0) / DGX, fz = (z - Z0) / DGZ;
+    var ix = Math.floor(fx), iz = Math.floor(fz);
+    if (ix < 0 || iz < 0 || ix >= NX - 1 || iz >= NZ - 1) return -0.12;
+    var tx = fx - ix, tz = fz - iz;
+    var hA = HG[iz][ix], hB = HG[iz][ix + 1], hC = HG[iz + 1][ix], hD = HG[iz + 1][ix + 1];
+    if ((ix + iz) % 2 === 0) {
+      if (tz <= tx) return hA + (hB - hA) * tx + (hD - hB) * tz;
+      return hA + (hD - hC) * tx + (hC - hA) * tz;
+    }
+    if (tx + tz <= 1) return hA + (hB - hA) * tx + (hC - hA) * tz;
+    return hB + (hD - hB) * tz + (hC - hD) * (1 - tx);
+  }
+  // 连续地形网格：颜色取三个顶点的 IDW 色的平均（平滑，不按格硬切）
+  var bmTer = new BlockMesh();
+  function gridPt(gx, gz) { return [X0 + DGX * gx, HG[gz][gx], Z0 + DGZ * gz]; }
+  function triColor(ia, ja, ib, jb, ic, jc) {
+    var A = CG[ja][ia], B = CG[jb][ib], Cc = CG[jc][ic];
+    var hAvg = (HG[ja][ia] + HG[jb][ib] + HG[jc][ic]) / 3;
+    var m = (0.88 + Math.min(0.14, Math.max(0, hAvg) * 0.06)) * (0.95 + rng() * 0.08);
+    return [(A[0] + B[0] + Cc[0]) / 3 * m, (A[1] + B[1] + Cc[1]) / 3 * m, (A[2] + B[2] + Cc[2]) / 3 * m];
+  }
+  for (var j = 0; j < NZ - 1; j++) for (var i = 0; i < NX - 1; i++) {
+    var a = gridPt(i, j), b = gridPt(i + 1, j), c = gridPt(i, j + 1), d = gridPt(i + 1, j + 1);
+    if ((i + j) % 2 === 0) {
+      bmTer.tri(a, b, d, triColor(i, j, i + 1, j, i + 1, j + 1));
+      bmTer.tri(a, d, c, triColor(i, j, i + 1, j + 1, i, j + 1));
+    } else {
+      bmTer.tri(a, b, c, triColor(i, j, i + 1, j, i, j + 1));
+      bmTer.tri(b, d, c, triColor(i + 1, j, i + 1, j + 1, i, j + 1));
+    }
+  }
+
+  // 水面：海/浅海用一整块连续水面（岸线由地形自然切出）；河流格用整格流动水贴片
+  var riverPos2 = [], riverUV2 = [];
+  function addRiverTri(a, b, c) {
+    for (var q = 0; q < 3; q++) {
+      var pt = q === 0 ? a : (q === 1 ? b : c);
+      riverPos2.push(pt[0], pt[1], pt[2]); riverUV2.push(pt[0] / 2.8, pt[2] / 2.8);
+    }
+  }
+  region.forEach(function (t) {
+    if (t.terrain !== 'river') return;
+    var c = centerOf(t), topY = WATER_Y + 0.025;
+    var cs = [];
+    for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], topY, cc[1]]); }
+    var ctr = [c.x, topY, c.z];
+    for (k = 0; k < 6; k++) addRiverTri(ctr, cs[k], cs[(k + 1) % 6]);
+  });
+
+  // 六角格参考线（贴地，可开关）
+  var gridEdges = [];
+  region.forEach(function (t) {
+    var c = centerOf(t);
+    for (var k = 0; k < 6; k++) {
+      var a = cornerOf(c.x, c.z, k), b = cornerOf(c.x, c.z, (k + 1) % 6);
+      for (var s2 = 0; s2 < 3; s2++) {
+        var t1 = s2 / 3, t2 = (s2 + 1) / 3;
+        var x1 = a[0] + (b[0] - a[0]) * t1, z1 = a[1] + (b[1] - a[1]) * t1;
+        var x2 = a[0] + (b[0] - a[0]) * t2, z2 = a[1] + (b[1] - a[1]) * t2;
+        var y1 = Math.max(WATER_Y, terrainY(x1, z1)) + 0.035;
+        var y2 = Math.max(WATER_Y, terrainY(x2, z2)) + 0.035;
+        gridEdges.push(x1, y1, z1, x2, y2, z2);
+      }
+    }
+  });
+
+  // 领地罩染：细分贴地形（和地形网格同一套三角插值）
+  var terPos = [], terCol = [];
+  function overlayTri(a, b, c, col) {
+    terPos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    terCol.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  }
+  function midO(a, b) {
+    var mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2;
+    return [mx, terrainY(mx, mz) + 0.055, mz];
+  }
+  function subOverlay(a, b, c, depth, col) {
+    if (depth <= 0) { overlayTri(a, b, c, col); return; }
+    var mab = midO(a, b), mbc = midO(b, c), mca = midO(c, a);
+    subOverlay(a, mab, mca, depth - 1, col);
+    subOverlay(mab, b, mbc, depth - 1, col);
+    subOverlay(mca, mbc, c, depth - 1, col);
+    subOverlay(mab, mbc, mca, depth - 1, col);
+  }
+  region.forEach(function (t) {
+    if (t.owner === null || t.owner === undefined) return;
+    ownerCivs[t.owner] = 1;
+    if (isWater(t)) return;
+    var civ = st.civs[t.owner]; if (!civ) return;
+    var col = hexLin(civ.color);
+    var c = centerOf(t);
+    var cs = [];
+    for (var k = 0; k < 6; k++) {
+      var cc = cornerOf(c.x, c.z, k);
+      cs.push([cc[0], terrainY(cc[0], cc[1]) + 0.055, cc[1]]);
+    }
+    var ctr = [c.x, terrainY(c.x, c.z) + 0.055, c.z];
+    for (k = 0; k < 6; k++) subOverlay(ctr, cs[k], cs[(k + 1) % 6], 2, col);
+  });
+
+  // 城领地金线
+  var borderPos = [];
+  region.forEach(function (t) {
+    if (t.cityId === null || t.cityId === undefined) return;
+    var c = centerOf(t);
+    var nbs = LC.Map.neighbors(st, t.q, t.r);
+    for (var ni = 0; ni < nbs.length; ni++) {
+      var nt = st.tiles[nbs[ni]];
+      if (!nt || !inRegion[nbs[ni]]) continue;
+      if (nt.cityId === t.cityId) continue;
+      var nc = centerOf(nt);
+      var ang = Math.atan2(nc.z - c.z, nc.x - c.x) * 180 / Math.PI;
+      var k = Math.round((ang - 60) / 60); k = ((k % 6) + 6) % 6;
+      var a = cornerOf(c.x, c.z, k), b = cornerOf(c.x, c.z, (k + 1) % 6);
+      for (var s = 0; s < 4; s++) {
+        var t1 = s / 4, t2 = (s + 1) / 4;
+        var x1 = a[0] + (b[0] - a[0]) * t1, z1 = a[1] + (b[1] - a[1]) * t1;
+        var x2 = a[0] + (b[0] - a[0]) * t2, z2 = a[1] + (b[1] - a[1]) * t2;
+        borderPos.push(x1, Math.max(WATER_Y, terrainY(x1, z1)) + 0.075, z1,
+                       x2, Math.max(WATER_Y, terrainY(x2, z2)) + 0.075, z2);
+      }
+    }
+  });
+
+  // 山脉：主峰按间距挑出来，其余山格用石肩小丘连成山脊
+  var mtTiles = region.filter(function (t) { return t.terrain === 'mountain'; })
+    .sort(function (a, b) { return b.elev - a.elev; });
+  var placedPeaks = [];
+  mtTiles.forEach(function (t) {
+    counts.mountains++;
+    var c = centerOf(t);
+    var y0 = terrainY(c.x, c.z) - 0.05;
+    var isPeak = true;
+    for (var i = 0; i < placedPeaks.length; i++) {
+      if (Math.hypot(c.x - placedPeaks[i].x, c.z - placedPeaks[i].z) < 1.92 * S) { isPeak = false; break; }
+    }
+    if (isPeak) {
+      placedPeaks.push(c);
+      var v = Math.max(0, Math.min(1, (t.elev - 0.345) / 0.25));
+      var sc = 0.96 + rng() * 0.10, H = 1.15 + v * 1.05 + rng() * 0.18;
+      addPeak(bmDetail, c.x, c.z, y0, sc, H, H >= 2.15 ? 2 : 3);
+    } else {
+      addMound(bmDetail, c.x, c.z, y0, 0.78 + rng() * 0.06, hexLin('#b2a690'));
+    }
+  });
+
+  // 丘陵/高原土坡、森林积木树
+  region.forEach(function (t) {
+    var c = centerOf(t), ter = LC.C.TERRAIN[t.terrain] || LC.C.TERRAIN.plains;
+    if (t.terrain === 'hills' || t.terrain === 'plateau') {
+      addMound(bmDetail, c.x, c.z, terrainY(c.x, c.z) - 0.03,
+        t.terrain === 'plateau' ? 0.70 : 0.80, hexLin(ter.color));
+    } else if (t.terrain === 'forest' || t.terrain === 'woodland') {
+      counts.forests++;
+      var nTrees = t.terrain === 'forest' ? 2 : 1;
+      for (var j = 0; j < nTrees; j++) {
+        var a = rng() * Math.PI * 2, rad = rng() * 0.34 * S;
+        var tx = c.x + Math.cos(a) * rad, tz = c.z + Math.sin(a) * rad;
+        addTree(bmDetail, tx, tz, terrainY(tx, tz), 0.55 + rng() * 0.16);
+      }
+    }
+  });
+
+  // 小河的格边细带（贴地）
+  var riverPos = [];
+  function addRiverEdge(i, j, level) {
+    if (!inRegion[i] || !inRegion[j]) return;
+    var A = st.tiles[i], B = st.tiles[j];
+    if (A.terrain === 'river' && B.terrain === 'river') return;
+    var ca = centerOf(A), cb = centerOf(B);
+    var mx = (ca.x + cb.x) / 2, mz = (ca.z + cb.z) / 2;
+    var dx = cb.x - ca.x, dz = cb.z - ca.z, l = Math.hypot(dx, dz) || 1;
+    var nx = -dz / l, nz = dx / l, half = S / 2;
+    var w = level === 2 ? 0.075 : 0.045;
+    var ax = mx - nx * half, az = mz - nz * half, bx = mx + nx * half, bz = mz + nz * half;
+    var steps = 3, prev = null;
+    for (var s = 0; s <= steps; s++) {
+      var tt = s / steps, x0 = ax + (bx - ax) * tt, z0 = az + (bz - az) * tt;
+      var y0 = Math.max(WATER_Y, terrainY(x0, z0)) + 0.06;
+      var cur = { l: [x0 + nx * w, y0, z0 + nz * w], r: [x0 - nx * w, y0, z0 - nz * w] };
+      if (prev) {
+        riverPos.push(prev.l[0], prev.l[1], prev.l[2], prev.r[0], prev.r[1], prev.r[2], cur.r[0], cur.r[1], cur.r[2],
+                      prev.l[0], prev.l[1], prev.l[2], cur.r[0], cur.r[1], cur.r[2], cur.l[0], cur.l[1], cur.l[2]);
+      }
+      prev = cur;
+    }
+    counts.riverEdges++;
+  }
+  Object.keys(st.riverEdges || {}).forEach(function (ek) {
+    var parts = ek.split('-');
+    addRiverEdge(Number(parts[0]), Number(parts[1]), st.riverEdges[ek]);
+  });
+
+  // 城（整格城市，屋顶/旗用国色）
+  st.cities.forEach(function (city) {
+    if (!inRegion[city.tile]) return;
+    var t = st.tiles[city.tile]; if (!t) return;
+    var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };
+    var sc = city.kind === 'town' ? 0.80 : 1.0;
+    addCity(bmDetail, c.x, c.z, terrainY(c.x, c.z) + 0.03, hexLin(civ.color), sc, !!city.capital);
+    counts.cities++;
+    labelData.push({ x: c.x, y: terrainY(c.x, c.z) + 2.05, z: c.z, text: city.name + (city.capital ? ' · 都城' : (city.kind === 'town' ? ' · 镇' : ' · 城')) });
+  });
+
+  // 组装
+  var group = new THREE.Group();
+  group.add(bmTer.build({ rough: 0.95, cast: false, receive: true }));
+  var waterPlane = new THREE.Mesh(new THREE.PlaneGeometry(bw + 4.0, bd + 4.0),
+    new THREE.MeshStandardMaterial({ color: linColor('#4a8fb5'), roughness: 0.55, metalness: 0 }));
+  waterPlane.rotation.x = -Math.PI / 2; waterPlane.position.set(cx0, WATER_Y, cz0);
+  waterPlane.receiveShadow = true; group.add(waterPlane);
+  if (riverPos2.length) {
+    var rvGeo = new THREE.BufferGeometry();
+    rvGeo.setAttribute('position', new THREE.Float32BufferAttribute(riverPos2, 3));
+    rvGeo.setAttribute('uv', new THREE.Float32BufferAttribute(riverUV2, 2));
+    group.add(new THREE.Mesh(rvGeo, new THREE.MeshBasicMaterial({ map: waterTex, side: THREE.DoubleSide })));
+  }
+  group.add(bmDetail.build({ rough: 0.86, cast: true, receive: true }));
+  if (terPos.length) {
+    var tGeo = new THREE.BufferGeometry();
+    tGeo.setAttribute('position', new THREE.Float32BufferAttribute(terPos, 3));
+    tGeo.setAttribute('color', new THREE.Float32BufferAttribute(terCol, 3));
+    group.add(new THREE.Mesh(tGeo, new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.50, side: THREE.DoubleSide,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    })));
+  }
+  if (riverPos.length) {
+    var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(riverPos, 3));
+    group.add(new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: linColor('#4d8fb3'), side: THREE.DoubleSide })));
+  }
+  if (borderPos.length) {
+    var bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(borderPos, 3));
+    group.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: linColor('#f0d38c'), transparent: true, opacity: 0.95 })));
+  }
+  var gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gridEdges, 3));
+  var gridLines = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: linColor('#2b1c12'), transparent: true, opacity: 0.22 }));
+  group.add(gridLines);
+
+  var base = new THREE.Mesh(new THREE.BoxGeometry(bw + 1.2, 0.5, bd + 1.2),
+    new THREE.MeshStandardMaterial({ color: linColor('#c8bb9f'), roughness: 0.93, metalness: 0 }));
+  base.position.set(cx0, -0.72, cz0); base.receiveShadow = true;
+  group.add(base);
+  scene.add(group);
+
+  // sun fit
+  sun.position.set(cx0 - 16, 24, cz0 - 14);
+  sun.target.position.set(cx0, 0, cz0); scene.add(sun.target);
+  sun.shadow.camera.left = -bw * 0.62; sun.shadow.camera.right = bw * 0.62;
+  sun.shadow.camera.top = bd * 0.62; sun.shadow.camera.bottom = -bd * 0.62;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 90;
+  sun.shadow.camera.updateProjectionMatrix();
+
+  // camera fit
+  var fitDist;
+  function computeFit() {
+    var vf = camera.fov * Math.PI / 180;
+    var hNeed = bd * 0.58 + 2.0;
+    var wNeed = bw * 0.6;
+    fitDist = Math.max(hNeed / (2 * Math.tan(vf / 2)), wNeed / (2 * Math.tan(vf / 2) * camera.aspect)) * 1.6;
+  }
+  computeFit();
+  var viewMode = 'raised';
+  function setView(v) {
+    viewMode = v;
+    var target = new THREE.Vector3(cx0, 0.7, cz0);
+    var polar = v === 'top' ? 0.15 : 1.0, az = v === 'top' ? 0 : -0.55;
+    var dist = v === 'top' ? fitDist * 1.02 : fitDist * 1.10;
+    var sp = Math.sin(polar);
+    camera.position.set(target.x + Math.sin(az) * sp * dist, target.y + Math.cos(polar) * dist, target.z + Math.cos(az) * sp * dist);
+    controls.target.copy(target); controls.update();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
+  }
+  setView('raised');
+
+  // UI text
+  var genMs = performance.now() - t0;
+  $('stTiles').textContent = String(counts.tiles);
+  $('stCounts').textContent = counts.cities + ' / ' + counts.mountains + ' / ' + counts.forests;
+  $('stGen').textContent = genMs.toFixed(1) + ' ms';
+  $('chip').textContent = 'seed=' + seed + ' · 玩家 ' + player.name + ' · 区域 ' + q0 + '..' + (q0 + RW - 1) + ' / ' + r0 + '..' + (r0 + RH - 1) + '（' + counts.tiles + ' 格）';
+  var legend = $('legend');
+  Object.keys(ownerCivs).forEach(function (id) {
+    var civ = st.civs[Number(id)]; if (!civ) return;
+    var row = document.createElement('div'); row.className = 'lg';
+    var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = civ.color;
+    row.appendChild(sw); row.appendChild(document.createTextNode(civ.name + (Number(id) === st.playerCiv ? '（玩家）' : '')));
+    legend.appendChild(row);
+  });
+  var labelLayer = $('labelLayer'), labelDom = [];
+  labelData.forEach(function (l) {
+    var el = document.createElement('div'); el.className = 'clabel'; el.textContent = l.text;
+    labelLayer.appendChild(el); labelDom.push({ el: el, x: l.x, y: l.y, z: l.z });
+  });
+  function updateLabels() {
+    var v = new THREE.Vector3();
+    for (var i = 0; i < labelDom.length; i++) {
+      var l = labelDom[i]; v.set(l.x, l.y, l.z).project(camera);
+      if (v.z > 1 || v.z < -1) { l.el.style.display = 'none'; continue; }
+      l.el.style.display = 'block';
+      l.el.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth).toFixed(1) + 'px';
+      l.el.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight).toFixed(1) + 'px';
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+  });
+  $('btnGrid').addEventListener('click', function () {
+    var on = !gridLines.visible; gridLines.visible = on; $('btnGrid').classList.toggle('active', on);
+  });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    computeFit();
+  });
+
+  var frames = 0, lastT = performance.now();
+  function animate() {
+    requestAnimationFrame(animate);
+    if (waterTex) waterTex.offset.y = -(performance.now() * 0.00009) % 1;
+    controls.update();
+    renderer.render(scene, camera);
+    updateLabels();
+    frames++;
+    var now = performance.now();
+    if (now - lastT > 700) {
+      $('stTris').textContent = renderer.info.render.triangles.toLocaleString();
+      $('stCalls').textContent = String(renderer.info.render.calls);
+      var fps = frames * 1000 / (now - lastT); $('stFps').textContent = fps.toFixed(0);
+      frames = 0; lastT = now;
+    }
+  }
+  $('loading').style.display = 'none';
+  animate();
+  window.__REAL_MAP_READY__ = { tiles: counts.tiles, cities: counts.cities, seed: seed };
+})();
+</script>
+</body>
+</html>

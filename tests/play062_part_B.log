@@ -1,0 +1,10 @@
+START B062_wide_suite04 {"version": "0.6.2", "seed": "赤霄-5521", "year": 1, "turn": 1, "civ": "扶摇", "dynasty": "晏", "ruler": "晏照", "age": 18, "capital": "扶摇", "gold": 80, "size": "38x25"}
+MILESTONE B062_wide_suite04 2 cities 1 score 34 rank 1 alive True gold 97 techs 0 focus 0 wonders 0 wars 0
+MILESTONE B062_wide_suite04 20 cities 6 score 211 rank 1 alive True gold 491 techs 7 focus 3 wonders 0 wars 0
+MILESTONE B062_wide_suite04 40 cities 6 score 514 rank 1 alive True gold 833 techs 15 focus 8 wonders 0 wars 0
+MILESTONE B062_wide_suite04 60 cities 6 score 828 rank 1 alive True gold 878 techs 19 focus 13 wonders 0 wars 0
+MILESTONE B062_wide_suite04 80 cities 6 score 1084 rank 1 alive True gold 849 techs 21 focus 16 wonders 0 wars 0
+MILESTONE B062_wide_suite04 100 cities 6 score 1349 rank 1 alive True gold 864 techs 23 focus 22 wonders 0 wars 0
+MILESTONE B062_wide_suite04 121 cities 6 score 1576 rank 1 alive True gold 803 techs 23 focus 26 wonders 0 wars 1
+FINAL B062_wide_suite04 year 121 alive True score 1576 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\play062_part_B.json

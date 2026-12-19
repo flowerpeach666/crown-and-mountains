@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · UI 设计系统 v0.2</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ornaments.css">
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="styleguide.css">
+</head>
+<body>
+
+<header class="sg-top">
+  <svg class="sg-emblem" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#cfa966" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="25" fill="none" stroke="#cfa966" stroke-width=".7" opacity=".55"/>
+    <path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#e9cd93" stroke="#f7e6b8" stroke-width="1"/>
+    <rect x="19" y="44" width="26" height="3" fill="#cfa966"/>
+    <circle cx="17" cy="25" r="2" fill="#f7e6b8"/>
+    <circle cx="32" cy="20" r="2" fill="#f7e6b8"/>
+    <circle cx="47" cy="25" r="2" fill="#f7e6b8"/>
+  </svg>
+  <div>
+    <div class="sg-kicker">Crown &amp; Realm · Interface Design System</div>
+    <h1 class="sg-title">王冠与山河<em>UI 设计系统 v0.2</em></h1>
+  </div>
+  <div class="sg-meta"><b>独立样张</b> · 不接入游戏本体<br>基调：深青灰金属 + 古铜金 · 与羊皮纸大地图分开设计</div>
+</header>
+
+<div class="sg-layout">
+  <nav class="sg-nav">
+    <h3>目录</h3>
+    <a href="#s01"><span>01</span>基调与原则</a>
+    <a href="#s02"><span>02</span>色彩</a>
+    <a href="#s03"><span>03</span>字体</a>
+    <a href="#s04"><span>04</span>按钮</a>
+    <a href="#s05"><span>05</span>面板与卡片</a>
+    <a href="#s06"><span>06</span>顶栏</a>
+    <a href="#s07"><span>07</span>侧栏与列表</a>
+    <a href="#s08"><span>08</span>弹窗</a>
+    <a href="#s09"><span>09</span>浮层</a>
+    <a href="#s10"><span>10</span>开始界面</a>
+    <a href="#s11"><span>11</span>状态与节点</a>
+    <a href="#s12"><span>12</span>动效与落地</a>
+    <div class="sg-nav-foot">
+      tokens.css · ui-kit.css<br>
+      styleguide.css · 本页样式<br>
+      规范正文见 README.md
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ============================ 01 基调 ============================ -->
+    <section class="sg-sec" id="s01">
+      <div class="sg-sec-head">
+        <span class="no">01</span>
+        <h2>基调与原则</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+      </div>
+
+      <div class="sg-3col">
+        <div class="dk-panel">
+          <div class="card-title">金属为底，纸为图</div>
+          <p class="sg-note">深青灰金属框只属于 UI 层；大地图走羊皮纸手绘（样张 1）。两者不互相铺底，羊皮纹理不进入面板。</p>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">金只给层级与可点</div>
+          <p class="sg-note">古铜金只用于边框、标题、主按钮、选中态；正文用象牙白 / 灰绿。一屏里金色面积控制在 5% 以内。</p>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">装饰退到边角</div>
+          <p class="sg-note">角饰、牌匾、菱形分隔只放在框体和标题位上，不侵占信息区；先保证密度与可读，再谈纹样。</p>
+        </div>
+      </div>
+
+      <div class="sg-sub">材质三件套 <small>拉丝金属底 · 铜金双线框 · 暗红牌匾</small></div>
+      <div class="sg-3col">
+        <div class="dk-panel flush" style="height:76px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),linear-gradient(180deg,#1d3340,#0f1e28)"></div>
+        <div class="dk-panel" style="height:76px;display:flex;align-items:center;justify-content:center"><span class="sg-code">.dk-panel</span></div>
+        <div style="display:flex;align-items:center;justify-content:center;height:76px"><span class="dk-cartouche">军 国 大 事</span></div>
+      </div>
+
+      <div class="sg-sub">组合预览 <small>深色 UI 压在羊皮纸地图上的关系（地图为占位）</small></div>
+      <div class="sg-mock">
+        <div class="sg-mock-top">
+          <div class="sg-mock-row">
+            <div class="sg-mock-brand"><svg class="sg-mock-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg><span class="logo">王冠与山河</span><span class="sub">第 60 年 · 第 60 回合</span></div>
+            <div class="sg-mock-civ"><i class="dot"></i><span class="name">山阳</span></div>
+            <div class="sg-mock-menu">
+              <button class="btn ghost sm">指引</button>
+              <button class="btn ghost sm">帮助</button>
+              <button class="btn ghost sm">存档</button>
+              <button class="btn ghost sm">读档</button>
+            </div>
+          </div>
+          <div class="sg-mock-row">
+            <div class="sg-mock-res">
+              <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+              <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+              <span class="chip"><span class="lab">研</span><b>未选课题</b></span>
+              <span class="chip"><span class="lab">文化</span><b>1717</b><span class="delta pos">+62.8</span></span>
+              <span class="chip"><span class="lab">威望</span><b>151</b></span>
+              <span class="chip"><span class="lab">稳定</span><b>100</b></span>
+              <span class="chip"><span class="lab">军力</span><b>2619</b></span>
+              <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+            </div>
+            <span class="sg-mock-next">下一目标　占领所有原始首都或灭尽列国</span>
+            <button class="endturn">结束本年 ▸</button>
+          </div>
+        </div>
+        <div class="sg-mock-body">
+          <div class="sg-mock-map">
+            <div class="ph-legend">
+              <button class="mapbtn">＋</button>
+              <button class="mapbtn">－</button>
+              <button class="mapbtn">全图</button>
+              <button class="mapbtn on">资源</button>
+            </div>
+            <div class="dk-minimap" style="position:absolute;right:18px;top:16px"><i></i></div>
+            <div class="ph-cover"><b>大地图区</b><span>羊皮纸手绘风 · 由地图会话出图，此处仅占位</span></div>
+            <div class="ph-hint">点击军团 → 金边格移动；红格弹出战前评估，确认后才开战</div>
+          </div>
+          <div class="sg-mock-side">
+            <nav class="tabs">
+              <span class="tab active">城市</span>
+              <span class="tab">国策<i class="alert"></i></span>
+              <span class="tab">军团</span>
+              <span class="tab">朝堂</span>
+              <span class="tab">科技</span>
+              <span class="tab">外交</span>
+              <span class="tab">国史</span>
+              <span class="tab">纪事</span>
+            </nav>
+            <div class="sg-mock-sidebody">
+              <div class="city-head">
+                <div style="flex:1 1 auto">
+                  <div class="cname">★ 山阳</div>
+                  <div class="dk-faint small">山阳 · 都城 · 建于第 1 年</div>
+                </div>
+                <span class="tag gold">本国城邑</span>
+              </div>
+              <div class="dk-flex" style="justify-content:space-between;font-size:11.5px;color:var(--dk-text-2);margin:6px 0 4px">
+                <span>城防 <b class="dk-num">260 / 260</b></span><span>防守战力 95</span>
+              </div>
+              <div class="bar green"><i style="width:100%"></i></div>
+              <div class="statgrid" style="margin-top:10px">
+                <div class="stat"><span class="v">+16.4</span><span class="k">粮（净）</span></div>
+                <div class="stat"><span class="v">+76</span><span class="k">生产</span></div>
+                <div class="stat"><span class="v">+44.1</span><span class="k">金收</span></div>
+                <div class="stat"><span class="v">+26.7</span><span class="k">科研</span></div>
+                <div class="stat"><span class="v">+15.7</span><span class="k">文化</span></div>
+              </div>
+              <div class="sub-title">营造队列</div>
+              <div class="empty">队列空闲</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 02 色彩 ============================ -->
+    <section class="sg-sec" id="s02">
+      <div class="sg-sec-head">
+        <span class="no">02</span>
+        <h2>色彩</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>80% 深青灰 · 15% 文字 · 5% 铜金</p>
+      </div>
+
+      <div class="sg-sub">底色 · 深青灰金属</div>
+      <div class="sg-swatches">
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-0)"></div><div class="meta"><b>bg-0 最外层</b><span>#070d11</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-1)"></div><div class="meta"><b>bg-1 凹槽</b><span>#0b151c</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-2)"></div><div class="meta"><b>bg-2 面板</b><span>#10202a</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-3)"></div><div class="meta"><b>bg-3 卡片</b><span>#162a35</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-4)"></div><div class="meta"><b>bg-4 悬停</b><span>#1d3643</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bg-5)"></div><div class="meta"><b>bg-5 按下</b><span>#254655</span></div></div>
+      </div>
+
+      <div class="sg-sub">古铜金 · 边框、层级、可点</div>
+      <div class="sg-swatches">
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-900)"></div><div class="meta"><b>bronze-900</b><span>#3d2e17</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-700)"></div><div class="meta"><b>bronze-700</b><span>#6b5229</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-500)"></div><div class="meta"><b>bronze-500</b><span>#977740</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-400)"></div><div class="meta"><b>bronze-400</b><span>#b08a4e</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bronze-300)"></div><div class="meta"><b>bronze-300</b><span>#cfa966</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-gold-200)"></div><div class="meta"><b>gold-200</b><span>#e9cd93</span></div></div>
+        <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-gold-100)"></div><div class="meta"><b>gold-100</b><span>#f7e6b8</span></div></div>
+      </div>
+
+      <div class="sg-2col" style="margin-top:14px">
+        <div>
+          <div class="sg-sub">文字</div>
+          <div class="sg-swatches">
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-1)"></div><div class="meta"><b>text-1 正文</b><span>#ede6d4</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-2)"></div><div class="meta"><b>text-2 次要</b><span>#b4bfbc</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-3)"></div><div class="meta"><b>text-3 标签</b><span>#7f9297</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-text-4)"></div><div class="meta"><b>text-4 禁用</b><span>#5e7177</span></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sg-sub">语义色</div>
+          <div class="sg-swatches">
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-ok)"></div><div class="meta"><b>ok 增长</b><span>#83b86e</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-warn)"></div><div class="meta"><b>warn 警示</b><span>#d9a54a</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-bad)"></div><div class="meta"><b>bad 减损</b><span>#d1604b</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-info)"></div><div class="meta"><b>info 信息</b><span>#74a9d6</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-arcane)"></div><div class="meta"><b>arcane 玄学</b><span>#ab8dd3</span></div></div>
+            <div class="sg-swatch"><div class="chipcol" style="background:var(--dk-seal)"></div><div class="meta"><b>seal 印章红</b><span>#9e3a2c</span></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">语义色只做状态提示（涨跌、警示、外交），不做大面积填充；颜色之外必须同时有符号或文字（▲ / ▼ / 正负号），照顾色弱。</p>
+    </section>
+
+    <!-- ============================ 03 字体 ============================ -->
+    <section class="sg-sec" id="s03">
+      <div class="sg-sec-head">
+        <span class="no">03</span>
+        <h2>字体</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>标题衬线 + 加字距；正文无衬线；数字等宽</p>
+      </div>
+      <div class="demo">
+        <div class="sg-type-row"><span class="lbl">Display 40</span><span class="spec sg-t-display">王冠与山河</span></div>
+        <div class="sg-type-row"><span class="lbl">H1 28</span><span class="spec sg-t-h1">宣战通报</span></div>
+        <div class="sg-type-row"><span class="lbl">H2 22</span><span class="spec sg-t-h2">山阳 · 营造队列</span></div>
+        <div class="sg-type-row"><span class="lbl">H3 15</span><span class="spec sg-t-h3">大宋 · 第一军团</span></div>
+        <div class="sg-type-row"><span class="lbl">Body 13.5</span><span class="spec sg-t-body">粮草折损三成，前锋减员二百，余部退回渡口休整。金 816（+173）</span></div>
+        <div class="sg-type-row"><span class="lbl">Body-sm 12</span><span class="spec sg-t-sm">将领勇武 4，领军时攻 +2.4%、防 +1.6%</span></div>
+        <div class="sg-type-row"><span class="lbl">Caption 11</span><span class="spec sg-t-cap">草原 · 平原 · 沙漠平原 · 森林 · 丘陵 · 山地</span></div>
+      </div>
+      <p class="sg-caption">
+        衬线：<span class="sg-code">"Source Han Serif SC", "Noto Serif SC", "STZhongsong", "Songti SC", "STSong", "SimSun", serif</span>；正文：<span class="sg-code">"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif</span>。标题字距 .08–.26em，正文 .02em 以内；所有数值加 <span class="sg-code">font-variant-numeric: tabular-nums</span>，避免跳位。
+      </p>
+    </section>
+
+    <!-- ============================ 04 按钮 ============================ -->
+    <section class="sg-sec" id="s04">
+      <div class="sg-sec-head">
+        <span class="no">04</span>
+        <h2>按钮</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>主金 · 次青 · 幽灵 · 危险 · 禁用</p>
+      </div>
+
+      <div class="demo demo-row">
+        <button class="btn gold">确认出征</button>
+        <button class="btn">颁布命令</button>
+        <button class="btn ghost">取消</button>
+        <button class="btn danger">废除国策</button>
+        <button class="btn" disabled>兵力不足</button>
+      </div>
+      <div class="demo demo-row">
+        <button class="endturn">结束本年 ▸</button>
+        <button class="btn gold lg">开始推演</button>
+        <button class="btn sm">小号</button>
+        <button class="btn tiny">极小</button>
+        <div style="width:180px"><button class="btn wide">通栏按钮</button></div>
+        <button class="icon-btn" title="帮助">?</button>
+        <button class="icon-btn" title="关闭">✕</button>
+      </div>
+      <div class="demo demo-row">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button class="mapbtn">＋</button>
+          <button class="mapbtn">－</button>
+          <button class="mapbtn">全图</button>
+          <button class="mapbtn on">资源</button>
+        </div>
+        <div class="dk-cut" style="padding:10px 18px;background:linear-gradient(180deg,#243c4a,#172b36);border:1px solid var(--dk-line-2);color:var(--dk-text-1)">切角容器 .dk-cut</div>
+      </div>
+      <p class="sg-caption">
+        主按钮（<span class="sg-code">.btn.gold</span> / <span class="sg-code">.endturn</span>）每屏最多 1–2 个，只给「结束本年」「确认」这类推进动作。状态：悬停提亮金边 120ms，按下下沉 1px，键盘焦点 2px 金描边，禁用降饱和 42%。
+      </p>
+    </section>
+
+    <!-- ============================ 05 面板与卡片 ============================ -->
+    <section class="sg-sec" id="s05">
+      <div class="sg-sec-head">
+        <span class="no">05</span>
+        <h2>面板与卡片</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>外线 1px · 内线 inset 4px · SVG 角花 48px</p>
+      </div>
+
+      <div class="sg-2col">
+        <div class="dk-panel">
+          <div class="card-title">深青灰金属面板</div>
+          <p class="dk-muted" style="margin:0 0 8px;font-size:12.5px">用于弹窗、独立信息块、左侧主面板。底为拉丝渐变，外框 1px 铜金线，内嵌 1px 细线，四角 L 形角饰。</p>
+          <div class="note">面板内不要再套满边框的卡片；同层信息用空隙和细分隔线区分。</div>
+          <div class="sg-flex" style="margin-top:10px">
+            <span class="tag gold">都城</span><span class="tag green">治安良好</span><span class="tag red">粮荒</span><span class="tag blue">通商</span><span class="tag purple">学派</span><span class="tag">休耕</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">城市要览</div>
+          <div class="sub-title">产出</div>
+          <div class="statgrid">
+            <div class="stat"><span class="v">+16.4</span><span class="k">粮净</span></div>
+            <div class="stat"><span class="v">+76</span><span class="k">生产</span></div>
+            <div class="stat"><span class="v">+44.1</span><span class="k">金收</span></div>
+            <div class="stat"><span class="v">+26.7</span><span class="k">科研</span></div>
+            <div class="stat"><span class="v">+15.7</span><span class="k">文化</span></div>
+          </div>
+          <div class="sub-title">进度条</div>
+          <div class="demo-col" style="gap:6px">
+            <div class="bar"><i style="width:62%"></i></div>
+            <div class="bar green"><i style="width:82%"></i></div>
+            <div class="bar red"><i style="width:35%"></i></div>
+            <div class="bar blue"><i style="width:48%"></i></div>
+          </div>
+          <div class="sub-title">特质</div>
+          <div><span class="trait">勇武</span><span class="trait">吏治</span><span class="trait">通商</span><span class="trait bad">怯懦</span><span class="trait bad">体弱</span></div>
+        </div>
+      </div>
+
+      <div class="sg-sub">资源 chip 与标签</div>
+      <div class="demo demo-row">
+        <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+        <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+        <span class="chip"><span class="lab">稳定</span><b>100</b><span class="delta neg">-4</span></span>
+        <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+        <span class="chip"><span class="lab">明年</span><b>寒潮</b></span>
+      </div>
+    </section>
+
+    <!-- ============================ 06 顶栏 ============================ -->
+    <section class="sg-sec" id="s06">
+      <div class="sg-sec-head">
+        <span class="no">06</span>
+        <h2>顶栏</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>两行：品牌 + 菜单 / 资源 + 下一目标 + 结束本年</p>
+      </div>
+      <div class="sg-mock" style="border-radius:var(--dk-r-2)">
+        <div class="sg-mock-top" style="border-bottom:none">
+          <div class="sg-mock-row">
+            <div class="sg-mock-brand"><svg class="sg-mock-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg><span class="logo">王冠与山河</span><span class="sub">第 60 年 · 第 60 回合</span></div>
+            <div class="sg-mock-civ"><i class="dot"></i><span class="name">山阳</span><span class="dk-faint" style="font-size:11.5px">东都氏 · 东郭定寒（61 岁）</span></div>
+            <div class="sg-mock-menu">
+              <button class="btn ghost sm">指引</button>
+              <button class="btn ghost sm">帮助</button>
+              <button class="btn ghost sm">存档</button>
+              <button class="btn ghost sm">读档</button>
+              <button class="btn ghost sm">导出</button>
+              <button class="btn ghost sm">导入</button>
+            </div>
+          </div>
+          <div class="sg-mock-row">
+            <div class="sg-mock-res">
+              <span class="chip gold"><span class="lab">金</span><b>816</b><span class="delta pos">+173</span></span>
+              <span class="chip"><span class="lab">人力</span><b>64</b><span class="delta pos">+32.1</span></span>
+              <span class="chip"><span class="lab">研</span><b>未选课题</b></span>
+              <span class="chip"><span class="lab">研点</span><b>76</b><span class="delta pos">+98.2</span></span>
+              <span class="chip"><span class="lab">文化</span><b>1717</b><span class="delta pos">+62.8</span></span>
+              <span class="chip"><span class="lab">威望</span><b>151</b></span>
+              <span class="chip"><span class="lab">稳定</span><b>100</b></span>
+              <span class="chip"><span class="lab">军力</span><b>2619</b></span>
+              <span class="chip"><span class="lab">水师</span><b>0</b></span>
+              <span class="chip"><span class="lab">天时</span><b>旱 元旦</b></span>
+              <span class="chip"><span class="lab">明年</span><b>寒潮</b></span>
+              <span class="chip"><span class="lab">分数</span><b>747</b></span>
+              <span class="chip"><span class="lab">时代</span><b>一统</b></span>
+            </div>
+            <button class="endturn">结束本年 ▸</button>
+          </div>
+          <div class="sg-mock-row" style="padding-top:0;border-top:none">
+            <span class="sg-mock-next">下一目标　占领所有原始首都或灭尽列国（或坚持到第 100 年）</span>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">顶栏底与页签条同属「凹槽层」（bg-1）；资源 chip 不描边加重，只有金、研这类关键项用 <span class="sg-code">.chip.gold</span>。行高：主行 36px，资源行 34px，目标行 22px。</p>
+    </section>
+
+    <!-- ============================ 07 侧栏与列表 ============================ -->
+    <section class="sg-sec" id="s07">
+      <div class="sg-sec-head">
+        <span class="no">07</span>
+        <h2>侧栏与列表</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>页签 + 城市面板 + 建筑 / 科技 / 朝臣 / 外交 / 纪事行</p>
+      </div>
+
+      <nav class="tabs" style="margin-bottom:12px">
+        <span class="tab active">城市</span>
+        <span class="tab">国策<i class="alert"></i></span>
+        <span class="tab">军团</span>
+        <span class="tab">朝堂</span>
+        <span class="tab">科技</span>
+        <span class="tab">外交</span>
+        <span class="tab">国史</span>
+        <span class="tab">纪事</span>
+      </nav>
+
+      <div class="sg-2col">
+        <div>
+          <div class="card">
+            <div class="city-head">
+              <div style="flex:1 1 auto">
+                <div class="cname">★ 山阳</div>
+                <div class="dk-faint small">山阳 · 都城 · 建于第 1 年</div>
+              </div>
+              <span class="tag gold">本国城邑</span>
+            </div>
+            <div class="dk-flex" style="justify-content:space-between;font-size:11.5px;color:var(--dk-text-2);margin:6px 0 4px">
+              <span>城防 <b class="dk-num">260 / 260</b></span><span>防守战力 95（城防 95 + 驻军 0）</span>
+            </div>
+            <div class="bar green"><i style="width:100%"></i></div>
+            <div class="sub-title" style="margin-top:12px">营造队列 <span class="dk-faint" style="letter-spacing:0;font-size:11px">生产存量 916</span></div>
+            <div class="queue-row"><span class="qname">粮仓</span><span class="qprog">34%</span><span class="tag gold">进行中</span></div>
+            <div class="queue-row"><span class="qname">市场</span><span class="qprog">排队中</span><span class="btn tiny ghost">上移</span></div>
+            <div class="sub-title">可营建</div>
+            <div class="bldg-row"><span class="bname">农田</span><span class="bdesc">粮 +1 · 成本 30 · 2 回合</span><button class="btn sm gold">营造</button></div>
+            <div class="bldg-row"><span class="bname">矿场</span><span class="bdesc">生产 +1 · 成本 36 · 3 回合</span><button class="btn sm gold">营造</button></div>
+            <div class="bldg-row locked"><span class="bname">学宫</span><span class="bdesc">需「学术」科技</span><button class="btn sm" disabled>未解锁</button></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="sub-title" style="margin-top:0">科技</div>
+            <div class="tech-row done"><span class="tname">农耕</span><span class="tdesc">农田可建 · 粮 +10%</span><span class="tcost">已完成</span></div>
+            <div class="tech-row active"><span class="tname">冶铁</span><span class="tdesc">矿场 +1 产 · 解锁军马场</span><span class="tcost">42 / 120</span></div>
+            <div class="tech-row available"><span class="tname">织造</span><span class="tdesc">城市金收 +8%</span><span class="tcost">80 研点</span></div>
+            <div class="tech-row locked"><span class="tname">航海</span><span class="tdesc">需先研「帆缆」</span><span class="tcost">—</span></div>
+
+            <div class="sub-title">朝堂</div>
+            <div class="char-row"><span class="cname">东郭勃沐</span><span class="cage">41</span><span class="cstats">治 3 · 谋 4 · 武 11 · 魅 4 · 忠 4</span><span class="opinion" style="color:var(--dk-ok)">+12</span></div>
+            <div class="char-row"><span class="cname">边铁</span><span class="cage">33</span><span class="cstats">治 6 · 谋 7 · 武 9 · 魅 5 · 忠 2</span><span class="opinion" style="color:var(--dk-bad)">-8</span></div>
+
+            <div class="sub-title">外交</div>
+            <div class="civ-row">
+              <i class="dot" style="background:#6fa3d2"></i>
+              <div><div class="cname">北原</div><div class="cmeta">关系 23.4 · 停战至第 65 年</div></div>
+              <div class="cacts"><button class="btn sm">赠礼</button><button class="btn sm ghost">通商</button><button class="btn sm danger">宣战</button></div>
+            </div>
+            <div class="civ-row">
+              <i class="dot" style="background:#c9a25a"></i>
+              <div><div class="cname">赤霄</div><div class="cmeta">关系 -11.2 · 交战中</div></div>
+              <div class="cacts"><button class="btn sm danger">求和</button></div>
+            </div>
+
+            <div class="sub-title">纪事</div>
+            <div class="log-entry k-war"><span class="lt">60</span><span class="lx">赤霄攻白鹿，城防 −58。</span></div>
+            <div class="log-entry k-diplo"><span class="lt">60</span><span class="lx">北原遣使，献马三十匹。</span></div>
+            <div class="log-entry k-system"><span class="lt">59</span><span class="lx">山阳粮仓落成，仓廪充实。</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">列表行统一：行高 30–34px，纵向分隔用 <span class="sg-code">--dk-line-1</span> 实线 1px，不再用白色虚线；行尾按钮居右对齐；禁用行整行降至 50% 透明度而不是整体变灰。</p>
+    </section>
+
+    <!-- ============================ 08 弹窗 ============================ -->
+    <section class="sg-sec" id="s08">
+      <div class="sg-sec-head">
+        <span class="no">08</span>
+        <h2>弹窗</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>头 · 体 · 动作三段；选项按钮左侧金边</p>
+      </div>
+      <div class="sg-2col">
+        <div class="modal" style="width:100%;max-height:none">
+          <button class="modal-x" title="关闭">✕</button>
+          <div class="modal-head">
+            <div class="modal-title">宣战通报</div>
+            <div class="modal-sub">第 60 年 · 春</div>
+          </div>
+          <div class="modal-body">
+            <p class="result-text" style="margin-top:0">赤霄向我国宣战。</p>
+            <ul class="notice-list">
+              <li>军力对比：我方 2619，敌方 3380（劣势）</li>
+              <li>最近目标：白鹿（城防 120）</li>
+              <li>建议：紧急征召，或向邻国求和</li>
+            </ul>
+            <div class="effect-line">宣战代价：威望 −5，稳定 −2</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn ghost">去外交页</button>
+            <button class="btn gold">紧急征召（60 金）</button>
+          </div>
+        </div>
+
+        <div class="demo-col">
+          <div class="demo">
+            <div class="choice-btn">接受求和<br><span class="chk">北原停战 5 年 · 关系 <span class="pos">+15</span></span></div>
+            <div class="choice-btn">拒绝<br><span class="chk">关系 <span class="neg">−25</span> · 来年可能再战</span></div>
+          </div>
+          <div class="demo" style="text-align:center">
+            <div class="dk-cartouche">大 国 典 仪</div>
+            <div class="big-text" style="margin-top:14px">天 下 一 统</div>
+            <div class="effect-line">历经 127 年 · 六世 · 功业第一</div>
+          </div>
+          <div class="demo">
+            <div class="note warn">提示：结束本年将提醒未选国策、未选科研、有余行动力的军团。</div>
+            <div class="note bad">警告：白鹿城防已低于 30%，敌军两格之内。</div>
+          </div>
+        </div>
+      </div>
+      <p class="sg-caption">弹窗圆角 10px，外框 1px 铜金线，内线 inset 5px，四角 L 角饰；标题 22px 衬线加字距；动作区右对齐，主按钮放最右。宽度三档：narrow 520 / 默认 680 / wide 900。</p>
+    </section>
+
+    <!-- ============================ 09 浮层 ============================ -->
+    <section class="sg-sec" id="s09">
+      <div class="sg-sec-head">
+        <span class="no">09</span>
+        <h2>浮层</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>Toast · Tooltip · 图例 · 小地图框</p>
+      </div>
+      <div class="sg-2col">
+        <div class="demo demo-col">
+          <div class="toast">山阳粮仓落成：粮 +2。</div>
+          <div class="toast good">宣战通报已送达 · 建议紧急征召。</div>
+          <div class="toast bad">国库不足，无法施行此令。</div>
+        </div>
+        <div class="demo demo-col">
+          <div class="dk-tip">
+            <b>白鹿 · 城防 120</b>
+            赤霄所属。人口 12，驻军 3 队。可强攻，建议先断其粮道。
+            <div class="dk-tip-sub">左键选中 · 右键取消</div>
+          </div>
+          <div class="maplegend">
+            <span><i style="background:#8a9a6b"></i>草原</span>
+            <span><i style="background:#b8b47a"></i>平原</span>
+            <span><i style="background:#6b8f5a"></i>森林</span>
+            <span><i style="background:#9c8f7a"></i>山地</span>
+            <span><i style="background:#4a7fa8"></i>浅海</span>
+            <span><i style="background:#244a69"></i>深海</span>
+          </div>
+          <div class="dk-minimap" style="width:200px;height:136px"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 10 开始界面 ============================ -->
+    <section class="sg-sec" id="s10">
+      <div class="sg-sec-head">
+        <span class="no">10</span>
+        <h2>开始界面</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>标题 + 种子 + 选国卡</p>
+      </div>
+      <div class="start-screen" style="width:100%;max-height:none">
+        <div class="start-title">王冠与山河</div>
+        <div class="start-sub">历史推演沙盒 · 原型 0.5</div>
+        <div class="seed-row" style="display:flex;justify-content:center;gap:8px;align-items:center;margin-bottom:14px">
+          <label class="dk-muted" style="font-size:12px">地图种子</label>
+          <input type="text" value="青芜-7361" style="width:190px">
+          <button class="btn">换一个</button>
+        </div>
+        <div class="nation-grid">
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#c8553d"></div>
+            <div class="nation-body">
+              <div class="nation-name">山阳</div>
+              <div class="nation-dyn">东都氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 东郭定寒</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>16</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag gold">险要</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#4f7fa8"></div>
+            <div class="nation-body">
+              <div class="nation-name">北原</div>
+              <div class="nation-dyn">公孙氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 公孙照</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>18</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag blue">富庶</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+          <button class="nation-card">
+            <div class="nation-flag" style="background:#6f8f5a"></div>
+            <div class="nation-body">
+              <div class="nation-name">赤霄</div>
+              <div class="nation-dyn">韩氏 · 建国第 1 年</div>
+              <div class="nation-ruler">国君 韩朔</div>
+              <div class="nation-stats"><span>城 <b>1</b></span><span>人口 <b>15</b></span><span>军队 <b>3</b></span></div>
+              <div class="nation-traits"><span class="tag red">尚武</span></div>
+              <div class="nation-go">执 掌 此 国</div>
+            </div>
+          </button>
+        </div>
+        <div class="start-foot">
+          <button class="btn ghost sm">载入存档</button>
+          <button class="btn ghost sm">玩法说明</button>
+          <button class="btn ghost sm">导入存档</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 11 状态与节点 ============================ -->
+    <section class="sg-sec" id="s11">
+      <div class="sg-sec-head">
+        <span class="no">11</span>
+        <h2>状态与节点</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>国策节点四态 · 行状态</p>
+      </div>
+      <div class="demo demo-row">
+        <span class="dk-node done">◆ 农耕已立</span>
+        <span class="dk-node active">◆ 冶铁</span>
+        <span class="dk-node available">◇ 织造</span>
+        <span class="dk-node locked">✕ 航海</span>
+      </div>
+      <div class="demo demo-row" style="margin-top:10px">
+        <span class="tag green">已完成</span><span class="tag gold">进行中</span><span class="tag blue">可研究</span><span class="tag">未解锁</span><span class="tag red">受阻</span>
+      </div>
+      <p class="sg-caption">四态靠「边框色 + 形状符号 + 文字」三重区分：完成 = 绿、实线、◆；进行中 = 金、实线、盾形光晕；可选 = 蓝、实线、◇；未解锁 = 灰、虚线、✕。国策树 SVG 节点沿用同一组颜色与描边宽度（1.5px）。</p>
+    </section>
+
+    <!-- ============================ 12 动效与落地 ============================ -->
+    <section class="sg-sec" id="s12">
+      <div class="sg-sec-head">
+        <span class="no">12</span>
+        <h2>动效与落地</h2>
+        <div class="sg-rule sg-sec-rule"></div>
+        <p>克制、短、只做反馈</p>
+      </div>
+      <div class="sg-2col">
+        <div class="dk-panel">
+          <div class="card-title">动效参数</div>
+          <div class="demo-col" style="gap:6px;font-size:12.5px">
+            <div>悬停 / 焦点：<span class="sg-code">120ms</span></div>
+            <div>弹窗入场：<span class="sg-code">180ms</span> · 淡入 + 上移 8px</div>
+            <div>Toast 入场：<span class="sg-code">180ms</span> · 淡入 + 上移 6px</div>
+            <div>按压：<span class="sg-code">translateY(1px)</span></div>
+            <div>缓动：<span class="sg-code">cubic-bezier(.2,.7,.3,1)</span></div>
+            <div>不做：呼吸光、循环闪烁、大面积视差</div>
+          </div>
+        </div>
+        <div class="dk-panel">
+          <div class="card-title">落地顺序（待地图会话定稿后）</div>
+          <ol class="notice-list" style="padding-left:20px">
+            <li>把 <span class="sg-code">tokens.css</span> 变量并入 <span class="sg-code">css/style.css</span> 顶部</li>
+            <li>整段替换 <span class="sg-code">css/style.css</span> 的组件样式</li>
+            <li>顶栏 / 侧栏 DOM 不变，只换样式；需要新结构再小改</li>
+            <li>地图控件、小地图、图例按地图会话的新布局重新定位</li>
+            <li>跑 UI E2E 10 套 + 单文件 e2e_ui7，截图对比</li>
+          </ol>
+        </div>
+      </div>
+      <p class="sg-caption">本页是独立样张：<span class="sg-code">D:\game\ui_design_system\</span>，未改 <span class="sg-code">王冠与山河.html</span>、<span class="sg-code">css\</span>、<span class="sg-code">js\</span>。</p>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>

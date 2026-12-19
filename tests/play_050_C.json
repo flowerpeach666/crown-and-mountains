@@ -1,0 +1,551 @@
+[
+ {
+  "session": {
+   "tag": "C_turtle_suite03",
+   "profile": "turtle",
+   "seed": "suite-03",
+   "custom": false,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.0",
+   "seed": "suite-03",
+   "year": 1,
+   "turn": 1,
+   "civ": "济北",
+   "dynasty": "风",
+   "ruler": "风燮慎",
+   "age": 34,
+   "capital": "济北",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.0",
+   "seed": "suite-03",
+   "turn": 30,
+   "year": 30,
+   "alive": false,
+   "finished": false,
+   "civ": "济北",
+   "ruler": "风燮慎",
+   "rulerAge": 63,
+   "rulerLv": 2,
+   "cities": 0,
+   "cityList": [],
+   "pop": 0,
+   "gold": 34,
+   "manpower": 23,
+   "techs": 9,
+   "techList": [
+    "bronze",
+    "masonry",
+    "currency",
+    "agriculture",
+    "writing",
+    "rites",
+    "navigation",
+    "riding",
+    "iron"
+   ],
+   "focusDone": 7,
+   "focusList": [
+    "m1",
+    "m2",
+    "m3b",
+    "m4",
+    "m5",
+    "ha1",
+    "ha2"
+   ],
+   "culture": 131,
+   "prestige": 2,
+   "stability": 73,
+   "wonders": 0,
+   "divisions": 0,
+   "score": 0,
+   "rank": 5,
+   "leader": "汝阴",
+   "leaderScore": 438,
+   "rows": [
+    {
+     "name": "汝阴",
+     "alive": true,
+     "score": 438,
+     "cities": 6,
+     "pop": 41,
+     "techs": 11
+    },
+    {
+     "name": "玄鸟",
+     "alive": true,
+     "score": 383,
+     "cities": 5,
+     "pop": 28,
+     "techs": 9
+    },
+    {
+     "name": "青芜",
+     "alive": true,
+     "score": 322,
+     "cities": 3,
+     "pop": 16,
+     "techs": 7
+    },
+    {
+     "name": "渔阳",
+     "alive": true,
+     "score": 278,
+     "cities": 5,
+     "pop": 27,
+     "techs": 10
+    },
+    {
+     "name": "济北",
+     "alive": false,
+     "score": 0,
+     "cities": 0,
+     "pop": 0,
+     "techs": 9
+    }
+   ],
+   "wars": [],
+   "warCount": 3,
+   "raidReports": 2,
+   "peaceCount": 0,
+   "tributeCount": 1,
+   "battleWins": 1,
+   "battleLoss": 16,
+   "levyLog": 0,
+   "cityTaken": 0,
+   "cityLost": 1,
+   "modalTitle": "国亡",
+   "modalActions": [
+    "restart"
+   ],
+   "logTail": [
+    "青芜在青芜编成「重甲队」。",
+    "渔阳的渔阳建成「水渠」。",
+    "渔阳的晋西建成「水渠」。",
+    "渔阳的北驿浦建成「水渠」。",
+    "汝阴在汝阴编成「步卒队」。",
+    "汝阴的晋台人口增至 6。",
+    "汝阴的代门人口增至 6。",
+    "【宣战】玄鸟向渔阳宣战！",
+    "【陷城】汝阴攻陷济北的济北！",
+    "【都城陷落】济北都城济北陷落，宗庙震动，社稷无主。",
+    "【亡国】济北，风氏之社稷，自纪元初立，凡28年而亡。末代国君风燮慎失其社稷，为汝阴所并。四面受敌，力不能支，终至社稷倾覆。史臣论曰：英主之君，非无才也，而失其势。",
+    "【灭亡】济北为汝阴所灭，宗庙倾覆。"
+   ],
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "C_turtle_suite03",
+    "profile": "龟缩防守",
+    "seed": "suite-03",
+    "custom": false,
+    "warAlerts": 2,
+    "levies": 0,
+    "events": [
+     {
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "title": "边将请战",
+      "label": "令其固守"
+     },
+     {
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "title": "秋狝大典",
+      "label": "罢猎，以省民力"
+     },
+     {
+      "title": "瘟疫流行",
+      "label": "祷于神庙"
+     },
+     {
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     }
+    ],
+    "peaceOffers": [],
+    "peaceAccepted": 0,
+    "peaceRejected": 0,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "",
+    "defeat_modal": "国亡"
+   },
+   "milestones": [
+    {
+     "version": "0.5.0",
+     "seed": "suite-03",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "济北",
+     "ruler": "风燮慎",
+     "rulerAge": 35,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "济北:3:mine"
+     ],
+     "pop": 3,
+     "gold": 59,
+     "manpower": 3,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": 2,
+     "prestige": 5,
+     "stability": 56,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 30,
+     "rank": 1,
+     "leader": "济北",
+     "leaderScore": 30,
+     "rows": [
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 30,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "玄鸟",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "青芜",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上风燮慎执掌济北，史称风氏。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-03",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "济北",
+     "ruler": "风燮慎",
+     "rulerAge": 53,
+     "rulerLv": 2,
+     "cities": 1,
+     "cityList": [
+      "济北:6:mine"
+     ],
+     "pop": 6,
+     "gold": 45,
+     "manpower": 82,
+     "techs": 7,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation"
+     ],
+     "focusDone": 5,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "m5"
+     ],
+     "culture": 50,
+     "prestige": 20,
+     "stability": 70,
+     "wonders": 0,
+     "divisions": 3,
+     "score": 142,
+     "rank": 5,
+     "leader": "汝阴",
+     "leaderScore": 240,
+     "rows": [
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 240,
+       "cities": 5,
+       "pop": 22,
+       "techs": 6
+      },
+      {
+       "name": "玄鸟",
+       "alive": true,
+       "score": 228,
+       "cities": 4,
+       "pop": 16,
+       "techs": 5
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 192,
+       "cities": 5,
+       "pop": 16,
+       "techs": 5
+      },
+      {
+       "name": "青芜",
+       "alive": true,
+       "score": 146,
+       "cities": 3,
+       "pop": 11,
+       "techs": 3
+      },
+      {
+       "name": "济北",
+       "alive": true,
+       "score": 142,
+       "cities": 1,
+       "pop": 6,
+       "techs": 7
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 1,
+     "battleWins": 0,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "渔阳完成国策「什伍之制」。",
+      "渔阳在渔阳编成「步弓队」。",
+      "渔阳的晋西建成「官署」。",
+      "渔阳的晋西人口增至 5。",
+      "渔阳在北驿浦编成「步卒队」。",
+      "汝阴在曹堡圃编成「步卒队」。",
+      "汝阴的兴州建成「工坊」。",
+      "汝阴的兴州人口增至 4。",
+      "汝阴的代门建成「兵营」。",
+      "汝阴的代门人口增至 3。",
+      "【寇警】一股流寇啸聚山林，号为飞燕。",
+      "【攻城】流寇（稳守）强攻青芜的上驿：攻方 21 对守方 21（城防 22 + 驻军 0），城防 -32，守军折损 0 队，攻方折损 0 队。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-03",
+     "turn": 30,
+     "year": 30,
+     "alive": false,
+     "finished": false,
+     "civ": "济北",
+     "ruler": "风燮慎",
+     "rulerAge": 63,
+     "rulerLv": 2,
+     "cities": 0,
+     "cityList": [],
+     "pop": 0,
+     "gold": 34,
+     "manpower": 23,
+     "techs": 9,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2"
+     ],
+     "culture": 131,
+     "prestige": 2,
+     "stability": 73,
+     "wonders": 0,
+     "divisions": 0,
+     "score": 0,
+     "rank": 5,
+     "leader": "汝阴",
+     "leaderScore": 438,
+     "rows": [
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 438,
+       "cities": 6,
+       "pop": 41,
+       "techs": 11
+      },
+      {
+       "name": "玄鸟",
+       "alive": true,
+       "score": 383,
+       "cities": 5,
+       "pop": 28,
+       "techs": 9
+      },
+      {
+       "name": "青芜",
+       "alive": true,
+       "score": 322,
+       "cities": 3,
+       "pop": 16,
+       "techs": 7
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 278,
+       "cities": 5,
+       "pop": 27,
+       "techs": 10
+      },
+      {
+       "name": "济北",
+       "alive": false,
+       "score": 0,
+       "cities": 0,
+       "pop": 0,
+       "techs": 9
+      }
+     ],
+     "wars": [],
+     "warCount": 3,
+     "raidReports": 2,
+     "peaceCount": 0,
+     "tributeCount": 1,
+     "battleWins": 1,
+     "battleLoss": 16,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 1,
+     "modalTitle": "国亡",
+     "modalActions": [
+      "restart"
+     ],
+     "logTail": [
+      "青芜在青芜编成「重甲队」。",
+      "渔阳的渔阳建成「水渠」。",
+      "渔阳的晋西建成「水渠」。",
+      "渔阳的北驿浦建成「水渠」。",
+      "汝阴在汝阴编成「步卒队」。",
+      "汝阴的晋台人口增至 6。",
+      "汝阴的代门人口增至 6。",
+      "【宣战】玄鸟向渔阳宣战！",
+      "【陷城】汝阴攻陷济北的济北！",
+      "【都城陷落】济北都城济北陷落，宗庙震动，社稷无主。",
+      "【亡国】济北，风氏之社稷，自纪元初立，凡28年而亡。末代国君风燮慎失其社稷，为汝阴所并。四面受敌，力不能支，终至社稷倾覆。史臣论曰：英主之君，非无才也，而失其势。",
+      "【灭亡】济北为汝阴所灭，宗庙倾覆。"
+     ]
+    }
+   ]
+  }
+ }
+]

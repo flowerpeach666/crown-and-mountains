@@ -1,0 +1,1933 @@
+[
+ {
+  "session": {
+   "tag": "E053_turtle_suite09",
+   "profile": "turtle",
+   "seed": "suite-09",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.3",
+   "seed": "suite-09",
+   "year": 1,
+   "turn": 1,
+   "civ": "汝阴",
+   "dynasty": "苏",
+   "ruler": "苏照",
+   "age": 18,
+   "capital": "汝阴",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.3",
+   "seed": "suite-09",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "汝阴",
+   "ruler": "韩峻",
+   "rulerAge": 67,
+   "rulerLv": 3,
+   "cities": 1,
+   "cityList": [
+    "汝阴:16:mine"
+   ],
+   "pop": 16,
+   "gold": 87,
+   "manpower": 782,
+   "techs": 16,
+   "techList": [
+    "bronze",
+    "masonry",
+    "currency",
+    "agriculture",
+    "writing",
+    "rites",
+    "navigation",
+    "riding",
+    "iron",
+    "irrigation",
+    "bureaucracy",
+    "philosophy",
+    "strategy",
+    "seafaring",
+    "guilds",
+    "engineering"
+   ],
+   "focusDone": 20,
+   "focusList": [
+    "m1",
+    "m2",
+    "m3b",
+    "m4",
+    "ha1",
+    "ha2",
+    "ha3",
+    "m5",
+    "m6",
+    "m7",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "c1",
+    "c2",
+    "c3a"
+   ],
+   "culture": {
+    "share": 2.67785394618603,
+    "influence": 701.9370486485,
+    "wonders": 0,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy"
+    ],
+    "owned": 8,
+    "slots": 8,
+    "opening": [
+     "p_pious",
+     "b_just",
+     "b_lazy"
+    ],
+    "roll": [
+     "w_greedy",
+     "w_sickly",
+     "w_thrifty",
+     "w_diligent",
+     "b_scholar",
+     "b_just",
+     "b_lazy",
+     "p_pious",
+     "p_paranoid",
+     "g_conqueror"
+    ],
+    "log": {
+     "bought": 8,
+     "toggled": 0,
+     "rushed": 33
+    }
+   },
+   "prestige": 120,
+   "stability": 68,
+   "wonders": 0,
+   "divisions": 20,
+   "score": 398,
+   "rank": 5,
+   "leader": "赤霄",
+   "leaderScore": 948,
+   "rows": [
+    {
+     "name": "赤霄",
+     "alive": true,
+     "score": 948,
+     "cities": 4,
+     "pop": 54,
+     "techs": 22
+    },
+    {
+     "name": "渔阳",
+     "alive": true,
+     "score": 848,
+     "cities": 5,
+     "pop": 80,
+     "techs": 21
+    },
+    {
+     "name": "大夔",
+     "alive": true,
+     "score": 823,
+     "cities": 4,
+     "pop": 64,
+     "techs": 20
+    },
+    {
+     "name": "赤雁",
+     "alive": true,
+     "score": 803,
+     "cities": 6,
+     "pop": 87,
+     "techs": 19
+    },
+    {
+     "name": "汝阴",
+     "alive": true,
+     "score": 398,
+     "cities": 1,
+     "pop": 16,
+     "techs": 16
+    }
+   ],
+   "wars": [],
+   "warCount": 1,
+   "raidReports": 0,
+   "peaceCount": 2,
+   "tributeCount": 0,
+   "battleWins": 3,
+   "battleLoss": 5,
+   "levyLog": 0,
+   "cityTaken": 0,
+   "cityLost": 0,
+   "modalTitle": "功业评定",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "渔阳完成国策「帝国陆军」。",
+    "赤雁的赤霄建成「港口」。",
+    "赤雁在赤雁编成「重甲队」。",
+    "赤霄府库空虚，军饷拖欠，人心浮动。",
+    "赤霄在檀安编成「步弓队」。",
+    "大夔的百里峤病逝，年64。",
+    "汝阴下诏求贤，得陆璜钧（24岁），入朝听用。",
+    "赤雁在赤霄编成「步弓队」。",
+    "赤雁在赤雁编成「重甲队」。",
+    "赤霄府库空虚，军饷拖欠，人心浮动。",
+    "汝阴研成「攻城术」。",
+    "【游学士子】游学士子：令其上书言事。数篇策论呈上，其中几条切中时弊，君上命人抄录备览。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 18.74675861775422,
+    "balance": -36.415831678271445,
+    "volume": 89.08914881314672,
+    "exports": 26.336658567437638,
+    "imports": 62.75249024570908,
+    "activeRoutes": 4,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 9.055255644037135,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 0,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "E053_turtle_suite09",
+    "profile": "龟缩防守",
+    "seed": "suite-09",
+    "custom": true,
+    "warAlerts": 0,
+    "levies": 0,
+    "events": [
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "label": "没入官田"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "设观星台，验测三年"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "label": "延入军中，以观其能"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "遣将御之"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "id": "plague",
+      "title": "瘟疫流行",
+      "label": "分置病坊，往来隔断"
+     },
+     {
+      "id": "eunuch",
+      "title": "近侍弄权",
+      "label": "下狱究治"
+     },
+     {
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "素服罪己，亲往祭告"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "autumn_hunt",
+      "title": "秋狝大典",
+      "label": "罢猎，以省民力"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "遣使劝农"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "发兵逐北"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "trait_strategist",
+      "title": "知兵之君",
+      "label": "修订兵书"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "召儒老辩难于明堂"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "遣将御之"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "trade_route",
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "label": "扣押来使"
+     },
+     {
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     }
+    ],
+    "peaceOffers": [],
+    "peaceAccepted": 0,
+    "peaceRejected": 0,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "功业评定",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "苏照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "汝阴:3:mine"
+     ],
+     "pop": 3,
+     "gold": 61,
+     "manpower": 3,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 21.376807682283733,
+      "influence": 10.17175125,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 5,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 30,
+     "rank": 1,
+     "leader": "汝阴",
+     "leaderScore": 30,
+     "rows": [
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 30,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上苏照执掌汝阴，史称苏氏。",
+      "本局天命词条：虔敬（紫）、公正（蓝）、怠惰（蓝）。",
+      "【商贸】汝阴与渔阳签订商路协定。",
+      "【商贸】汝阴与赤雁签订商路协定。",
+      "【商贸】汝阴与赤霄签订商路协定。",
+      "【商贸】汝阴与大夔签订商路协定。",
+      "【喜讯】汝阴国君苏照喜得公子，赐名瑄瑾。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 49.66743296693234,
+      "balance": -0.06119220105763734,
+      "volume": 9.199979999999998,
+      "exports": 4.569393899471181,
+      "imports": 4.630586100528818,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.5085119088360661,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "苏照",
+     "rulerAge": 37,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "汝阴:6:mine"
+     ],
+     "pop": 6,
+     "gold": 11,
+     "manpower": 18,
+     "techs": 5,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b"
+     ],
+     "culture": {
+      "share": 10.676640882030439,
+      "influence": 67.23336818249999,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 9,
+     "stability": 58,
+     "wonders": 0,
+     "divisions": 5,
+     "score": 109,
+     "rank": 5,
+     "leader": "大夔",
+     "leaderScore": 211,
+     "rows": [
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 211,
+       "cities": 4,
+       "pop": 15,
+       "techs": 5
+      },
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 188,
+       "cities": 3,
+       "pop": 12,
+       "techs": 5
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 169,
+       "cities": 4,
+       "pop": 14,
+       "techs": 4
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 163,
+       "cities": 4,
+       "pop": 12,
+       "techs": 3
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 109,
+       "cities": 1,
+       "pop": 6,
+       "techs": 5
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【寇警】流寇攻破赤雁的赵渡丘外郭，劫走 23 金后散去。",
+      "【边民内附】边民内附：遣返其土。边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。",
+      "汝阴研成「文字」。",
+      "渔阳的邯康人口增至 3。",
+      "赤雁在赤雁编成「步弓队」。",
+      "赤霄研成「青铜铸造」。",
+      "大夔研成「礼制」。",
+      "大夔的大夔建成「粮仓」。",
+      "大夔的陈城人口增至 5。",
+      "赤雁在韩皋筑城立邑。",
+      "赤霄满足条件，可择定风味国策「华夏 · 礼乐天下」（已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑）。",
+      "【时代】进入「争霸」时代。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 23.135347222979394,
+      "balance": -8.947287303864869,
+      "volume": 25.749963655700235,
+      "exports": 8.401338175917683,
+      "imports": 17.34862547978255,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 2.8619144710914846,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "苏照",
+     "rulerAge": 57,
+     "rulerLv": 4,
+     "cities": 1,
+     "cityList": [
+      "汝阴:10:mine"
+     ],
+     "pop": 10,
+     "gold": 19,
+     "manpower": 127,
+     "techs": 10,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron",
+      "irrigation"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "ha1",
+      "ha2",
+      "ha3"
+     ],
+     "culture": {
+      "share": 7.4283604017194875,
+      "influence": 220.02900312099996,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy"
+      ],
+      "owned": 4,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 4,
+       "toggled": 0,
+       "rushed": 1
+      }
+     },
+     "prestige": 53,
+     "stability": 65,
+     "wonders": 0,
+     "divisions": 10,
+     "score": 218,
+     "rank": 5,
+     "leader": "赤霄",
+     "leaderScore": 489,
+     "rows": [
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 489,
+       "cities": 5,
+       "pop": 26,
+       "techs": 11
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 415,
+       "cities": 4,
+       "pop": 33,
+       "techs": 11
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 361,
+       "cities": 5,
+       "pop": 36,
+       "techs": 12
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 341,
+       "cities": 5,
+       "pop": 33,
+       "techs": 9
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 218,
+       "cities": 1,
+       "pop": 10,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "赤雁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "赤雁完成国策「远交近攻」。",
+      "赤雁的赤雁建成「城墙」。",
+      "赤雁的赵渡丘人口增至 5。",
+      "赤霄在赤霄编成「步弓队」。",
+      "赤霄的永溪镇建成「港口」。",
+      "赤霄的莫镇建成「市集」。",
+      "大夔完成国策「察举贤才」。",
+      "【喜讯】渔阳国君范瑜顺喜得千金，赐名惠澜。",
+      "【宣战】赤霄向赤雁宣战！",
+      "【寇警】一股流寇啸聚山林，号为飞燕。",
+      "【边患骤起】边患骤起：遣将御之。官军中了埋伏，狼狈退回，边地人心惶惶。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 20.30592052850084,
+      "balance": -22.625840315878033,
+      "volume": 55.223787425133246,
+      "exports": 16.298973554627604,
+      "imports": 38.92481387050564,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 5.604919676185892,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "苏崧",
+     "rulerAge": 60,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "汝阴:16:mine"
+     ],
+     "pop": 16,
+     "gold": 18,
+     "manpower": 206,
+     "techs": 12,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron",
+      "irrigation",
+      "bureaucracy",
+      "philosophy"
+     ],
+     "focusDone": 9,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m5",
+      "m6"
+     ],
+     "culture": {
+      "share": 5.1178373583754855,
+      "influence": 352.3432752084999,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy"
+      ],
+      "owned": 7,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 7,
+       "toggled": 0,
+       "rushed": 5
+      }
+     },
+     "prestige": 58,
+     "stability": 72,
+     "wonders": 0,
+     "divisions": 17,
+     "score": 263,
+     "rank": 5,
+     "leader": "赤霄",
+     "leaderScore": 641,
+     "rows": [
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 641,
+       "cities": 5,
+       "pop": 45,
+       "techs": 15
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 551,
+       "cities": 4,
+       "pop": 56,
+       "techs": 14
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 534,
+       "cities": 5,
+       "pop": 67,
+       "techs": 15
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 490,
+       "cities": 5,
+       "pop": 58,
+       "techs": 13
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 263,
+       "cities": 1,
+       "pop": 16,
+       "techs": 12
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 1,
+     "battleWins": 0,
+     "battleLoss": 1,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "大夔岁末赏赉三军群臣，用金 100，威望 +1。",
+      "大夔在大夔编成「步弓队」。",
+      "大夔的大夔人口增至 16。",
+      "大夔在陈城编成「步弓队」。",
+      "大夔的陈城人口增至 14。",
+      "渔阳的芈瑾瑄病逝，年61。",
+      "【史评】史官曰：百里瑛昊在位16年，性怯懦，史臣以为中主。",
+      "【国丧】赤霄国君百里瑛昊薨，年67。百里骁即位（年幼，由朝臣辅政）。",
+      "【攻城】赤雁（稳守）强攻赤霄的赤霄受挫：攻方 312 对守方 1521（城防 83 + 驻军 1388），折损 2 队。",
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为珊瑚盗，须遣水师清剿。",
+      "【时代】进入「一统」时代。",
+      "【彗星犯帝座】彗星犯帝座：命太史详察星象。太史日夜观测，竟推算出下次彗星回归之期，朝中传为奇谈。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 18.470351131658017,
+      "balance": -38.07978536706713,
+      "volume": 84.90645831675263,
+      "exports": 23.41333647484275,
+      "imports": 61.49312184190988,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 8.107198890368782,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "苏昂翀",
+     "rulerAge": 68,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "汝阴:16:mine"
+     ],
+     "pop": 16,
+     "gold": 0,
+     "manpower": 384,
+     "techs": 13,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "strategy"
+     ],
+     "focusDone": 13,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m5",
+      "m6",
+      "m7",
+      "g1",
+      "g2",
+      "g3a"
+     ],
+     "culture": {
+      "share": 3.6285876517684565,
+      "influence": 438.3003992084998,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 14
+      }
+     },
+     "prestige": 67,
+     "stability": 59,
+     "wonders": 0,
+     "divisions": 18,
+     "score": 292,
+     "rank": 5,
+     "leader": "赤霄",
+     "leaderScore": 789,
+     "rows": [
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 789,
+       "cities": 5,
+       "pop": 61,
+       "techs": 16
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 688,
+       "cities": 4,
+       "pop": 64,
+       "techs": 18
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 655,
+       "cities": 5,
+       "pop": 79,
+       "techs": 16
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 570,
+       "cities": 5,
+       "pop": 68,
+       "techs": 15
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 292,
+       "cities": 1,
+       "pop": 16,
+       "techs": 13
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 1,
+     "battleWins": 2,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "赤雁岁末赏赉三军群臣，用金 100，威望 +1。",
+      "赤雁的赤雁建成「行会公所」。",
+      "赤雁的云林乡建成「市集」。",
+      "赤雁的赵渡丘人口增至 13。",
+      "赤霄的赤霄建成「太学」。",
+      "赤霄在永溪镇编成「步弓队」。",
+      "赤霄的莫镇人口增至 14。",
+      "赤霄的檀安建成「粮仓」。",
+      "大夔岁末赏赉三军群臣，用金 100，威望 +1。",
+      "大夔在大夔编成「步弓队」。",
+      "大夔在陈城编成「步弓队」。",
+      "【喜讯】赤霄国君百里骁喜得公子，赐名靖。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 17.189069000486885,
+      "balance": -43.57862886260651,
+      "volume": 92.28474057316694,
+      "exports": 24.353055855280214,
+      "imports": 67.93168471788672,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 8.472294720868538,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "汝阴",
+     "ruler": "韩峻",
+     "rulerAge": 46,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "汝阴:16:mine"
+     ],
+     "pop": 16,
+     "gold": 1,
+     "manpower": 574,
+     "techs": 14,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "strategy",
+      "seafaring"
+     ],
+     "focusDone": 16,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m5",
+      "m6",
+      "m7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6"
+     ],
+     "culture": {
+      "share": 2.9662743726760383,
+      "influence": 546.1398956404998,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 23
+      }
+     },
+     "prestige": 84,
+     "stability": 49,
+     "wonders": 0,
+     "divisions": 18,
+     "score": 329,
+     "rank": 5,
+     "leader": "赤霄",
+     "leaderScore": 912,
+     "rows": [
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 912,
+       "cities": 5,
+       "pop": 69,
+       "techs": 20
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 754,
+       "cities": 4,
+       "pop": 64,
+       "techs": 18
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 748,
+       "cities": 5,
+       "pop": 80,
+       "techs": 20
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 662,
+       "cities": 5,
+       "pop": 77,
+       "techs": 19
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 329,
+       "cities": 1,
+       "pop": 16,
+       "techs": 14
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 3,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【喜讯】渔阳国君范惠澜喜得公子，赐名璋瑾。",
+      "【边患大起】边患大起：发兵逐北。大军出塞，连战皆捷，胡骑远遁。边地百姓焚香相迎。",
+      "渔阳的渔阳建成「太学」。",
+      "渔阳的宁东建成「太学」。",
+      "渔阳的邯康建成「太学」。",
+      "渔阳的西皋平建成「太学」。",
+      "渔阳的易陵川建成「太学」。",
+      "赤雁在赤雁编成「步弓队」。",
+      "赤霄完成国策「开疆拓土」。",
+      "汝阴的宋渊珩病逝，年73。",
+      "【喜讯】渔阳国君范惠澜喜得公子，赐名绥瑛。",
+      "【时代】进入「盛世」时代。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 17.50811334832894,
+      "balance": -43.20587256110215,
+      "volume": 94.49485136683457,
+      "exports": 25.644489402866206,
+      "imports": 68.85036196396835,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 8.89474022855687,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    },
+    {
+     "version": "0.5.3",
+     "seed": "suite-09",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "汝阴",
+     "ruler": "韩峻",
+     "rulerAge": 67,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "汝阴:16:mine"
+     ],
+     "pop": 16,
+     "gold": 87,
+     "manpower": 782,
+     "techs": 16,
+     "techList": [
+      "bronze",
+      "masonry",
+      "currency",
+      "agriculture",
+      "writing",
+      "rites",
+      "navigation",
+      "riding",
+      "iron",
+      "irrigation",
+      "bureaucracy",
+      "philosophy",
+      "strategy",
+      "seafaring",
+      "guilds",
+      "engineering"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3b",
+      "m4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "m5",
+      "m6",
+      "m7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "c1",
+      "c2",
+      "c3a"
+     ],
+     "culture": {
+      "share": 2.67785394618603,
+      "influence": 701.9370486485,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy"
+      ],
+      "owned": 8,
+      "slots": 8,
+      "opening": [
+       "p_pious",
+       "b_just",
+       "b_lazy"
+      ],
+      "roll": [
+       "w_greedy",
+       "w_sickly",
+       "w_thrifty",
+       "w_diligent",
+       "b_scholar",
+       "b_just",
+       "b_lazy",
+       "p_pious",
+       "p_paranoid",
+       "g_conqueror"
+      ],
+      "log": {
+       "bought": 8,
+       "toggled": 0,
+       "rushed": 33
+      }
+     },
+     "prestige": 120,
+     "stability": 68,
+     "wonders": 0,
+     "divisions": 20,
+     "score": 398,
+     "rank": 5,
+     "leader": "赤霄",
+     "leaderScore": 948,
+     "rows": [
+      {
+       "name": "赤霄",
+       "alive": true,
+       "score": 948,
+       "cities": 4,
+       "pop": 54,
+       "techs": 22
+      },
+      {
+       "name": "渔阳",
+       "alive": true,
+       "score": 848,
+       "cities": 5,
+       "pop": 80,
+       "techs": 21
+      },
+      {
+       "name": "大夔",
+       "alive": true,
+       "score": 823,
+       "cities": 4,
+       "pop": 64,
+       "techs": 20
+      },
+      {
+       "name": "赤雁",
+       "alive": true,
+       "score": 803,
+       "cities": 6,
+       "pop": 87,
+       "techs": 19
+      },
+      {
+       "name": "汝阴",
+       "alive": true,
+       "score": 398,
+       "cities": 1,
+       "pop": 16,
+       "techs": 16
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 0,
+     "battleWins": 3,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "功业评定",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "渔阳完成国策「帝国陆军」。",
+      "赤雁的赤霄建成「港口」。",
+      "赤雁在赤雁编成「重甲队」。",
+      "赤霄府库空虚，军饷拖欠，人心浮动。",
+      "赤霄在檀安编成「步弓队」。",
+      "大夔的百里峤病逝，年64。",
+      "汝阴下诏求贤，得陆璜钧（24岁），入朝听用。",
+      "赤雁在赤霄编成「步弓队」。",
+      "赤雁在赤雁编成「重甲队」。",
+      "赤霄府库空虚，军饷拖欠，人心浮动。",
+      "汝阴研成「攻城术」。",
+      "【游学士子】游学士子：令其上书言事。数篇策论呈上，其中几条切中时弊，君上命人抄录备览。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 18.74675861775422,
+      "balance": -36.415831678271445,
+      "volume": 89.08914881314672,
+      "exports": 26.336658567437638,
+      "imports": 62.75249024570908,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 9.055255644037135,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     }
+    }
+   ]
+  }
+ }
+]

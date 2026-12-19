@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>王冠与山河 · 真实画面排版稿</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ornaments.css">
+<link rel="stylesheet" href="ui-kit.css">
+<link rel="stylesheet" href="screen_draft.css">
+<link rel="stylesheet" href="indie_feel.css">
+</head>
+<body>
+
+<div class="app-frame">
+
+  <header class="topbar">
+    <div class="tb-row t1">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/>
+          <path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/>
+          <rect x="19" y="44" width="26" height="3" fill="#d6b06a"/>
+        </svg>
+        <span class="logo">王冠与山河</span>
+        <span class="sub">第 1 年 · 第 1 回合</span>
+      </div>
+      <div class="tb-civ">
+        <i class="dot" style="background:#c8553d"></i>
+        <span class="name">青冥</span>
+        <span class="sub">范氏 · 范靖（35 岁）</span>
+      </div>
+      <div class="tb-menu">
+        <button class="btn ghost sm">指引</button>
+        <button class="btn ghost sm">帮助</button>
+        <button class="btn ghost sm">存档</button>
+        <button class="btn ghost sm">读档</button>
+        <button class="btn ghost sm">导出</button>
+        <button class="btn ghost sm">导入</button>
+      </div>
+    </div>
+
+    <div class="tb-row t2">
+      <div class="res-group">
+        <span class="chip gold"><span class="lab">金</span><b>80</b><span class="delta pos">+2.4</span></span>
+        <span class="chip"><span class="lab">人力</span><b>25</b><span class="delta pos">+1.9</span></span>
+        <span class="chip"><span class="lab">研</span><b>未选课题</b></span>
+        <span class="chip"><span class="lab">研点</span><b>0</b><span class="delta pos">+3.1</span></span>
+        <span class="chip"><span class="lab">文化</span><b>0</b><span class="delta pos">+1.3</span></span>
+      </div>
+      <i class="res-sep"></i>
+      <div class="res-group">
+        <span class="chip"><span class="lab">威望</span><b>5</b></span>
+        <span class="chip"><span class="lab">稳定</span><b>55</b></span>
+        <span class="chip"><span class="lab">军力</span><b>51</b></span>
+        <span class="chip"><span class="lab">水师</span><b>0</b></span>
+      </div>
+      <i class="res-sep"></i>
+      <div class="res-group">
+        <span class="chip"><span class="lab">天时</span><b>晴朗</b></span>
+        <span class="chip"><span class="lab">明年</span><b>晴朗</b></span>
+      </div>
+      <i class="res-sep"></i>
+      <div class="res-group">
+        <span class="chip"><span class="lab">分数</span><b>25</b></span>
+        <span class="chip"><span class="lab">时代</span><b>开拓</b></span>
+      </div>
+      <span class="goal"><span class="lab">下一目标</span><b>城邑达到 2 座（或坚持到第 20 年）</b></span>
+      <button class="endturn">结束本年 ▸</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <section class="map-wrap">
+      <img class="map-img" src="assets/map.jpg" alt="大地图">
+      <div class="map-frame"></div>
+      <div class="map-hint">点击军团 → 金边格移动；红格弹出战前评估，确认后才开战。点击城市管理内政；滚轮缩放、拖拽地图、右键取消。</div>
+      <div class="map-ctrls">
+        <button class="mapbtn">＋</button>
+        <button class="mapbtn">－</button>
+        <button class="mapbtn">全图</button>
+        <button class="mapbtn on">资源</button>
+      </div>
+      <div class="minimap-box"><img src="assets/minimap.jpg" alt="小地图"></div>
+      <div class="maplegend map-legend">
+        <span><i style="background:#8a9a6b"></i>草原</span>
+        <span><i style="background:#b8b47a"></i>平原</span>
+        <span><i style="background:#cdb46e"></i>沙漠平原</span>
+        <span><i style="background:#5e8a5a"></i>森林</span>
+        <span><i style="background:#9a9470"></i>丘陵</span>
+        <span><i style="background:#9c8f7a"></i>山地</span>
+        <span><i style="background:#8a7a5a"></i>关隘</span>
+        <span><i style="background:#c2a86e"></i>荒漠</span>
+        <span><i style="background:#b9c7cf"></i>冻土</span>
+        <span><i style="background:#4a7fa8"></i>浅海</span>
+        <span><i style="background:#244a69"></i>深海</span>
+        <span><i style="background:transparent;border:1px solid #d6b06a"></i>可移动</span>
+        <span><i style="background:transparent;border:1px solid #d5604a"></i>可进攻</span>
+        <span><i style="background:transparent;border:1px solid #8cbd6f"></i>可建城</span>
+      </div>
+    </section>
+
+    <aside class="side">
+
+      <nav class="tabs">
+        <button class="tab active">城市</button>
+        <button class="tab">国策</button>
+        <button class="tab">军团</button>
+        <button class="tab">朝堂</button>
+        <button class="tab">科技</button>
+        <button class="tab">外交</button>
+        <button class="tab">国史</button>
+        <button class="tab">纪事</button>
+      </nav>
+
+      <div class="side-body">
+
+        <div class="city-head">
+          <div style="flex:1 1 auto">
+            <div class="l1"><span class="star">★</span><span class="cname">青冥</span><span class="tag gold">都城</span></div>
+            <div class="l2">青冥 · 都城 · 建于第 1 年</div>
+          </div>
+          <span class="tag gold">本国城邑</span>
+        </div>
+
+        <div class="card face-card">
+          <div class="dk-flex" style="justify-content:space-between;gap:10px;flex-wrap:nowrap">
+            <span><span class="lab">城防</span> <span class="val dk-num">130 / 130</span></span>
+            <span class="lab">防守战力 <b class="val">47</b>（城防 20 + 驻军 26）</span>
+          </div>
+          <div class="bar green" style="margin-top:7px"><i style="width:100%"></i></div>
+        </div>
+
+        <div class="gov">
+          <span class="lab">地方治理 · 令长</span>
+          <select><option>—— 空缺 ——</option></select>
+        </div>
+        <div class="gov-note">治国每点 +1.2% 生产与金收；智谋每点 +1% 科研与文化；武略每点 +1.2% 城防；魅力每点 +1.2% 人口增长。让闲居朝臣出任令长，立刻见效。</div>
+
+        <div class="statgrid">
+          <div class="stat"><span class="v">+3.1</span><span class="k">粮（净）</span></div>
+          <div class="stat"><span class="v">+10.7</span><span class="k">生产</span></div>
+          <div class="stat"><span class="v">+4.2</span><span class="k">金收</span></div>
+          <div class="stat"><span class="v">+3.1</span><span class="k">科研</span></div>
+          <div class="stat"><span class="v">+1.3</span><span class="k">文化</span></div>
+        </div>
+
+        <div class="meta-line"><span>工作地块 5 块 · 稳定系数 102% · 增长倍率 100% · 城防建筑加成 0%</span></div>
+        <div class="meta-line"><span>人口增长</span><span><b class="dk-num">0 / 23</b>（人口 3/16）</span></div>
+
+        <div class="sub-title">营造队列 <span class="extra">生产存量 0</span></div>
+        <div class="empty-box">队列空闲 —— 在下方选择要营造的项目。</div>
+
+        <div class="sub-title">征募军团 <span class="extra">在本地城邑成军</span></div>
+
+        <div class="recruit">
+          <div class="rc-main">
+            <div class="rc-name">步弓队 <span class="tag blue">步2 弓1</span></div>
+            <div class="rc-line1">攻 25 · 防 23 · 行军 3 · 维护 1.8/年</div>
+            <div class="rc-line2"><b>金 25</b> · <b>人力 22</b> · 生产 36（立即扣除金与人力，生产完成后在本地成军）</div>
+          </div>
+          <div class="rc-act"><button class="btn gold sm">征募</button></div>
+        </div>
+
+        <div class="recruit">
+          <div class="rc-main">
+            <div class="rc-name">步卒队 <span class="tag blue">步3</span></div>
+            <div class="rc-line1">攻 21 · 防 27 · 行军 3 · 维护 1.8/年</div>
+            <div class="rc-line2"><b>金 24</b> · <b>人力 24</b> · 生产 36（立即扣除金与人力，生产完成后在本地成军）</div>
+          </div>
+          <div class="rc-act"><button class="btn sm">征募</button></div>
+        </div>
+
+        <div class="recruit">
+          <div class="rc-main">
+            <div class="rc-name">骑战队 <span class="tag blue">步1 骑2</span></div>
+            <div class="rc-line1">攻 39 · 防 25 · 行军 3 · 维护 3/年</div>
+            <div class="rc-line2"><b>金 40</b> · <b>人力 32</b> · 生产 48（立即扣除金与人力，生产完成后在本地成军）</div>
+            <div class="rc-lock">未解锁：骑兵（需骑术）</div>
+          </div>
+          <div class="rc-act"><button class="btn sm">征募</button></div>
+        </div>
+
+        <div class="recruit locked">
+          <div class="rc-main">
+            <div class="rc-name">重甲队 <span class="tag blue">弓1 甲2</span></div>
+            <div class="rc-line1">攻 39 · 防 37 · 行军 2 · 维护 3/年</div>
+            <div class="rc-line2"><b>金 39</b> · <b>人力 34</b> · 生产 52（立即扣除金与人力，生产完成后在本地成军）</div>
+            <div class="rc-lock">未解锁：重甲步卒（需铁器）</div>
+          </div>
+          <div class="rc-act"><button class="btn sm" disabled>征募</button></div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <i class="frame-orn"></i>
+</div>
+
+
+<!-- ===== 主菜单 ===== -->
+<div id="titleScreen" class="scr scr-title">
+  <div class="title-bg"><img src="assets/map.jpg" alt=""></div>
+  <div class="title-inner dk-panel">
+    <div class="title-kicker">CROWN &amp; REALM · HISTORY SANDBOX</div>
+    <div class="title-lockup">
+      <svg class="title-crest" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29.5" fill="#0d1c25" stroke="#d6b06a" stroke-width="1.5"/>
+        <circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/>
+        <path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/>
+        <rect x="19" y="44" width="26" height="3" fill="#d6b06a"/>
+        <circle cx="17" cy="25" r="1.8" fill="#fbecc4"/><circle cx="32" cy="20" r="1.8" fill="#fbecc4"/><circle cx="47" cy="25" r="1.8" fill="#fbecc4"/>
+      </svg>
+      <h1>王冠与山河</h1>
+    </div>
+    <div class="title-sub">六国并立 · 百年推演 · 一屏天下</div>
+    <div class="dk-rule title-rule">◆</div>
+    <nav class="title-menu">
+      <button class="menu-item" data-act="new"><span>开始新局</span><em>NEW CAMPAIGN</em></button>
+      <button class="menu-item" data-act="continue"><span>继续游戏</span><em>CONTINUE</em></button>
+      <button class="menu-item" data-act="settings"><span>设置</span><em>SETTINGS</em></button>
+      <button class="menu-item" data-act="credits"><span>制作人员</span><em>CREDITS</em></button>
+    </nav>
+    <div class="title-foot">v0.5 原型 · 网页内独立游戏化样稿</div>
+  </div>
+</div>
+
+<!-- ===== 过场 ===== -->
+<div id="introScreen" class="scr scr-intro hidden">
+  <div class="intro-text">
+    <div class="intro-main" id="introMain"></div>
+    <div class="intro-sub" id="introSub"></div>
+  </div>
+  <div class="intro-hint">点击继续 · 空格跳过</div>
+</div>
+
+<!-- ===== 转场幕布 ===== -->
+<div id="veil" class="veil">
+  <div class="veil-inner">
+    <div class="veil-main" id="veilMain"></div>
+    <div class="veil-sub" id="veilSub"></div>
+  </div>
+</div>
+
+<div id="toastBox" class="toast-box"></div>
+
+<!-- ===== 设置 ===== -->
+<div id="settingsModal" class="modal-back hidden">
+  <div class="modal narrow">
+    <div class="modal-head"><div class="modal-title">设置</div><button class="modal-x" data-close title="关闭">✕</button></div>
+    <div class="modal-body">
+      <div class="set-row"><label>总音量</label><input type="range" id="volMaster" min="0" max="100" step="1"><span class="set-val" id="volMasterVal">70</span></div>
+      <div class="set-row"><label>音乐</label><input type="range" id="volBgm" min="0" max="100" step="1"><span class="set-val" id="volBgmVal">55</span></div>
+      <div class="set-row"><label>音效</label><input type="range" id="volSfx" min="0" max="100" step="1"><span class="set-val" id="volSfxVal">70</span></div>
+      <div class="set-row"><label>动效</label><div class="seg"><button class="seg-btn" data-motion="full">标准</button><button class="seg-btn" data-motion="reduced">减弱</button></div></div>
+      <div class="set-row"><label>显示</label><button class="btn" id="btnFullscreen">进入全屏</button></div>
+    </div>
+    <div class="modal-actions"><button class="btn ghost" data-close>关闭</button></div>
+  </div>
+</div>
+
+<!-- ===== 制作人员 ===== -->
+<div id="creditsModal" class="modal-back hidden">
+  <div class="modal narrow">
+    <div class="modal-head"><div class="modal-title">制作人员</div><button class="modal-x" data-close title="关闭">✕</button></div>
+    <div class="modal-body">
+      <div class="credits-name">王冠与山河</div>
+      <div class="credits-sub">历史推演沙盒 · 原型 0.5</div>
+      <div class="dk-rule" style="margin:14px 0">◆</div>
+      <p class="credits-p">玩法与数值　　主会话</p>
+      <p class="credits-p">界面设计系统　v0.2（ui_design_system）</p>
+      <p class="credits-p">运行方式　　　浏览器，无需安装</p>
+      <p class="credits-p">声音　　　　　WebAudio 实时合成，无外部音源</p>
+      <p class="credits-p">字体　　　　　系统衬线 / 无衬线回退</p>
+    </div>
+    <div class="modal-actions"><button class="btn ghost" data-close>关闭</button></div>
+  </div>
+</div>
+
+<!-- ===== 暂停 ===== -->
+<div id="pauseModal" class="modal-back hidden">
+  <div class="modal narrow">
+    <div class="modal-head"><div class="modal-title">暂停</div><button class="modal-x" data-close title="关闭">✕</button></div>
+    <div class="modal-body">
+      <button class="choice-btn" id="btnPauseResume">继续游戏<span class="chk">回到当前这一年</span></button>
+      <button class="choice-btn" id="btnPauseSettings">设置<span class="chk">音量、动效、全屏</span></button>
+      <button class="choice-btn" id="btnPauseTitle">返回主菜单<span class="chk">进度保留在内存里</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="indie_feel.js"></script>
+</body>
+</html>

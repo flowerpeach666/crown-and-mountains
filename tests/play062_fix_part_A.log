@@ -1,0 +1,10 @@
+START A062_balanced_six1 {"version": "0.6.2", "seed": "six-1", "year": 1, "turn": 1, "civ": "山阳", "dynasty": "东郭", "ruler": "东郭照", "age": 18, "capital": "山阳", "gold": 80, "size": "38x25"}
+MILESTONE A062_balanced_six1 2 cities 1 score 34 rank 1 alive True gold 91 techs 0 focus 0 wonders 0 wars 0
+MILESTONE A062_balanced_six1 20 cities 3 score 204 rank 2 alive True gold 147 techs 5 focus 3 wonders 1 wars 1
+MILESTONE A062_balanced_six1 40 cities 4 score 522 rank 1 alive True gold 876 techs 13 focus 7 wonders 3 wars 1
+MILESTONE A062_balanced_six1 60 cities 4 score 749 rank 1 alive True gold 821 techs 18 focus 12 wonders 3 wars 0
+MILESTONE A062_balanced_six1 80 cities 4 score 969 rank 1 alive True gold 894 techs 20 focus 16 wonders 3 wars 0
+MILESTONE A062_balanced_six1 100 cities 4 score 1213 rank 1 alive True gold 691 techs 22 focus 21 wonders 3 wars 0
+MILESTONE A062_balanced_six1 121 cities 4 score 1383 rank 1 alive True gold 827 techs 23 focus 25 wonders 3 wars 0
+FINAL A062_balanced_six1 year 121 alive True score 1383 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\play062_fix_part_A.json

@@ -1,0 +1,2295 @@
+[
+ {
+  "session": {
+   "tag": "C054_culture_suite01",
+   "profile": "culture",
+   "seed": "suite-01",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.4",
+   "seed": "suite-01",
+   "year": 1,
+   "turn": 1,
+   "civ": "沧澜",
+   "dynasty": "司马",
+   "ruler": "司马照",
+   "age": 18,
+   "capital": "沧澜",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.4",
+   "seed": "suite-01",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "沧澜",
+   "ruler": "虞琦岚",
+   "rulerAge": 34,
+   "rulerLv": 10,
+   "cities": 3,
+   "cityList": [
+    "沧澜:16:mine",
+    "长城:16:mine",
+    "南阳:16:mine"
+   ],
+   "pop": 48,
+   "gold": 806,
+   "manpower": 2016,
+   "techs": 22,
+   "techList": [
+    "writing",
+    "rites",
+    "philosophy",
+    "agriculture",
+    "bronze",
+    "currency",
+    "riding",
+    "irrigation",
+    "masonry",
+    "navigation",
+    "iron",
+    "bureaucracy",
+    "seafaring",
+    "academy",
+    "engineering",
+    "guilds",
+    "strategy",
+    "stirrups",
+    "banking",
+    "printing",
+    "exam",
+    "gunpowder"
+   ],
+   "focusDone": 24,
+   "focusList": [
+    "c1",
+    "c2",
+    "c3b",
+    "c4",
+    "ha1",
+    "ha2",
+    "ha3",
+    "c5",
+    "c6",
+    "c7",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "m1",
+    "m2",
+    "m3a",
+    "m4",
+    "m5",
+    "m6",
+    "m7"
+   ],
+   "culture": {
+    "share": 30.91692714103484,
+    "influence": 7774.18455485,
+    "wonders": 2,
+    "hold": 0,
+    "policies": [
+     "light_tax",
+     "farm_policy",
+     "rites_policy",
+     "charity_policy",
+     "scholar_policy",
+     "army_policy",
+     "envoy_policy",
+     "craft_policy",
+     "law_policy",
+     "maritime_policy"
+    ],
+    "owned": 10,
+    "slots": 10,
+    "opening": [
+     "b_scholar",
+     "w_brave",
+     "b_suspicious"
+    ],
+    "roll": [
+     "w_brave",
+     "w_thrifty",
+     "w_craven",
+     "w_diligent",
+     "b_just",
+     "b_suspicious",
+     "b_scholar",
+     "p_cruel",
+     "p_administrator",
+     "g_sage"
+    ],
+    "log": {
+     "bought": 10,
+     "toggled": 0,
+     "rushed": 80
+    }
+   },
+   "prestige": 303,
+   "stability": 98,
+   "wonders": 2,
+   "divisions": 18,
+   "score": 1023,
+   "rank": 1,
+   "leader": "沧澜",
+   "leaderScore": 1023,
+   "rows": [
+    {
+     "name": "沧澜",
+     "alive": true,
+     "score": 1023,
+     "cities": 3,
+     "pop": 48,
+     "techs": 22
+    },
+    {
+     "name": "西凉",
+     "alive": true,
+     "score": 862,
+     "cities": 5,
+     "pop": 75,
+     "techs": 21
+    },
+    {
+     "name": "白鹿",
+     "alive": true,
+     "score": 750,
+     "cities": 5,
+     "pop": 63,
+     "techs": 19
+    },
+    {
+     "name": "零陵",
+     "alive": true,
+     "score": 579,
+     "cities": 2,
+     "pop": 32,
+     "techs": 17
+    },
+    {
+     "name": "河内",
+     "alive": true,
+     "score": 513,
+     "cities": 2,
+     "pop": 26,
+     "techs": 16
+    }
+   ],
+   "wars": [],
+   "warCount": 2,
+   "raidReports": 0,
+   "peaceCount": 2,
+   "tributeCount": 0,
+   "battleWins": 1,
+   "battleLoss": 2,
+   "levyLog": 0,
+   "cityTaken": 0,
+   "cityLost": 0,
+   "modalTitle": "盛世 · 列国第一",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "沧澜岁末赏赉三军群臣，用金 200，威望 +2。",
+    "沧澜完成国策「举国动员」。",
+    "河内在河内编成「步卒队」。",
+    "西凉的南平人口增至 11。",
+    "零陵在零陵编成「步弓队」。",
+    "白鹿在白鹿编成「步弓队」。",
+    "白鹿的沧浦建成「行会公所」。",
+    "沧澜的郑文病逝，年79。",
+    "【喜讯】沧澜国君虞琦岚喜得公子，赐名琅远。",
+    "【喜讯】河内国君陆清昂喜得千金，赐名策度。",
+    "【喜讯】零陵国君公孙桓喜得公子，赐名昂武。",
+    "【寇警】一股流寇啸聚山林，号为飞燕。"
+   ],
+   "era": "盛世",
+   "eraStage": 3,
+   "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+   "victories": [
+    "highScore"
+   ],
+   "victoryQueue": 0,
+   "wonderGoals": [],
+   "eraEventsPending": 0,
+   "trade": {
+    "share": 34.77418143269449,
+    "balance": 3.6104134792564153,
+    "volume": 121.80732420746594,
+    "exports": 62.70886884336118,
+    "imports": 59.098455364104765,
+    "activeRoutes": 4,
+    "agreements": 4,
+    "hold": 0,
+    "gold": 20.657822583516626,
+    "rule": {
+     "sharePct": 55,
+     "holdYears": 5,
+     "minSurplus": 0
+    }
+   },
+   "tradeLog": {
+    "signed": 4,
+    "tariff": 4,
+    "dump": 0,
+    "monopoly": 0,
+    "embargo": 0
+   },
+   "cultureCfg": {
+    "sharePct": 40,
+    "holdYears": 5,
+    "minWonders": 2
+   },
+   "religion": {
+    "id": "scholars",
+    "faith": 28,
+    "favorUntil": 122,
+    "favorRemain": 1,
+    "temples": 3,
+    "log": {
+     "chosen": 1,
+     "favor": 11,
+     "missions": 0
+    }
+   },
+   "greats": [
+    {
+     "name": "程霁燮",
+     "type": "engineer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 83
+    },
+    {
+     "name": "虞琮",
+     "type": "general",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 106
+    },
+    {
+     "name": "苏绥朗",
+     "type": "writer",
+     "alive": false,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 108
+    },
+    {
+     "name": "商琅瑄",
+     "type": "merchant",
+     "alive": true,
+     "prisoner": false,
+     "armyId": null,
+     "office": null,
+     "governs": null,
+     "cooldown": 123
+    }
+   ],
+   "greatLog": {
+    "awarded": 0,
+    "used": 27
+   },
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "C054_culture_suite01",
+    "profile": "文化奇观",
+    "seed": "suite-01",
+    "custom": true,
+    "warAlerts": 0,
+    "levies": 0,
+    "events": [
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "label": "设观星台，验测三年"
+     },
+     {
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "label": "允其归田"
+     },
+     {
+      "id": "heir_study",
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "id": "assassin",
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "label": "厚币征召"
+     },
+     {
+      "id": "old_dream",
+      "title": "老臣梦谏",
+      "label": "敛容纳其言"
+     },
+     {
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "label": "扣押来使"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "refugees",
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "id": "ruler_dream",
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "label": "许嫁邻邦"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "label": "亲往断案"
+     },
+     {
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "label": "援引礼法，当廷决之"
+     },
+     {
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "label": "令群臣自备酒宴"
+     },
+     {
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "label": "素服罪己，亲往祭告"
+     },
+     {
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "id": "old_dream",
+      "title": "老臣梦谏",
+      "label": "敛容纳其言"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "id": "lean_years",
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "label": "封城禁行"
+     },
+     {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "label": "遣使劝农"
+     },
+     {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "label": "明升暗降"
+     },
+     {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "label": "加赋于民"
+     },
+     {
+      "id": "late_succession",
+      "title": "储位之争",
+      "label": "立长以定名分"
+     },
+     {
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "label": "令造军械"
+     },
+     {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "label": "广开言路"
+     },
+     {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "label": "尊以虚位"
+     },
+     {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "label": "只诛首恶"
+     },
+     {
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "id": "border_market",
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "label": "固守边塞"
+     },
+     {
+      "id": "draft_ledger_fraud",
+      "title": "上计虚报",
+      "label": "遣绣衣使者暗访"
+     },
+     {
+      "id": "proud_general",
+      "title": "大将恃功",
+      "label": "设宴安抚"
+     },
+     {
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "id": "bountiful",
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "id": "border_raid",
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "id": "wanderer",
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     }
+    ],
+    "peaceOffers": [],
+    "peaceAccepted": 0,
+    "peaceRejected": 0,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "盛世 · 列国第一",
+    "defeat_modal": "",
+    "victoryModals": [],
+    "eraEvents": [
+     {
+      "title": "时代推进",
+      "text": "时代 · 争霸城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 一统霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。时代推进：请继续经营，完成「下一目标」。"
+     },
+     {
+      "title": "时代推进",
+      "text": "时代 · 盛世经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。时代推进：请继续经营，完成「下一目标」。"
+     }
+    ]
+   },
+   "milestones": [
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "沧澜:3:mine"
+     ],
+     "pop": 3,
+     "gold": 60,
+     "manpower": 8,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": {
+      "share": 20.06842451186537,
+      "influence": 9.49675125,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [],
+      "owned": 0,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 0,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 5,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 29,
+     "rank": 2,
+     "leader": "白鹿",
+     "leaderScore": 30,
+     "rows": [
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 30,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上司马照执掌沧澜，史称司马氏。",
+      "本局天命词条：博学（蓝）、勇武（白）、多疑（蓝）。",
+      "【商贸】沧澜与河内签订商路协定。",
+      "【商贸】沧澜与西凉签订商路协定。",
+      "【商贸】沧澜与零陵签订商路协定。",
+      "【商贸】沧澜与白鹿签订商路协定。",
+      "沧澜择定「文庙学统」为国教。",
+      "河内择定「祖先崇拜」为国教。",
+      "西凉择定「文庙学统」为国教。",
+      "零陵择定「财神商道」为国教。",
+      "白鹿择定「祖先崇拜」为国教。"
+     ],
+     "era": "开拓",
+     "eraStage": 0,
+     "goal": "城邑达到 2 座（或坚持到第 20 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 49.528396476933466,
+      "balance": -0.07444680159731831,
+      "volume": 7.89294375,
+      "exports": 3.9092484742013403,
+      "imports": 3.9836952757986586,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 1.2907964645024155,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 0,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 0,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 37,
+     "rulerLv": 3,
+     "cities": 1,
+     "cityList": [
+      "沧澜:6:mine"
+     ],
+     "pop": 6,
+     "gold": 7,
+     "manpower": 48,
+     "techs": 6,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency"
+     ],
+     "focusDone": 3,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b"
+     ],
+     "culture": {
+      "share": 17.765855507919774,
+      "influence": 114.6334968975,
+      "wonders": 0,
+      "hold": 0,
+      "policies": [
+       "light_tax"
+      ],
+      "owned": 1,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 1,
+       "toggled": 0,
+       "rushed": 0
+      }
+     },
+     "prestige": 15,
+     "stability": 72,
+     "wonders": 0,
+     "divisions": 5,
+     "score": 126,
+     "rank": 5,
+     "leader": "西凉",
+     "leaderScore": 222,
+     "rows": [
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 222,
+       "cities": 5,
+       "pop": 15,
+       "techs": 4
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 177,
+       "cities": 5,
+       "pop": 18,
+       "techs": 4
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 154,
+       "cities": 2,
+       "pop": 8,
+       "techs": 2
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 143,
+       "cities": 2,
+       "pop": 9,
+       "techs": 6
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 126,
+       "cities": 1,
+       "pop": 6,
+       "techs": 6
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 2,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【刺客夜至】刺客夜至：呼卫士擒之。卫士一拥而上，刺客被乱戟按住，当场服毒自尽。",
+      "沧澜在沧澜编成「步弓队」。",
+      "西凉研成「铁器」。",
+      "【奇观】西凉在西凉建成世界奇观「万里长城」！城防 +25%，威望 +15。",
+      "零陵研成「铸币」。",
+      "零陵的零陵建成「市集」。",
+      "零陵的平泉人口增至 3。",
+      "白鹿在曹溪编成「步卒队」。",
+      "白鹿的曹溪人口增至 6。",
+      "沧澜的女儿司马沛珩已成年。",
+      "【攻城】流寇（稳守）强攻西凉的西凉受挫：攻方 18 对守方 31（城防 34 + 驻军 0），折损 0 队。",
+      "【时代】进入「争霸」时代。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 22.690181513512165,
+      "balance": -7.50057436854633,
+      "volume": 21.778104222585977,
+      "exports": 7.138764927019823,
+      "imports": 14.639339295566153,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 2.430798169602005,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 14,
+      "favorUntil": 0,
+      "favorRemain": 0,
+      "temples": 1,
+      "log": {
+       "chosen": 1,
+       "favor": 0,
+       "missions": 0
+      }
+     },
+     "greats": [],
+     "greatLog": {
+      "awarded": 0,
+      "used": 0
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 57,
+     "rulerLv": 4,
+     "cities": 3,
+     "cityList": [
+      "沧澜:14:mine",
+      "长城:6:mine",
+      "南阳:2:mine"
+     ],
+     "pop": 22,
+     "gold": 59,
+     "manpower": 87,
+     "techs": 11,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron"
+     ],
+     "focusDone": 7,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b",
+      "c4",
+      "ha1",
+      "ha2",
+      "ha3"
+     ],
+     "culture": {
+      "share": 17.454698476152064,
+      "influence": 447.2130140400002,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy"
+      ],
+      "owned": 7,
+      "slots": 8,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 7,
+       "toggled": 0,
+       "rushed": 2
+      }
+     },
+     "prestige": 112,
+     "stability": 95,
+     "wonders": 2,
+     "divisions": 10,
+     "score": 391,
+     "rank": 2,
+     "leader": "西凉",
+     "leaderScore": 406,
+     "rows": [
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 406,
+       "cities": 5,
+       "pop": 36,
+       "techs": 11
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 391,
+       "cities": 3,
+       "pop": 22,
+       "techs": 11
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 332,
+       "cities": 5,
+       "pop": 36,
+       "techs": 10
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 296,
+       "cities": 2,
+       "pop": 18,
+       "techs": 10
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 276,
+       "cities": 2,
+       "pop": 14,
+       "techs": 8
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 3,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "西凉岁末赏赉三军群臣，用金 100，威望 +1。",
+      "西凉的西凉建成「官署」。",
+      "西凉的扬溪建成「学宫」。",
+      "零陵的零陵建成「水渠」。",
+      "零陵的零陵人口增至 10。",
+      "零陵的平泉建成「神庙」。",
+      "零陵的平泉人口增至 8。",
+      "白鹿完成国策「劝课农桑」。",
+      "白鹿在白鹿编成「步弓队」。",
+      "白鹿的曹溪人口增至 11。",
+      "沧澜的女儿司马肃瑜已成年。",
+      "【君上梦兆】君上梦兆：召太史解梦。太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。"
+     ],
+     "era": "争霸",
+     "eraStage": 1,
+     "goal": "城邑达到 4 座（或坚持到第 60 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 31.44956688086915,
+      "balance": -8.827487708789409,
+      "volume": 53.50808287313387,
+      "exports": 22.340297582172234,
+      "imports": 31.167785290961643,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 7.46057307920473,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 14,
+      "favorUntil": 38,
+      "favorRemain": 0,
+      "temples": 1,
+      "log": {
+       "chosen": 1,
+       "favor": 1,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "程霁燮",
+       "type": "engineer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": "marshal",
+       "governs": null,
+       "cooldown": 43
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 1
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马恂烈",
+     "rulerAge": 60,
+     "rulerLv": 5,
+     "cities": 3,
+     "cityList": [
+      "沧澜:16:mine",
+      "长城:15:mine",
+      "南阳:3:mine"
+     ],
+     "pop": 34,
+     "gold": 188,
+     "manpower": 49,
+     "techs": 15,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "bureaucracy",
+      "seafaring",
+      "academy",
+      "engineering"
+     ],
+     "focusDone": 10,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b",
+      "c4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "c5",
+      "c6",
+      "c7"
+     ],
+     "culture": {
+      "share": 16.715660932534483,
+      "influence": 988.9123799200001,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 19
+      }
+     },
+     "prestige": 143,
+     "stability": 97,
+     "wonders": 2,
+     "divisions": 18,
+     "score": 521,
+     "rank": 2,
+     "leader": "西凉",
+     "leaderScore": 551,
+     "rows": [
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 551,
+       "cities": 5,
+       "pop": 56,
+       "techs": 14
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 521,
+       "cities": 3,
+       "pop": 34,
+       "techs": 15
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 476,
+       "cities": 5,
+       "pop": 54,
+       "techs": 14
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 388,
+       "cities": 2,
+       "pop": 28,
+       "techs": 13
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 326,
+       "cities": 2,
+       "pop": 17,
+       "techs": 8
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 0,
+     "battleWins": 3,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "沧澜的南阳建成「粮仓」。",
+      "河内在河内编成「步弓队」。",
+      "西凉岁末赏赉三军群臣，用金 100，威望 +1。",
+      "西凉在西凉编成「重甲队」。",
+      "西凉的南平人口增至 6。",
+      "西凉的扬溪人口增至 13。",
+      "零陵研成「远洋术」。",
+      "零陵的零陵人口增至 15。",
+      "白鹿在白鹿编成「重甲队」。",
+      "白鹿的沧浦建成「学宫」。",
+      "【时代】进入「一统」时代。",
+      "【用度浩繁】用度浩繁：向富户借贷。富户们笑着借出钱来，利息写得比借据还长。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 27.953698075649342,
+      "balance": -12.407333614326717,
+      "volume": 87.79786547940961,
+      "exports": 37.695265932541446,
+      "imports": 50.10259954686816,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 12.563511093881942,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 30,
+      "favorUntil": 58,
+      "favorRemain": 0,
+      "temples": 2,
+      "log": {
+       "chosen": 1,
+       "favor": 2,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "程霁燮",
+       "type": "engineer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": "marshal",
+       "governs": null,
+       "cooldown": 63
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 5
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马恂烈",
+     "rulerAge": 80,
+     "rulerLv": 5,
+     "cities": 3,
+     "cityList": [
+      "沧澜:16:mine",
+      "长城:16:mine",
+      "南阳:11:mine"
+     ],
+     "pop": 43,
+     "gold": 855,
+     "manpower": 480,
+     "techs": 19,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "bureaucracy",
+      "seafaring",
+      "academy",
+      "engineering",
+      "guilds",
+      "strategy",
+      "stirrups",
+      "banking"
+     ],
+     "focusDone": 15,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b",
+      "c4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "c5",
+      "c6",
+      "c7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5"
+     ],
+     "culture": {
+      "share": 24.1325788520596,
+      "influence": 2732.648070230001,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 39
+      }
+     },
+     "prestige": 159,
+     "stability": 100,
+     "wonders": 2,
+     "divisions": 18,
+     "score": 695,
+     "rank": 2,
+     "leader": "西凉",
+     "leaderScore": 706,
+     "rows": [
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 706,
+       "cities": 5,
+       "pop": 71,
+       "techs": 19
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 695,
+       "cities": 3,
+       "pop": 43,
+       "techs": 19
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 614,
+       "cities": 5,
+       "pop": 58,
+       "techs": 17
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 466,
+       "cities": 2,
+       "pop": 32,
+       "techs": 14
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 384,
+       "cities": 2,
+       "pop": 21,
+       "techs": 10
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 1,
+     "tributeCount": 0,
+     "battleWins": 3,
+     "battleLoss": 4,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "白鹿研成「银行」。",
+      "白鹿的景城建成「市集」。",
+      "白鹿的原阳水人口增至 8。",
+      "沧澜的范恒绮病逝，年74。",
+      "【连年歉收】连年歉收：兴修水利，以工代赈。沟渠开挖，饥民得食，工地上号子声传出十里。",
+      "沧澜岁末赏赉三军群臣，用金 100，威望 +1。",
+      "沧澜的南阳人口增至 11。",
+      "西凉在西凉编成「重甲队」。",
+      "白鹿的白鹿建成「钱庄」。",
+      "白鹿的沧浦建成「工坊」。",
+      "白鹿的原阳水建成「兵营」。",
+      "沧澜的程霁燮病逝，年74。"
+     ],
+     "era": "一统",
+     "eraStage": 2,
+     "goal": "占领所有原始首都或灭尽列国（或坚持到第 100 年）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 32.698308484489,
+      "balance": -2.0981149947727147,
+      "volume": 106.99679396810316,
+      "exports": 52.449339486665224,
+      "imports": 54.54745448143794,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 17.32926318054725,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 22,
+      "favorUntil": 82,
+      "favorRemain": 2,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 5,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "程霁燮",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      },
+      {
+       "name": "虞琮",
+       "type": "general",
+       "alive": true,
+       "prisoner": false,
+       "armyId": "army162",
+       "office": null,
+       "governs": null,
+       "cooldown": 81
+      },
+      {
+       "name": "苏绥朗",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 14
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "虞琮",
+     "rulerAge": 66,
+     "rulerLv": 3,
+     "cities": 3,
+     "cityList": [
+      "沧澜:16:mine",
+      "长城:16:mine",
+      "南阳:14:mine"
+     ],
+     "pop": 46,
+     "gold": 888,
+     "manpower": 1164,
+     "techs": 20,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "bureaucracy",
+      "seafaring",
+      "academy",
+      "engineering",
+      "guilds",
+      "strategy",
+      "stirrups",
+      "banking",
+      "printing"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b",
+      "c4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "c5",
+      "c6",
+      "c7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "m1",
+      "m2",
+      "m3a"
+     ],
+     "culture": {
+      "share": 29.213588508802797,
+      "influence": 5180.780732015002,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 59
+      }
+     },
+     "prestige": 239,
+     "stability": 100,
+     "wonders": 2,
+     "divisions": 18,
+     "score": 875,
+     "rank": 1,
+     "leader": "沧澜",
+     "leaderScore": 875,
+     "rows": [
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 875,
+       "cities": 3,
+       "pop": 46,
+       "techs": 20
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 805,
+       "cities": 5,
+       "pop": 73,
+       "techs": 20
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 680,
+       "cities": 5,
+       "pop": 60,
+       "techs": 17
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 523,
+       "cities": 2,
+       "pop": 32,
+       "techs": 15
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 453,
+       "cities": 2,
+       "pop": 24,
+       "techs": 13
+      }
+     ],
+     "wars": [],
+     "warCount": 1,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 2,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "西凉在景桥编成「步弓队」。",
+      "零陵完成国策「编修史书」。",
+      "白鹿完成国策「军功爵制」。",
+      "零陵的沈瓒病逝，年59。",
+      "零陵国君公孙瑛与子璇成婚。",
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为黑水帮，须遣水师清剿。",
+      "【彗星犯帝座】彗星犯帝座：命太史详察星象。太史日夜观测，竟推算出下次彗星回归之期，朝中传为奇谈。",
+      "沧澜下诏求贤，得慕容宁晟（23岁），入朝听用。",
+      "沧澜岁末赏赉三军群臣，用金 100，威望 +1。",
+      "西凉府库空虚，军饷拖欠，人心浮动。",
+      "西凉完成国策「远交近攻」。",
+      "【时代】进入「盛世」时代。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 39.17497359442572,
+      "balance": 0.03845733162562226,
+      "volume": 113.34084359464659,
+      "exports": 56.689650463136104,
+      "imports": 56.65119313151048,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 18.707200079518657,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 22,
+      "favorUntil": 102,
+      "favorRemain": 2,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 8,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "程霁燮",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      },
+      {
+       "name": "虞琮",
+       "type": "general",
+       "alive": true,
+       "prisoner": false,
+       "armyId": "army162",
+       "office": null,
+       "governs": null,
+       "cooldown": 101
+      },
+      {
+       "name": "苏绥朗",
+       "type": "writer",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 103
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 22
+     }
+    },
+    {
+     "version": "0.5.4",
+     "seed": "suite-01",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "沧澜",
+     "ruler": "虞琦岚",
+     "rulerAge": 34,
+     "rulerLv": 10,
+     "cities": 3,
+     "cityList": [
+      "沧澜:16:mine",
+      "长城:16:mine",
+      "南阳:16:mine"
+     ],
+     "pop": 48,
+     "gold": 806,
+     "manpower": 2016,
+     "techs": 22,
+     "techList": [
+      "writing",
+      "rites",
+      "philosophy",
+      "agriculture",
+      "bronze",
+      "currency",
+      "riding",
+      "irrigation",
+      "masonry",
+      "navigation",
+      "iron",
+      "bureaucracy",
+      "seafaring",
+      "academy",
+      "engineering",
+      "guilds",
+      "strategy",
+      "stirrups",
+      "banking",
+      "printing",
+      "exam",
+      "gunpowder"
+     ],
+     "focusDone": 24,
+     "focusList": [
+      "c1",
+      "c2",
+      "c3b",
+      "c4",
+      "ha1",
+      "ha2",
+      "ha3",
+      "c5",
+      "c6",
+      "c7",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "m6",
+      "m7"
+     ],
+     "culture": {
+      "share": 30.91692714103484,
+      "influence": 7774.18455485,
+      "wonders": 2,
+      "hold": 0,
+      "policies": [
+       "light_tax",
+       "farm_policy",
+       "rites_policy",
+       "charity_policy",
+       "scholar_policy",
+       "army_policy",
+       "envoy_policy",
+       "craft_policy",
+       "law_policy",
+       "maritime_policy"
+      ],
+      "owned": 10,
+      "slots": 10,
+      "opening": [
+       "b_scholar",
+       "w_brave",
+       "b_suspicious"
+      ],
+      "roll": [
+       "w_brave",
+       "w_thrifty",
+       "w_craven",
+       "w_diligent",
+       "b_just",
+       "b_suspicious",
+       "b_scholar",
+       "p_cruel",
+       "p_administrator",
+       "g_sage"
+      ],
+      "log": {
+       "bought": 10,
+       "toggled": 0,
+       "rushed": 80
+      }
+     },
+     "prestige": 303,
+     "stability": 98,
+     "wonders": 2,
+     "divisions": 18,
+     "score": 1023,
+     "rank": 1,
+     "leader": "沧澜",
+     "leaderScore": 1023,
+     "rows": [
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 1023,
+       "cities": 3,
+       "pop": 48,
+       "techs": 22
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 862,
+       "cities": 5,
+       "pop": 75,
+       "techs": 21
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 750,
+       "cities": 5,
+       "pop": 63,
+       "techs": 19
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 579,
+       "cities": 2,
+       "pop": 32,
+       "techs": 17
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 513,
+       "cities": 2,
+       "pop": 26,
+       "techs": 16
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 2,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "盛世 · 列国第一",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "沧澜岁末赏赉三军群臣，用金 200，威望 +2。",
+      "沧澜完成国策「举国动员」。",
+      "河内在河内编成「步卒队」。",
+      "西凉的南平人口增至 11。",
+      "零陵在零陵编成「步弓队」。",
+      "白鹿在白鹿编成「步弓队」。",
+      "白鹿的沧浦建成「行会公所」。",
+      "沧澜的郑文病逝，年79。",
+      "【喜讯】沧澜国君虞琦岚喜得公子，赐名琅远。",
+      "【喜讯】河内国君陆清昂喜得千金，赐名策度。",
+      "【喜讯】零陵国君公孙桓喜得公子，赐名昂武。",
+      "【寇警】一股流寇啸聚山林，号为飞燕。"
+     ],
+     "era": "盛世",
+     "eraStage": 3,
+     "goal": "第 120 年以列国最高分完成结算（可继续沙盒）",
+     "victories": [
+      "highScore"
+     ],
+     "victoryQueue": 0,
+     "wonderGoals": [],
+     "eraEventsPending": 0,
+     "trade": {
+      "share": 34.77418143269449,
+      "balance": 3.6104134792564153,
+      "volume": 121.80732420746594,
+      "exports": 62.70886884336118,
+      "imports": 59.098455364104765,
+      "activeRoutes": 4,
+      "agreements": 4,
+      "hold": 0,
+      "gold": 20.657822583516626,
+      "rule": {
+       "sharePct": 55,
+       "holdYears": 5,
+       "minSurplus": 0
+      }
+     },
+     "tradeLog": {
+      "signed": 4,
+      "tariff": 4,
+      "dump": 0,
+      "monopoly": 0,
+      "embargo": 0
+     },
+     "cultureCfg": {
+      "sharePct": 40,
+      "holdYears": 5,
+      "minWonders": 2
+     },
+     "religion": {
+      "id": "scholars",
+      "faith": 28,
+      "favorUntil": 122,
+      "favorRemain": 1,
+      "temples": 3,
+      "log": {
+       "chosen": 1,
+       "favor": 11,
+       "missions": 0
+      }
+     },
+     "greats": [
+      {
+       "name": "程霁燮",
+       "type": "engineer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 83
+      },
+      {
+       "name": "虞琮",
+       "type": "general",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 106
+      },
+      {
+       "name": "苏绥朗",
+       "type": "writer",
+       "alive": false,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 108
+      },
+      {
+       "name": "商琅瑄",
+       "type": "merchant",
+       "alive": true,
+       "prisoner": false,
+       "armyId": null,
+       "office": null,
+       "governs": null,
+       "cooldown": 123
+      }
+     ],
+     "greatLog": {
+      "awarded": 0,
+      "used": 27
+     }
+    }
+   ]
+  }
+ }
+]

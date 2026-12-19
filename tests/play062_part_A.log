@@ -1,0 +1,10 @@
+START A062_balanced_six1 {"version": "0.6.2", "seed": "白鹿-5712", "year": 1, "turn": 1, "civ": "赤霄", "dynasty": "顾", "ruler": "顾照", "age": 18, "capital": "赤霄", "gold": 80, "size": "38x25"}
+MILESTONE A062_balanced_six1 2 cities 1 score 34 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE A062_balanced_six1 20 cities 1 score 103 rank 5 alive True gold 21 techs 5 focus 3 wonders 0 wars 0
+MILESTONE A062_balanced_six1 40 cities 1 score 216 rank 5 alive True gold 114 techs 10 focus 7 wonders 0 wars 1
+MILESTONE A062_balanced_six1 60 cities 1 score 259 rank 5 alive True gold 138 techs 13 focus 9 wonders 0 wars 0
+MILESTONE A062_balanced_six1 80 cities 1 score 328 rank 5 alive True gold 215 techs 14 focus 14 wonders 0 wars 0
+MILESTONE A062_balanced_six1 100 cities 1 score 361 rank 5 alive True gold 268 techs 16 focus 16 wonders 0 wars 0
+MILESTONE A062_balanced_six1 121 cities 1 score 442 rank 5 alive True gold 192 techs 18 focus 21 wonders 0 wars 0
+FINAL A062_balanced_six1 year 121 alive True score 442 rank 5 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\play062_part_A.json

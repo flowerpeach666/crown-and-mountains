@@ -1,0 +1,10 @@
+START D062_conquest_suite08 {"version": "0.6.2", "seed": "白鹿-9497", "year": 1, "turn": 1, "civ": "山阳", "dynasty": "宇文", "ruler": "宇文照", "age": 18, "capital": "山阳", "gold": 80, "size": "38x25"}
+MILESTONE D062_conquest_suite08 2 cities 1 score 35 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE D062_conquest_suite08 20 cities 2 score 131 rank 4 alive True gold 75 techs 2 focus 3 wonders 0 wars 0
+MILESTONE D062_conquest_suite08 40 cities 3 score 248 rank 5 alive True gold 286 techs 10 focus 7 wonders 0 wars 0
+MILESTONE D062_conquest_suite08 60 cities 3 score 347 rank 5 alive True gold 840 techs 13 focus 9 wonders 0 wars 0
+MILESTONE D062_conquest_suite08 80 cities 2 score 472 rank 5 alive True gold 814 techs 16 focus 15 wonders 0 wars 1
+MILESTONE D062_conquest_suite08 100 cities 2 score 603 rank 3 alive True gold 813 techs 18 focus 19 wonders 0 wars 0
+MILESTONE D062_conquest_suite08 121 cities 4 score 833 rank 2 alive True gold 828 techs 19 focus 23 wonders 0 wars 1
+FINAL D062_conquest_suite08 year 121 alive True score 833 rank 2 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\play062_part_D.json

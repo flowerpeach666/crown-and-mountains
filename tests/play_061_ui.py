@@ -1,0 +1,744 @@
+# -*- coding: utf-8 -*-
+"""0.6.1 单文件真实 UI 试玩（Edge 无头 CDP）。
+只玩当前版本：王冠与山河.html（VERSION 0.5.5）。
+策略与 tests/playthrough_0.5_strategies.js 的五种路线一致；
+操作走真实界面（开局、结束本年、全部弹窗按钮），局内经营/行军使用游戏公开 API。
+用法：python tests/play_055_ui.py [sessionIndex ...]
+"""
+import json
+import os
+import sys
+import time
+import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cdp import Browser  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+GAME_URI = "file:///D:/game/" + urllib.parse.quote("王冠与山河.html")
+
+RULER_CFG = {
+    "given": "照", "gender": "m", "civ": 0,
+    "stats": {"martial": 8, "prowess": 7, "intrigue": 7, "stewardship": 8, "charisma": 6},
+    "posTraits": ["diligent", "just"], "negTraits": ["suspicious"],
+}
+
+PROFILES = {
+    "turtle": {"id": "turtle", "name": "龟缩防守", "focusOrder": ["military", "governance", "culture", "expansion"], "preferNodes": ["m3b"], "techPref": "defense", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 1, "trainGold": 60, "seekGold": 100, "goldReserve": 25, "hardCapPerCity": 20},
+    "balanced": {"id": "balanced", "name": "均衡发展", "focusOrder": ["governance", "culture", "military", "expansion"], "techPref": "balanced", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 95, "seekGold": 140, "goldReserve": 20, "wonderReserve": 40, "hardCapPerCity": 10},
+    "conquest": {"id": "conquest", "name": "军事征服", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 16, "warRatio": 1.12, "warRange": 12, "minDivToWar": 9, "maxCities": 3, "trainGold": 110, "seekGold": 160, "goldReserve": 8, "wonderReserve": 100, "hardCapPerCity": 14},
+    "wide": {"id": "wide", "name": "爆铺开拓", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8},
+    "culture": {"id": "culture", "name": "文化奇观", "focusOrder": ["culture", "governance", "military", "expansion"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.65, "warMode": "defend", "maxCities": 3, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 15, "hardCapPerCity": 6},
+}
+
+# 四局：均衡 / 征服 / 龟缩（预设国家）/ 文化奇观；种子取自固定 50 局套件，便于与 v0.5.0 规则层结果对照。
+SESSIONS = [
+    {"tag": "A061_balanced_six1", "profile": "balanced", "seed": "six-1", "custom": True, "maxTurns": 130},
+    {"tag": "B061_wide_suite04", "profile": "wide", "seed": "suite-04", "custom": True, "maxTurns": 130},
+    {"tag": "C061_culture_suite01", "profile": "culture", "seed": "suite-01", "custom": True, "maxTurns": 130},
+    {"tag": "D061_conquest_suite08", "profile": "conquest", "seed": "suite-08", "custom": True, "maxTurns": 130},
+    {"tag": "E061_turtle_suite01", "profile": "turtle", "seed": "suite-01", "custom": True, "maxTurns": 130},
+]
+
+PLAY_JS = r"""
+(function(){
+  var G = LC.Game, C = LC.C, M = LC.Map;
+  function val(eff) {
+    if (!eff) return 0;
+    return (eff.gold || 0) * 0.4 + (eff.manpower || 0) * 0.3 + (eff.prestige || 0) * 0.8 + (eff.stability || 0) * 1.2 +
+      (eff.sci || 0) * 0.5 + (eff.culture || 0) * 0.8 + (eff.courtOpinion || 0) * 0.4 + (eff.relationsAll || 0) * 0.3 + (eff.addCourtier ? 15 : 0);
+  }
+  window.__playSetup = function (prof) {
+    window.__prof = prof;
+    function citiesOf(st, civ) { return civ.cities.map(function (id) { return G.getCity(st, id); }).filter(Boolean); }
+    function standing(st, civ) { return st.armies.filter(function (a) { return a.owner === civ.id && !a.settler && !a.engineer && a.divisions.length > 0; }); }
+    function totalDiv(st, civ) { return standing(st, civ).reduce(function (n, a) { return n + a.divisions.length; }, 0); }
+    function queuedDiv(st, civ) {
+      var n = 0;
+      citiesOf(st, civ).forEach(function (c) { c.queue.forEach(function (q) { if (q.kind === 'division') { var t = st.templates[q.tplId]; if (t) n += LC.deriveTemplate(t.comp).count; } }); });
+      return n;
+    }
+    function queuedSettlers(st, civ) { var n = 0; citiesOf(st, civ).forEach(function (c) { c.queue.forEach(function (q) { if (q.kind === 'settler') n++; }); }); return n; }
+    function minCityDist(st, a, b) {
+      var best = 999;
+      citiesOf(st, a).forEach(function (x) { citiesOf(st, b).forEach(function (y) { var d = M.tileDist(st, x.tile, y.tile); if (d < best) best = d; }); });
+      return best;
+    }
+    function tplsOf(st, civ) { return civ.templates.map(function (id) { return st.templates[id]; }).filter(function (t) { return t && G.templateAvailable(st, civ, t); }); }
+    function pickTpl(st, civ, p) {
+      var scored = tplsOf(st, civ).map(function (t) {
+        var d = LC.deriveTemplate(t.comp);
+        var cost = Math.max(1, d.gold * 0.8 + d.manpower * 0.5);
+        var sc;
+        if (p.id === 'turtle') sc = d.def / cost;
+        else if (p.id === 'conquest') sc = (d.atk * 1.15 + d.def) / cost;
+        else if (p.id === 'wide') sc = -(d.gold * 0.6 + d.manpower * 0.4);
+        else sc = (d.atk + d.def) / cost;
+        return { t: t, sc: sc };
+      });
+      scored.sort(function (a, b) { return b.sc - a.sc; });
+      return scored.length ? scored[0].t : null;
+    }
+    function scoreTech(t, pref) {
+      var m = t.mods || {}, u = t.unlock || [];
+      if (pref === 'defense') return -(t.cost * 0.5) + (m.armyDefPct || 0) * 260 + (m.cityDefPct || 0) * 260 + (m.armyAtkPct || 0) * 40 + (m.prodPct || 0) * 60 + (m.goldPct || 0) * 40 + (u.indexOf('walls') >= 0 ? 14 : 0) + (u.indexOf('barracks') >= 0 ? 10 : 0);
+      if (pref === 'military') return -(t.cost * 0.5) + (m.armyAtkPct || 0) * 240 + (m.armyDefPct || 0) * 120 + (m.siegePct || 0) * 220 + ((u.indexOf('heavy') >= 0 || u.indexOf('cavalry') >= 0) ? 16 : 0) + (m.prodPct || 0) * 40;
+      if (pref === 'culture') return -(t.cost * 0.5) + ((m.sciPct || 0) + (m.culturePct || 0)) * 260 + ((u.indexOf('library') >= 0 || u.indexOf('university') >= 0) ? 16 : 0);
+      if (pref === 'economy') return -(t.cost * 0.5) + ((m.goldPct || 0) + (m.prodPct || 0) + (m.foodPct || 0) + (m.growthPct || 0)) * 240 + (m.goldPct || 0) * 60;
+      return -(t.cost * 0.8) + ((m.armyAtkPct || 0) + (m.armyDefPct || 0) + (m.goldPct || 0) + (m.prodPct || 0) + (m.foodPct || 0)) * 120 + ((m.sciPct || 0) + (m.culturePct || 0)) * 80;
+    }
+    function chooseFocus(st, civ, p) {
+      if (civ.focus) return;
+      var fb = G.flavorBranchesFor(st, civ);
+      for (var i = 0; i < fb.length; i++) {
+        for (var j = 0; j < fb[i].nodes.length; j++) {
+          var n = fb[i].nodes[j];
+          if (G.focusState(st, civ, n) === 'available') { if (G.startFocus(st, civ, n.id).ok) return; break; }
+        }
+      }
+      for (var bi = 0; bi < p.focusOrder.length; bi++) {
+        var b = C.FOCUS_BRANCHES.filter(function (x) { return x.id === p.focusOrder[bi]; })[0];
+        if (!b) continue;
+        var avail = b.nodes.filter(function (n) { return G.focusState(st, civ, n) === 'available'; });
+        if (!avail.length) continue;
+        var pick = avail[0];
+        for (var k = 0; k < (p.preferNodes || []).length; k++) {
+          var hit = avail.filter(function (n) { return n.id === p.preferNodes[k]; })[0];
+          if (hit) { pick = hit; break; }
+        }
+        if (G.startFocus(st, civ, pick.id).ok) return;
+      }
+    }
+    function chooseResearch(st, civ, p) {
+      if (civ.research) return;
+      var ts = C.TECHS.filter(function (t) { return G.techAvailable(civ, t); });
+      if (!ts.length) return;
+      ts.sort(function (a, b) { return scoreTech(b, p.techPref) - scoreTech(a, p.techPref); });
+      G.startResearch(st, civ, ts[0].id);
+    }
+    function assignCourt(st, civ) {
+      var court = G.getCourtiers(st, civ).filter(function (c) { return c.age >= 16; });
+      var used = {};
+      C.OFFICE_IDS.forEach(function (oid) {
+        var holder = court.filter(function (c) { return c.office === oid; })[0];
+        if (holder) { used[holder.id] = 1; return; }
+        var cands = court.filter(function (c) { return !used[c.id] && !c.armyId && !c.office && !c.governs; });
+        if (!cands.length) return;
+        var stat = C.OFFICES[oid].stat;
+        cands.sort(function (a, b) { return G.charStats(st, b)[stat] - G.charStats(st, a)[stat]; });
+        if (G.charStats(st, cands[0])[stat] >= 5) { G.assignChar(st, civ, cands[0].id, { type: 'office', id: oid }); used[cands[0].id] = 1; }
+      });
+      var armies = st.armies.filter(function (a) { return a.owner === civ.id && !a.settler; }).sort(function (a, b) { return b.divisions.length - a.divisions.length; });
+      armies.forEach(function (a) {
+        if (a.leaderId) { var lc = G.getChar(st, a.leaderId); if (lc) used[lc.id] = 1; return; }
+        var cands = court.filter(function (c) { return !used[c.id] && c.age >= 16 && !c.office && !c.armyId && !c.governs; });
+        if (!cands.length) return;
+        cands.sort(function (x, y) { return G.charStats(st, y).martial - G.charStats(st, x).martial; });
+        G.assignChar(st, civ, cands[0].id, { type: 'army', id: a.id }); used[cands[0].id] = 1;
+      });
+      citiesOf(st, civ).filter(function (c) { return !c.governorId; }).forEach(function (c) {
+        var cands = court.filter(function (x) { return !used[x.id] && x.age >= 16 && !x.office && !x.armyId && !x.governs; });
+        if (!cands.length) return;
+        cands.sort(function (x, y) { var a = G.charStats(st, x), b = G.charStats(st, y); return (b.stewardship + b.charisma * 0.5) - (a.stewardship + a.charisma * 0.5); });
+        G.assignChar(st, civ, cands[0].id, { type: 'post', id: c.id }); used[cands[0].id] = 1;
+      });
+      court.forEach(function (c) {
+        if (used[c.id] || c.office || c.armyId || c.governs || c.task) return;
+        var cs = G.charStats(st, c); var task;
+        if (cs.stewardship >= cs.intrigue && cs.stewardship >= cs.charisma) task = cs.stewardship >= 7 ? 'works' : 'trade';
+        else if (cs.intrigue >= cs.charisma) task = 'study'; else task = 'pacify';
+        if (G.assignChar(st, civ, c.id, { type: 'task', id: task }).ok) used[c.id] = 1;
+      });
+    }
+    function bestStat(ch) { var s = ch.stats || {}; return Math.max(s.martial || 0, s.intrigue || 0, s.stewardship || 0, s.charisma || 0, s.prowess || 0); }
+    function trainSeek(st, civ, p) {
+      var r = G.getRuler(st, civ);
+      if (r && civ.gold >= p.trainGold && r.trainedTurn !== st.turn) G.trainChar(st, civ, r.id);
+      var n = 0;
+      G.getCourtiers(st, civ).filter(function (c) { return c.age >= 16 && c.age <= 48 && c.trainedTurn !== st.turn && !c.prisonerOf; })
+        .sort(function (a, b) { return bestStat(b) - bestStat(a); })
+        .forEach(function (c) { if (n < 2 && civ.gold >= p.trainGold + 20) { if (G.trainChar(st, civ, c.id).ok) n++; } });
+      if (civ.gold >= p.seekGold) G.seekTalent(st, civ.id);
+    }
+    function moveSettlers(st, civ) {
+      var settlers = st.armies.filter(function (a) { return a.owner === civ.id && a.settler && !a.engineer; });
+      settlers.forEach(function (a) {
+        if (!G.getArmy(st, a.id)) return;
+        if (G.canFoundCity(st, civ.id, a.tile)) { G.foundCity(st, civ, a); return; }
+        if (a.mp <= 0) return;
+        var sites = [];
+        for (var i = 0; i < st.tiles.length; i++) {
+          if (G.canFoundCity(st, civ.id, i) && !st.armies.some(function (x) { return x.tile === i; })) sites.push(i);
+        }
+        if (!sites.length) return;
+        sites.sort(function (x, y) { return M.tileDist(st, a.tile, x) - M.tileDist(st, a.tile, y); });
+        for (var si = 0; si < Math.min(6, sites.length); si++) {
+          var p = G.findPath(st, civ.id, a.tile, sites[si], { settler: true }); if (!p || p.path.length < 2) continue;
+          var acc = 0, last = -1;
+          for (var k = 1; k < p.path.length; k++) { var c = G.stepMoveCost(st, p.path[k - 1], p.path[k], civ.id); if (!isFinite(c) || acc + c > a.mp) break; acc += c; last = k; }
+          if (last < 0) continue;
+          var rr = G.moveArmy(st, civ.id, a.id, p.path[last]); if (!rr.ok) continue;
+          var na = G.getArmy(st, a.id); if (na && G.canFoundCity(st, civ.id, na.tile)) G.foundCity(st, civ, na);
+          return;
+        }
+      });
+    }
+    function tryWonder(st, civ, city, p) {
+      var ws = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok && civ.gold >= w.gold + (p.wonderReserve || 0); });
+      if (!ws.length) return false;
+      ws.sort(function (a, b) { return (a.gold + a.cost * 0.1) - (b.gold + b.cost * 0.1); });
+      return G.queueWonder(st, civ, city.id, ws[0].id).ok;
+    }
+    function cityTurn(st, civ, city, p) {
+      if (!city || city.owner !== civ.id || city.kind === 'town' || city.queue.length) return;
+      function hasB(b) { return city.buildings.indexOf(b) >= 0; }
+      var tpl = pickTpl(st, civ, p); var td = tpl ? LC.deriveTemplate(tpl.comp) : null;
+      var divNow = totalDiv(st, civ) + queuedDiv(st, civ);
+      var cities = citiesOf(st, civ);
+      var setts = st.armies.filter(function (a) { return a.owner === civ.id && a.settler && !a.engineer; }).length + queuedSettlers(st, civ);
+      function buildOrder(list) {
+        for (var i = 0; i < list.length; i++) {
+          if (hasB(list[i])) continue;
+          if (G.queueBuilding(st, civ, city.id, list[i]).ok) return true;
+        }
+        return false;
+      }
+      function recruit(reserve) {
+        if (!tpl || !td) return false;
+        if (civ.gold < td.gold + reserve || civ.manpower < td.manpower) return false;
+        var inc = G.civIncome(st, civ);
+        if (inc.gold - td.upkeep < -2 && civ.gold < 90) return false;
+        return G.queueDivision(st, civ, city.id, tpl.id).ok;
+      }
+      if (p.id === 'turtle') {
+        if (!hasB('walls') && buildOrder(['walls'])) return;
+        if (divNow < cities.length * 8 + 3 && recruit(p.goldReserve)) return;
+        if (buildOrder(['barracks', 'market', 'granary', 'workshop', 'library', 'temple', 'aqueduct', 'courthouse', 'university', 'guildhall', 'bank', 'port'])) return;
+        if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
+      } else if (p.id === 'balanced') {
+        if (!hasB('walls') && buildOrder(['walls'])) return;
+        if (divNow < cities.length * 4 + 2 && recruit(p.goldReserve)) return;
+        if (setts + cities.length < p.maxCities && city.pop >= 4 && civ.gold >= 18 + 15) { if (G.queueSettler(st, civ, city.id).ok) return; }
+        if (cities.length >= 2 && tryWonder(st, civ, city, p)) return;
+        if (buildOrder(['market', 'granary', 'workshop', 'library', 'temple', 'barracks', 'aqueduct', 'courthouse', 'university', 'guildhall', 'bank', 'port'])) return;
+        if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
+      } else if (p.id === 'conquest') {
+        if (divNow < cities.length * 7 + 3 && recruit(p.goldReserve)) return;
+        if (setts + cities.length < p.maxCities && city.pop >= 4 && civ.gold >= 18 + 30) { if (G.queueSettler(st, civ, city.id).ok) return; }
+        if (buildOrder(['barracks', 'workshop', 'market', 'granary', 'walls', 'aqueduct', 'courthouse', 'library', 'temple', 'university', 'guildhall', 'bank', 'port'])) return;
+        if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
+      } else if (p.id === 'wide') {
+        if (setts + cities.length < p.maxCities && city.pop >= 3 && civ.gold >= 18) { if (G.queueSettler(st, civ, city.id).ok) return; }
+        if (!hasB('walls') && buildOrder(['walls'])) return;
+        if (divNow < cities.length * 2 + 1 && recruit(p.goldReserve)) return;
+        if (buildOrder(['granary', 'market', 'workshop', 'barracks', 'library', 'temple', 'aqueduct', 'courthouse', 'guildhall', 'university', 'bank', 'port'])) return;
+        if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
+      } else if (p.id === 'culture') {
+        if (!hasB('walls') && buildOrder(['walls'])) return;
+        if (divNow < cities.length * 3 + 2 && recruit(p.goldReserve)) return;
+        if (setts + cities.length < p.maxCities && city.pop >= 4 && civ.gold >= 18 + 25) { if (G.queueSettler(st, civ, city.id).ok) return; }
+        if (tryWonder(st, civ, city, p)) return;
+        if (buildOrder(['library', 'temple', 'market', 'granary', 'workshop', 'university', 'barracks', 'aqueduct', 'courthouse', 'guildhall', 'bank', 'port'])) return;
+        if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
+      }
+    }
+    function diplomacy(st, civ, p) {
+      civ.wars.slice().forEach(function (eid) {
+        var e = st.civs[eid]; if (!e || !e.alive) return;
+        var since = (civ.warSince && civ.warSince[eid]) || st.turn;
+        var dur = st.turn - since;
+        var myP = G.civMilitaryPower(st, civ), theirP = G.civMilitaryPower(st, e);
+        var losing = myP < theirP * 0.65 || civ.stability < 24;
+        if (dur >= 6 && (losing || dur >= 12)) G.tryPeace(st, civ.id, eid);
+      });
+      if (p.warMode === 'conquer' && civ.wars.length === 0 && st.turn >= p.warStartTurn) {
+        if (totalDiv(st, civ) < p.minDivToWar) return;
+        var myP = G.civMilitaryPower(st, civ);
+        var cands = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; }).map(function (o) {
+          return { o: o, d: minCityDist(st, civ, o), p: G.civMilitaryPower(st, o) };
+        }).filter(function (x) { return x.d <= p.warRange && myP > x.p * p.warRatio + 6; });
+        if (!cands.length) return;
+        cands.sort(function (a, b) { return (a.p / a.d) - (b.p / b.d); });
+        G.declareWar(st, civ.id, cands[0].o.id);
+      }
+    }
+    function tradeTurn(st, civ, p) {
+      if (!G.proposeTrade || !G.tradeWillingness) return;
+      window.__tradeLog = window.__tradeLog || {signed: 0, tariff: 0, dump: 0, monopoly: 0, embargo: 0};
+      var tariffTarget = p.id === 'wide' ? 5 : (p.id === 'conquest' ? 15 : 10);
+      var policy = p.id === 'conquest' ? 'war' : (p.id === 'wide' ? 'expand' : 'fair');
+      st.civs.forEach(function (o) {
+        if (!o.alive || o.id === civ.id) return;
+        if (!civ.tradeAgreements[o.id] && !G.isWar(st, civ.id, o.id) && !(civ.tradeEmbargo && civ.tradeEmbargo[o.id])) {
+          if (G.tradeWillingness(st, o, civ) >= 45) {
+            var pr = G.proposeTrade(st, civ.id, o.id);
+            if (pr && pr.ok) window.__tradeLog.signed++;
+          }
+        }
+        if (civ.tradeAgreements[o.id] && civ.tradeTariffs[o.id] === undefined) {
+          if (G.setTariff(st, civ.id, o.id, tariffTarget).ok) window.__tradeLog.tariff++;
+        }
+      });
+      if (policy !== 'fair' && st.turn > 24 && civ.gold > 150) {
+        var used = window.__tradeWarUsed = window.__tradeWarUsed || {};
+        st.civs.some(function (o) {
+          if (!o.alive || o.id === civ.id || used[o.id]) return false;
+          var ti = G.tradeInfo(st, civ, o);
+          if (!ti || !ti.active) return false;
+          if (policy === 'war' && civ.gold >= 200) {
+            var rm = G.tradeMonopoly(st, civ.id, o.id);
+            if (rm.ok) { window.__tradeLog.monopoly++; used[o.id] = true; return true; }
+          }
+          if (civ.gold >= 150) {
+            var rd = G.tradeDump(st, civ.id, o.id);
+            if (rd.ok) { window.__tradeLog.dump++; used[o.id] = true; return true; }
+          }
+          return false;
+        });
+      }
+    }
+    function cultureTurn(st, civ, p) {
+      if (!G.buyPolicy || !G.policySlots) return;
+      window.__cultureLog = window.__cultureLog || { bought: 0, toggled: 0, rushed: 0 };
+      var slots = G.policySlots(civ);
+      if ((civ.policies || []).length < slots) {
+        var waiting = (civ.policyOwned || []).filter(function (id) { return (civ.policies || []).indexOf(id) < 0; });
+        if (waiting.length) {
+          if (G.togglePolicy(st, civ.id, waiting[0]).ok) window.__cultureLog.toggled++;
+        } else {
+          var cards = C.POLICY_CARDS.slice().sort(function (a, b) { return a.cost - b.cost; });
+          for (var i = 0; i < cards.length; i++) {
+            var card = cards[i];
+            if ((civ.policyOwned || []).indexOf(card.id) < 0 && (civ.culture || 0) >= card.cost + 30) {
+              if (G.buyPolicy(st, civ.id, card.id).ok) { window.__cultureLog.bought++; break; }
+            }
+          }
+        }
+      }
+      if (civ.focus && (civ.culture || 0) >= (C.FOCUS_RUSH_COST || 25) + 40) {
+        if (G.rushFocus(st, civ.id).ok) window.__cultureLog.rushed++;
+      }
+    }
+    function religionTurn(st, civ, p) {
+      if (!G.chooseReligion) return;
+      window.__religionLog = window.__religionLog || { chosen: 0, favor: 0, missions: 0 };
+      if (!civ.religion) {
+        var map = { turtle: 'nature', balanced: 'scholars', conquest: 'ancestors', wide: 'merchants', culture: 'scholars' };
+        if (G.chooseReligion(st, civ.id, map[p.id] || C.RELIGION_IDS[0]).ok) window.__religionLog.chosen++;
+      }
+      if (G.buyFavor && civ.religion && G.buyFavor(st, civ.id).ok) window.__religionLog.favor++;
+      if (G.sendMission && civ.religion && (civ.faith || 0) >= 50) {
+        var target = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; }).sort(function (a, b) {
+          return (a.religion ? 1 : 0) - (b.religion ? 1 : 0);
+        })[0];
+        if (target && G.sendMission(st, civ.id, target.id).ok) window.__religionLog.missions++;
+      }
+    }
+    function greatTurn(st, civ, p) {
+      window.__greatLog = window.__greatLog || { awarded: 0, used: 0 };
+      if (!G.useGreatAbility) return;
+      (civ.greatPeople || []).forEach(function (id) {
+        var ch = G.getChar ? G.getChar(st, id) : null;
+        if (!ch || !ch.alive || ch.civId !== civ.id || ch.prisonerOf) return;
+        if (ch.greatType === 'general' && !ch.armyId) {
+          var ar = st.armies.filter(function (a) { return a.owner === civ.id && !a.settler && !a.engineer; })[0];
+          if (ar && G.assignChar) G.assignChar(st, civ, ch.id, { type: 'army', id: ar.id });
+        }
+        if (G.useGreatAbility(st, civ.id, id).ok) window.__greatLog.used++;
+      });
+    }
+    function resourceTurn(st, civ, p) {
+      if (!G.strategicSummary) return;
+      window.__resLog = window.__resLog || { sold: 0, preSold: 0, ratioSet: 0 };
+      if (window.__resLog.ratioSet === 0) { if (G.setGrainRatio(st, civ.id, 0.3).ok) window.__resLog.ratioSet++; }
+      var sum = G.strategicSummary(st, civ);
+      ['salt', 'iron', 'grain'].forEach(function (rid) {
+        var r = sum.rows[rid];
+        var keep = (rid === 'grain') ? 80 : (rid === 'iron' ? 25 : 12);
+        if (r.stock > keep + 10) {
+          var q = Math.min(10, Math.floor(r.stock - keep));
+          if (q > 0 && G.sellStrategic(st, civ.id, rid, q).ok) window.__resLog.sold++;
+        }
+        if (st.turn > 30 && r.stock > keep && rid === 'salt' && window.__resLog.preSold < 3) {
+          if (G.sellStrategicOutput(st, civ.id, rid, 5).ok) window.__resLog.preSold++;
+        }
+      });
+    }
+    function pickTactic(st, civ, army, targetTile) {
+      var best = 'steady', bw = -1;
+      ['steady', 'assault', 'flank'].forEach(function (id) {
+        var pv = G.previewAttack(st, civ.id, army.id, targetTile, id);
+        if (pv.ok && pv.winProb > bw + 0.001) { bw = pv.winProb; best = id; }
+      });
+      return best;
+    }
+    function advanceTo(st, civ, army, targetTile) {
+      if (!army || army.mp <= 0 || !G.getArmy(st, army.id)) return false;
+      if (army.tile === targetTile) return false;
+      var p = G.findPath(st, civ.id, army.tile, targetTile, {});
+      if (!p) return false;
+      if (p.cost <= army.mp) { var res = G.moveArmy(st, civ.id, army.id, targetTile, {}); return !!(res && res.ok); }
+      var acc = 0, dest = army.tile, prev = army.tile;
+      for (var i = 1; i < p.path.length; i++) {
+        var idx = p.path[i];
+        var c = G.stepMoveCost(st, prev, idx, civ.id, !!army.fleet);
+        if (!isFinite(c) || acc + c > army.mp) break;
+        var occupied = st.armies.some(function (x) { return x.tile === idx && x.id !== army.id; }) || !!G.cityCenterAt(st, idx);
+        if (occupied && idx !== targetTile) break;
+        acc += c; dest = idx; prev = idx;
+      }
+      if (dest === army.tile) return false;
+      var r = G.moveArmy(st, civ.id, army.id, dest, {});
+      return !!(r && r.ok);
+    }
+    function militaryTurn(st, civ, p) {
+      var myCities = citiesOf(st, civ);
+      if (!myCities.length) return;
+      var wars = civ.wars.slice();
+      var enemies = [];
+      st.armies.forEach(function (a) { if (a.owner === civ.id || !a.divisions.length) return; if (a.owner === -1 || civ.wars.indexOf(a.owner) >= 0) enemies.push(a); });
+      var armies = standing(st, civ).sort(function (a, b) { return b.divisions.length - a.divisions.length; });
+      function nearestCityDist(tile) { var best = 999; myCities.forEach(function (c) { var d = M.tileDist(st, tile, c.tile); if (d < best) best = d; }); return best; }
+      var urgent = enemies.filter(function (e) { return nearestCityDist(e.tile) <= 3; });
+      for (var ai = 0; ai < armies.length; ai++) {
+        var army = armies[ai];
+        if (!G.getArmy(st, army.id) || army.mp <= 0) continue;
+        var reach = G.reachableTiles(st, civ.id, army);
+        var bestTile = null, bestScore = -1;
+        Object.keys(reach).forEach(function (k) {
+          if (!reach[k].attack) return;
+          var tt = Number(k);
+          var pv = G.previewAttack(st, civ.id, army.id, tt, 'steady');
+          if (!pv.ok) return;
+          var score = pv.winProb * 100 + (pv.kind === 'city' ? 15 : 0) + (pv.kind === 'settler' ? 5 : 0);
+          if (pv.winProb >= p.attackThreshold && score > bestScore) { bestScore = score; bestTile = tt; }
+        });
+        if (bestTile !== null) {
+          var res = G.moveArmy(st, civ.id, army.id, bestTile, { tactic: pickTactic(st, civ, army, bestTile) });
+          if (res && res.ok) continue;
+        }
+        if (wars.length === 0) {
+          var bandit = null, bd = 5;
+          enemies.forEach(function (e) { if (e.owner !== -1) return; var d = M.tileDist(st, army.tile, e.tile); if (d < bd) { bd = d; bandit = e; } });
+          if (bandit) { if (advanceTo(st, civ, army, bandit.tile)) continue; }
+        }
+        if (wars.length > 0) {
+          if (p.warMode !== 'conquer') {
+            var near = urgent.slice().sort(function (a, b) { return M.tileDist(st, army.tile, a.tile) - M.tileDist(st, army.tile, b.tile); })[0];
+            if (near) { if (advanceTo(st, civ, army, near.tile)) continue; }
+            var home = myCities.slice().sort(function (a, b) { return M.tileDist(st, army.tile, a.tile) - M.tileDist(st, army.tile, b.tile); })[0];
+            if (home && army.tile !== home.tile) advanceTo(st, civ, army, home.tile);
+          } else {
+            if (urgent.length) {
+              var near2 = urgent.slice().sort(function (a, b) { return M.tileDist(st, army.tile, a.tile) - M.tileDist(st, army.tile, b.tile); })[0];
+              if (near2 && M.tileDist(st, near2.tile, myCities[0].tile) <= 3) {
+                var pv2 = G.previewAttack(st, civ.id, army.id, near2.tile, 'steady');
+                if (pv2.ok && pv2.winProb >= 0.5) { if (G.moveArmy(st, civ.id, army.id, near2.tile, { tactic: 'assault' }).ok) continue; }
+                if (advanceTo(st, civ, army, near2.tile)) continue;
+              }
+            }
+            var targets = [];
+            wars.forEach(function (eid) { var e = st.civs[eid]; if (e && e.alive) citiesOf(st, e).forEach(function (c) { targets.push(c); }); });
+            targets.sort(function (a, b) { return M.tileDist(st, army.tile, a.tile) - M.tileDist(st, army.tile, b.tile); });
+            for (var ti = 0; ti < Math.min(4, targets.length); ti++) { if (advanceTo(st, civ, army, targets[ti].tile)) break; }
+          }
+        }
+      }
+      if (armies.length > 1) {
+        var main = armies[0];
+        for (var i = 1; i < armies.length; i++) {
+          var a = armies[i]; if (!G.getArmy(st, a.id) || a.mp <= 0) continue;
+          if (M.tileDist(st, a.tile, main.tile) > 10) continue;
+          var pp = G.findPath(st, civ.id, a.tile, main.tile, {});
+          if (pp && pp.cost <= a.mp) G.moveArmy(st, civ.id, a.id, main.tile, { merge: true });
+        }
+      }
+    }
+    window.__playTurn = function () {
+      var st = LC.state; if (!st) return;
+      var civ = st.civs[st.playerCiv]; if (!civ || !civ.alive) return;
+      var p = window.__prof;
+      chooseFocus(st, civ, p);
+      chooseResearch(st, civ, p);
+      assignCourt(st, civ);
+      citiesOf(st, civ).forEach(function (city) { cityTurn(st, civ, city, p); });
+      trainSeek(st, civ, p);
+      moveSettlers(st, civ);
+      diplomacy(st, civ, p);
+      tradeTurn(st, civ, p);
+      resourceTurn(st, civ, p);
+      cultureTurn(st, civ, p);
+      religionTurn(st, civ, p);
+      greatTurn(st, civ, p);
+      militaryTurn(st, civ, p);
+    };
+    window.__bestEventChoice = function () {
+      var st = LC.state; if (!st || !st.pendingEvent) return 0;
+      var ev = C.EVENT_BY_ID[st.pendingEvent]; if (!ev) return 0;
+      var civ = st.civs[st.playerCiv], r = G.getRuler(st, civ), rs = G.charStats(st, r);
+      var best = 0, bv = -1e9;
+      ev.choices.forEach(function (c, i) {
+        var v;
+        if (c.stat) { var pr = Math.max(0.08, Math.min(0.92, 0.40 + (rs[c.stat] - c.dc) * 0.055)); v = pr * val(c.success && c.success.effects) + (1 - pr) * val(c.failure && c.failure.effects); }
+        else v = val(c.effects);
+        if (v > bv) { bv = v; best = i; }
+      });
+      return best;
+    };
+  };
+})();
+"""
+
+SNAP_JS = r"""
+(function(){
+  var s = LC.state, G = LC.Game, C = LC.C, civ = s.civs[s.playerCiv];
+  var cs = civ.cities.map(function(id){ return G.getCity(s, id); }).filter(Boolean);
+  var pop = cs.reduce(function(a,c){ return a + c.pop; }, 0);
+  var wonders = 0; cs.forEach(function(c){ wonders += (c.wonders || []).length; });
+  var divs = s.armies.filter(function(a){ return a.owner === civ.id; }).reduce(function(n,a){ return n + a.divisions.length; }, 0);
+  var ev = G.evaluate(s);
+  var idx = ev.rows.findIndex(function(r){ return r.civId === s.playerCiv; });
+  var row = idx >= 0 ? ev.rows[idx] : null;
+  var r = G.getRuler(s, civ);
+  var texts = s.log.map(function(l){ return l.x || ''; });
+  function count(re){ return texts.filter(function(t){ return re.test(t); }).length; }
+  var modalTitle = document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : '';
+  return {
+    version: C.VERSION, seed: s.seed, turn: s.turn, year: s.year, alive: civ.alive, finished: s.finished,
+    civ: civ.name, ruler: r ? r.name : '-', rulerAge: r ? r.age : 0, rulerLv: r ? (r.level || 1) : 0,
+    cities: cs.length, cityList: cs.map(function(c){ return c.name + ':' + c.pop + ':' + (c.owner === civ.id ? 'mine' : 'lost'); }),
+    pop: pop, gold: Math.round(civ.gold), manpower: Math.round(civ.manpower),
+    techs: civ.techs.length, techList: civ.techs.slice(), focusDone: civ.focusDone.length, focusList: civ.focusDone.slice(),
+    culture: Math.round(civ.culture || 0), prestige: Math.round(civ.prestige), stability: Math.round(civ.stability),
+    wonders: wonders, divisions: divs, score: row ? row.score : 0, rank: idx + 1,
+    leader: ev.rows[0] ? ev.rows[0].name : '-', leaderScore: ev.rows[0] ? ev.rows[0].score : 0,
+    rows: ev.rows.map(function(x){ return { name: x.name, alive: x.alive, score: x.score, cities: x.cities, pop: x.pop, techs: x.techs }; }),
+    wars: civ.wars.slice(), warCount: count(/【宣战】/), raidReports: count(/【边报】/), peaceCount: count(/【议和】/),
+    tributeCount: count(/索贡|交贡|献金/), battleWins: count(new RegExp('【野战】' + civ.name + '胜')), battleLoss: count(/【野战】.*胜/),
+    levyLog: count(/紧急征召/), cityTaken: count(new RegExp('【陷城】' + civ.name + '攻陷')), cityLost: count(new RegExp('【陷城】.*攻陷' + civ.name)),
+    modalTitle: modalTitle,
+    modalActions: Array.prototype.map.call(document.querySelectorAll('.modal-actions [data-action]'), function(b){ return b.dataset.action; }),
+    logTail: texts.slice(-12)
+  };
+})()
+"""
+
+
+EXTRA_JS = r"""
+(function(){var s=LC.state,c=s.civs[s.playerCiv]; var era=LC.Game.eraState(s); var ts=LC.Game.tradeSummary(s,c); var rule=LC.Game.economicRule(s); var cs=LC.Game.cultureSummary(s,c); var temples=0; (c.cities||[]).forEach(function(cid){var cc=LC.Game.getCity(s,cid); if(cc&&(cc.buildings||[]).indexOf('temple')>=0)temples++;}); return {era:era.name, eraStage:s.eraStage, goal:era.goal, victories:Object.keys(s.victories||{}), victoryQueue:(s.victoryQueue||[]).length, wonderGoals:(s.wonderGoals||[]).filter(function(g){return g.status==='lost';}).map(function(g){return g.name;}), eraEventsPending:(s.eraEvents||[]).length, trade:{share:ts.share, balance:ts.balance, volume:ts.volume, exports:ts.exports, imports:ts.imports, activeRoutes:ts.activeRoutes, agreements:ts.agreements, hold:c.tradeVictoryHold||0, gold:ts.gold, rule:{sharePct:rule.sharePct, holdYears:rule.holdYears, minSurplus:rule.minSurplus}}, tradeLog: window.__tradeLog||{}, culture:{share:cs.share, influence:cs.influence, wonders:cs.wonders, hold:c.cultureVictoryHold||0, policies:c.policies||[], owned:(c.policyOwned||[]).length, slots:LC.Game.policySlots(c), opening:(c.openingTraits||[]), roll:(c.openingTraitRoll||[]), log:window.__cultureLog||{}}, cultureCfg:LC.C.CULTURE_VICTORY, religion:{id:c.religion||null, faith:c.faith||0, favorUntil:c.favorUntil||0, favorRemain:Math.max(0,(c.favorUntil||0)-s.turn), temples:temples, log:window.__religionLog||{}}, greats:(c.greatPeople||[]).map(function(id){var g=LC.Game.getChar(s,id); return g?{name:g.name, type:g.greatType, alive:g.alive, prisoner:!!g.prisonerOf, armyId:g.armyId, office:g.office, governs:g.governs, cooldown:g.greatCooldown||0}:null;}).filter(Boolean), greatLog:window.__greatLog||{}, strategic:(function(){var su=LC.Game.strategicSummary(s,c); return {rows:su.order.map(function(rid){var r=su.rows[rid]; return {id:rid,stock:r.stock,cap:r.cap,prod:r.prod,use:r.use,net:r.net,shortage:r.shortage};}), ratio:su.ratio, log:window.__resLog||{}};})(), tutorial:{reward:!!s.tutorialReward, tasks:(LC.Game.tutorialTasks?LC.Game.tutorialTasks(s).map(function(t){return {id:t.id,done:t.done};}):[])}};})()
+"""
+
+def sm(v, n=0):
+    if isinstance(v, float):
+        return round(v, n)
+    return v
+
+
+def click_if(b, sel):
+    try:
+        if b.eval("!!document.querySelector(%s)" % json.dumps(sel)):
+            b.click(sel)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def handle_modals(b, ctx, prof):
+    for _ in range(30):
+        # 终局 / 胜利 / 亡国弹窗留在屏幕上供记录
+        if b.eval("!!document.querySelector('[data-action=\"continue-sandbox\"]')"):
+            title = b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : ''")
+            fin = b.eval("!!LC.state.finished") or False
+            if fin or title == '功业评定':
+                ctx["final_modal"] = title
+                return
+            ctx["victoryModals"].append({"title": title, "year": b.eval("LC.state.year")})
+            b.click('[data-action="continue-sandbox"]'); time.sleep(0.15)
+            continue
+        if b.eval("!!document.querySelector('[data-action=\"restart\"]')"):
+            ctx["defeat_modal"] = b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : ''")
+            return
+        if click_if(b, '[data-action="guide-close"]'):
+            time.sleep(0.2); continue
+        if b.eval("!!document.querySelector('.choice-btn')"):
+            idx = b.eval("window.__bestEventChoice ? window.__bestEventChoice() : 0") or 0
+            meta = b.eval("(function(){var s=LC.state, ev=LC.C.EVENT_BY_ID[s.pendingEvent]; return ev ? {id: ev.id, title: ev.title, label: ev.choices[%d].label} : null;})()" % idx)
+            b.click(".choice-btn", int(idx)); time.sleep(0.15)
+            ctx["events"].append(meta)
+            continue
+        if b.eval("!!document.querySelector('[data-action=\"event-continue\"]')"):
+            ttl = b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : ''") or ""
+            if ttl == '时代推进':
+                body = b.eval("document.querySelector('.modal-body') ? document.querySelector('.modal-body').textContent : ''") or ""
+                ctx["eraEvents"].append({"title": ttl, "text": body[:260]})
+            b.click('[data-action="event-continue"]'); time.sleep(0.15); continue
+        if click_if(b, '[data-action="summary-continue"]'):
+            time.sleep(0.15); continue
+        if click_if(b, '[data-action="end-turn-confirm"]'):
+            time.sleep(0.2); continue
+        if click_if(b, '[data-action="ceremony-close"]'):
+            time.sleep(0.15); ctx["ceremonies"] += 1; continue
+        if b.eval("!!document.querySelector('[data-action=\"war-levy\"]')"):
+            ctx["warAlerts"] += 1
+            gold = b.eval("Math.round(LC.state.civs[LC.state.playerCiv].gold)") or 0
+            if gold >= 60:
+                b.click('[data-action="war-levy"]'); ctx["levies"] += 1
+            else:
+                b.click('[data-action="modal-close"]')
+            time.sleep(0.15); continue
+        if b.eval("!!document.querySelector('[data-action=\"peace-accept\"]')") or b.eval("!!document.querySelector('[data-action=\"peace-reject\"]')"):
+            d = b.eval("""(function(){var s=LC.state,c=s.civs[s.playerCiv],o=s.peaceOffers&&s.peaceOffers[0],f=o?LC.Game.getCiv(s,o.civ):null; if(!o||!f) return {accept:false}; var me=LC.Game.civMilitaryPower(s,c), th=LC.Game.civMilitaryPower(s,f); var accept = window.__prof.warMode === 'conquer' ? (me < th * 0.65 || c.stability < 25) : (o.tribute <= 0 || c.gold >= o.tribute + 40); return {accept: accept, tribute: o.tribute, foe: f.name, my: Math.round(me), their: Math.round(th)};})()""")
+            if d and d.get("accept"):
+                b.click('[data-action="peace-accept"]'); ctx["peaceAccepted"] += 1
+            else:
+                b.click('[data-action="peace-reject"]'); ctx["peaceRejected"] += 1
+            ctx["peaceOffers"].append(d)
+            time.sleep(0.15); continue
+        if b.eval("!!document.querySelector('[data-action=\"tribute-accept\"]')") or b.eval("!!document.querySelector('[data-action=\"tribute-reject\"]')"):
+            d = b.eval("""(function(){var s=LC.state,c=s.civs[s.playerCiv],o=s.tributeDemands&&s.tributeDemands[0]; if(!o) return {accept:false}; var accept = window.__prof.warMode !== 'conquer' && c.gold >= o.amount + 40; return {accept: accept, amount: o.amount, from: o.from};})()""")
+            if d and d.get("accept"):
+                b.click('[data-action="tribute-accept"]'); ctx["tributeAccepted"] += 1
+            else:
+                b.click('[data-action="tribute-reject"]'); ctx["tributeRejected"] += 1
+            ctx["tributeDemands"].append(d)
+            time.sleep(0.15); continue
+        if b.eval("!!document.querySelector('[data-action=\"modal-close\"]')"):
+            title = b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : ''") or ""
+            if "宣战通报" in title:
+                ctx["warAlerts"] += 1
+            b.click('[data-action="modal-close"]'); time.sleep(0.15); continue
+        break
+
+
+def state_small(b):
+    return b.eval("(function(){var s=LC.state,c=s.civs[s.playerCiv];return {turn:s.turn,year:s.year,alive:c.alive,finished:s.finished,modal:!!document.querySelector('.modal-title'),title:document.querySelector('.modal-title')?document.querySelector('.modal-title').textContent:''};})()")
+
+
+def run_session(b, sess):
+    base = sess["tag"]
+    prof = PROFILES[sess["profile"]]
+    b.navigate(GAME_URI + "?seed=" + urllib.parse.quote(sess["seed"]), wait=1.5)
+    # 试玩脚本要求固定种子：导航后的选国界面默认是随机种子，这里显式用会话的 seed 重建预览
+    b.eval("LC.UI.showStart(" + json.dumps(sess["seed"]) + "); true")
+    time.sleep(0.4)
+    if sess["custom"]:
+        b.click('[data-action="custom-ruler"]'); time.sleep(0.4)
+        cfg = RULER_CFG
+        b.eval("""(function(c){document.getElementById('crGiven').value=c.given; document.getElementById('crCiv').value=String(c.civ); document.getElementById('crGender').value=c.gender; document.querySelectorAll('.cr-stat').forEach(function(inp){inp.value=c.stats[inp.dataset.stat]||inp.value;}); document.getElementById('crPos1').value=c.posTraits[0]; document.getElementById('crPos2').value=c.posTraits[1]; document.getElementById('crNeg').value=c.negTraits[0]; if(LC.UI.updateCustomSum) LC.UI.updateCustomSum();})(""" + json.dumps(cfg) + ")")
+        b.click('[data-action="custom-start"]'); time.sleep(0.7)
+    else:
+        b.click('[data-action="start-nation"][data-civ="0"]'); time.sleep(0.7)
+    b.eval(PLAY_JS)
+    b.eval("window.__playSetup(" + json.dumps(prof) + ")")
+    ctx = {"tag": base, "profile": prof["name"], "seed": sess["seed"], "custom": sess["custom"], "warAlerts": 0, "levies": 0, "events": [], "peaceOffers": [], "peaceAccepted": 0, "peaceRejected": 0, "tributeDemands": [], "tributeAccepted": 0, "tributeRejected": 0, "ceremonies": 0, "final_modal": "", "defeat_modal": "", "victoryModals": [], "eraEvents": []}
+    handle_modals(b, ctx, prof)
+
+    start = b.eval("""(function(){var s=LC.state,c=s.civs[s.playerCiv],r=LC.Game.getRuler(s,c),cap=LC.Game.getCity(s,c.capitalCityId); return {version:LC.C.VERSION, seed:s.seed, year:s.year, turn:s.turn, civ:c.name, dynasty:c.dynasty, ruler:r?r.name:'-', age:r?r.age:0, capital:cap?cap.name:'-', gold:Math.round(c.gold), size:s.cols+'x'+s.rows};})()""")
+    print("START", base, json.dumps(start, ensure_ascii=False))
+    try:
+        b.screenshot(os.path.join(ROOT, "shots", "play061_%s_start.png" % base))
+    except Exception as e:
+        print("shot err", e)
+
+    milestones = []
+    last_turn = 0
+    stuck = 0
+    loop_guard = 0
+    while loop_guard < (sess.get("maxTurns", 130) + 10):
+        loop_guard += 1
+        st = state_small(b)
+        if not st:
+            break
+        if st["finished"] or not st["alive"]:
+            break
+        if st["modal"] and st["title"] in ("功业评定", "社稷倾覆", "国亡"):
+            break
+        b.eval("window.__playTurn()")
+        time.sleep(0.04)
+        b.click("#endTurn"); time.sleep(0.18)
+        handle_modals(b, ctx, prof)
+        st2 = state_small(b)
+        if st2 and st2["turn"] == st["turn"]:
+            stuck += 1
+            if stuck >= 5:
+                title = st2.get("title", "")
+                print("STUCK", base, "turn", st["turn"], "modal", title)
+                handle_modals(b, ctx, prof)
+                st3 = state_small(b)
+                if st3 and st3["turn"] == st["turn"]:
+                    break
+                stuck = 0
+        else:
+            stuck = 0
+        if st2 and (st2["year"] in (2, 20, 40, 60, 80, 100, 121) or st2["finished"] or not st2["alive"]):
+            snap = b.eval(SNAP_JS)
+            snap.update(b.eval(EXTRA_JS) or {})
+            milestones.append(snap)
+            print("MILESTONE", base, snap["year"], "cities", snap["cities"], "score", snap["score"], "rank", snap["rank"], "alive", snap["alive"], "gold", snap["gold"], "techs", snap["techs"], "focus", snap["focusDone"], "wonders", snap["wonders"], "wars", len(snap["wars"]))
+            if st2["year"] in (60, 121) or not st2["alive"] or st2["finished"]:
+                try:
+                    b.screenshot(os.path.join(ROOT, "shots", "play061_%s_y%d.png" % (base, st2["year"])))
+                except Exception:
+                    pass
+        if st2 and st2["finished"]:
+            break
+
+    # 让最终弹窗就位（若在岁末结算后尚未点继续）
+    if not ctx["final_modal"] and not ctx["defeat_modal"]:
+        handle_modals(b, ctx, prof)
+    final = b.eval(SNAP_JS)
+    final.update(b.eval(EXTRA_JS) or {})
+    try:
+        b.screenshot(os.path.join(ROOT, "shots", "play061_%s_end.png" % base))
+    except Exception:
+        pass
+    errlog = b.eval("document.getElementById('errlog').textContent") or ""
+    final["errlog"] = errlog[:500]
+    final["console"] = b.console[-15:]
+    final["ctx"] = ctx
+    final["milestones"] = milestones
+    print("FINAL", base, "year", final.get("year"), "alive", final.get("alive"), "score", final.get("score"), "rank", final.get("rank"), "modal", final.get("modalTitle"), "finalModal", ctx["final_modal"], "defeatModal", ctx["defeat_modal"], "err", (errlog or "")[:120])
+    return {"session": sess, "start": start, "final": final}
+
+
+def main():
+    only = set(sys.argv[1:])
+    results = []
+    for i, sess in enumerate(SESSIONS):
+        if only and sess["tag"] not in only and sess["profile"] not in only:
+            continue
+        port = 9386 + (i % 5)
+        profdir = os.path.join(ROOT, "tests", "edge-play-061-%d" % (i % 5))
+        b = Browser(port=port, profile=profdir)
+        try:
+            results.append(run_session(b, sess))
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            results.append({"session": sess, "error": str(e)})
+        finally:
+            try:
+                b.close()
+            except Exception:
+                pass
+            time.sleep(0.5)
+
+    out_name = os.environ.get("PLAY_061_OUT") or "play_0.6.1_ui_results.json"
+    out_path = os.path.join(ROOT, "tests", out_name)
+    existing = []
+    if os.path.exists(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as f:
+                existing = json.load(f)
+        except Exception:
+            existing = []
+    new_tags = set(r["session"]["tag"] for r in results)
+    merged = [r for r in existing if r.get("session", {}).get("tag") not in new_tags] + results
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(merged, f, ensure_ascii=False, indent=1)
+    print("results written:", out_path)
+
+
+if __name__ == "__main__":
+    main()

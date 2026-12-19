@@ -1,0 +1,1400 @@
+[
+ {
+  "session": {
+   "tag": "B_conquest_suite01",
+   "profile": "conquest",
+   "seed": "suite-01",
+   "custom": true,
+   "maxTurns": 130
+  },
+  "start": {
+   "version": "0.5.0",
+   "seed": "suite-01",
+   "year": 1,
+   "turn": 1,
+   "civ": "沧澜",
+   "dynasty": "司马",
+   "ruler": "司马照",
+   "age": 18,
+   "capital": "沧澜",
+   "gold": 80,
+   "size": "38x25"
+  },
+  "final": {
+   "version": "0.5.0",
+   "seed": "suite-01",
+   "turn": 121,
+   "year": 121,
+   "alive": true,
+   "finished": true,
+   "civ": "沧澜",
+   "ruler": "司马懿峤",
+   "rulerAge": 43,
+   "rulerLv": 3,
+   "cities": 3,
+   "cityList": [
+    "沧澜:16:mine",
+    "宁安:16:mine",
+    "嘉都:7:mine"
+   ],
+   "pop": 39,
+   "gold": 15,
+   "manpower": 1304,
+   "techs": 23,
+   "techList": [
+    "bronze",
+    "iron",
+    "riding",
+    "agriculture",
+    "writing",
+    "rites",
+    "currency",
+    "stirrups",
+    "masonry",
+    "engineering",
+    "navigation",
+    "irrigation",
+    "strategy",
+    "seafaring",
+    "bureaucracy",
+    "philosophy",
+    "guilds",
+    "gunpowder",
+    "academy",
+    "banking",
+    "printing",
+    "exam",
+    "nationalism"
+   ],
+   "focusDone": 23,
+   "focusList": [
+    "m1",
+    "m2",
+    "m3a",
+    "m4",
+    "m5",
+    "ha1",
+    "ha2",
+    "ha3",
+    "e1",
+    "e2",
+    "e3a",
+    "e4",
+    "e5",
+    "g1",
+    "g2",
+    "g3a",
+    "g4",
+    "g5",
+    "c1",
+    "c2",
+    "c3a",
+    "c4",
+    "c5"
+   ],
+   "culture": 5151,
+   "prestige": 152,
+   "stability": 78,
+   "wonders": 0,
+   "divisions": 50,
+   "score": 815,
+   "rank": 3,
+   "leader": "零陵",
+   "leaderScore": 1275,
+   "rows": [
+    {
+     "name": "零陵",
+     "alive": true,
+     "score": 1275,
+     "cities": 8,
+     "pop": 113,
+     "techs": 23
+    },
+    {
+     "name": "白鹿",
+     "alive": true,
+     "score": 903,
+     "cities": 3,
+     "pop": 48,
+     "techs": 23
+    },
+    {
+     "name": "沧澜",
+     "alive": true,
+     "score": 815,
+     "cities": 3,
+     "pop": 39,
+     "techs": 23
+    },
+    {
+     "name": "西凉",
+     "alive": true,
+     "score": 798,
+     "cities": 3,
+     "pop": 48,
+     "techs": 23
+    },
+    {
+     "name": "河内",
+     "alive": true,
+     "score": 689,
+     "cities": 2,
+     "pop": 32,
+     "techs": 23
+    }
+   ],
+   "wars": [],
+   "warCount": 6,
+   "raidReports": 1,
+   "peaceCount": 6,
+   "tributeCount": 0,
+   "battleWins": 13,
+   "battleLoss": 14,
+   "levyLog": 1,
+   "cityTaken": 2,
+   "cityLost": 3,
+   "modalTitle": "功业评定",
+   "modalActions": [
+    "export",
+    "continue-sandbox",
+    "restart"
+   ],
+   "logTail": [
+    "河内府库空虚，军饷拖欠，人心浮动。",
+    "西凉在西凉编成「步弓队」。",
+    "【喜讯】沧澜国君司马懿峤喜得公子，赐名琊。",
+    "【攻城】河内（突击）强攻白鹿的白鹿：攻方 2937 对守方 128（城防 120 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+    "【君上梦兆】君上梦兆：召太史解梦。太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。",
+    "沧澜府库空虚，军饷拖欠，人心浮动。",
+    "沧澜的嘉都人口增至 7。",
+    "河内府库空虚，军饷拖欠，人心浮动。",
+    "零陵的益城人口增至 14。",
+    "【攻城】河内（突击）强攻白鹿的白鹿：攻方 2688 对守方 131（城防 120 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+    "【整军】河内的河内军百战成军，升至 Lv.2（攻防 +5%）。",
+    "【寡妇争产】寡妇争产：没入官田。田产充公，府库多了一笔进项，士族背地里骂君上贪财。"
+   ],
+   "errlog": "",
+   "console": [],
+   "ctx": {
+    "tag": "B_conquest_suite01",
+    "profile": "军事征服",
+    "seed": "suite-01",
+    "custom": true,
+    "warAlerts": 1,
+    "levies": 1,
+    "events": [
+     {
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "title": "敌使无礼",
+      "label": "怒斥来使"
+     },
+     {
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "title": "近侍弄权",
+      "label": "不闻不问"
+     },
+     {
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "title": "流亡公子来奔",
+      "label": "先试其才，再定去留"
+     },
+     {
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "title": "边患骤起",
+      "label": "坚壁清野"
+     },
+     {
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "title": "宗室问嗣",
+      "label": "立长子以安人心"
+     },
+     {
+      "title": "甘泉出于地",
+      "label": "令人验之"
+     },
+     {
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "title": "连年歉收",
+      "label": "兴修水利，以工代赈"
+     },
+     {
+      "title": "敌国索贡",
+      "label": "严词拒绝"
+     },
+     {
+      "title": "上计虚报",
+      "label": "亲核簿籍，逐郡钩考"
+     },
+     {
+      "title": "军中宴饮",
+      "label": "遣使责问，申明军纪"
+     },
+     {
+      "title": "游学士子",
+      "label": "令其上书言事"
+     },
+     {
+      "title": "大旱蝗灾",
+      "label": "祈禳于社"
+     },
+     {
+      "title": "勇将请缨",
+      "label": "拔擢为将"
+     },
+     {
+      "title": "祥瑞现世",
+      "label": "斥为虚妄"
+     },
+     {
+      "title": "市井诈伪",
+      "label": "严刑峻法，整顿市肆"
+     },
+     {
+      "title": "择师教子",
+      "label": "严师督课，诵读经史"
+     },
+     {
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "title": "清丈田亩",
+      "label": "厉行清丈"
+     },
+     {
+      "title": "老兵上书",
+      "label": "召见，问边关事"
+     },
+     {
+      "title": "彗星犯帝座",
+      "label": "命太史详察星象"
+     },
+     {
+      "title": "察举贤才",
+      "label": "亲策于殿，择优录用"
+     },
+     {
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "title": "征役哗变",
+      "label": "减免徭役"
+     },
+     {
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "title": "边市初开",
+      "label": "许民自由贸易"
+     },
+     {
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "title": "属邑争水",
+      "label": "偏袒大都"
+     },
+     {
+      "title": "丰年",
+      "label": "减租一年"
+     },
+     {
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "title": "河堤告急",
+      "label": "征发民夫，加筑新堤"
+     },
+     {
+      "title": "上计虚报",
+      "label": "遣绣衣使者暗访"
+     },
+     {
+      "title": "大将恃功",
+      "label": "召还闲居"
+     },
+     {
+      "title": "大河涨水",
+      "label": "以工代赈，疏浚河道"
+     },
+     {
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "title": "儒法之争",
+      "label": "尊儒术"
+     },
+     {
+      "title": "富商献宝",
+      "label": "收下献礼"
+     },
+     {
+      "title": "近侍弄权",
+      "label": "下狱究治"
+     },
+     {
+      "title": "市井童谣",
+      "label": "令乐府采其声，改词而歌"
+     },
+     {
+      "title": "边民内附",
+      "label": "遣返其土"
+     },
+     {
+      "title": "用度浩繁",
+      "label": "向富户借贷"
+     },
+     {
+      "title": "外邦商旅",
+      "label": "开关互市"
+     },
+     {
+      "title": "刺客夜至",
+      "label": "呼卫士擒之"
+     },
+     {
+      "title": "大将恃功",
+      "label": "召还闲居"
+     },
+     {
+      "title": "清丈田亩",
+      "label": "暂且搁置"
+     },
+     {
+      "title": "上元灯会",
+      "label": "与民同乐"
+     },
+     {
+      "title": "近侍弄权",
+      "label": "交有司查办"
+     },
+     {
+      "title": "游侠来投",
+      "label": "以礼相待"
+     },
+     {
+      "title": "饥民聚啸",
+      "label": "招抚为兵"
+     },
+     {
+      "title": "商路断绝",
+      "label": "改走他道"
+     },
+     {
+      "title": "君上梦兆",
+      "label": "召太史解梦"
+     },
+     {
+      "title": "寡妇争产",
+      "label": "没入官田"
+     }
+    ],
+    "peaceOffers": [
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "河内",
+      "my": 8857,
+      "their": 4152
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "河内",
+      "my": 9065,
+      "their": 4354
+     },
+     {
+      "accept": false,
+      "tribute": 0,
+      "foe": "河内",
+      "my": 9475,
+      "their": 4245
+     }
+    ],
+    "peaceAccepted": 0,
+    "peaceRejected": 3,
+    "tributeDemands": [],
+    "tributeAccepted": 0,
+    "tributeRejected": 0,
+    "ceremonies": 0,
+    "final_modal": "功业评定",
+    "defeat_modal": ""
+   },
+   "milestones": [
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 2,
+     "year": 2,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 19,
+     "rulerLv": 1,
+     "cities": 1,
+     "cityList": [
+      "沧澜:3:mine"
+     ],
+     "pop": 3,
+     "gold": 60,
+     "manpower": 5,
+     "techs": 0,
+     "techList": [],
+     "focusDone": 0,
+     "focusList": [],
+     "culture": 1,
+     "prestige": 5,
+     "stability": 55,
+     "wonders": 0,
+     "divisions": 1,
+     "score": 29,
+     "rank": 1,
+     "leader": "沧澜",
+     "leaderScore": 29,
+     "rows": [
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 29,
+       "cities": 1,
+       "pop": 3,
+       "techs": 0
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "山河初定：列国并立，纪年肇始。",
+      "君上司马照执掌沧澜，史称司马氏。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 20,
+     "year": 20,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 37,
+     "rulerLv": 2,
+     "cities": 3,
+     "cityList": [
+      "沧澜:5:mine",
+      "宁安:3:mine",
+      "易口:3:mine"
+     ],
+     "pop": 11,
+     "gold": 106,
+     "manpower": 61,
+     "techs": 7,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency"
+     ],
+     "focusDone": 5,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5"
+     ],
+     "culture": 50,
+     "prestige": 26,
+     "stability": 59,
+     "wonders": 0,
+     "divisions": 3,
+     "score": 183,
+     "rank": 1,
+     "leader": "沧澜",
+     "leaderScore": 183,
+     "rows": [
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 183,
+       "cities": 3,
+       "pop": 11,
+       "techs": 7
+      },
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 175,
+       "cities": 3,
+       "pop": 11,
+       "techs": 6
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 174,
+       "cities": 5,
+       "pop": 15,
+       "techs": 3
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 173,
+       "cities": 3,
+       "pop": 15,
+       "techs": 5
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 141,
+       "cities": 2,
+       "pop": 9,
+       "techs": 3
+      }
+     ],
+     "wars": [],
+     "warCount": 0,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 0,
+     "battleWins": 0,
+     "battleLoss": 0,
+     "levyLog": 0,
+     "cityTaken": 0,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "零陵在豫驿筑城立邑。",
+      "沧澜满足条件，可择定风味国策「华夏 · 礼乐天下」（已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑）。",
+      "【边患骤起】边患骤起：坚壁清野。边民迁入堡寨，游骑无所得，转了两圈便退了。",
+      "沧澜研成「铸币」。",
+      "沧澜完成国策「帝国陆军」。",
+      "沧澜的沧澜建成「神庙」。",
+      "沧澜的易口人口增至 3。",
+      "河内的河内建成「学宫」。",
+      "西凉的岐水人口增至 5。",
+      "零陵完成国策「察举贤才」。",
+      "白鹿在晋驿关筑城立邑。",
+      "【君上梦兆】君上梦兆：召太史解梦。太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 40,
+     "year": 40,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马照",
+     "rulerAge": 57,
+     "rulerLv": 3,
+     "cities": 4,
+     "cityList": [
+      "沧澜:10:mine",
+      "宁安:7:mine",
+      "易口:8:mine",
+      "益城:2:mine"
+     ],
+     "pop": 27,
+     "gold": 137,
+     "manpower": 48,
+     "techs": 15,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "stirrups",
+      "masonry",
+      "engineering",
+      "navigation",
+      "irrigation",
+      "strategy",
+      "seafaring",
+      "bureaucracy"
+     ],
+     "focusDone": 10,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2"
+     ],
+     "culture": 297,
+     "prestige": 74,
+     "stability": 86,
+     "wonders": 0,
+     "divisions": 12,
+     "score": 395,
+     "rank": 4,
+     "leader": "零陵",
+     "leaderScore": 524,
+     "rows": [
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 524,
+       "cities": 4,
+       "pop": 37,
+       "techs": 15
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 486,
+       "cities": 5,
+       "pop": 33,
+       "techs": 12
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 422,
+       "cities": 3,
+       "pop": 36,
+       "techs": 13
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 395,
+       "cities": 4,
+       "pop": 27,
+       "techs": 15
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 329,
+       "cities": 2,
+       "pop": 19,
+       "techs": 10
+      }
+     ],
+     "wars": [
+      3
+     ],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 0,
+     "tributeCount": 1,
+     "battleWins": 1,
+     "battleLoss": 1,
+     "levyLog": 0,
+     "cityTaken": 1,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "河内在河内编成「步弓队」。",
+      "河内的徐圃人口增至 7。",
+      "西凉的西凉建成「城墙」。",
+      "零陵研成「百家争鸣」。",
+      "零陵在零陵编成「步弓队」。",
+      "零陵的零陵人口增至 14。",
+      "零陵的豫驿建成「水渠」。",
+      "白鹿的昌林建成「学宫」。",
+      "【史评】史官曰：陆珩在位38年，性机敏，史臣以为英主。",
+      "【国丧】河内国君陆珩薨，年79。陆忱澜即位。",
+      "河内国君陆忱澜与姒璞忱成婚。",
+      "【宣战】西凉向河内宣战！"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 60,
+     "year": 60,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马献璟",
+     "rulerAge": 61,
+     "rulerLv": 5,
+     "cities": 3,
+     "cityList": [
+      "沧澜:15:mine",
+      "宁安:11:mine",
+      "易口:16:mine"
+     ],
+     "pop": 42,
+     "gold": 285,
+     "manpower": 32,
+     "techs": 23,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "stirrups",
+      "masonry",
+      "engineering",
+      "navigation",
+      "irrigation",
+      "strategy",
+      "seafaring",
+      "bureaucracy",
+      "philosophy",
+      "guilds",
+      "gunpowder",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "nationalism"
+     ],
+     "focusDone": 15,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2"
+     ],
+     "culture": 829,
+     "prestige": 123,
+     "stability": 89,
+     "wonders": 0,
+     "divisions": 26,
+     "score": 581,
+     "rank": 4,
+     "leader": "零陵",
+     "leaderScore": 846,
+     "rows": [
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 846,
+       "cities": 5,
+       "pop": 72,
+       "techs": 23
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 736,
+       "cities": 5,
+       "pop": 58,
+       "techs": 21
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 614,
+       "cities": 3,
+       "pop": 46,
+       "techs": 22
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 581,
+       "cities": 3,
+       "pop": 42,
+       "techs": 23
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 458,
+       "cities": 2,
+       "pop": 26,
+       "techs": 15
+      }
+     ],
+     "wars": [
+      4
+     ],
+     "warCount": 3,
+     "raidReports": 0,
+     "peaceCount": 2,
+     "tributeCount": 1,
+     "battleWins": 3,
+     "battleLoss": 5,
+     "levyLog": 0,
+     "cityTaken": 1,
+     "cityLost": 1,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "零陵在零陵编成「重甲队」。",
+      "零陵的岐台建成「官署」。",
+      "零陵在豫驿编成「重甲队」。",
+      "零陵在宁亭编成「步弓队」。",
+      "零陵的益城建成「行会公所」。",
+      "白鹿研成「印刷术」。",
+      "白鹿在白鹿编成「重甲队」。",
+      "白鹿的白鹿人口增至 16。",
+      "白鹿的北安桥人口增至 16。",
+      "白鹿在昌林编成「重甲队」。",
+      "白鹿的晋驿关人口增至 10。",
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为海沙帮，须遣水师清剿。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 80,
+     "year": 80,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马砺",
+     "rulerAge": 25,
+     "rulerLv": 5,
+     "cities": 4,
+     "cityList": [
+      "沧澜:16:mine",
+      "宁安:16:mine",
+      "易口:16:mine",
+      "晋驿关:14:mine"
+     ],
+     "pop": 62,
+     "gold": 650,
+     "manpower": 63,
+     "techs": 23,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "stirrups",
+      "masonry",
+      "engineering",
+      "navigation",
+      "irrigation",
+      "strategy",
+      "seafaring",
+      "bureaucracy",
+      "philosophy",
+      "guilds",
+      "gunpowder",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "nationalism"
+     ],
+     "focusDone": 20,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2"
+     ],
+     "culture": 2020,
+     "prestige": 139,
+     "stability": 96,
+     "wonders": 0,
+     "divisions": 50,
+     "score": 742,
+     "rank": 3,
+     "leader": "零陵",
+     "leaderScore": 1024,
+     "rows": [
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 1024,
+       "cities": 6,
+       "pop": 82,
+       "techs": 23
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 812,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 742,
+       "cities": 4,
+       "pop": 62,
+       "techs": 23
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 703,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 599,
+       "cities": 2,
+       "pop": 29,
+       "techs": 22
+      }
+     ],
+     "wars": [],
+     "warCount": 2,
+     "raidReports": 0,
+     "peaceCount": 4,
+     "tributeCount": 0,
+     "battleWins": 1,
+     "battleLoss": 3,
+     "levyLog": 0,
+     "cityTaken": 1,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "【海寇】海外孤岛水面有海寇船队啸聚，号为海沙帮，须遣水师清剿。",
+      "沧澜在沧澜编成「重甲队」。",
+      "沧澜的晋驿关建成「港口」。",
+      "河内在河内编成「步弓队」。",
+      "西凉在西凉编成「步卒队」。",
+      "西凉的陈门建成「行会公所」。",
+      "零陵在零陵编成「步弓队」。",
+      "零陵在零陵编成「重甲队」。",
+      "白鹿的白鹿建成「太学」。",
+      "【喜讯】沧澜国君司马砺喜得公子，赐名沛烈。",
+      "【议和】白鹿与零陵停战议和。",
+      "【外邦商旅】外邦商旅：开关互市。市廛烟火更盛，异域之物渐入寻常人家。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 100,
+     "year": 100,
+     "alive": true,
+     "finished": false,
+     "civ": "沧澜",
+     "ruler": "司马砺",
+     "rulerAge": 45,
+     "rulerLv": 10,
+     "cities": 4,
+     "cityList": [
+      "沧澜:16:mine",
+      "宁安:16:mine",
+      "易口:16:mine",
+      "晋驿关:16:mine"
+     ],
+     "pop": 64,
+     "gold": 858,
+     "manpower": 778,
+     "techs": 23,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "stirrups",
+      "masonry",
+      "engineering",
+      "navigation",
+      "irrigation",
+      "strategy",
+      "seafaring",
+      "bureaucracy",
+      "philosophy",
+      "guilds",
+      "gunpowder",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "nationalism"
+     ],
+     "focusDone": 23,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5"
+     ],
+     "culture": 3885,
+     "prestige": 153,
+     "stability": 100,
+     "wonders": 0,
+     "divisions": 56,
+     "score": 844,
+     "rank": 3,
+     "leader": "零陵",
+     "leaderScore": 1084,
+     "rows": [
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 1084,
+       "cities": 6,
+       "pop": 83,
+       "techs": 23
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 864,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 844,
+       "cities": 4,
+       "pop": 64,
+       "techs": 23
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 753,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 653,
+       "cities": 2,
+       "pop": 32,
+       "techs": 23
+      }
+     ],
+     "wars": [
+      3
+     ],
+     "warCount": 4,
+     "raidReports": 1,
+     "peaceCount": 5,
+     "tributeCount": 0,
+     "battleWins": 9,
+     "battleLoss": 11,
+     "levyLog": 1,
+     "cityTaken": 1,
+     "cityLost": 0,
+     "modalTitle": "",
+     "modalActions": [],
+     "logTail": [
+      "沧澜下诏求贤，得商瓒承（17岁），入朝听用。",
+      "【野战】沧澜胜零陵于疏林（突击）：前哨攻方小胜（攻47/守7），主力攻方小胜（攻83/守9）。零陵折损1队，沧澜折损0队。",
+      "【攻城】沧澜（突击）强攻零陵的益城：攻方 376 对守方 130（城防 122 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【攻城】沧澜（稳守）强攻零陵的益城受挫：攻方 95 对守方 134（城防 122 + 驻军 0），折损 0 队。",
+      "【攻城】沧澜（稳守）强攻零陵的益城受挫：攻方 100 对守方 123（城防 122 + 驻军 0），折损 0 队。",
+      "河内在河内编成「步弓队」。",
+      "零陵府库空虚，军饷拖欠，人心浮动。",
+      "【攻城】零陵（突击）强攻沧澜的易口：攻方 1014 对守方 113（城防 109 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【整军】零陵的零陵军百战成军，升至 Lv.2（攻防 +5%）。",
+      "【攻城】零陵（突击）强攻沧澜的晋驿关：攻方 404 对守方 107（城防 98 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【攻城】零陵（突击）强攻沧澜的易口：攻方 147 对守方 117（城防 109 + 驻军 0），城防 -39，守军折损 0 队，攻方折损 0 队。",
+      "【市井童谣】市井童谣：令乐府采其声，改词而歌。新词写的是五谷丰登。小儿们唱得很熟，只是偶尔还会漏出两句旧调。"
+     ]
+    },
+    {
+     "version": "0.5.0",
+     "seed": "suite-01",
+     "turn": 121,
+     "year": 121,
+     "alive": true,
+     "finished": true,
+     "civ": "沧澜",
+     "ruler": "司马懿峤",
+     "rulerAge": 43,
+     "rulerLv": 3,
+     "cities": 3,
+     "cityList": [
+      "沧澜:16:mine",
+      "宁安:16:mine",
+      "嘉都:7:mine"
+     ],
+     "pop": 39,
+     "gold": 15,
+     "manpower": 1304,
+     "techs": 23,
+     "techList": [
+      "bronze",
+      "iron",
+      "riding",
+      "agriculture",
+      "writing",
+      "rites",
+      "currency",
+      "stirrups",
+      "masonry",
+      "engineering",
+      "navigation",
+      "irrigation",
+      "strategy",
+      "seafaring",
+      "bureaucracy",
+      "philosophy",
+      "guilds",
+      "gunpowder",
+      "academy",
+      "banking",
+      "printing",
+      "exam",
+      "nationalism"
+     ],
+     "focusDone": 23,
+     "focusList": [
+      "m1",
+      "m2",
+      "m3a",
+      "m4",
+      "m5",
+      "ha1",
+      "ha2",
+      "ha3",
+      "e1",
+      "e2",
+      "e3a",
+      "e4",
+      "e5",
+      "g1",
+      "g2",
+      "g3a",
+      "g4",
+      "g5",
+      "c1",
+      "c2",
+      "c3a",
+      "c4",
+      "c5"
+     ],
+     "culture": 5151,
+     "prestige": 152,
+     "stability": 78,
+     "wonders": 0,
+     "divisions": 50,
+     "score": 815,
+     "rank": 3,
+     "leader": "零陵",
+     "leaderScore": 1275,
+     "rows": [
+      {
+       "name": "零陵",
+       "alive": true,
+       "score": 1275,
+       "cities": 8,
+       "pop": 113,
+       "techs": 23
+      },
+      {
+       "name": "白鹿",
+       "alive": true,
+       "score": 903,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "沧澜",
+       "alive": true,
+       "score": 815,
+       "cities": 3,
+       "pop": 39,
+       "techs": 23
+      },
+      {
+       "name": "西凉",
+       "alive": true,
+       "score": 798,
+       "cities": 3,
+       "pop": 48,
+       "techs": 23
+      },
+      {
+       "name": "河内",
+       "alive": true,
+       "score": 689,
+       "cities": 2,
+       "pop": 32,
+       "techs": 23
+      }
+     ],
+     "wars": [],
+     "warCount": 6,
+     "raidReports": 1,
+     "peaceCount": 6,
+     "tributeCount": 0,
+     "battleWins": 13,
+     "battleLoss": 14,
+     "levyLog": 1,
+     "cityTaken": 2,
+     "cityLost": 3,
+     "modalTitle": "功业评定",
+     "modalActions": [
+      "export",
+      "continue-sandbox",
+      "restart"
+     ],
+     "logTail": [
+      "河内府库空虚，军饷拖欠，人心浮动。",
+      "西凉在西凉编成「步弓队」。",
+      "【喜讯】沧澜国君司马懿峤喜得公子，赐名琊。",
+      "【攻城】河内（突击）强攻白鹿的白鹿：攻方 2937 对守方 128（城防 120 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【君上梦兆】君上梦兆：召太史解梦。太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。",
+      "沧澜府库空虚，军饷拖欠，人心浮动。",
+      "沧澜的嘉都人口增至 7。",
+      "河内府库空虚，军饷拖欠，人心浮动。",
+      "零陵的益城人口增至 14。",
+      "【攻城】河内（突击）强攻白鹿的白鹿：攻方 2688 对守方 131（城防 120 + 驻军 0），城防 -58，守军折损 0 队，攻方折损 0 队。",
+      "【整军】河内的河内军百战成军，升至 Lv.2（攻防 +5%）。",
+      "【寡妇争产】寡妇争产：没入官田。田产充公，府库多了一笔进项，士族背地里骂君上贪财。"
+     ]
+    }
+   ]
+  }
+ }
+]

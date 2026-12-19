@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>王冠与山河 · 战场指挥原型</title>
+  <link rel="stylesheet" href="battle.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand">
+        <span class="eyebrow">CROWN &amp; REALM</span>
+        <b>河谷渡口</b>
+        <span class="sub">战场指挥原型 · 0.6B2</span>
+      </div>
+      <div class="objective"><span class="tag">目标</span>夺下并守住桥头</div>
+      <div id="forceStatus" class="force-status"></div>
+      <div class="clock">⏱ <span id="clock">00:00</span></div>
+      <div class="top-actions">
+        <button id="btnPause" class="hud-btn">暂停</button>
+        <button id="btnSpeed1" class="hud-btn active">1x</button>
+        <button id="btnSpeed2" class="hud-btn">2x</button>
+        <button id="btnAuto" class="hud-btn gold">自动指挥</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="viewport">
+        <canvas id="battleCanvas"></canvas>
+        <div id="labels"></div>
+        <canvas id="miniBattle" width="220" height="160"></canvas>
+        <div id="phaseBanner" class="phase-banner">部署　敌方重甲守桥、东丘有弓兵、村后有预备骑；南侧浅滩可绕后</div>
+        <div id="hint" class="hint">左键选择 / 拖拽框选 / Shift 多选　右键地面移动、右键敌军攻击　中键或右键拖拽平移　滚轮缩放　QW 旋转镜头</div>
+        <div id="commandBar" class="command-bar">
+          <button data-order="hold" class="cmd-btn">停止</button>
+          <button data-order="advance" class="cmd-btn">进攻</button>
+          <button data-order="charge" class="cmd-btn">冲锋</button>
+          <button data-order="retreat" class="cmd-btn">撤退</button>
+          <button id="btnFormation" class="cmd-btn">变阵</button>
+        </div>
+        <div id="selectionBox" class="selection-box hidden"></div>
+        <div id="result" class="result hidden">
+          <div class="result-card">
+            <div class="result-kicker">河谷渡口之战</div>
+            <h1 id="resultTitle">胜利</h1>
+            <div id="resultSummary" class="result-summary"></div>
+            <div class="result-actions">
+              <button id="btnRestart" class="hud-btn gold">重新开始</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="side">
+        <div class="side-head">
+          <div>
+            <span class="side-kicker">我方军团</span>
+            <div id="phaseText">部署阶段</div>
+          </div>
+          <div class="side-actions">
+            <button id="btnSelectAll" class="mini-btn">全选</button>
+            <button id="btnStart" class="start-btn">开始战斗</button>
+          </div>
+        </div>
+        <div id="selectedSummary" class="selected-summary">未选择部队</div>
+        <div id="unitCards" class="unit-cards"></div>
+        <div class="side-foot">
+          <div><b>兵种</b> 重甲 · 步兵 · 弓兵 · 骑兵；小队内部士兵由 AI 控制</div>
+          <div><b>操作</b> 左键选/框选；右键移动/攻击；1～6 选对应小队；空格暂停</div>
+          <div><b>地形</b> 正面木桥、南侧浅滩两处过河；森林减速；丘陵提高防御；村落与瞭望塔为障碍</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="battle.js"></script>
+</body>
+</html>

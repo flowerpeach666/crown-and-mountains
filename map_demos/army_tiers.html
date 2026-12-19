@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>王冠与山河 · 兵棋等级模型</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#141b1c;color:#efe6d2;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
+#info{position:fixed;left:30px;top:24px;z-index:3;pointer-events:none;max-width:420px}
+#info h1{margin:0 0 6px;font-family:"Noto Serif SC","SimSun",serif;color:#e6cf9a;font-size:22px;letter-spacing:.08em}
+#info p{margin:0;font-size:12px;color:#a8b0a8;line-height:1.7}
+#legend{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:3;flex-wrap:wrap;justify-content:center}
+.card{background:rgba(15,22,24,.86);border:1px solid rgba(201,162,90,.4);border-radius:9px;padding:8px 13px;font-size:12px;line-height:1.55;min-width:150px}
+.card b{color:#ecd39a;font-family:"Noto Serif SC",serif;font-size:13px;letter-spacing:.06em}
+.card span{color:#a8b0a8}
+#hint{position:fixed;right:26px;bottom:24px;z-index:3;color:#7d8a86;font-size:11px}
+</style></head><body>
+<div id="info"><h1>兵棋等级 · 国际象棋蓝本</h1><p>象牙色棋子 + 国色底座/旗 + 高级金饰。军团编制越多，等级越高、造型越精致。</p></div>
+<div id="legend">
+<div class="card"><b>Ⅰ 兵卒</b> <span>1–2 队 · 纺锤身 + 八面体头</span></div>
+<div class="card"><b>Ⅱ 城堡</b> <span>3–5 队 · 塔身 + 垛口 + 旗</span></div>
+<div class="card"><b>Ⅲ 主教</b> <span>6–8 队 · 法冠 + 金球</span></div>
+<div class="card"><b>Ⅳ 国王</b> <span>9+ 队 · 六尖金冠 + 宝珠 + 长旗</span></div>
+</div>
+<div id="hint">拖拽旋转 · 滚轮缩放</div>
+<script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script>
+<script>
+var rng = Math.random;
+  function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  var _hc = {};
+  function hexLin(hex) {
+    if (_hc[hex]) return _hc[hex];
+    var n = parseInt(hex.slice(1), 16);
+    var v = [srgbToLin((n >> 16) & 255), srgbToLin((n >> 8) & 255), srgbToLin(n & 255)];
+    _hc[hex] = v; return v;
+  }
+  function tint(c, m) { return [c[0] * m, c[1] * m, c[2] * m]; }
+
+  function BlockMesh() { this.pos = []; this.nor = []; this.col = []; this.edges = []; }
+  BlockMesh.prototype.tri = function (a, b, c, col) {
+    var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l;
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this.col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+  };
+  BlockMesh.prototype.quad = function (a, b, c, d, col) { this.tri(a, b, c, col); this.tri(a, c, d, col); };
+  BlockMesh.prototype.edge = function (a, b) { this.edges.push(a[0], a[1], a[2], b[0], b[1], b[2]); };
+  BlockMesh.prototype.build = function (opts) {
+    opts = opts || {};
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    var m = opts.basic
+      ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
+      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: opts.rough === undefined ? 0.9 : opts.rough, metalness: 0, flatShading: true, side: THREE.DoubleSide });
+    var mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = !!opts.cast; mesh.receiveShadow = opts.receive !== false;
+    return mesh;
+  };
+  BlockMesh.prototype.buildEdges = function (color, opacity) {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.edges, 3));
+    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: linColor(color || '#2b1c12'), transparent: true, opacity: opacity === undefined ? 0.32 : opacity }));
+  };
+
+
+  var PEAK_ROT = Math.PI / 6;
+  function ring(cx, cz, y, r, n, rot, jitter, rngl) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = rot + i / n * Math.PI * 2;
+      var rr = r * (1 + ((rngl ? rngl() : rng()) - 0.5) * jitter);
+      pts.push([cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]);
+    }
+    return pts;
+  }
+  function ringCenter(rp) { var x = 0, y = 0, z = 0; for (var i = 0; i < rp.length; i++) { x += rp[i][0]; y += rp[i][1]; z += rp[i][2]; } return [x / rp.length, y / rp.length, z / rp.length]; }
+
+
+  function addArmyPiece(bm, cx, cz, baseY, sc, civCol, count) {
+    var ivory = hexLin('#efe6cf'), ivoryD = hexLin('#c7b89d'), dark = hexLin('#292621'), gold = hexLin('#d8b35f');
+    var cnt = count || 1;
+    var tier = cnt >= 9 ? 3 : (cnt >= 6 ? 2 : (cnt >= 3 ? 1 : 0));
+    var s = sc * [0.82, 0.98, 1.08, 1.22][tier], rot = PEAK_ROT;
+    function ringX(x, z, y, r, n, off) { return ring(x, z, y, r, n, rot + (off || 0), 0.02); }
+    function ringAt(y, r, n, off) { return ringX(cx, cz, y, r, n, off); }
+    function capAt(R, col) { var c = ringCenter(R); for (var i = 0; i < R.length; i++) bm.tri(R[i], R[(i + 1) % R.length], c, col); }
+    function quads(A, B, col, n) { for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(A[i], A[j], B[j], B[i], col); } }
+    function prism(y0, r0, y1, r1, n, col, off) {
+      var A = ringAt(y0, r0, n, off), B = ringAt(y1, r1, n, off);
+      quads(A, B, col, n); return B;
+    }
+    // 十二边底座 + 领圈（金环只在高级单位）
+    var baseTop = prism(baseY, 0.35 * s, baseY + 0.09 * s, 0.31 * s, 12, tint(civCol, 0.68), 0);
+    capAt(baseTop, tint(civCol, 0.86));
+    var collar = prism(baseY + 0.09 * s, 0.305 * s, baseY + 0.145 * s, 0.24 * s, 12, tier >= 2 ? tint(gold, 0.9) : ivoryD, 0);
+    capAt(collar, tier >= 2 ? tint(gold, 0.95) : ivory);
+    var y = baseY + 0.145 * s;
+    if (tier === 0) {
+      // 兵卒：细腰纺锤 + 八面体头
+      prism(y, 0.16 * s, y + 0.14 * s, 0.10 * s, 8, ivory, 0.2);
+      prism(y + 0.14 * s, 0.10 * s, y + 0.34 * s, 0.155 * s, 8, ivory, 0.2);
+      var nt = prism(y + 0.34 * s, 0.155 * s, y + 0.44 * s, 0.07 * s, 8, ivory, 0.2); capAt(nt, ivory);
+      var h0 = ringAt(y + 0.44 * s, 0.085 * s, 8, 0.1), h1 = ringAt(y + 0.52 * s, 0.125 * s, 8, 0.1), h2 = ringAt(y + 0.60 * s, 0.07 * s, 8, 0.1);
+      quads(h0, h1, tint(ivory, 0.97), 8); quads(h1, h2, ivory, 8);
+      var hap = [cx, y + 0.68 * s, cz]; for (var i = 0; i < 8; i++) bm.tri(h2[i], h2[(i + 1) % 8], hap, ivory);
+    } else if (tier === 1) {
+      // 城堡：塔身 + 垛口 + 国色旗
+      prism(y, 0.17 * s, y + 0.08 * s, 0.20 * s, 8, ivory, 0.2);
+      prism(y + 0.08 * s, 0.20 * s, y + 0.48 * s, 0.175 * s, 8, ivory, 0.2);
+      var tr = prism(y + 0.48 * s, 0.175 * s, y + 0.56 * s, 0.245 * s, 8, ivoryD, 0.2); capAt(tr, ivory);
+      for (var ci = 0; ci < 4; ci++) {
+        var a = rot + ci * Math.PI / 2, bx = cx + Math.cos(a) * 0.165 * s, bz = cz + Math.sin(a) * 0.165 * s;
+        var cr0 = ringX(bx, bz, y + 0.56 * s, 0.058 * s, 4, 0.4), cr1 = ringX(bx, bz, y + 0.66 * s, 0.052 * s, 4, 0.4);
+        quads(cr0, cr1, ivory, 4); capAt(cr1, ivoryD);
+      }
+      prism(y + 0.56 * s, 0.014 * s, y + 0.95 * s, 0.011 * s, 4, dark, 0);
+      bm.tri([cx, y + 0.95 * s, cz], [cx + 0.26 * s, y + 0.86 * s, cz], [cx, y + 0.78 * s, cz], civCol);
+    } else if (tier === 2) {
+      // 主教：细长身 + 分瓣法冠
+      prism(y, 0.17 * s, y + 0.12 * s, 0.12 * s, 8, ivory, 0.2);
+      prism(y + 0.12 * s, 0.12 * s, y + 0.46 * s, 0.145 * s, 8, ivory, 0.2);
+      prism(y + 0.46 * s, 0.145 * s, y + 0.58 * s, 0.09 * s, 8, ivoryD, 0.2);
+      var m0 = ringAt(y + 0.58 * s, 0.12 * s, 8, 0.2), m1 = ringAt(y + 0.72 * s, 0.19 * s, 8, 0.2), m2 = ringAt(y + 0.88 * s, 0.07 * s, 8, 0.2);
+      quads(m0, m1, tint(ivory, 0.97), 8); quads(m1, m2, tint(ivory, 1.02), 8);
+      var map = [cx, y + 1.0 * s, cz]; for (i = 0; i < 8; i++) bm.tri(m2[i], m2[(i + 1) % 8], map, ivory);
+      var gb = prism(y + 0.58 * s, 0.125 * s, y + 0.63 * s, 0.165 * s, 8, tint(gold, 0.9), 0.2);
+      var o0 = ringAt(y + 1.0 * s, 0.035 * s, 6, 0), o1 = ringAt(y + 1.05 * s, 0.055 * s, 6, 0);
+      quads(o0, o1, gold, 6); var oc = ringCenter(o1); for (i = 0; i < 6; i++) bm.tri(o1[i], o1[(i + 1) % 6], [cx, y + 1.11 * s, cz], gold);
+    } else {
+      // 国王：高身 + 六尖王冠 + 宝珠 + 长旗
+      prism(y, 0.19 * s, y + 0.10 * s, 0.14 * s, 8, ivory, 0.2);
+      prism(y + 0.10 * s, 0.14 * s, y + 0.52 * s, 0.16 * s, 8, ivory, 0.2);
+      prism(y + 0.52 * s, 0.16 * s, y + 0.60 * s, 0.115 * s, 8, ivoryD, 0.2);
+      var crown = prism(y + 0.60 * s, 0.15 * s, y + 0.70 * s, 0.23 * s, 8, gold, 0.2); capAt(crown, tint(gold, 0.95));
+      for (var ki = 0; ki < 6; ki++) {
+        var ka = rot + ki * Math.PI / 3, kx = cx + Math.cos(ka) * 0.21 * s, kz = cz + Math.sin(ka) * 0.21 * s;
+        var kr0 = ringX(kx, kz, y + 0.70 * s, 0.05 * s, 4, ka), kr1 = ringX(kx, kz, y + 0.82 * s, 0.022 * s, 4, ka);
+        quads(kr0, kr1, gold, 4); var kap = [kx, y + 0.93 * s, kz]; for (i = 0; i < 4; i++) bm.tri(kr1[i], kr1[(i + 1) % 4], kap, gold);
+      }
+      var ob0 = ringAt(y + 0.72 * s, 0.045 * s, 6, 0), ob1 = ringAt(y + 0.78 * s, 0.07 * s, 6, 0);
+      quads(ob0, ob1, tint(gold, 1.03), 6); var obc = ringCenter(ob1); for (i = 0; i < 6; i++) bm.tri(ob1[i], ob1[(i + 1) % 6], [cx, y + 0.86 * s, cz], gold);
+      prism(y + 0.70 * s, 0.015 * s, y + 1.18 * s, 0.012 * s, 4, dark, 0);
+      bm.tri([cx, y + 1.18 * s, cz], [cx + 0.30 * s, y + 1.09 * s, cz], [cx, y + 1.0 * s, cz], civCol);
+    }
+  }
+
+var renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141b1c);
+scene.fog = new THREE.Fog(0x1b2424, 18, 42);
+var camera = new THREE.PerspectiveCamera(36, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 5.2, 12.5);
+var controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.25, 0); controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.minDistance = 5; controls.maxDistance = 24; controls.maxPolarAngle = 1.45;
+scene.add(new THREE.HemisphereLight(0xfff5e4, 0x4b4336, 0.55));
+var sun = new THREE.DirectionalLight(0xfff1d6, 1.25); sun.position.set(-7, 12, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0005; scene.add(sun);
+var fill = new THREE.DirectionalLight(0xdfe9f5, 0.32); fill.position.set(8, 6, -5); scene.add(fill);
+var ground = new THREE.Mesh(new THREE.BoxGeometry(40, 0.5, 24), new THREE.MeshStandardMaterial({color: new THREE.Color(0x6f6a5c), roughness: 0.96}));
+ground.position.y = -0.25; ground.receiveShadow = true; scene.add(ground);
+// display plinths
+var pedMat = new THREE.MeshStandardMaterial({color: new THREE.Color(0x8a8171), roughness: 0.95});
+var pedGeo = new THREE.CylinderGeometry(1.05, 1.25, 0.36, 12);
+var counts = [2, 4, 7, 10];
+var civCols = ['#c0643f', '#4f86b5', '#ba8f3e', '#7f5da6'];
+var bm = new BlockMesh();
+for (var i = 0; i < 4; i++) {
+  var x = (i - 1.5) * 3.35;
+  var ped = new THREE.Mesh(pedGeo, pedMat); ped.position.set(x, 0.18, 0); ped.castShadow = true; ped.receiveShadow = true; scene.add(ped);
+  addArmyPiece(bm, x, 0, 0.36, 1.55, hexLin(civCols[i]), counts[i]);
+}
+var pieceMesh = bm.build({ rough: 0.86, cast: true, receive: true });
+scene.add(pieceMesh);
+// tier name sprites
+function labelSprite(text, sub) {
+  var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  var g = cv.getContext('2d');
+  g.fillStyle = 'rgba(12,18,20,0.82)'; g.fillRect(0,0,512,128);
+  g.strokeStyle = 'rgba(201,162,90,0.55)'; g.lineWidth = 4; g.strokeRect(3,3,506,122);
+  g.fillStyle = '#ecd39a'; g.font = '700 44px "Noto Serif SC","SimSun",serif'; g.textAlign = 'center'; g.fillText(text, 256, 56);
+  g.fillStyle = '#a8b0a8'; g.font = '400 26px "Microsoft YaHei",sans-serif'; g.fillText(sub, 256, 96);
+  var tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  var mat = new THREE.SpriteMaterial({map: tex, transparent: true, depthTest: false});
+  var sp = new THREE.Sprite(mat); sp.scale.set(2.5, 0.625, 1); return sp;
+}
+var labels = [['Ⅰ 兵卒','1–2 队'],['Ⅱ 城堡','3–5 队'],['Ⅲ 主教','6–8 队'],['Ⅳ 国王','9+ 队']];
+for (i = 0; i < 4; i++) { var sp = labelSprite(labels[i][0], labels[i][1]); sp.position.set((i - 1.5) * 3.35, 3.05, 0); scene.add(sp); }
+window.addEventListener('resize', function(){ camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+</script></body></html>

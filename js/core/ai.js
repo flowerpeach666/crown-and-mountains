@@ -1,0 +1,575 @@
+/* 王冠与山河 · 电脑对手与流寇（core） */
+(function (root) {
+  'use strict';
+  var LC = root.LC = root.LC || {};
+  var C = LC.C, R = LC.Rng, M = LC.Map, G = LC.Game;
+
+  function aliveCivs(st) { return st.civs.filter(function (c) { return c.alive; }); }
+  function civCities(st, civ) {
+    var out = [];
+    civ.cities.forEach(function (cid) { var c = G.getCity(st, cid); if (c) out.push(c); });
+    return out;
+  }
+  function minCityDist(st, a, b) {
+    var ca = civCities(st, a), cb = civCities(st, b), best = 999;
+    ca.forEach(function (x) { cb.forEach(function (y) { var d = M.tileDist(st, x.tile, y.tile); if (d < best) best = d; }); });
+    return best;
+  }
+  function weightedPick(st, items, weightFn) {
+    var total = 0;
+    items.forEach(function (it) { total += weightFn(it); });
+    if (total <= 0) return items.length ? items[0] : null;
+    var r = R.rand(st) * total;
+    for (var i = 0; i < items.length; i++) { r -= weightFn(items[i]); if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  // ---------- 国策 / 科技 ----------
+  function aiChooseFocus(st, civ) {
+    if (civ.focus) return;
+    var avail = [];
+    C.FOCUS_BRANCHES.forEach(function (b) {
+      b.nodes.forEach(function (n) { if (G.focusState(st, civ, n) === 'available') avail.push(n); });
+    });
+    if (!avail.length) return;
+    var ag = civ.ai.aggression, ex = civ.ai.expansion;
+    var f = weightedPick(st, avail, function (n) {
+      var w = 1;
+      if (n.branchId === 'military') w *= 0.6 + ag * 1.3;
+      else if (n.branchId === 'governance') w *= 1.0 + (1 - ag) * 0.4;
+      else if (n.branchId === 'culture') w *= 0.8 + (1 - ex) * 0.3;
+      else if (n.branchId === 'expansion') w *= 0.5 + ex;
+      return w / (1 + n.cost * 0.05);
+    });
+    if (f) G.startFocus(st, civ, f.id);
+  }
+  function aiChooseTech(st, civ) {
+    if (civ.research) return;
+    var avail = C.TECHS.filter(function (t) { return G.techAvailable(civ, t); });
+    if (!avail.length) return;
+    var atWar = civ.wars.length > 0;
+    var t = weightedPick(st, avail, function (t) {
+      var w = 40 / (t.cost + 20);
+      if (atWar) {
+        var m = t.mods || {};
+        if (m.armyAtkPct || m.armyDefPct || m.siegePct) w *= 1.7;
+        if (t.unlock && (t.unlock.indexOf('heavy') >= 0 || t.unlock.indexOf('cavalry') >= 0)) w *= 1.3;
+      }
+      if (civ.ai.aggression > 0.5 && t.unlock && (t.unlock.indexOf('heavy') >= 0 || t.unlock.indexOf('cavalry') >= 0)) w *= 1.2;
+      return w;
+    });
+    if (t) G.startResearch(st, civ, t.id);
+  }
+
+  // ---------- 生产 ----------
+  function aiChooseQueue(st, civ, city) {
+    var atWar = civ.wars.length > 0;
+    var inc = G.civIncome(st, civ);
+    var settlers = 0, queuedSettlers = 0;
+    st.armies.forEach(function (a) { if (a.owner === civ.id && a.settler) settlers++; });
+    civ.cities.forEach(function (cid) {
+      var c = G.getCity(st, cid); if (!c) return;
+      c.queue.forEach(function (q) { if (q.kind === 'settler') queuedSettlers++; });
+    });
+    var tpls = civ.templates.map(function (id) { return st.templates[id]; }).filter(function (t) { return t && G.templateAvailable(st, civ, t); });
+    function tryRecruit(buffer) {
+      var opts = [];
+      tpls.forEach(function (t) {
+        var s = G.deriveTemplate(t.comp);
+        if (civ.gold < s.gold + buffer || civ.manpower < s.manpower) return;
+        // 财政纪律：和平时期不养会让自己破产的军队；战时才允许有限赤字
+        if (inc.gold < 0 && !(atWar && civ.gold > 70)) return;
+        if (inc.gold - s.upkeep < -2 && !(atWar && civ.gold > 100)) return;
+        opts.push({ tpl: t, s: s, val: (s.atk + s.def) / (s.gold * 0.8 + s.manpower * 0.8 + s.prod * 0.5 + 1) });
+      });
+      if (!opts.length) return false;
+      opts.sort(function (a, b) { return b.val - a.val; });
+      var pick = opts[R.randInt(st, Math.min(opts.length, 2))];
+      return G.queueDivision(st, civ, city.id, pick.tpl.id).ok;
+    }
+    // 拓荒：和平时期的首要事务
+    if (!atWar && city.pop >= 3 && civ.gold >= 30 && queuedSettlers + settlers < 2 &&
+        civ.cities.length + queuedSettlers + settlers < 5 && R.chance(st, 0.36 + civ.ai.expansion * 0.3)) {
+      if (G.queueSettler(st, civ, city.id).ok) return;
+    }
+    // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
+    if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.16)) {
+      var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
+      if (aw.length) { var ww = R.pick(st, aw); if (G.queueWonder(st, civ, city.id, ww.id).ok) return; }
+    }
+    var missing = C.BUILDINGS.filter(function (b) {
+      if (city.buildings.indexOf(b.id) >= 0) return false;
+      if (b.req && civ.techs.indexOf(b.req) < 0) return false;
+      for (var i = 0; i < city.queue.length; i++) if (city.queue[i].kind === 'building' && city.queue[i].id === b.id) return false;
+      return true;
+    });
+    if (atWar) {
+      if (tryRecruit(4)) {
+        if (civ.gold > 110 && civ.manpower > 20 && city.queue.length < 4) tryRecruit(60);
+        return;
+      }
+      if (missing.length) {
+        var mb = weightedPick(st, missing, function (b) { return 1 / (10 + b.cost); });
+        if (mb && G.queueBuilding(st, civ, city.id, mb.id).ok) return;
+      }
+      tryRecruit(0);
+      return;
+    }
+    if (missing.length) {
+      // 富裕时和平年代也要扩军，避免国库只进不出
+      if (inc.gold > 5 && civ.gold > 70 && R.chance(st, 0.45) && tryRecruit(30)) return;
+      missing.sort(function (a, b) { return a.cost - b.cost; });
+      var top = missing.slice(0, Math.min(4, missing.length));
+      var b = R.pick(st, top);
+      if (G.queueBuilding(st, civ, city.id, b.id).ok) return;
+    }
+    if (!tryRecruit(24)) {
+      // 钱不够招兵：若还有别的建筑可建则建，否则空置攒钱
+    }
+  }
+
+  // ---------- 外交 ----------
+  // 0.4.3：宣战前先确认至少有一支战兵军团能走到目标国家的城市（目标国领土按「已交战」放行）
+  function warReachable(st, civ, other) {
+    var armies = st.armies.filter(function (a) { return a.owner === civ.id && !a.settler && !a.engineer && a.divisions.length; });
+    var cities = civCities(st, other);
+    for (var i = 0; i < armies.length; i++) {
+      for (var j = 0; j < cities.length; j++) {
+        if (G.findPath(st, civ.id, armies[i].tile, cities[j].tile, { assumeWar: other.id })) return true;
+      }
+    }
+    return false;
+  }
+  function aiDiplomacy(st, civ) {
+    if (st.turn < 5) return;
+    var myP = G.civMilitaryPower(st, civ);
+    // 0.5.0：已排定的宣战计划（先下边报，1~2 年后才真正宣战）
+    civ.warPlan = civ.warPlan || {};
+    Object.keys(civ.warPlan).forEach(function (tid) {
+      var target = Number(tid), tgt = G.getCiv(st, target);
+      if (!tgt || !tgt.alive || civ.wars.indexOf(target) >= 0) { delete civ.warPlan[tid]; return; }
+      if (st.turn >= civ.warPlan[tid]) {
+        delete civ.warPlan[tid];
+        if (civ.truceUntil && civ.truceUntil[target] && st.turn < civ.truceUntil[target]) return;
+        G.declareWar(st, civ.id, target);
+      }
+    });
+    // 宣战机会（0.5.0：年份分层；宣战前 1~2 年下边报，不立即开战；军力悬殊时改为索贡）
+    if (civ.wars.length === 0 && Object.keys(civ.warPlan).length === 0) {
+      var era = st.year <= 30 ? 0.55 : (st.year <= 70 ? 1.0 : 1.35);
+      var targets = [];
+      aliveCivs(st).forEach(function (o) {
+        if (o.id === civ.id) return;
+        if (o.id === st.playerCiv && st.turn < 10) return; // 新手保护期：十年内不主动向玩家宣战
+        if (civ.truceUntil && civ.truceUntil[o.id] && st.turn < civ.truceUntil[o.id]) return; // 停战冷却
+        if (!civCities(st, o).some(function (c) { return G.hasSeen(st, civ.id, c.tile); })) return;
+        var d = minCityDist(st, civ, o);
+        if (d > 7) return;
+        var rel = (civ.rel[o.id] || 0);
+        if (rel > 12) return;
+        var theirs = G.civMilitaryPower(st, o);
+        if (myP > theirs * 1.08 + 4 && warReachable(st, civ, o)) targets.push({ o: o, rel: rel, theirs: theirs });
+      });
+      if (targets.length) {
+        var pick = targets[Math.min(targets.length - 1, R.randInt(st, targets.length))];
+        if (pick.o.id === st.playerCiv && myP > pick.theirs * 2 + 10) {
+          // 大国对弱国：不直接开战，隔几年索贡一次（玩家可选择纳贡换 5 年停战，或拒绝）
+          if (!civ.lastTributeTurn || st.turn - civ.lastTributeTurn >= 6) {
+            if (R.chance(st, 0.35)) { civ.lastTributeTurn = st.turn; G.demandTribute(st, civ.id, pick.o.id); }
+          }
+        } else {
+          var p = 0.065 * (0.4 + civ.ai.aggression) * (1 + Math.max(0, -pick.rel) / 60) * era;
+          if (R.chance(st, p)) {
+            civ.warPlan[pick.o.id] = st.turn + 1 + (st.turn % 2);
+            if (pick.o.id === st.playerCiv) {
+              var eta = civ.warPlan[pick.o.id] - st.turn;
+              G.addLog(st, 'diplo', '【边报】' + civ.name + '在边境集结兵马，似有向我国用兵之意（约 ' + eta + ' 年后）。', st.playerCiv);
+              G.notify(st, st.playerCiv, '【边报】' + civ.name + '在边境集结兵马，约 ' + eta + ' 年后可能对我国宣战，宜早作准备。');
+            }
+          }
+        }
+      }
+    }
+    // 停战 / 求和（0.5.0：AI 对玩家的求和改为「求和提案」，由玩家决定；对 AI 仍直接议和）
+    civ.wars.slice().forEach(function (enemyId) {
+      var enemy = G.getCiv(st, enemyId);
+      if (!enemy || !enemy.alive) return;
+      var since = (civ.warSince && civ.warSince[enemyId]) || st.turn;
+      var dur = st.turn - since;
+      if (dur < 5) return;
+      var myNow = G.civMilitaryPower(st, civ), theirNow = G.civMilitaryPower(st, enemy);
+      var losing = myNow < theirNow * 0.7 || civ.stability < 25;
+      var p = losing ? 0.22 : 0.035;
+      if (R.chance(st, p)) {
+        if (enemyId === st.playerCiv) {
+          st.peaceOffers = st.peaceOffers || [];
+          if (!st.peaceOffers.some(function (o) { return o.civ === civ.id; })) {
+            var tribute = (myNow > theirNow * 1.4) ? Math.min(150, Math.max(20, Math.round(enemy.gold * 0.2))) : 0;
+            st.peaceOffers.push({ civ: civ.id, year: st.year, tribute: tribute });
+            G.notify(st, st.playerCiv, civ.name + '遣使求和' + (tribute > 0 ? '，要求赔款 ' + tribute + ' 金' : '') + '——请在弹窗或外交页回应。');
+            G.addLog(st, 'diplo', civ.name + '遣使向我国求和' + (tribute > 0 ? '（索赔款 ' + tribute + ' 金）' : '') + '，待决。', st.playerCiv);
+          }
+        } else G.setPeace(st, civ.id, enemyId, false);
+      }
+    });
+  }
+
+  // ---------- 行军辅助 ----------
+  // 0.4.3：「今年迈得过去」的路线——正常寻路的首步（或分段）消耗超过当年行军力时，
+  // 改用只保留单步消耗 ≤ 当年行军力的边的路线，避免主力被一道 3 点消耗的格子永久卡死。
+  function armyPath(st, civId, army, targetTile) {
+    var path = G.findPath(st, civId, army.tile, targetTile, { fleet: !!army.fleet });
+    if (path && path.cost > army.mp) {
+      var slow = G.findPath(st, civId, army.tile, targetTile, { fleet: !!army.fleet, maxStep: army.mp });
+      if (slow) path = slow;
+    }
+    return path;
+  }
+  function pathStep(st, civId, army, path, opts) {
+    // 在本年行军力内尽量沿 path 前进；走到被占据的格（需战斗/合并）就停下
+    var acc = 0, dest = army.tile, target = path[path.length - 1], prevIdx = army.tile;
+    for (var i = 1; i < path.length; i++) {
+      var idx = path[i];
+      var c = G.stepMoveCost(st, prevIdx, idx, civId, !!army.fleet);
+      if (!isFinite(c)) break;
+      if (acc + c > army.mp) break;
+      var occupied = false;
+      for (var j = 0; j < st.armies.length; j++) if (st.armies[j].tile === idx && st.armies[j].id !== army.id) occupied = true;
+      // 0.4.3：只有他国城中心算占位（与 findPath 的 occupantBlocks 一致）；己方城中心可以通行，不再卡在自己城门口
+      var cc = G.cityCenterAt(st, idx);
+      if (cc && cc.owner !== civId) occupied = true;
+      if (occupied) {
+        // 被占据格只有在它本身就是路径终点时才值得走（攻击/合并）
+        if (idx === target) { dest = idx; acc += c; }
+        break;
+      }
+      acc += c; dest = idx; prevIdx = idx;
+    }
+    if (dest === army.tile) return false;
+    var res = G.moveArmy(st, civId, army.id, dest, opts);
+    return !!(res && res.ok);
+  }
+
+  function aiArmyTurn(st, civ, army) {
+    if (army.mp <= 0 || !army.divisions.length) return;
+    if (civ.wars.length > 0) {
+      // 先集中兵力：小股部队向主力靠拢会合
+      var main = army;
+      st.armies.forEach(function (a) {
+        if (a.owner === civ.id && !a.settler && a.divisions.length > main.divisions.length) main = a;
+      });
+      if (main !== army && M.tileDist(st, army.tile, main.tile) <= 8) {
+        var mp = G.findPath(st, civ.id, army.tile, main.tile, {});
+        if (mp) {
+          if (mp.cost <= army.mp) G.moveArmy(st, civ.id, army.id, main.tile, { merge: true });
+          else pathStep(st, civ.id, army, mp.path, { merge: true });
+          return;
+        }
+      }
+      // 目标：距离最近的敌国城市（0.4.3：寻路改用 armyPath，可绕开一步走不动的格子）
+      var enemyCities = [];
+      civ.wars.forEach(function (eid) {
+        var e = G.getCiv(st, eid); if (!e || !e.alive) return;
+        civCities(st, e).forEach(function (c) { if (G.hasSeen(st, civ.id, c.tile)) enemyCities.push(c); });
+      });
+      if (!enemyCities.length) return;
+      enemyCities.sort(function (a, b) { return M.tileDist(st, army.tile, a.tile) - M.tileDist(st, army.tile, b.tile); });
+      for (var k = 0; k < Math.min(enemyCities.length, 6); k++) {
+        var city = enemyCities[k];
+        if (city.owner === civ.id) continue;
+        var enemyCiv = G.getCiv(st, city.owner);
+        if (!enemyCiv || !enemyCiv.alive) continue;
+        var path = armyPath(st, civ.id, army, city.tile);
+        if (!path) continue;
+        if (path.cost <= army.mp) G.moveArmy(st, civ.id, army.id, city.tile);
+        else pathStep(st, civ.id, army, path.path);
+        return;
+      }
+      return;
+    } else {
+      // 和平时期：清剿近处流寇
+      var target = null, bestD = 4;
+      st.armies.forEach(function (a) {
+        if (a.owner !== -1 || !G.canSee(st, civ.id, a.tile)) return;
+        var d = M.tileDist(st, army.tile, a.tile);
+        if (d <= bestD) { bestD = d; target = a; }
+      });
+      if (target) {
+        var bp = G.findPath(st, civ.id, army.tile, target.tile, {});
+        if (bp) {
+          if (bp.cost <= army.mp) G.moveArmy(st, civ.id, army.id, target.tile);
+          else pathStep(st, civ.id, army, bp.path);
+        }
+      }
+    }
+  }
+
+  // 拓荒队：BFS 找最近的可建城无主地
+  function aiSettlerTurn(st, civ, army) {
+    if (G.canFoundCity(st, civ.id, army.tile)) { G.foundCity(st, civ, army); return; }
+    if (army.mp <= 0) return;
+    var n = st.cols * st.rows, prev = new Array(n), seen = new Array(n), q = [army.tile];
+    for (var i = 0; i < n; i++) { prev[i] = -1; seen[i] = false; }
+    seen[army.tile] = true;
+    var goal = -1, head = 0;
+    while (head < q.length && q.length < 160) {
+      var u = q[head++];
+      if (G.canFoundCity(st, civ.id, u) && G.hasSeen(st, civ.id, u)) { goal = u; break; }
+      var ut = st.tiles[u];
+      var dirs = (ut.r & 1) ? M.ODD_DIRS : M.EVEN_DIRS;
+      for (var k = 0; k < 6; k++) {
+        var nq = ut.q + dirs[k][0], nr = ut.r + dirs[k][1];
+        if (!M.inBounds(st, nq, nr)) continue;
+        var v = nr * st.cols + nq;
+        if (seen[v]) continue;
+        var vt = st.tiles[v];
+        var ter = C.TERRAIN[vt.terrain];
+        if (!ter.pass) continue;
+        if (vt.owner !== null && vt.owner !== civ.id) continue;
+        if (G.cityCenterAt(st, v)) continue;
+        if (!isFinite(G.stepMoveCost(st, u, v, civ.id))) continue;
+        var blocked = false;
+        for (var j = 0; j < st.armies.length; j++) { var a = st.armies[j]; if (a.tile === v && a.id !== army.id) { blocked = true; break; } }
+        if (blocked) continue;
+        // 距离已有城市太近的格子不能建城，但可以穿过
+        seen[v] = true; prev[v] = u; q.push(v);
+      }
+    }
+    if (goal < 0) return;
+    var path = [];
+    for (var cur = goal; cur !== -1; cur = prev[cur]) path.push(cur);
+    path.reverse();
+    var acc = 0, dest = army.tile, prevIdx = army.tile;
+    for (i = 1; i < path.length; i++) {
+      var idx = path[i];
+      var c = G.stepMoveCost(st, prevIdx, idx, civ.id);
+      if (!isFinite(c)) break;
+      if (acc + c > army.mp) break;
+      acc += c; dest = idx; prevIdx = idx;
+      if (G.canFoundCity(st, civ.id, idx) && i === path.length - 1) break;
+    }
+    if (dest !== army.tile) {
+      G.moveArmy(st, civ.id, army.id, dest);
+    }
+    var a2 = G.getArmy(st, army.id);
+    if (a2 && a2.tile === goal && G.canFoundCity(st, civ.id, a2.tile)) G.foundCity(st, civ, a2);
+  }
+
+  // ---------- 战俘 ----------
+  function aiPrisoners(st) {
+    st.civs.forEach(function (civ) {
+      if (!civ.alive) return;
+      if (civ.id === st.playerCiv) return;
+      civ.prisoners.slice().forEach(function (pid) {
+        var ch = st.chars[pid];
+        if (!ch || !ch.alive || ch.prisonerOf !== civ.id) {
+          civ.prisoners = civ.prisoners.filter(function (x) { return x !== pid; });
+          return;
+        }
+        var home = G.getCiv(st, ch.civId);
+        var val = G.ransomValue(st, ch);
+        if (home && home.alive && home.gold >= val) {
+          var res = G.releasePrisoner(st, civ, pid, { pay: true });
+          if (res.ok && ch.civId === st.playerCiv) G.notify(st, st.playerCiv, ch.name + '被' + civ.name + '以 ' + val + ' 金赎回。');
+        } else if (R.chance(st, 0.12)) {
+          var res2 = G.releasePrisoner(st, civ, pid, {});
+          if (res2.ok && ch.civId === st.playerCiv) G.notify(st, st.playerCiv, ch.name + '被' + civ.name + '释放。');
+        }
+      });
+    });
+  }
+
+  // ---------- AI 主循环 ----------
+  // 电脑也会授官、拜将：让文官治政、武将统兵（也让玩家有机会阵前俘将）
+  function aiCourt(st, civ) {
+    var court = G.getCourtiers(st, civ).filter(function (c) { return c.age >= 16; });
+    var used = {};
+    C.OFFICE_IDS.forEach(function (oid) {
+      var holder = court.filter(function (c) { return c.office === oid; })[0];
+      if (holder) { used[holder.id] = 1; return; }
+      var cands = court.filter(function (c) { return !used[c.id] && !c.armyId && !c.office && !c.governs; });
+      if (!cands.length) return;
+      var stat = C.OFFICES[oid].stat;
+      cands.sort(function (a, b) { return G.charStats(st, b)[stat] - G.charStats(st, a)[stat]; });
+      if (G.charStats(st, cands[0])[stat] >= 5) {
+        G.assignChar(st, civ, cands[0].id, { type: 'office', id: oid });
+        used[cands[0].id] = 1;
+      }
+    });
+    var armies = st.armies.filter(function (a) { return a.owner === civ.id && !a.settler; });
+    armies.sort(function (a, b) { return b.divisions.length - a.divisions.length; });
+    armies.forEach(function (a) {
+      if (a.leaderId) return;
+      var cands = court.filter(function (c) { return !used[c.id] && c.age >= 16 && !c.office && !c.armyId && !c.governs; });
+      if (!cands.length) return;
+      cands.sort(function (x, y) { return G.charStats(st, y).martial - G.charStats(st, x).martial; });
+      G.assignChar(st, civ, cands[0].id, { type: 'army', id: a.id });
+      used[cands[0].id] = 1;
+    });
+    // 余下的闲置朝臣外放为县令/太守
+    var freeCities = st.cities.filter(function (c) { return c.owner === civ.id && !c.governorId; });
+    freeCities.sort(function (a, b) { return b.pop - a.pop; });
+    freeCities.forEach(function (c) {
+      var cands = court.filter(function (x) { return !used[x.id] && x.age >= 16 && !x.office && !x.armyId && !x.governs; });
+      if (!cands.length) return;
+      cands.sort(function (x, y) {
+        var a = G.charStats(st, x), b = G.charStats(st, y);
+        return (b.stewardship + b.charisma * 0.5) - (a.stewardship + a.charisma * 0.5);
+      });
+      G.assignChar(st, civ, cands[0].id, { type: 'post', id: c.id });
+      used[cands[0].id] = 1;
+    });
+    // 仍闲置的朝臣派朝臣任务（督造/通商/兴学/招抚）
+    court.forEach(function (c) {
+      if (used[c.id] || c.office || c.armyId || c.governs || c.task) return;
+      var s = G.charStats(st, c);
+      var task;
+      if (s.stewardship >= s.intrigue && s.stewardship >= s.charisma) task = s.stewardship >= 7 ? 'works' : 'trade';
+      else if (s.intrigue >= s.charisma) task = 'study';
+      else task = 'pacify';
+      if (G.assignChar(st, civ, c.id, { type: 'task', id: task }).ok) used[c.id] = 1;
+    });
+  }
+  function run(st) {
+    st._powerCache = null;
+    aliveCivs(st).forEach(function (civ) {
+      if (civ.id === st.playerCiv) return;
+      aiChooseFocus(st, civ);
+      aiChooseTech(st, civ);
+      // 每座城在队列空时决定下一个项目
+      civCities(st, civ).forEach(function (city) {
+        if (city.queue.length === 0) aiChooseQueue(st, civ, city);
+      });
+      aiDiplomacy(st, civ);
+      if (G.aiTrade) G.aiTrade(st, civ);
+      if (G.aiReligion) G.aiReligion(st, civ);
+    });
+    // 行动：逐国
+    aliveCivs(st).forEach(function (civ) {
+      if (civ.id === st.playerCiv) return;
+      aiCourt(st, civ);
+      st.armies.slice().forEach(function (army) {
+        if (army.owner !== civ.id) return;
+        if (!civ.alive) return;
+        if (!st.armies.some(function (a) { return a.id === army.id; })) return;
+        if (army.settler) aiSettlerTurn(st, civ, army);
+        else aiArmyTurn(st, civ, army);
+      });
+    });
+    aiPrisoners(st);
+  }
+
+  // ---------- 流寇 ----------
+  function banditTemplates(st) {
+    var found = {};
+    for (var id in st.templates) if (st.templates[id].ownerId === -1) found[st.templates[id].name] = id;
+    return found;
+  }
+  // 从所有城市出发、按陆军可走规则可到达的陆地格（流寇/海寇选点共用；不跨大河无渡口、不越海）
+  function reachFromCities(st) {
+    var reach = {}, q = [];
+    st.cities.forEach(function (c) { if (!reach[c.tile]) { reach[c.tile] = 1; q.push(c.tile); } });
+    for (var h = 0; h < q.length; h++) {
+      var u = q[h];
+      M.neighborsOfTile(st, u).forEach(function (v) {
+        if (reach[v]) return;
+        if (!C.TERRAIN[st.tiles[v].terrain].pass) return;
+        if (!isFinite(G.stepMoveCost(st, u, v))) return;
+        reach[v] = 1; q.push(v);
+      });
+    }
+    return reach;
+  }
+  function spawnBandit(st) {
+    var bt = banditTemplates(st);
+    C.EVENTS; // 占位：无
+    var defs = [['流寇', { infantry: 2 }], ['悍匪', { infantry: 2, archer: 1 }], ['马匪', { cavalry: 2, infantry: 1 }]];
+    defs.forEach(function (d) { if (!bt[d[0]]) bt[d[0]] = G._internal.makeTemplate(st, -1, d[0], d[1]); });
+    // 只在从城市出发能走到的陆块上落草，海外孤岛不再刷流寇
+    var reach = reachFromCities(st);
+    var cands = [];
+    for (var i = 0; i < st.tiles.length; i++) {
+      var t = st.tiles[i], ter = C.TERRAIN[t.terrain];
+      if (!ter.pass || t.owner !== null) continue;
+      if (!reach[i]) continue;
+      var ok = true;
+      for (var j = 0; j < st.cities.length; j++) if (M.tileDist(st, i, st.cities[j].tile) <= 4) { ok = false; break; }
+      if (!ok) continue;
+      for (j = 0; j < st.armies.length; j++) if (st.armies[j].tile === i) { ok = false; break; }
+      if (!ok) continue;
+      cands.push(i);
+    }
+    if (!cands.length) return;
+    var tile = R.pick(st, cands);
+    var templateNames = ['流寇', '悍匪', '马匪'];
+    var army = G._internal.newArmy(st, -1, tile, {});
+    var count = 1 + R.randInt(st, 3);
+    for (var k = 0; k < count; k++) {
+      var nm = templateNames[R.randInt(st, 3)];
+      army.divisions.push({ tpl: bt[nm], strength: 70 + R.randInt(st, 31) });
+    }
+    army.lifespan = 10 + R.randInt(st, 8);
+    army.mp = G.maxArmyMP(st, army);
+    G.addLog(st, 'war', '【寇警】一股流寇啸聚山林，号为' + R.pick(st, ['赤眉', '黄巾', '黑山', '白波', '飞燕']) + '。', null);
+    var nearest = null, nd = 999;
+    st.cities.forEach(function (c) { var d = M.tileDist(st, tile, c.tile); if (d < nd) { nd = d; nearest = c; } });
+    if (nearest) G.notify(st, nearest.owner, '流寇出现在' + C.TERRAIN[st.tiles[tile].terrain].name + '一带，距' + nearest.name + '约 ' + nd + ' 格。');
+  }
+  // 海寇：在无陆路可通的海外孤岛上啸聚，须有水师渡海清剿
+  function spawnPirate(st) {
+    var reach = reachFromCities(st);
+    var cands = [];
+    for (var i = 0; i < st.tiles.length; i++) {
+      var t = st.tiles[i];
+      if (t.terrain !== 'coast') continue;
+      if (st.armies.some(function (a) { return a.tile === i; })) continue;
+      // 须邻近一块无陆路可通的海外孤岛陆地
+      var ok = false;
+      M.neighborsOfTile(st, i).forEach(function (nb) {
+        var lt = st.tiles[nb];
+        if (C.TERRAIN[lt.terrain].pass && lt.owner === null && !reach[nb]) ok = true;
+      });
+      if (!ok) continue;
+      cands.push(i);
+    }
+    if (!cands.length) return;
+    var tile = R.pick(st, cands);
+    var wTpl = G._internal.makeTemplate(st, -1, '海盗战船', { warship: 1 });
+    var tTpl = G._internal.makeTemplate(st, -1, '海盗运输船', { transport: 1 });
+    var army = G._internal.newArmy(st, -1, tile, { fleet: true });
+    var war = 1 + R.randInt(st, 2), tr = 1;
+    for (var k = 0; k < war; k++) army.divisions.push({ tpl: wTpl, strength: 70 + R.randInt(st, 31) });
+    for (k = 0; k < tr; k++) army.divisions.push({ tpl: tTpl, strength: 70 + R.randInt(st, 31) });
+    army.lifespan = 16 + R.randInt(st, 12);
+    army.pirate = true;
+    army.mp = G.maxArmyMP(st, army);
+    G.addLog(st, 'war', '【海寇】海外孤岛水面有海寇船队啸聚，号为' + R.pick(st, ['黑水帮', '鲸波众', '海沙帮', '珊瑚盗']) + '，须遣水师清剿。', null);
+    G.notify(st, st.playerCiv, '海外出现海寇船队。建港口、研航海术、造战船并组建水师，可与其海战清剿。');
+  }
+  function bandits(st) {
+    var count = st.armies.filter(function (a) { return a.owner === -1; }).length;
+    if (st.turn >= 6 && count < 3 && R.chance(st, 0.28)) spawnBandit(st);
+    if (st.turn >= 8 && count < 4 && R.chance(st, 0.25)) spawnPirate(st);
+    st.armies.slice().forEach(function (army) {
+      if (army.owner !== -1) return;
+      if (army.lifespan !== null && army.lifespan !== undefined) {
+        army.lifespan -= 1;
+        if (army.lifespan <= 0) { G._internal.removeArmy(st, army); return; }
+      }
+      if (army.mp <= 0 || !army.divisions.length) return;
+      var target = null, bestD = 999;
+      st.cities.forEach(function (c) {
+        var civ = G.getCiv(st, c.owner); if (!civ || !civ.alive) return;
+        var d = M.tileDist(st, army.tile, c.tile);
+        if (d < bestD) { bestD = d; target = c; }
+      });
+      if (!target) return;
+      var path = G.findPath(st, -1, army.tile, target.tile, {});
+      if (!path) return;
+      if (path.cost <= army.mp) G.moveArmy(st, -1, army.id, target.tile);
+      else pathStep(st, -1, army, path.path);
+    });
+  }
+
+  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt };
+})(typeof window !== 'undefined' ? window : globalThis);

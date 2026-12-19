@@ -1,0 +1,10 @@
+START C062_culture_suite01 {"version": "0.6.2", "seed": "suite-01", "year": 1, "turn": 1, "civ": "沧澜", "dynasty": "司马", "ruler": "司马照", "age": 18, "capital": "沧澜", "gold": 80, "size": "38x25"}
+MILESTONE C062_culture_suite01 2 cities 1 score 34 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE C062_culture_suite01 20 cities 1 score 154 rank 4 alive True gold 22 techs 4 focus 3 wonders 1 wars 0
+MILESTONE C062_culture_suite01 40 cities 3 score 308 rank 3 alive True gold 197 techs 10 focus 7 wonders 1 wars 0
+MILESTONE C062_culture_suite01 60 cities 3 score 532 rank 1 alive True gold 885 techs 14 focus 9 wonders 3 wars 0
+MILESTONE C062_culture_suite01 80 cities 3 score 778 rank 1 alive True gold 825 techs 19 focus 15 wonders 3 wars 0
+MILESTONE C062_culture_suite01 100 cities 3 score 995 rank 1 alive True gold 876 techs 21 focus 20 wonders 3 wars 0
+MILESTONE C062_culture_suite01 121 cities 3 score 1165 rank 1 alive True gold 866 techs 23 focus 23 wonders 3 wars 0
+FINAL C062_culture_suite01 year 121 alive True score 1165 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\play062_fix_part_C.json
