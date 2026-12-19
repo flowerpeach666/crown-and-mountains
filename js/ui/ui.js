@@ -217,6 +217,7 @@
     if (!s) {
       $('topbar').innerHTML = ''; $('tabs').innerHTML = ''; $('tabContent').innerHTML = ''; $('selHint').textContent = '';
       U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
+      var gc0 = $('guideCard'); if (gc0) { gc0.innerHTML = ''; gc0.style.display = 'none'; }
       if (LC.Render) LC.Render.schedule();
       return;
     }
@@ -229,6 +230,7 @@
     var tabHtml = U.renderTabBody();
     if (tabHtml !== U._tabHtmlCache) { tc.innerHTML = tabHtml; tc.scrollTop = scroll; U._tabHtmlCache = tabHtml; }
     U.renderHint();
+    U.guideTick();
     if (LC.Render) { LC.Render.computeLayout(); LC.Render.schedule(); }
     // 0.6.3：3D 近景打开时，状态一变就原位重建（保留相机）
     if (LC.Map3D && LC.Map3D.active && LC.Map3D.refreshIfNeeded) LC.Map3D.refreshIfNeeded();
@@ -375,6 +377,70 @@
   document.addEventListener('scroll', function (e) {
     if (e.target && e.target.id === 'tabContent') U._tabScroll = e.target.scrollTop;
   }, true);
+
+  // ---------- 新手开局步进引导（0.6.3-fix，数据在 content.js 的 C.ONBOARD） ----------
+  U._guideStepId = null; U._guideBase = null; U._guideTarget = null; U._guideHtml = ''; U._guideSaved = false;
+  U.guideState = function () { var s = st(); return (s && s.onboard) ? s.onboard : null; };
+  U.guideInitBase = function () {
+    var s = st(), civ = player(); U._guideBase = null; if (!s || !civ) return;
+    function countQ(kind) { var n = 0; civ.cities.forEach(function (cid) { var c = G.getCity(s, cid); if (c) c.queue.forEach(function (it) { if (it.kind === kind) n++; }); }); return n; }
+    var tiles = {}; s.armies.forEach(function (a) { if (a.owner === civ.id) tiles[a.id] = a.tile; });
+    U._guideBase = { turn: s.turn, ratio: civ.grainRatio, research: civ.research, focus: civ.focus, qBuild: countQ('building'), qDiv: countQ('division'), armies: tiles };
+    U._guideSaved = false;
+  };
+  U.guideStepDone = function (step) {
+    var s = st(), civ = player(), b = U._guideBase; if (!s || !civ || !step || !b) return false;
+    function countQ(kind) { var n = 0; civ.cities.forEach(function (cid) { var c = G.getCity(s, cid); if (c) c.queue.forEach(function (it) { if (it.kind === kind) n++; }); }); return n; }
+    switch (step.id) {
+      case 'build': return countQ('building') > b.qBuild;
+      case 'research': return !!civ.research && (!b.research || civ.research !== b.research);
+      case 'focus': return !!civ.focus && (!b.focus || civ.focus !== b.focus);
+      case 'recruit': return countQ('division') > b.qDiv;
+      case 'select_army': { if (!U.selArmy) return false; var a = G.getArmy(s, U.selArmy); return !!(a && a.owner === civ.id); }
+      case 'move_army': { for (var id in b.armies) { var aa = G.getArmy(s, id); if (aa && aa.tile !== b.armies[id]) return true; } return false; }
+      case 'grain': return civ.grainRatio !== b.ratio;
+      case 'end_turn': return s.turn > b.turn;
+      case 'diplo': return U.tab === 'diplo';
+      case 'save': return !!U._guideSaved;
+    }
+    return false;
+  };
+  U.guideTick = function () {
+    var g = U.guideState(), host = $('guideCard');
+    if (!g || g.done || g.skipped) {
+      if (host) { host.style.display = 'none'; host.innerHTML = ''; } U._guideHtml = '';
+      if (U._guideTarget) { U._guideTarget.classList.remove('guide-hl'); U._guideTarget = null; }
+      return;
+    }
+    var list = C.ONBOARD || [], step = list[g.step];
+    if (!step) { g.done = true; U.guideTick(); return; }
+    if (U._guideStepId !== step.id) { U._guideStepId = step.id; U.guideInitBase(); }
+    if (!step.manual && U.guideStepDone(step)) {
+      g.step++;
+      var ns = list[g.step];
+      if (!ns) { g.done = true; U._guideStepId = null; U.guideTick(); return; }
+      U._guideStepId = ns.id; U.guideInitBase(); step = ns;
+    }
+    if (!host) return;
+    var hTarget = null;
+    if (step.tab && U.tab !== step.tab) hTarget = document.querySelector('[data-action="tab"][data-tab="' + step.tab + '"]');
+    else if (step.target) hTarget = document.querySelector(step.target);
+    if (hTarget !== U._guideTarget) {
+      if (U._guideTarget) U._guideTarget.classList.remove('guide-hl');
+      if (hTarget) hTarget.classList.add('guide-hl');
+      U._guideTarget = hTarget;
+    }
+    var html = '<div class="guide-card">' +
+      '<div class="guide-head"><span class="guide-step">引导 ' + (g.step + 1) + '/' + list.length + '</span>' +
+      '<span class="guide-title">' + esc(step.title) + '</span>' +
+      '<button class="guide-x" data-action="guide-skip">跳过引导</button></div>' +
+      '<div class="guide-text">' + esc(step.text || '') + '</div>' +
+      (step.hint ? '<div class="guide-hint">👉 ' + esc(step.hint) + '</div>' : '') +
+      (step.manual ? '<div class="guide-actions"><button class="btn gold small" data-action="guide-next">' + esc(step.btn || '下一步') + '</button></div>' : '') +
+      '</div>';
+    if (html !== U._guideHtml) { host.innerHTML = html; U._guideHtml = html; }
+    host.style.display = 'block';
+  };
 
   // ---------- 城市 ----------
   function tileInfoCard(idx) {
@@ -1387,7 +1453,22 @@
       case 'auto-assign': { if (LC.AI && LC.AI.courtFor) { LC.AI.courtFor(s, civ); U.toast('已一键委任朝臣（官职/主将/令长/任务）'); U.render(); } break; }
       case 'attack-cancel': U.pendingAttack = null; U.closeOverlay(); break;
       case 'ceremony-close': U.ceremonyShowing = false; if (s) s.ceremony = null; U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break;
-      case 'save': LC.Main.saveManual(); break;
+      case 'save': LC.Main.saveManual(); U._guideSaved = true; U.guideTick(); break;
+      case 'guide-next': {
+        var gd = U.guideState(), gl = C.ONBOARD || [];
+        if (gd) {
+          var gs = gl[gd.step];
+          if (gs && gs.manual) { if (gs.id === 'finish') gd.done = true; else gd.step++; }
+        }
+        U._guideStepId = null; U.guideTick();
+        break;
+      }
+      case 'guide-skip': { var gk = U.guideState(); if (gk) gk.skipped = true; U._guideStepId = null; U.guideTick(); break; }
+      case 'guide-replay': {
+        var gr = st();
+        if (gr) { gr.onboard = { step: 0, done: false, skipped: false }; U._guideSaved = false; U._guideStepId = null; U.closeOverlay(); U.render(); }
+        break;
+      }
       case 'load': LC.Main.loadManual(); break;
       case 'export': LC.Main.exportSave(); break;
       case 'import': var fi = $('fileImport'); if (fi) fi.click(); break;
@@ -1681,6 +1762,8 @@
     U.tab = 'city'; U.selTile = null; U.selCity = null; U.selArmy = null; U.selArmies = []; U.hoverTile = -1; U.reach = {};
     U.tplEdit = null; U.afterEvent = null; U.flags = {}; U.summaryFinished = false; U._tabScroll = 0;
     U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
+    U._guideStepId = null; U._guideBase = null; U._guideHtml = ''; U._guideSaved = false;
+    if (U._guideTarget) { U._guideTarget.classList.remove('guide-hl'); U._guideTarget = null; }
     U.pendingAttack = null; U.ceremonyShowing = false; U.orderMode = null;
     if (LC.Render) { LC.Render.hover = -1; LC.Render.zoom = 1; LC.Render.panX = 0; LC.Render.panY = 0; }
     var sc = $('tabContent'); if (sc) sc.scrollTop = 0;

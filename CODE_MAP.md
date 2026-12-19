@@ -44,6 +44,11 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 新手引导（0.6.3-fix）
+- 数据：`js/core/content.js` 的 `ONBOARD`（12 步：欢迎 + 建建筑 + 选科研 + 推国策 + 征募 + 选军团 + 移动 + 调军粮比例 + 结束本年 + 外交 + 存档 + 完成；`manual:true` 的步带按钮，其余按状态自动判定）；`TUTORIAL` 14 节文字教程保留作手册。
+- 引擎：`js/ui/ui.js` 的 `U.guideTick / U.guideInitBase / U.guideStepDone / U.guideState`（`U.render()` 末尾调用）；动作：`guide-next` / `guide-skip` / `guide-replay`；状态存 `st.onboard = {step, done, skipped}`（`newGame` 初始化；`migrateState` 旧档默认 done+skipped）。
+- UI：`index.html` 的 `#guideCard` + `css/guide.css`（提示卡 + `.guide-hl` 脉冲高亮）；入口：新局自动出现、「指引」弹窗「开始步进引导」重看；测试：`tests/e2e_onboard_063.py`。
+
 ## UI 关键定位（ui.js）
 - 顶部渲染/页签：`U.render`（顶栏含 天时、水师）、`U.tabHTML` 或按 tab 分支；`#tabContent`。
 - 面板：`U.cityHTML`（含镇面板/水师卡/工程队/征募/世界奇观/建筑/地方治理）、`U.focusHTML`+`U.focusSvg`（常规 4 支 + 已解锁风味支线 + 条件提示）、`U.armyHTML`（军团成长、预设行军令、水师/工程队/拓荒队分支、登船/登陆/会合）、`U.courtHTML`（国君卡、官职、朝臣任务、察举求贤卡、朝臣卡 `.char-row.char-block`、战俘）、`U.techHTML`、`U.diploHTML`（关系显示 1 位小数、联姻/赠礼/宣战/议和）、`U.annalsHTML`、`U.logHTML`。

@@ -222,7 +222,8 @@
       '<div class="note" style="margin-top:10px">提示：任何时候点顶栏「指引」可再看这份说明；点「帮助」查看完整规则。</div>';
     U.showModal({
       title: '执掌国政', sub: '元年', body: body, closable: false,
-      actions: '<button class="btn gold" data-action="guide-close">开始治国</button>'
+      actions: (LC.state && LC.state.onboard ? '<button class="btn ghost" data-action="guide-replay">开始步进引导</button> ' : '') +
+        '<button class="btn gold" data-action="guide-close">开始治国</button>'
     });
   };
 

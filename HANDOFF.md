@@ -2,6 +2,13 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-19 第四批：开局步进引导（ONBOARD，前 10 个动作 / 12 步）
+- **数据**：`content.js` 新增 `ONBOARD`（欢迎 + 建建筑 + 选科研 + 推国策 + 征募 + 选中军团 + 移动军团 + 调军粮比例 + 结束本年 + 打开外交 + 手动存档 + 完成）；现有 14 节 `TUTORIAL` 文字教程保留作手册。
+- **引擎**（`ui.js`）：`U.guideTick / U.guideInitBase / U.guideStepDone / U.guideState`，每次 `U.render()` 末尾按状态判定当前步骤是否完成（看队列/科研/国策/选中军团/军团是否移动/军粮比例/回合数/是否在外交页/是否点过存档），完成自动下一步。不改规则层；唯一埋点是 `case 'save'` 设 `U._guideSaved` 后 tick。
+- **状态**：`st.onboard = { step, done, skipped }`；newGame 初始化（自动开始）；旧档 `migrateState` 默认 `done+skipped`（不弹）；读档续进度。`guide-next` 推进手动步骤、`guide-skip` 跳过、`guide-replay` 重开（入口在「指引」弹窗的「开始步进引导」）。
+- **UI**：`index.html` 加 `#guideCard` + `css/guide.css`；底部左侧提示卡（`引导 n/12` 标题+说明+👉提示+跳过；手动步带按钮）；当前步骤的 tab 或目标元素（`target`/`tab` 选择器）加 `.guide-hl` 脉冲高亮。
+- **测试**：新增 `tests/e2e_onboard_063.py`（24 项，覆盖 10 个动作全部走通 + 完成 + 重看 + 跳过），已加入 `run_ui_suite_060.py`（16→17 套）；mechanics 仍 378。
+
 ## 2026-12-19 第三批：删实时指挥 + 修 0.6 已知问题 + 平衡（VERSION 仍 0.6.3）
 - **实时指挥彻底删除**（用户拍板 A）：战前评估只剩自动结算（三阶段/阵型保留）；删 `js/ui/livebattle.js`、`tools/gen_livebattle.py`、`tests/e2e_livebattle_062.py`、`tests/play_062_ui.py`、`game_parts` 的 liveBattleSetup/applyLiveBattleResult 与导出、overlays/ui 的 `attack-live` 入口、index.html 引用、mechanics 第 33 节 8 项。three.min.js 仍留给 3D 地图（`battle_demo2/vendor/three.min.js`），单文件 1597.9→1529.8KB（省的是 livebattle.js 约 68KB，不是 1.4MB）。
 - **AI 经营**：`ai.js` 新增 `aiManageStrategic`（库存 >75% 上限卖至 60%、军粮比例按余粮/军需调 0.1 步进）、`aiEngineerTurn`（工程队修冶铁场/军马场/盐井/官仓/书院）+ 和平时征募工程队；`run()` 工程队走专门分支。

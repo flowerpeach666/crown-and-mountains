@@ -2,6 +2,12 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-19 第四批：开局步进引导（ONBOARD）
+- **范围**：只做开局引导（12 步 = 欢迎 + 10 个动作 + 完成）；剧情/人物包装后续再加；`TUTORIAL` 14 节文字教程保留作手册。
+- **进度状态**：`st.onboard = { step, done, skipped }`；新局自动开始、读档续进度；旧档由 `migrateState` 默认 `done+skipped`（不打扰旧档）；可跳过；「指引」弹窗里「开始步进引导」可重看。
+- **检测方式**：`U.render()` 末尾 `U.guideTick()` 按状态判断（队列项数增加 / research / focus / selArmy / 军团位置变化 / grainRatio 变化 / turn 增加 / 在 diplo 页 / 点过存档）；不改规则层；唯一埋点 `case 'save'` 设 `U._guideSaved` 并 tick。
+- **高亮**：步骤带 `tab`（不在该页时高亮对应页签）或 `target` 选择器时给目标加 `.guide-hl`；地图步骤无目标高亮，只给提示文案。
+
 ## 2026-12-19 第三批：删实时指挥 + 修 0.6 已知问题 + 平衡（VERSION 仍 0.6.3）
 - **实时指挥彻底删除**：战前评估只保留自动结算（三阶段/阵型保留）；`js/ui/livebattle.js`、`tools/gen_livebattle.py`、`tests/e2e_livebattle_062.py`、`tests/play_062_ui.py`、`game_parts` 的 `liveBattleSetup/applyLiveBattleResult` 与导出、`overlays`/`ui` 的 `attack-live` 入口、`index.html` 引用、mechanics 第 33 节 8 项全删；three.min.js 仍留（3D 地图用），单文件只省约 68KB。以后若做实时战术，按主游戏规则数据另起炉灶重做。
 - **AI 资源经营**：ai.js 新增 `aiManageStrategic`（库存 >75% 上限卖至 60%；军粮比例：库存 >72% 降 0.1、<28% 或产不抵耗升 0.1，夹在 0.1～0.8）；`aiEngineerTurn` 派工程队修本国资源点专属改良；aiChooseQueue 和平时 18% 概率（有未开发资源点、无工程队/队列）征募工程队；`run()` 工程队走专门分支。

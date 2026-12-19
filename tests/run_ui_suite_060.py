@@ -5,7 +5,7 @@ TESTS = [
     'e2e_ui.py', 'e2e_ui2.py', 'e2e_ui3.py', 'e2e_ui4.py', 'e2e_ui5.py',
     'e2e_ui6.py', 'e2e_ui7.py', 'e2e_ui8.py', 'e2e_ui9.py', 'e2e_ui10.py',
     'e2e_ux_055.py', 'e2e_victory_051.py', 'e2e_trade_052.py', 'e2e_culture_053.py',
-    'e2e_great_054.py', 'e2e_resources_060.py',
+    'e2e_great_054.py', 'e2e_resources_060.py', 'e2e_onboard_063.py',
 ]
 here = os.path.dirname(os.path.abspath(__file__))
 fails = []

@@ -4076,6 +4076,7 @@
       originalCapitals: [], victories: {}, victoryQueue: [], eraStage: 0, eraEvents: [], autoEndDone: false, wonderGoals: [],
       economicRule: (function () { var e = C.ECONOMIC_VICTORY || {}; return { sharePct: e.sharePct !== undefined ? e.sharePct : 55, holdYears: e.holdYears !== undefined ? e.holdYears : 5, minSurplus: e.minSurplus !== undefined ? e.minSurplus : 0 }; })(),
       tutorialReward: false,
+      onboard: { step: 0, done: false, skipped: false },
       provinces: [], provinceSeq: 0,
       mainTiles: map.mainTiles.slice()
     };
@@ -4128,6 +4129,8 @@
     def('turnsSinceEvent', 0); def('pendingEvent', null); def('weather', 'clear');
     def('finished', false); def('ceremony', null); def('eraStage', 0); def('autoEndDone', false);
     def('tutorialReward', false); def('provinceSeq', 0); def('climateKind', 'normal'); def('climateLeft', 5);
+    // 0.6.3 之前存档没有开局引导：旧档不弹出步进引导（可随时用「重看开局引导」重开）
+    if (!st.onboard) st.onboard = { step: 0, done: true, skipped: true };
     if (!Array.isArray(st.zoneWeather) || st.zoneWeather.length < 3) st.zoneWeather = [st.weather || 'clear', st.weather || 'clear', st.weather || 'clear'];
     if (!Array.isArray(st.zoneNextWeather) || st.zoneNextWeather.length < 3) st.zoneNextWeather = st.zoneWeather.slice();
     if (!st.nextWeather) st.nextWeather = st.zoneNextWeather[0] || 'clear';

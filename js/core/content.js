@@ -1302,6 +1302,46 @@
   var FOCUS_RUSH_COST = 25;
 
   // 0.6 新手教程：每节都用「是什么 / 有什么用 / 怎么用」讲清一个系统
+  // 0.6.3-fix 开局步进引导（手把手 10~15 步；引擎在 js/ui/ui.js 的 U.guideTick）
+  var ONBOARD = [
+    { id: 'welcome', title: '欢迎，君主', manual: true, btn: '开始引导',
+      text: '你执掌一国：一座都城、一支军团、80 金。每年是一个回合，120 年里壮大自己即可（统治/一统/高分/经济/文化任一胜利）。跟着下面十来步走一遍，就懂怎么玩了。',
+      hint: '' },
+    { id: 'build', title: '第一步：建一座建筑', tab: 'city', target: '[data-action="queue-building"]',
+      text: '城市提供金、粮、科研与人力。先让都城开工一项建筑。',
+      hint: '在右侧「城市」页 → 找「营造建筑」（如粮仓、市集），点「营造」。' },
+    { id: 'research', title: '第二步：选一项科研', tab: 'tech', target: '[data-action="research"]',
+      text: '科研点每年自动积累，攒满即研究完成，解锁新建筑、兵种与修正。',
+      hint: '点右侧「科技」页签 → 点一个亮着的科技。' },
+    { id: 'focus', title: '第三步：推行国策', tab: 'focus', target: '[data-action="focus"]',
+      text: '国策每年 +1 进度，完成后给全国加成；同一层互斥，选一条路线。',
+      hint: '点右侧「国策」页签 → 点一个可推行的节点。' },
+    { id: 'recruit', title: '第四步：征募一队兵', tab: 'city', target: '[data-action="queue-division"]',
+      text: '军队守土开疆。征募会占用城市的营造队列，并消耗金、人力与战略资源。',
+      hint: '回「城市」页 → 下方「征募」区点「征募」。' },
+    { id: 'select_army', title: '第五步：选中你的军团', target: '#mapCanvas',
+      text: '你的军团在地图上以旗帜标出。选中它才能指挥。',
+      hint: '点地图上你的军团（金色圆环），或到「军团」页点一支本国军团。' },
+    { id: 'move_army', title: '第六步：移动军团', target: '#mapCanvas',
+      text: '金边格是可到的格子，每年有行军力上限。',
+      hint: '军团选中后，点一个金边格移动。' },
+    { id: 'grain', title: '第七步：调军粮比例', target: '[data-action="res-ledger"]',
+      text: '粮产一部分转军粮供养军队，比例越高军粮越多，但留给人口增长的余粮越少。',
+      hint: '点顶栏「资源账」→ 找到「每年粮产转军粮比例」下拉框，换一个比例。' },
+    { id: 'end_turn', title: '第八步：结束本年', target: '#endTurn',
+      text: '点「结束本年」后确认，结算生产、科研、国策、外交与列国行动。',
+      hint: '点右上角「结束本年」→ 弹窗里点「确定进入下一年」。' },
+    { id: 'diplo', title: '第九步：看看外交', tab: 'diplo', target: '[data-action="tab"][data-tab="diplo"]',
+      text: '列国关系、赠礼、联姻、宣战、商贸都在外交页。开局可先送礼或签贸易协定攒人缘。',
+      hint: '点右侧「外交」页签看看。' },
+    { id: 'save', title: '第十步：手动存一次档', target: '[data-action="save"]',
+      text: '游戏会自动存档，也可以手动存档或导出存档文件。',
+      hint: '点顶栏「存档」。' },
+    { id: 'finish', title: '引导完成', manual: true, btn: '完成',
+      text: '核心循环走完了！更详细的规则与说明在顶栏「教程」「帮助」「指引」里，随时可重看。',
+      hint: '祝君武运昌隆。' }
+  ];
+
   var TUTORIAL = [
     { id: 'intro', title: '开局与目标',
       what: '你执掌列国之一，在 <b>120 年</b>里经营城邑、朝堂与军队。每年是一个回合，年底会结算生产、科研、国策、贸易与列国行动。',
@@ -1426,7 +1466,7 @@
     GRAIN_RATIO_MAX: GRAIN_RATIO_MAX,
     GRAIN_RATIO_STEP: GRAIN_RATIO_STEP,
     RESOURCE_INIT: RESOURCE_INIT,
-    TUTORIAL: TUTORIAL
+    TUTORIAL: TUTORIAL, ONBOARD: ONBOARD
   };
 
   C.TECH_BY_ID = {};
