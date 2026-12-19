@@ -2,6 +2,12 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-19 工程维护（第二批：git / 拆分 / UI 局部刷新 / 清旧包）
+- **规则核心分片**：`js/core/game_parts/*.js`（12 片）为源，`js/core/game.js` 为 `tools/gen_game_js.py` 的生成物；12 片仍共享同一个 IIFE 闭包，运行时零改动；改规则改分片并重跑 `python tools/gen_game_js.py`（可 `--check` 校验）；页面/测试/构建仍只加载 `game.js`。
+- **UI 局部刷新**：`U.render` 对顶栏、页签、当前面板各自缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`，`resetForNewGame` 清缓存）；保焦点与滚动。
+- **渲染内缓存**：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。不做跨操作/跨回合的持久缓存，避免数值不刷新。
+- **Git 与仓库**：首次启用 git（`main`），`.gitignore` 排除 `backups/`、各类 `shots/`、`generated/`、`王冠与山河*.html/.zip` 发布产物；旧版本单文件快照与 0.6.2、原型 0.5 完整包已删除（释放约 341MB），只留 0.6.3 三件发布物。
+
 ## 2026-12-19 代码维护（不改版本号，VERSION 仍 0.6.3）
 - **读档迁移统一入口**：`G.migrateState(st)` 在 `main.js loadStateObject` 读档前调用；旧档缺字段在此统一补齐（省数据按城/镇重建、战略点按地貌反推、区域天气/气候周期/经济规则默认值、civ 各系统 ensureXxx、军团 org/morale、迷雾重算）。今后 0.7 新增状态字段优先加在 migrateState，ensureXxx 仅兜底。
 - **备份**：结构维护前打源码 zip 到 `backups/`（`code_backup_<版本>_<时间戳>.zip`），不含 shots。

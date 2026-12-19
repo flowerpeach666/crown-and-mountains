@@ -10,7 +10,9 @@
 | `js/core/rng.js` | 确定性随机（`LC.Rng`：`rand/randInt/chance/pick/shuffle/hashStr/randRange`） |
 | `js/core/content.js` | 全部静态内容表（`LC.C`）与 `deriveTemplate`：TERRAIN、WEATHERS、WONDERS、TRAITS、OFFICES、TASKS、TOWN_SPECS、IMPROVEMENTS、BUILDINGS、TECHS、FOCUS_BRANCHES、FLAVOR_FOCUS、COUNTER、TACTICS、UNIT_TYPES（含 warship/transport）、FEATURES、EVENTS（59）、STAT_KEYS（martial/prowess/intrigue/stewardship/charisma）、`SCORE_FORMULA_TEXT`（分数说明单一来源） |
 | `js/core/map.js` | `LC.Map`：六角坐标、`SIZES`（28×19 / 38×25 / 48×32 / **60×40 huge（0.4.4）**）、`generate`（`buildAttempt`、`applyNewTerrains`、`carvePasses`、`carveRivers`→河格/riverChains、`placeFords`、`riverCellFords`、`placeFeatures`、`analyzeMap`；山脊噪声按图幅归一化） |
-| `js/core/game.js` | 规则核心（约 4300 行）：详见下表；读档补齐走 `G.migrateState` |
+| `js/core/game.js` | 规则核心生成物（约 4300 行，由 `game_parts` 拼装，**勿手改**）：详见下表；读档补齐走 `G.migrateState` |
+| `js/core/game_parts/*.js` | 规则核心的 12 个分片（00_core / 10_strategic / 20_cities_trade / 30_war / 31_province / 40_characters_diplomacy / 50_admin / 60_battle / 70_movement / 80_events_victory_turn / 90_score_newgame / 95_livebattle_tail），按文件名顺序拼进同一个 IIFE 闭包；改规则改这里 |
+| `tools/gen_game_js.py` | 把 `game_parts/*.js` 拼成 `js/core/game.js`；`--check` 校验生成物与分片一致 |
 | `js/core/chronicle.js` | `LC.Chronicle`：`rulerEulogy` 史评、`currentReview`、`onCivDestroyed`（写入 `st.epitaphs`、`st.ceremony`） |
 | `js/core/ai.js` | AI：`aiChooseQueue`（含拓荒上限 5、争奇观 16%）、`aiCourt`（官职→军团→令长→朝臣任务）、`aiDiplomacy`（0.4.3 起宣战前 `warReachable` 检查）、`pathStep`/`armyPath`（0.4.3 己方城中心可通行、`maxStep` 绕行）、`reachFromCities`（城市出发陆军可达 BFS，流寇/海寇共用）、`spawnBandit`、`spawnPirate`（海寇舰队）、`bandits` |
 | `js/ui/ui.js` | `LC.UI`：顶栏、八页签、地图点击、全部按钮 action/change、朝堂/军团/城市/国策/科技/外交/国史/纪事面板、结束本年确认、自捏君主、行军令等 |
@@ -35,6 +37,12 @@
 - 0.4.3 计分/金去处：`civIncome` 军饷超 20 队每队 +0.8%（封顶 ×2，返回 `upkeepMult`/`fieldDivs`）；`processEconomy` 国库 >800 岁末赏赉，超出部分每 100 金折 1 威望；`score` 城市前 3 城 8/城之后 4/城、科技 6、国策 5、奇观 30、威望 0.9、文化 4×√存量、金 0.005。
 - 0.4.4：`ALL_UNIT_ORDER`/`compOf`/`addComp`/`powerDetail` 纳入 warship/transport（海战战力不再 0）；`embarkArmy` 拓荒队占 1 运输位（`cargo.settler`）、`disembarkFleet` 生成拓荒队；`improvementAllowed(tile, impId)` 支持 `imp.feature`（5 种特殊资源改良：冶铁场/军马场/盐井/官仓/书院）；`applyCustomRuler` 重排君后/子女年龄；`resolveSize` 上限 72×48。
 - `LC.Game._internal` 暴露测试用的内部函数（`newArmy/processEconomy/destroyCiv/removeChar` 等）。
+
+## 工程维护（2026-12-19）
+- git 基线已启用（`main` 分支）；`.gitignore` 排除 `backups/`、各类 `shots/`、`generated/` 与 `王冠与山河*.html/.zip` 发布产物。
+- 规则核心拆分：`js/core/game_parts/*.js`（12 片）→ `python tools/gen_game_js.py` → `js/core/game.js`；构建/测试/页面仍加载 `game.js`。改规则勿手改 `game.js`，改分片后重跑生成器（可 `python tools/gen_game_js.py --check` 校验）。
+- UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
+- 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
 ## UI 关键定位（ui.js）
 - 顶部渲染/页签：`U.render`（顶栏含 天时、水师）、`U.tabHTML` 或按 tab 分支；`#tabContent`。
@@ -70,7 +78,7 @@
 - 每次 E2E 后清 `tests/edge-*`、`tests/__pycache__`；重建单文件后再跑 `e2e_ui7.py`。
 
 ## 常见修改入口
-- 改数值/内容 → `content.js`；改战斗/经济/移动规则 → `game.js`；改地图生成 → `map.js`；改按钮/界面 → `ui.js`/`overlays.js`；改画法 → `render.js`（+ `style.css`、`index.html`）；改 AI → `ai.js`；改测试 → `tests/`；改存档结构 → `game.js` 的 `newGame`/状态初始化 + `main.js` 的 `loadStateObject`；旧档缺字段统一补在 `game.js` 的 `migrateState(st)`（读档前由 `loadStateObject` 调用）。
+- 改数值/内容 → `content.js`；改战斗/经济/移动规则 → `js/core/game_parts/*.js`（改完跑 `python tools/gen_game_js.py` 重新生成 `js/core/game.js`）；改地图生成 → `map.js`；改按钮/界面 → `ui.js`/`overlays.js`；改画法 → `render.js`（+ `style.css`、`index.html`）；改 AI → `ai.js`；改测试 → `tests/`；改存档结构 → `game.js` 的 `newGame`/状态初始化 + `main.js` 的 `loadStateObject`；旧档缺字段统一补在 `game.js` 的 `migrateState(st)`（读档前由 `loadStateObject` 调用）。
 
 ## 0.6 关键定位
 - **0.6.0 战略资源**：`content.js` 的 `RESOURCES/RESOURCE_ORDER/RESOURCE_GRADES/RESOURCE_FEATURE_RES/RESOURCE_RECRUIT_COST/RESOURCE_UPKEEP/ARMY_GRAIN_UPKEEP/GRAIN_RATIO_*/RESOURCE_INIT/IMPROVEMENTS.*.res`；`map.js` `placeFeatures` 掷 `tile.grade`；`game.js` `ensureStrategic/strategicProduction/strategicUpkeep/strategicSummary/settleStrategic/sellStrategic/sellStrategicOutput/setGrainRatio/resourcePrice/recruitResourceNeed`，`cityYields` 粮转军粮、`queueDivision` 扣料/`cancelQueue` 退半、`getMods` 缺口修正、`processEconomy` 岁末结算；`ui.js` 顶栏战略物资行、`U.showResourceLedger`（资源账弹窗）、征募卡需求、地块资源点信息、`res-*` action、`grain-ratio` change；`content.js` `TUTORIAL`（14 节，含战略资源、战争经营）；`overlays.js` `tutorialAllHTML/showTutorial/renderTutorial`；`indie.js` 主菜单「新手教程」。

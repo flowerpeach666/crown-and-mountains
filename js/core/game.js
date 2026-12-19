@@ -1,3 +1,4 @@
+/* 生成物：由 tools/gen_game_js.py 从 js/core/game_parts/*.js 按序拼装。改规则请改分片，勿手改本文件。 */
 /* 王冠与山河 · 规则核心：经济、城市、军团、战斗、朝堂、外交、国策、科技、事件
  * 纯逻辑，不依赖 DOM；同一 seed 的推演完全确定（随机只走 state.rng）。 */
 (function (root) {

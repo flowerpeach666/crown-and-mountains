@@ -1,0 +1,473 @@
+  // ---------- 角色处理 ----------
+  function unassignChar(st, ch) {
+    if (ch.armyId) {
+      var a = getArmy(st, ch.armyId);
+      if (a && a.leaderId === ch.id) a.leaderId = null;
+      ch.armyId = null;
+    }
+    if (ch.office) {
+      ch.office = null;
+    }
+    if (ch.governs) {
+      var gc = getCity(st, ch.governs);
+      if (gc && gc.governorId === ch.id) gc.governorId = null;
+      ch.governs = null;
+    }
+    if (ch.task) ch.task = null;
+  }
+  function assignChar(st, civ, charId, assignment) {
+    var ch = getChar(st, charId);
+    if (!ch || !ch.alive || ch.civId !== civ.id) return { ok: false, msg: '此人不在朝中' };
+    if (ch.prisonerOf) return { ok: false, msg: '此人正在他国为囚' };
+    if (ch.consort || ch.retired) return { ok: false, msg: '此人不可授职' };
+    if (ch.age < 16) return { ok: false, msg: '尚未成年' };
+    assignment = assignment || { type: 'none' };
+    if (assignment.type === 'office') {
+      var oid = assignment.id;
+      if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任此官' };
+      if (!C.OFFICES[oid]) return { ok: false, msg: '无此官职' };
+      var old = null;
+      for (var id in st.chars) { var c = st.chars[id]; if (c.alive && c.civId === civ.id && c.office === oid && c.id !== ch.id) old = c; }
+      unassignChar(st, ch);
+      if (old) old.office = null;
+      ch.office = oid; ch.armyId = null;
+      return { ok: true };
+    }
+    if (assignment.type === 'army') {
+      var army = getArmy(st, assignment.id);
+      if (!army || army.owner !== civ.id) return { ok: false, msg: '军队不属于本国' };
+      if (army.settler) return { ok: false, msg: '拓荒队无需主将' };
+      if (army.leaderId && army.leaderId !== ch.id) {
+        var oldL = getChar(st, army.leaderId); if (oldL) oldL.armyId = null;
+      }
+      unassignChar(st, ch);
+      army.leaderId = ch.id; ch.armyId = army.id; ch.office = null;
+      return { ok: true };
+    }
+    if (assignment.type === 'post') {
+      var gcity = getCity(st, assignment.id);
+      if (!gcity || gcity.owner !== civ.id) return { ok: false, msg: '该城不属于本国' };
+      if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任地方官' };
+      if (gcity.governorId && gcity.governorId !== ch.id) {
+        var oldG = getChar(st, gcity.governorId);
+        if (oldG && oldG.governs === gcity.id) oldG.governs = null;
+      }
+      unassignChar(st, ch);
+      ch.governs = gcity.id; gcity.governorId = ch.id;
+      return { ok: true };
+    }
+    if (assignment.type === 'task') {
+      if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任差遣' };
+      if (!C.TASK_BY_ID[assignment.id]) return { ok: false, msg: '无此任务' };
+      unassignChar(st, ch);
+      ch.task = assignment.id;
+      return { ok: true };
+    }
+    unassignChar(st, ch);
+    return { ok: true };
+  }
+  function ensureMarriage(st, civ, silent) {
+    var r = getRuler(st, civ);
+    if (!r || !r.alive) return null;
+    var sp = getChar(st, civ.spouseId);
+    if (sp && sp.alive) return sp;
+    civ.spouseId = null;
+    if (r.age < 16 || r.age > 62) return null;
+    var age = Math.max(16, Math.min(40, r.age + R.randInt(st, 9) - 4));
+    var spouse = makeChar(st, {
+      civId: civ.id, age: age, gender: r.gender === 'm' ? 'f' : 'm', surname: undefined,
+      positive: true, bias: R.pick(st, ['charisma', 'stewardship', 'intrigue']), quality: 1, opinion: 0
+    });
+    spouse.consort = true; spouse.parentId = null;
+    civ.spouseId = spouse.id;
+    if (!silent) {
+      addLog(st, 'char', civ.name + '国君' + r.name + '与' + spouse.name + '成婚。', civ.id);
+      notify(st, civ.id, '国君与' + spouse.name + '成婚。');
+    }
+    return spouse;
+  }
+  function captureLeader(st, loserArmy, winnerCivId) {
+    var lid = loserArmy.leaderId; if (!lid) return null;
+    if (winnerCivId === -1) return null;
+    var ch = getChar(st, lid); if (!ch || !ch.alive) return null;
+    var loserCiv = getCiv(st, ch.civId);
+    if (loserCiv && ch.id === loserCiv.rulerId) return null;
+    if (!R.chance(st, 0.4)) return null;
+    ch.armyId = null; loserArmy.leaderId = null; ch.office = null;
+    ch.prisonerOf = winnerCivId;
+    var wc = getCiv(st, winnerCivId);
+    if (wc) { wc.prisoners.push(ch.id); }
+    addLog(st, 'war', '【俘将】' + civName(st, winnerCivId) + '生擒' + (loserCiv ? loserCiv.name : '') + '将领' + ch.name + '。', winnerCivId);
+    if (wc) notify(st, winnerCivId, '生擒敌将' + ch.name + '！可在朝堂中索赎、释放或处决。');
+    notify(st, ch.civId, ch.name + '兵败被' + civName(st, winnerCivId) + '所俘。');
+    return ch;
+  }
+  function succession(st, civ, oldRuler, notices) {
+    var oldSpouse = getChar(st, civ.spouseId);
+    if (oldSpouse && oldSpouse.alive) { oldSpouse.consort = false; oldSpouse.retired = true; }
+    civ.spouseId = null;
+    var heir = getHeir(st, civ);
+    var isUsurper = false;
+    if (!heir) {
+      var best = -999;
+      getCourtiers(st, civ).forEach(function (ch) {
+        if (ch.age >= 16 && !ch.prisonerOf && ch.opinion > best) { best = ch.opinion; heir = ch; }
+      });
+      if (heir) isUsurper = true;
+    }
+    if (!heir) {
+      heir = makeChar(st, { civId: civ.id, age: 24 + R.randInt(st, 12), surname: oldRuler.surname, ruler: true, positive: true, quality: 2, traits: 2, opinion: 100 });
+      isUsurper = true;
+      // 宗室旁支入继，不改朝
+      civ.stability = R.clamp(civ.stability - 12, 0, 100);
+    }
+    if (heir.prisonerOf !== null) {
+      var cap = getCiv(st, heir.prisonerOf);
+      if (cap) cap.prisoners = cap.prisoners.filter(function (x) { return x !== heir.id; });
+      heir.prisonerOf = null;
+    }
+    if (heir.office) heir.office = null;
+    if (heir.governs) {
+      var hgc = getCity(st, heir.governs);
+      if (hgc && hgc.governorId === heir.id) hgc.governorId = null;
+      heir.governs = null;
+    }
+    heir.task = null;
+    heir.consort = false; heir.retired = false; heir.opinion = 100;
+    if (isUsurper && heir.surname !== oldRuler.surname) civ.dynasty = heir.surname;
+    if (isUsurper) civ.stability = R.clamp(civ.stability - 12, 0, 100);
+    if (heir.age < 16) civ.stability = R.clamp(civ.stability - 8, 0, 100);
+    else civ.stability = R.clamp(civ.stability - 3, 0, 100);
+    civ.rulerId = heir.id;
+    // 国史：为旧君定谥评、开新君实录
+    if (civ.rulerHistory && civ.rulerHistory.length) {
+      var lastRec = civ.rulerHistory[civ.rulerHistory.length - 1];
+      if (lastRec && lastRec.endYear === null) {
+        lastRec.endYear = st.year;
+        lastRec.eulogy = (LC.Chronicle && LC.Chronicle.rulerEulogy) ? LC.Chronicle.rulerEulogy(st, civ, oldRuler, lastRec.startYear, st.year) : '';
+        if (lastRec.eulogy) addLog(st, 'char', '【史评】' + lastRec.eulogy, civ.id);
+      }
+      civ.rulerHistory.push({ charId: heir.id, name: heir.name, startYear: st.year, endYear: null, eulogy: null });
+    }
+    heir.crownedYear = st.year;
+    var msg = '【国丧】' + civ.name + '国君' + oldRuler.name + '薨，年' + oldRuler.age + '。' + heir.name + '即位' + (heir.age < 16 ? '（年幼，由朝臣辅政）' : '') + '。';
+    addLog(st, 'char', msg, civ.id);
+    notify(st, civ.id, msg);
+    if (civ.onRulerChanged) civ.onRulerChanged(oldRuler, heir);
+  }
+  function killChar(st, ch, civOf, notices) {
+    if (!ch.alive) return;
+    var wasRuler = civOf && civOf.rulerId === ch.id;
+    unassignChar(st, ch);
+    ch.alive = false;
+    if (ch.consort && civOf && civOf.spouseId === ch.id) civOf.spouseId = null;
+    if (wasRuler) {
+      succession(st, civOf, ch, notices);
+    } else if (civOf) {
+      if (ch.age >= 16) {
+        addLog(st, 'char', civOf.name + '的' + ch.name + '病逝，年' + ch.age + '。', civOf.id);
+      }
+    }
+  }
+  function processCharacters(st, civ, notices) {
+    if (!civ.alive) return;
+    var ids = Object.keys(st.chars);
+    // 先长一岁
+    ids.forEach(function (id) {
+      var ch = st.chars[id];
+      if (!ch.alive || ch.civId !== civ.id) return;
+      ch.age += 1;
+      if (ch.age === 16 && ch.parentId) {
+        for (var k = 0; k < 2; k++) ch.stats[R.pick(st, C.STAT_KEYS)] += 2;
+        addLog(st, 'char', civ.name + '的' + (ch.gender === 'm' ? '公子' : '女儿') + ch.name + '已成年。', civ.id);
+        notify(st, civ.id, (ch.gender === 'm' ? '公子' : '女儿') + ch.name + '已成年，可授官职、领兵出征。');
+      }
+    });
+    // 0.4：成长——16～48 岁朝臣/国君每年积经验，满 100 升级并提升最高属性（封顶 20）
+    ids.forEach(function (id) {
+      var ch = st.chars[id];
+      if (!ch.alive || ch.civId !== civ.id) return;
+      if (ch.age < 16 || ch.age > 48) return;
+      var gain = 6 + ((ch.office || ch.task || ch.governs || ch.armyId) ? 3 : 0) + (ch.id === civ.rulerId ? 2 : 0);
+      if (ch.xp >= 100) return; // 未培养的溢出不再额外结算
+      var gr = gainCharXp(st, ch, gain);
+      if (gr.levels && ch.id === civ.rulerId) notify(st, civ.id, '国君' + ch.name + '历练有成，升至 Lv.' + ch.level + '（' + gr.gains.join('、') + ' +1）。');
+    });
+    // 死亡：先处理非君主，再处理君主
+    var rulerId = civ.rulerId;
+    ids.forEach(function (id) {
+      var ch = st.chars[id];
+      if (!ch.alive || ch.civId !== civ.id) return;
+      if (ch.id === rulerId) return;
+      if (ch.age >= ch.lifespan) killChar(st, ch, civ, notices);
+    });
+    var ruler = getRuler(st, civ);
+    if (ruler && ruler.alive && ruler.age >= ruler.lifespan) killChar(st, ruler, civ, notices);
+    if (!civ.alive) return;
+    // 续弦
+    ensureMarriage(st, civ, false);
+    // 生育
+    ruler = getRuler(st, civ);
+    var sp = getChar(st, civ.spouseId);
+    if (ruler && ruler.alive && sp && sp.alive && ruler.age >= 16 && ruler.age <= 60 && sp.age >= 16 && sp.age <= 46) {
+      var kids = getChildren(st, civ);
+      if (kids.length < 6 && R.chance(st, 0.11)) {
+        var baby = makeChar(st, { civId: civ.id, age: 0, gender: R.chance(st, 0.5) ? 'm' : 'f', surname: ruler.surname, parentId: ruler.id, child: true, lifespan: 60 + R.randInt(st, 22), opinion: 60, traits: 0 });
+        if (R.chance(st, 0.5)) { var tr = pickTrait(st, baby, true); if (tr) baby.traits.push(tr); }
+        var msg = '【喜讯】' + civ.name + '国君' + ruler.name + '喜得' + (baby.gender === 'm' ? '公子' : '千金') + '，赐名' + baby.given + '。';
+        addLog(st, 'char', msg, civ.id);
+        notify(st, civ.id, msg);
+      }
+    }
+  }
+
+  // ---------- 事件效果 ----------
+  function allocateResearch(st, civ) {
+    if (!civ.research) return;
+    var tech = C.TECH_BY_ID[civ.research]; if (!tech) return;
+    if (civ.techs.indexOf(tech.id) >= 0) { civ.research = null; return; }
+    var cur = civ.techProgress[tech.id] || 0;
+    var need = Math.max(0, tech.cost - cur);
+    var use = Math.min(civ.sciPool || 0, need);
+    civ.techProgress[tech.id] = cur + use;
+    civ.sciPool = Math.max(0, (civ.sciPool || 0) - use);
+    if (civ.techProgress[tech.id] >= tech.cost) completeTech(st, civ, tech);
+  }
+  function completeTech(st, civ, tech) {
+    if (civ.techs.indexOf(tech.id) >= 0) return;
+    civ.techs.push(tech.id);
+    if (civ.research === tech.id) civ.research = null;
+    civ.techProgress[tech.id] = tech.cost;
+    applyEffects(st, civ, tech.instant, 'tech');
+    addLog(st, 'tech', civ.name + '研成「' + tech.name + '」。', civ.id);
+    notify(st, civ.id, '科研完成：' + tech.name + '。');
+  }
+  function completeFocus(st, civ, f) {
+    if (civ.focusDone.indexOf(f.id) >= 0) return;
+    civ.focusDone.push(f.id);
+    if (civ.focus === f.id) civ.focus = null;
+    civ.focusProgress[f.id] = f.cost;
+    applyEffects(st, civ, f.instant, 'focus');
+    addLog(st, 'focus', civ.name + '完成国策「' + f.name + '」。', civ.id);
+    notify(st, civ.id, '国策完成：' + f.name + '。');
+  }
+  function applyEffects(st, civ, eff, source) {
+    if (!eff) return;
+    var ruler = getRuler(st, civ);
+    if (eff.gold) civ.gold = Math.max(0, civ.gold + eff.gold);
+    if (eff.manpower) civ.manpower = R.clamp(civ.manpower + eff.manpower, 0, 9999);
+    if (eff.prestige) civ.prestige = Math.max(0, civ.prestige + eff.prestige);
+    if (eff.stability) civ.stability = R.clamp(civ.stability + eff.stability, 0, 100);
+    if (eff.culture) civ.culture = Math.max(0, civ.culture + eff.culture);
+    if (eff.sci) { civ.sciPool = (civ.sciPool || 0) + eff.sci; allocateResearch(st, civ); }
+    if (eff.courtOpinion) {
+      for (var id in st.chars) {
+        var ch = st.chars[id];
+        if (ch.alive && ch.civId === civ.id && ch.id !== civ.rulerId && !ch.consort && !ch.retired && !ch.prisonerOf) {
+          ch.opinion = R.clamp(ch.opinion + eff.courtOpinion, -100, 100);
+        }
+      }
+    }
+    if (eff.relationsAll) {
+      st.civs.forEach(function (o) { if (o.id !== civ.id && o.alive) { civ.rel[o.id] = R.clamp((civ.rel[o.id] || 0) + eff.relationsAll, -100, 100); } });
+    }
+    if (eff.rulerStat && ruler) {
+      C.STAT_KEYS.forEach(function (k) { if (eff.rulerStat[k]) ruler.stats[k] = R.clamp(ruler.stats[k] + eff.rulerStat[k], 1, 25); });
+    }
+    if (eff.addTrait && ruler) {
+      if (ruler.traits.length < 5) { var tr = pickTrait(st, ruler, false); if (tr) ruler.traits.push(tr); }
+    }
+    if (eff.addCourtier) {
+      var bias = typeof eff.addCourtier === 'string' && C.STAT_KEYS.indexOf(eff.addCourtier) >= 0 ? eff.addCourtier : R.pick(st, C.STAT_KEYS);
+      var c = makeChar(st, { civId: civ.id, age: 22 + R.randInt(st, 18), positive: true, bias: bias, quality: 2, opinion: 20 + R.randInt(st, 20), traits: 2 });
+      addLog(st, 'char', '人才' + c.name + '入' + civ.name + '朝。', civ.id);
+      notify(st, civ.id, c.name + '入朝为臣。');
+    }
+  }
+
+  // ---------- 外交 ----------
+  function isWar(st, a, b) {
+    if (a === b) return false;
+    if (a === -1 || b === -1) return true;
+    var ca = getCiv(st, a);
+    return !!(ca && ca.wars.indexOf(b) >= 0);
+  }
+  function declareWar(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (target === civId) return { ok: false, msg: '不可自伐' };
+    if (a.wars.indexOf(target) >= 0) return { ok: false, msg: '已处于战争状态' };
+    // 0.5.0：停战冷却（5 回合）内不得宣战
+    a.truceUntil = a.truceUntil || {};
+    if (a.truceUntil[target] && st.turn < a.truceUntil[target]) return { ok: false, msg: '与' + b.name + '的停战协议尚在（至第 ' + a.truceUntil[target] + ' 回合），不能宣战' };
+    // 0.5.0：宣战代价——威望 -5、稳定 -2；10 年内才议和过则「背盟」，额外威望 -10
+    var backstab = (a.lastPeaceYear && a.lastPeaceYear[target] !== undefined && st.year - a.lastPeaceYear[target] < 10);
+    a.prestige = Math.max(0, a.prestige - (backstab ? 15 : 5));
+    a.stability = R.clamp(a.stability - 2, 0, 100);
+    a.wars.push(target);
+    if (b.wars.indexOf(civId) < 0) b.wars.push(civId);
+    a.rel[target] = -70; b.rel[civId] = -70;
+    a.warSince = a.warSince || {}; b.warSince = b.warSince || {};
+    a.warSince[target] = st.turn; b.warSince[civId] = st.turn;
+    addLog(st, 'diplo', '【宣战】' + a.name + '向' + b.name + '宣战！' + (backstab ? '（背盟毁约，威望大损）' : ''), civId);
+    notify(st, civId, '已向' + b.name + '宣战。');
+    notify(st, target, a.name + '向我国宣战！');
+    // 被宣战方是玩家：弹「宣战通报」
+    if (target === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year }); }
+    return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -2）' : '（威望 -5、稳定 -2）') };
+  }
+  function setPeace(st, aId, bId, quiet) {
+    var a = getCiv(st, aId), b = getCiv(st, bId);
+    if (!a || !b) return;
+    a.wars = a.wars.filter(function (x) { return x !== bId; });
+    b.wars = b.wars.filter(function (x) { return x !== aId; });
+    a.rel[bId] = Math.max(a.rel[bId] || -30, -25); b.rel[aId] = Math.max(b.rel[aId] || -30, -25);
+    if (a.warSince) delete a.warSince[bId];
+    if (b.warSince) delete b.warSince[aId];
+    // 0.5.0：停战冷却 5 回合 + 记下议和年份（用于背盟判定）
+    a.truceUntil = a.truceUntil || {}; b.truceUntil = b.truceUntil || {};
+    a.truceUntil[bId] = st.turn + 5; b.truceUntil[aId] = st.turn + 5;
+    a.lastPeaceYear = a.lastPeaceYear || {}; b.lastPeaceYear = b.lastPeaceYear || {};
+    a.lastPeaceYear[bId] = st.year; b.lastPeaceYear[aId] = st.year;
+    // 0.5.2：AI 因战争而施的禁运随和议解除；玩家自己设的禁运保留
+    if (a.tradeEmbargo && a.id !== st.playerCiv) delete a.tradeEmbargo[bId];
+    if (b.tradeEmbargo && b.id !== st.playerCiv) delete b.tradeEmbargo[aId];
+    if (!quiet) {
+      addLog(st, 'diplo', '【议和】' + a.name + '与' + b.name + '停战议和。', aId);
+      notify(st, aId, '与' + b.name + '达成和议。');
+      notify(st, bId, '与' + a.name + '达成和议。');
+    }
+  }
+  function sendGift(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (a.gold < 25) return { ok: false, msg: '国库不足 25 金' };
+    a.gold -= 25;
+    var mods = getMods(st, a);
+    var giftDelta = 12 * (1 + mods.giftBonus);
+    a.rel[target] = R.clamp((a.rel[target] || 0) + giftDelta, -100, 100);
+    b.rel[a.id] = R.clamp((b.rel[a.id] || 0) + giftDelta, -100, 100);
+    addLog(st, 'diplo', a.name + '向' + b.name + '赠礼，两国关系改善。', civId);
+    return { ok: true, msg: '已向' + b.name + '赠礼，关系 +' + fmt(giftDelta) };
+  }
+  function marriageTie(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (civId === target) return { ok: false, msg: '不能与本国联姻' };
+    if (isWar(st, civId, target)) return { ok: false, msg: '两国交战中，无法联姻' };
+    if ((a.rel[target] || 0) < -10 || (b.rel[civId] || 0) < -10) return { ok: false, msg: '两国嫌隙太深，对方不愿联姻（关系须不低于 -10）' };
+    if (a.gold < 20) return { ok: false, msg: '聘礼不足（需 20 金）' };
+    a.gold -= 20;
+    a.rel[target] = R.clamp((a.rel[target] || 0) + 15, -100, 100);
+    b.rel[civId] = R.clamp((b.rel[civId] || 0) + 15, -100, 100);
+    a.marriageTies = a.marriageTies || {}; b.marriageTies = b.marriageTies || {};
+    a.marriageTies[target] = true; b.marriageTies[civId] = true;
+    var spouse = makeChar(st, { civId: civId, age: 18 + R.randInt(st, 12), gender: R.chance(st, 0.5) ? 'm' : 'f', positive: true, bias: R.pick(st, ['charisma', 'intrigue', 'stewardship']), quality: 2, traits: 2, opinion: 25 + R.randInt(st, 25) });
+    spouse.fromMarriage = target;
+    addLog(st, 'diplo', a.name + '与' + b.name + '联姻，结为姻亲；' + b.name + '宗室' + spouse.name + '入朝。', civId);
+    return { ok: true, msg: '与' + b.name + '联姻成功：关系 +15，两国结为姻亲；宗室' + spouse.name + '入朝为臣。' };
+  }
+  function tryPeace(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (a.wars.indexOf(target) < 0 || b.wars.indexOf(civId) < 0) return { ok: false, msg: '并未交战' };
+    if (target === st.playerCiv) { setPeace(st, civId, target); return { ok: true, msg: '和议已成' }; }
+    var myP = civMilitaryPower(st, a), theirP = civMilitaryPower(st, b);
+    var since = (a.warSince && a.warSince[target]) || st.turn;
+    var dur = st.turn - since;
+    var accept = theirP < myP * 0.7 || (dur >= 8 && R.chance(st, 0.35)) || (b.stability < 25 && R.chance(st, 0.5));
+    if (accept) { setPeace(st, civId, target); return { ok: true, msg: b.name + '接受和议' }; }
+    return { ok: false, msg: b.name + '拒绝议和——对方占优时不会罢兵：须我方总军力达到对方约 1.43 倍以上、或战事拖满 8 年后（每年 35% 机会）、或对方稳定度低于 25（50% 机会），才会接受和议。' };
+  }
+  // 0.5.0：回应 AI 的求和提案（可能带赔款）
+  function answerPeaceOffer(st, civId, accept) {
+    st.peaceOffers = st.peaceOffers || [];
+    var idx = -1;
+    for (var i = 0; i < st.peaceOffers.length; i++) if (st.peaceOffers[i].civ === civId) { idx = i; break; }
+    if (idx < 0) return { ok: false, msg: '没有这份求和提案' };
+    var offer = st.peaceOffers[idx];
+    var payer = getCiv(st, st.playerCiv), asker = getCiv(st, civId);
+    if (!accept) {
+      st.peaceOffers.splice(idx, 1);
+      if (asker) asker.rel[st.playerCiv] = R.clamp((asker.rel[st.playerCiv] || 0) - 10, -100, 100);
+      return { ok: true, msg: '已拒绝求和' };
+    }
+    var tribute = Math.max(0, Math.floor(offer.tribute || 0));
+    if (payer.gold < tribute) return { ok: false, msg: '国库不足（需赔款 ' + tribute + ' 金），可先回绝' };
+    if (tribute > 0) { payer.gold -= tribute; if (asker) asker.gold += tribute; }
+    st.peaceOffers.splice(idx, 1);
+    setPeace(st, civId, st.playerCiv);
+    addLog(st, 'diplo', '【议和】' + payer.name + '接受' + (asker ? asker.name : '') + '的求和' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + '。', st.playerCiv);
+    return { ok: true, msg: '和议已成' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') };
+  }
+  // 0.5.0：大国索贡 / 回应索贡
+  function demandTribute(st, fromId, toId) {
+    var a = getCiv(st, fromId), b = getCiv(st, toId); if (!a || !b) return;
+    st.tributeDemands = st.tributeDemands || [];
+    if (st.tributeDemands.some(function (x) { return x.from === fromId; })) return;
+    var amount = Math.min(200, Math.max(25, Math.round((b.gold || 0) * 0.15 / 5) * 5));
+    st.tributeDemands.push({ from: fromId, amount: amount, year: st.year });
+    notify(st, toId, a.name + '遣使索贡：要我方献金 ' + amount + '，否则兵戎相见。');
+    addLog(st, 'diplo', '【索贡】' + a.name + '恃强索贡，要我方献金 ' + amount + '。', toId);
+  }
+  function answerTribute(st, fromId, accept) {
+    st.tributeDemands = st.tributeDemands || [];
+    var idx = -1; for (var i = 0; i < st.tributeDemands.length; i++) if (st.tributeDemands[i].from === fromId) { idx = i; break; }
+    if (idx < 0) return { ok: false, msg: '没有这份索贡要求' };
+    var d = st.tributeDemands[idx]; var a = getCiv(st, fromId), b = getCiv(st, st.playerCiv);
+    if (!a || !b) { st.tributeDemands.splice(idx, 1); return { ok: false, msg: '对象不存在' }; }
+    if (accept) {
+      if (b.gold < d.amount) return { ok: false, msg: '国库不足（需 ' + d.amount + ' 金）' };
+      b.gold -= d.amount; a.gold += d.amount;
+      a.truceUntil = a.truceUntil || {}; b.truceUntil = b.truceUntil || {};
+      a.truceUntil[b.id] = st.turn + 5; b.truceUntil[a.id] = st.turn + 5;
+      b.rel[a.id] = R.clamp((b.rel[a.id] || 0) + 8, -100, 100); a.rel[b.id] = R.clamp((a.rel[b.id] || 0) + 8, -100, 100);
+      st.tributeDemands.splice(idx, 1);
+      addLog(st, 'diplo', '【纳贡】' + b.name + '向' + a.name + '献金 ' + d.amount + '，换得 5 年停战。', b.id);
+      notify(st, b.id, '已向' + a.name + '献金 ' + d.amount + '，两国停战 5 年。');
+      return { ok: true, msg: '已纳贡，停战 5 年' };
+    }
+    st.tributeDemands.splice(idx, 1);
+    a.rel[b.id] = R.clamp((a.rel[b.id] || 0) - 25, -100, 100);
+    a.warPlan = a.warPlan || {}; a.warPlan[b.id] = st.turn + 1;
+    addLog(st, 'diplo', '【拒贡】' + b.name + '拒绝' + a.name + '的索贡，两国交恶。', b.id);
+    notify(st, b.id, '拒绝索贡：' + a.name + '大为不悦，恐将用兵。');
+    return { ok: true, msg: '已拒绝索贡' };
+  }
+  // 0.5.0 防守可读：敌军逼近己城（≤3 格）与城防过低（hp < 60%）
+  function warThreats(st, civ) {
+    var out = { approaching: [], weak: [] };
+    if (!civ || !civ.alive) return out;
+    var myCities = civ.cities.map(function (id) { return getCity(st, id); }).filter(Boolean);
+    st.armies.forEach(function (a) {
+      if (a.owner === civ.id || a.owner === null || !a.divisions.length) return;
+      if (a.owner !== -1 && !isWar(st, civ.id, a.owner)) return;
+      for (var i = 0; i < myCities.length; i++) {
+        var d = M.tileDist(st, a.tile, myCities[i].tile);
+        if (d <= 3) { out.approaching.push({ name: a.owner === -1 ? '流寇' : getCiv(st, a.owner).name, city: myCities[i].name, dist: d, divisions: a.divisions.length }); break; }
+      }
+    });
+    myCities.forEach(function (c) { if (c.hp < c.maxHp * 0.6) out.weak.push(c.name); });
+    return out;
+  }
+  // 0.5.0 一键应对：紧急征召（花金+人力，立刻编成一队；3 年一次）
+  function emergencyLevy(st, civ, cityId) {
+    if (!civ || !civ.alive) return { ok: false, msg: '无此国' };
+    if (civ.lastLevyTurn !== undefined && st.turn - civ.lastLevyTurn < 3) return { ok: false, msg: '紧急征召需间隔 3 年（上次在第 ' + civ.lastLevyTurn + ' 回合）' };
+    var city = cityId ? getCity(st, cityId) : getCity(st, civ.capitalCityId || civ.cities[0]);
+    if (!city || city.owner !== civ.id) return { ok: false, msg: '没有可征召的城邑' };
+    var tplId = null;
+    civ.templates.forEach(function (tid) { if (tplId) return; var t = st.templates[tid]; if (t && t.name === '步弓队' && templateAvailable(st, civ, t)) tplId = tid; });
+    if (!tplId) civ.templates.forEach(function (tid) { if (tplId) return; var t = st.templates[tid]; if (t && templateAvailable(st, civ, t)) tplId = tid; });
+    if (!tplId) return { ok: false, msg: '没有可用的编制' };
+    var tc = LC.deriveTemplate(st.templates[tplId].comp);
+    var goldCost = Math.max(30, Math.round(tc.gold * 1.5)), mpCost = Math.max(12, Math.round(tc.manpower * 1.2));
+    if (civ.gold < goldCost) return { ok: false, msg: '国库不足（需 ' + goldCost + ' 金）' };
+    if (civ.manpower < mpCost) return { ok: false, msg: '人力不足（需 ' + mpCost + '）' };
+    civ.gold -= goldCost; civ.manpower -= mpCost; civ.lastLevyTurn = st.turn;
+    spawnDivisionAt(st, civ, city, tplId);
+    addLog(st, 'army', civ.name + '紧急征召乡勇，在' + city.name + '编成一队新军（耗 ' + goldCost + ' 金、' + mpCost + ' 人力）。', civ.id);
+    notify(st, civ.id, '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」（花费 ' + goldCost + ' 金、' + mpCost + ' 人力）');
+    return { ok: true, msg: '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」' };
+  }
+

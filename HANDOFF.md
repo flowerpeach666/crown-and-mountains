@@ -2,6 +2,14 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-19 工程维护（第二批：git / 拆分 game.js / UI 局部刷新与缓存 / 清旧包）
+- **git 基线**：首次启用 git（`main`），`.gitignore` 排除 `backups/`、各类 `shots/`、`generated/`、`王冠与山河*.html/.zip`；基线提交 `c2842e8`（411 文件）。git.exe 在 `C:\Program Files\Git\cmd\git.exe`（winget 装的，PATH 尚未刷新）。
+- **清旧包**：删除 0.4.2/0.6.0/0.6.2 单文件快照与 0.6.2、原型 0.5 完整/可玩包，释放 341.2MB；只留 0.6.3 三件发布物。
+- **UI 局部刷新**：`U.render` 顶栏/页签/当前面板各自比较 HTML 串，相同不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`，`resetForNewGame` 清缓存）。
+- **渲染内缓存**：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。规则行为不变。
+- **game.js 拆分**：源码拆为 `js/core/game_parts/` 12 个分片（00_core、10_strategic、20_cities_trade、30_war、31_province、40_characters_diplomacy、50_admin、60_battle、70_movement、80_events_victory_turn、90_score_newgame、95_livebattle_tail，仍共享同一 IIFE 闭包）；`js/core/game.js` 改为 `python tools/gen_game_js.py` 拼装的生成物（支持 `--check` 校验）。index.html/tests/build_single 仍加载 `game.js`。**改规则请改分片并重跑生成器**。
+- **验证**：mechanics 386 全过；UI 16 套套件 16/16 通过；0.6.1/0.6.0 教程/0.6.2/0.6.3 四套专项 0 failures；单文件重建 1597.9KB，发布包重打；core_test、map_probe medium 通过。
+
 ## 2026-12-19 代码维护（不改版本号，VERSION 仍 0.6.3）
 - 备份：`backups/code_backup_0.6.3_20261219_205820.zip`（228 文件，3.63MB；含 js/css/tools/tests/文档/单文件/battle_demo2/map_demos 源文件，不含 shots）。
 - 存档迁移统一入口：`game.js` 新增 `migrateState(st)`（导出 `G.migrateState`），`main.js` 的 `loadStateObject` 读档前调用；旧档缺字段（省数据/区域天气/战略点/军粮/贸易/伟人宗教/组织度士气等）一次性补齐并重建迷雾与省。机制测试新增第 35 节 10 项。
