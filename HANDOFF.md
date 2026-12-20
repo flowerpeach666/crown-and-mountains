@@ -2,6 +2,17 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.7 3D 兵棋修 4 个 Bug + 回归测试（VERSION 0.7.7）
+- 背景：0.7.6 测试发现 3D 兵棋 4 个 Bug；本轮全修（源在 `map_demos/map3d_full.html`，重新生成 `js/ui/map3d.js`；拾取块在 `tools/gen_map3d_demo.py`）。
+- **修复 1（点击兵棋选不中军团）**：兵棋实例写入 `userData.chessTile = 军团真实格`（`buildChessGroup`；`chessSpots` 增加 `tile`/`dispTile`）。拾取 `__tileFromEvent` 先对 `chessGroup` 做 raycast（递归），命中就映射回真实格；再与地形 raycast 比距离取近者。射线落空时的屏幕吸附也先扫兵棋（`sp.x, sp.y+0.7, sp.z` 投影，22px）再扫格子。左键选中/右键下令/悬停高亮都走同一映射。
+- **修复 2（点高子穿到后方地面）**：同一次 raycast 同时测兵棋模型（整棵 GLTF 场景）与地形，取距离更近者，点王/象上半截不再落到后方地形。
+- **修复 3（加载失败无权且不回退）**：`loadChessModels` 失败时回调 `cb(false)` 并把 `__LCChessCbs` 清空；不再用 `__LCChessFail` 永久锁死，每次重开 3D 重置并重试。旧版低模兵棋（`bmArmies`）改为**始终构建**，`animate` 里 `chessActive && !__LCChessFail` 才隐藏旧版（`setLodMesh(armiesMesh, 0)`）；GLB 加载中/失败时显示旧版，不黑屏。
+- **修复 4（同格多军团重叠）**：`pickArmyDisplayTile(tileIdx, used)` 增加占用表，城内多个军团优先各挑空闲邻格；渲染循环按展示格计数，同格多枚兵棋/旧模型在格内环形错开（2 个 ±0.30，3+ 个 0.34 半径）。
+- 新增测试接口（3D 模块内）：`LC.Map3D._pickAt(clientX, clientY)`、`LC.Map3D._chessInfo()`（active/fail/loading/tpl/spots/groups/samePos/disp/tiles/tiers/screen/screenHigh/legacyShown）。
+- 新回归 `tests/e2e_chess_077.py`（端口 9437，22 项：模板 5 级加载、展示位/实例数、旧版隐藏、同格多军团不同展示格且 samePos=0、点种子中段/高处都映射回真实格、邻格军团、真实鼠标点击选中城内/邻格军团、缺 GLTFLoader 失败回退旧版并可重试、无 JS 错误/告警）；已加入 `tests/run_ui_suite_060.py`（23 套）。
+- 回归：`e2e_chess_077.py` 22/22、`e2e_map063.py`、`e2e_feel_076.py`、机制 448；UI 全套见下。
+- 同批纳入仓库（此前未跟踪）：`assets/chess/*.glb`、`map_demos/chess_models.js`、`map_demos/vendor/GLTFLoader.js`、`tools/gen_chess_models_js.py`、`map_demos/map3d_full.html`、`map_demos/README_MAP_DEMOS.md`；`3d_pieces_test/blender/build_props.py` 仍留作未跟踪。
+
 ## 2026-12-20 0.7.6 手感包：选格容错/悬停预览/平滑镜头/快捷键/浮字/摘要跳过/音效（VERSION 0.7.6）
 - 纯呈现层改动（不改规则/数值/存档结构）：
   - **选格容错**（`js/ui/render.js`）：`tileFromPixel` 容差 1.02S→1.28S；新增 `R.pickTile`（优先可操作格：可达格/城市/己方军队；否则 15 CSS px 内吸附最近可操作格），2D 点击改走 `pickTile`；3D 射线未命中地形时按屏幕距离 22px 内吸附最近格（`map3d.js` 末段 + `gen_map3d_demo.py` 同步）。

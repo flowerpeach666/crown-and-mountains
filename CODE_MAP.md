@@ -44,6 +44,12 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.7 3D 兵棋修复（2026-12-20）
+- 源：`map_demos/map3d_full.html`（兵棋加载/回退/错开/chessTile/重建逻辑）→ `python tools/gen_map3d_demo.py` → `js/ui/map3d.js`；拾取块与测试接口在 `tools/gen_map3d_demo.py`（`__tileFromEvent` 兵棋 raycast、`LC.Map3D._pickAt`、`LC.Map3D._chessInfo`）。
+- 关键函数：`loadChessModels(cb)`（失败回调/重试）、`buildChessGroup()`（`userData.chessTile`、`chessActive`）、`attachChessModels()`、`pickArmyDisplayTile(tileIdx, used)`、armyEntries 渲染 IIFE（同格环形偏移）、`animate()` 的 `__armyLod`（旧版回退显隐）。
+- 测试：`tests/e2e_chess_077.py`（22 项）加入 `tests/run_ui_suite_060.py`（23 套）；`tests/e2e_feel_076.py`、`tests/e2e_map063.py`。
+- 新增入库资源：`assets/chess/{pawn,knight,bishop,rook,king}.glb`、`map_demos/chess_models.js`、`map_demos/vendor/GLTFLoader.js`、`tools/gen_chess_models_js.py`、`map_demos/map3d_full.html`、`map_demos/README_MAP_DEMOS.md`。
+
 ## 0.7.6 手感包（2026-12-20）
 - `css/feel.css`（新增，index.html 引入）：按压态、弹窗/页签动效、`.float-num` 浮字、`.tip-pv` 悬停预览、`.skip-sum`、减弱动效。
 - `js/ui/render.js`：`R.tileFromPixel`（容差 1.28S）、`R.isActionableTile`、`R.pickTile`（点击/15px 吸附）、`computeHoverPreview`/`clearHoverPreview`（提示+路径），`R.zoomAtSmooth/zoomBySmooth/resetViewSmooth/centerOnBaseSmooth/centerOnTileSmooth`、`startInertia`/`animateCam`/`nowMs`（相机平滑与拖拽惯性），`R.draw` 增加悬停路径段。

@@ -411,7 +411,7 @@
   // ============ 新兵棋：国际象棋五级（GLB base64 内嵌；GLTFLoader.parse 后按国色实例化） ============
   var CHESS_KEYS = ['pawn', 'knight', 'bishop', 'rook', 'king'];
   var CHESS_SCALE = 0.58;
-  var chessSpots = [], chessGroup = null, chessMatCache = {};
+  var chessSpots = [], chessGroup = null, chessMatCache = (window.__LCChessMatCache = window.__LCChessMatCache || {}), chessActive = false;
   function chessTier(count) { var c = count || 1; return c <= 3 ? 0 : (c <= 6 ? 1 : (c <= 9 ? 2 : (c <= 12 ? 3 : 4))); }
   function b64ToArrayBuffer(b64) {
     var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
@@ -430,20 +430,25 @@
       }
     });
   }
+  // 0.7.7 修复：加载失败不锁死（重开 3D 会重试），并且失败时回调，让场景回退到旧版低模兵棋
   function loadChessModels(cb) {
     var W = window;
-    if (W.__LCChessTpl) { cb(); return; }
+    if (W.__LCChessTpl) { if (cb) cb(true); return; }
     if (cb) (W.__LCChessCbs = W.__LCChessCbs || []).push(cb);
-    if (W.__LCChessLoading || W.__LCChessFail) return;
-    if (!THREE.GLTFLoader || !W.LCChessModels) { W.__LCChessFail = true; return; }
+    if (W.__LCChessLoading) return;
+    function finish(ok) {
+      var cbs = W.__LCChessCbs || []; W.__LCChessCbs = [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](!!ok); } catch (e) { console.error(e); } }
+    }
+    W.__LCChessFail = false;
+    if (!THREE.GLTFLoader || !W.LCChessModels) { W.__LCChessFail = true; finish(false); return; }
     W.__LCChessLoading = true;
     var loader = new THREE.GLTFLoader(), left = CHESS_KEYS.length, tpl = {}, failed = false;
     function done() {
       W.__LCChessLoading = false;
-      if (failed) { W.__LCChessFail = true; return; }
+      if (failed) { W.__LCChessFail = true; finish(false); return; }
       W.__LCChessTpl = tpl;
-      var cbs = W.__LCChessCbs || []; W.__LCChessCbs = [];
-      for (var i = 0; i < cbs.length; i++) { try { cbs[i](); } catch (e) { console.error(e); } }
+      finish(true);
     }
     CHESS_KEYS.forEach(function (k) {
       try {
@@ -464,7 +469,7 @@
   }
   function buildChessGroup() {
     var tpl = window.__LCChessTpl || {};
-    if (!tpl.pawn) return;
+    if (!tpl.pawn) { chessActive = false; return; }
     if (chessGroup) { group.remove(chessGroup); chessGroup = null; }
     chessGroup = new THREE.Group(); chessGroup.name = 'armyChess';
     for (var si = 0; si < chessSpots.length; si++) {
@@ -478,16 +483,20 @@
       });
       inst.position.set(sp.x, sp.y, sp.z);
       inst.scale.setScalar(CHESS_SCALE);
+      // 0.7.7 修复：3D 拾取点到兵棋模型时映射回军团真实所在格（城内军团不是城外展示格）
+      inst.userData.chessTile = (sp.tile === undefined || sp.tile === null) ? -1 : sp.tile;
       chessGroup.add(inst);
     }
+    chessActive = chessGroup.children.length > 0;
     group.add(chessGroup);
   }
   function attachChessModels() {
-    if (!window.LCChessModels) return;
+    if (!window.LCChessModels) return; // 无模型脚本：直接显示 bmArmies 里的旧版低模兵棋
     if (window.__LCChessTpl) { buildChessGroup(); return; }
-    loadChessModels(function () {
+    loadChessModels(function (ok) {
       if (typeof __dead !== 'undefined' && __dead) return;
-      buildChessGroup();
+      if (ok) buildChessGroup();
+      // ok=false：保留 bmArmies 旧版低模兵棋（回退），不黑屏
     });
   }
   function addArmyPiece(bm, cx, cz, baseY, sc, civCol, count) {
@@ -1290,26 +1299,41 @@
     var ct = st.tiles[city.tile];
     if (ct) cityCentersAll.push(centerOf(ct));
   });
-  // 兵棋展示落点提前算好：城内军团移到城外邻格并清空树，保证近景能看见 3D 兵棋
-  function pickArmyDisplayTile(tileIdx) {
+  // 兵棋展示落点提前算好：城内军团移到城外邻格并清空树，保证近景能看见 3D 兵棋；同格多军团各挑一个空闲邻格
+  function pickArmyDisplayTile(tileIdx, used) {
     var t = st.tiles[tileIdx]; if (!t) return -1;
     if (!LC.Game.cityCenterAt(st, tileIdx)) return tileIdx;
-    var nbs = LC.Map.neighbors(st, t.q, t.r), pick = -1, fallback = -1, clean = -1;
+    var nbs = LC.Map.neighbors(st, t.q, t.r), pick = -1, fallback = -1, clean = -1, pickFree = -1, cleanFree = -1, fallbackFree = -1;
+    function isUsed(id) { return !!(used && used[id]); }
     for (var k = 0; k < nbs.length; k++) {
       var nt = st.tiles[nbs[k]];
       if (!nt || !LC.C.TERRAIN[nt.terrain] || !LC.C.TERRAIN[nt.terrain].pass) continue;
       if (fallback < 0) fallback = nbs[k];
-      if (!nt.improvement && !nt.feature && clean < 0) clean = nbs[k];
-      if (nt.terrain !== 'forest' && nt.terrain !== 'woodland' && !nt.improvement && !nt.feature) { pick = nbs[k]; break; }
+      if (!isUsed(nbs[k]) && fallbackFree < 0) fallbackFree = nbs[k];
+      if (!nt.improvement && !nt.feature) {
+        if (clean < 0) clean = nbs[k];
+        if (!isUsed(nbs[k]) && cleanFree < 0) cleanFree = nbs[k];
+        if (nt.terrain !== 'forest' && nt.terrain !== 'woodland') {
+          if (pick < 0) pick = nbs[k];
+          if (!isUsed(nbs[k]) && pickFree < 0) pickFree = nbs[k];
+        }
+      }
+    }
+    if (used) {
+      if (pickFree >= 0) return pickFree;
+      if (cleanFree >= 0) return cleanFree;
+      if (fallbackFree >= 0) return fallbackFree;
     }
     if (pick < 0) pick = clean >= 0 ? clean : fallback;
     return pick;
   }
   var armyEntries = [], armyDisplayTiles = {}, armyCenters = [];
   if (st.armies && st.armies.length) {
+    var __dispUsed = {};
     st.armies.forEach(function (a) {
       if (!__ownerVisible(a.owner, a.tile)) return;
-      var dt = pickArmyDisplayTile(a.tile); if (dt < 0) return;
+      var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;
+      __dispUsed[dt] = (__dispUsed[dt] || 0) + 1;
       armyEntries.push({ owner: a.owner, tile: a.tile, dispTile: dt, real: true, count: a.divisions ? a.divisions.length : 1 });
       armyDisplayTiles[dt] = 1; armyCenters.push(centerOf(st.tiles[dt]));
     });
@@ -1468,14 +1492,23 @@
     });
     armyTexCache[color] = t; return t;
   }
-  armyEntries.forEach(function (a) {
-    var t = st.tiles[a.dispTile || a.tile]; if (!t) return;
-    var c = centerOf(t), y0 = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z));
-    var civ = st.civs[a.owner] || { color: '#c9a25a' };
-    if (window.LCChessModels) chessSpots.push({ tier: chessTier(a.count || 1), x: c.x, y: y0, z: c.z, color: civ.color });
-    else addArmyPiece(bmArmies, c.x, c.z, y0, 1.10, hexLin(civ.color), a.count || 1);
-    addFarSprite(armyTex(civ.color), c.x, y0 + 2.0, c.z, 2.20 * S, 1.55 * S);
-  });
+  (function () {
+    var __dispCount = {}, __dispSeen = {};
+    armyEntries.forEach(function (a) { var k0 = a.dispTile || a.tile; __dispCount[k0] = (__dispCount[k0] || 0) + 1; });
+    armyEntries.forEach(function (a) {
+      var dtile = a.dispTile || a.tile, t = st.tiles[dtile]; if (!t) return;
+      var c = centerOf(t), total = __dispCount[dtile] || 1, ord = __dispSeen[dtile] || 0; __dispSeen[dtile] = ord + 1;
+      // 0.7.7 修复：同一展示格上的多个军团（守军+拓荒队，或展示格与真实驻军重合）在格内错开摆放，避免完全重叠
+      var ox = 0, oz = 0;
+      if (total > 1) { var ang = (ord / total) * Math.PI * 2 + Math.PI / 2, rad = total === 2 ? 0.30 : 0.34; ox = Math.cos(ang) * rad; oz = Math.sin(ang) * rad; }
+      var px = c.x + ox, pz = c.z + oz, y0 = Math.max(SEA_Y + 0.015, terrainY(px, pz));
+      var civ = st.civs[a.owner] || { color: '#c9a25a' };
+      if (window.LCChessModels) chessSpots.push({ tier: chessTier(a.count || 1), x: px, y: y0, z: pz, color: civ.color, tile: a.tile, dispTile: dtile });
+      // 旧版低模兵棋始终建一份：GLB 加载失败/缺失时回退显示，加载成功后隐藏
+      addArmyPiece(bmArmies, px, pz, y0, 1.10, hexLin(civ.color), a.count || 1);
+      addFarSprite(armyTex(civ.color), px, y0 + 2.0, pz, 2.20 * S, 1.55 * S);
+    });
+  })();
 
   // 农田：城邑领地内平地上的小块田垄（减少大片空白地）
   region.forEach(function (t) {
@@ -2218,8 +2251,10 @@
     setLodMesh(treesMesh, kTrees, true);
     setLodMesh(fieldsMesh, k3D, false);
     setLodMesh(propsMesh, k3D, true);
-    setLodMesh(armiesMesh, k3D, true);
-    if (chessGroup) chessGroup.visible = k3D > 0.015;
+    // 0.7.7：兵棋就绪才隐藏旧版低模兵棋；加载中/失败时显示旧版（回退）
+    var __armyLod = (chessActive && !window.__LCChessFail) ? 0 : k3D;
+    setLodMesh(armiesMesh, __armyLod, true);
+    if (chessGroup) chessGroup.visible = chessActive && k3D > 0.015;
     setLodMesh(cityDetailMesh, kCity, true);
     setLodMesh(coastMesh, k3D, false);
     setLodMesh(fallMesh, k3D, false);
@@ -2244,11 +2279,34 @@
     __ndc.x = ((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
     __ndc.y = -((ev.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
     __ray.setFromCamera(__ndc, camera);
+    // 0.7.7 兵棋拾取：先测兵棋模型（命中棋子 → 映射回军团真实所在格），再与地形命中比距离
+    var chD = Infinity, chTile = -1;
+    if (chessActive && chessGroup && chessGroup.visible) {
+      var ch = __ray.intersectObject(chessGroup, true);
+      for (var ci = 0; ci < ch.length; ci++) {
+        var o = ch[ci].object, tileM = -1, p = o;
+        while (p && p !== chessGroup) { if (p.userData && typeof p.userData.chessTile === 'number' && p.userData.chessTile >= 0) { tileM = p.userData.chessTile; break; } p = p.parent; }
+        if (tileM >= 0 && ch[ci].distance < chD) { chD = ch[ci].distance; chTile = tileM; }
+      }
+    }
     var hits = __ray.intersectObject(terrainMesh, false);
-    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) return t.i; }
-    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近格子（22px 内）
+    var terD = (hits && hits.length) ? hits[0].distance : Infinity, terTile = -1;
+    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) terTile = t.i; }
+    if (chTile >= 0 && (terTile < 0 || chD <= terD)) return chTile;
+    if (terTile >= 0) return terTile;
+    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近兵棋/格子（22px 内）
     try {
       var v = new THREE.Vector3(), mx = ev.clientX - r.left, my = ev.clientY - r.top, best = -1, bd = 22 * 22;
+      if (chessActive && chessGroup && chessGroup.visible) {
+        for (var si = 0; si < chessSpots.length; si++) {
+          var sp = chessSpots[si]; v.set(sp.x, sp.y + 0.7, sp.z).project(camera);
+          if (v.z > 1) continue;
+          var sx0 = (v.x * 0.5 + 0.5) * r.width, sy0 = (-v.y * 0.5 + 0.5) * r.height;
+          var dx0 = sx0 - mx, dy0 = sy0 - my, d0 = dx0 * dx0 + dy0 * dy0;
+          if (d0 < bd) { bd = d0; best = (sp.tile === undefined || sp.tile === null) ? -1 : sp.tile; }
+        }
+        if (best >= 0) return best;
+      }
       for (var i = 0; i < st.tiles.length; i++) {
         var c = centerOf(st.tiles[i]);
         v.set(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + 0.1, c.z).project(camera);
@@ -2260,6 +2318,18 @@
       return best;
     } catch (e) { return -1; }
   }
+  // 0.7.7 测试/诊断用接口：屏幕点拾取 & 兵棋状态
+  LC.Map3D._pickAt = function (clientX, clientY) { return __tileFromEvent({ clientX: clientX, clientY: clientY }); };
+  LC.Map3D._chessInfo = function () {
+    var m = {}, dup = 0;
+    for (var i = 0; i < chessSpots.length; i++) {
+      var k = Math.round(chessSpots[i].x * 50) + ',' + Math.round(chessSpots[i].z * 50);
+      if (m[k]) dup++; m[k] = 1;
+    }
+    var rr0 = renderer.domElement.getBoundingClientRect(), vv0 = new THREE.Vector3();
+    function __scr0(sp, dy) { vv0.set(sp.x, sp.y + dy, sp.z).project(camera); return [rr0.left + (vv0.x * 0.5 + 0.5) * rr0.width, rr0.top + (-vv0.y * 0.5 + 0.5) * rr0.height]; }
+    return { active: !!chessActive, fail: !!window.__LCChessFail, loading: !!window.__LCChessLoading, tpl: Object.keys(window.__LCChessTpl || {}), spots: chessSpots.length, groups: chessGroup ? chessGroup.children.length : 0, samePos: dup, disp: chessSpots.map(function (s) { return s.dispTile; }), tiles: chessSpots.map(function (s) { return s.tile; }), tiers: chessSpots.map(function (s) { return s.tier; }), screen: chessSpots.map(function (s) { return __scr0(s, 0.45); }), screenHigh: chessSpots.map(function (s) { return __scr0(s, 0.8); }), legacyShown: !!(armiesMesh && armiesMesh.visible) };
+  };
   function __placeRing(idx) {
     if (idx < 0 || !st.tiles[idx]) { __ring.visible = false; return; }
     var c = centerOf(st.tiles[idx]);

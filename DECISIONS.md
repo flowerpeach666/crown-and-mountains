@@ -2,6 +2,13 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-20 0.7.7 3D 兵棋修复（VERSION 0.7.7）
+- 兵棋拾取统一走"命中棋子 → 映射军团真实格"：兵棋实例带 `userData.chessTile`，`__tileFromEvent` 同时 raycast 兵棋与地形取近者，屏幕吸附也先扫兵棋。城内军团的兵棋仍画在城外展示邻格（不改 3D 构图），但点击/右键/悬停按真实格生效。
+- 加载失败不再锁死：失败回调 + 重开重试；`bmArmies` 旧版低模兵棋始终构建，仅当 `chessActive && !__LCChessFail` 时隐藏，成为加载中/失败时的回退。
+- 同格多军团：展示邻格用占用表错开；剩余同格冲突按格内环形偏移（0.30/0.34）。
+- 新增测试接口 `_pickAt`/`_chessInfo` 与回归 `e2e_chess_077.py`（22 项），加入 UI 套件（23 套）。
+- 仓库补齐此前未跟踪的兵棋资源（assets/chess、chess_models.js、GLTFLoader.js、gen_chess_models_js.py、map3d_full.html、README_MAP_DEMOS.md），使 index.html 里的脚本引用自洽；`3d_pieces_test/blender/build_props.py` 保留未跟踪。
+
 ## 2026-12-20 0.7.6 手感包（VERSION 0.7.6）
 - 范围：只动呈现层（UI/CSS/镜头/音效），不碰规则、数值、存档结构；`content.js` 仅 VERSION 变更（但需重建 game.js 与单文件）。
 - 选格：2D 优先吸附可操作格（可达/城市/己方军队）15px；3D 射线落空时 22px 屏幕吸附；容差放大而不改变目标判定。

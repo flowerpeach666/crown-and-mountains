@@ -105,10 +105,10 @@ rep("""  st.cities.forEach(function (city) {
     var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };""")
 
 rep("""    st.armies.forEach(function (a) {
-      var dt = pickArmyDisplayTile(a.tile); if (dt < 0) return;""",
+      var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;""",
     """    st.armies.forEach(function (a) {
       if (!__ownerVisible(a.owner, a.tile)) return;
-      var dt = pickArmyDisplayTile(a.tile); if (dt < 0) return;""")
+      var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;""")
 
 # 8. picking + close hooks + camera restore, appended before the loading hide / animate() call
 pick = r"""
@@ -121,11 +121,34 @@ pick = r"""
     __ndc.x = ((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
     __ndc.y = -((ev.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
     __ray.setFromCamera(__ndc, camera);
+    // 0.7.7 兵棋拾取：先测兵棋模型（命中棋子 → 映射回军团真实所在格），再与地形命中比距离
+    var chD = Infinity, chTile = -1;
+    if (chessActive && chessGroup && chessGroup.visible) {
+      var ch = __ray.intersectObject(chessGroup, true);
+      for (var ci = 0; ci < ch.length; ci++) {
+        var o = ch[ci].object, tileM = -1, p = o;
+        while (p && p !== chessGroup) { if (p.userData && typeof p.userData.chessTile === 'number' && p.userData.chessTile >= 0) { tileM = p.userData.chessTile; break; } p = p.parent; }
+        if (tileM >= 0 && ch[ci].distance < chD) { chD = ch[ci].distance; chTile = tileM; }
+      }
+    }
     var hits = __ray.intersectObject(terrainMesh, false);
-    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) return t.i; }
-    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近格子（22px 内）
+    var terD = (hits && hits.length) ? hits[0].distance : Infinity, terTile = -1;
+    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) terTile = t.i; }
+    if (chTile >= 0 && (terTile < 0 || chD <= terD)) return chTile;
+    if (terTile >= 0) return terTile;
+    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近兵棋/格子（22px 内）
     try {
       var v = new THREE.Vector3(), mx = ev.clientX - r.left, my = ev.clientY - r.top, best = -1, bd = 22 * 22;
+      if (chessActive && chessGroup && chessGroup.visible) {
+        for (var si = 0; si < chessSpots.length; si++) {
+          var sp = chessSpots[si]; v.set(sp.x, sp.y + 0.7, sp.z).project(camera);
+          if (v.z > 1) continue;
+          var sx0 = (v.x * 0.5 + 0.5) * r.width, sy0 = (-v.y * 0.5 + 0.5) * r.height;
+          var dx0 = sx0 - mx, dy0 = sy0 - my, d0 = dx0 * dx0 + dy0 * dy0;
+          if (d0 < bd) { bd = d0; best = (sp.tile === undefined || sp.tile === null) ? -1 : sp.tile; }
+        }
+        if (best >= 0) return best;
+      }
       for (var i = 0; i < st.tiles.length; i++) {
         var c = centerOf(st.tiles[i]);
         v.set(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + 0.1, c.z).project(camera);
@@ -137,6 +160,18 @@ pick = r"""
       return best;
     } catch (e) { return -1; }
   }
+  // 0.7.7 测试/诊断用接口：屏幕点拾取 & 兵棋状态
+  LC.Map3D._pickAt = function (clientX, clientY) { return __tileFromEvent({ clientX: clientX, clientY: clientY }); };
+  LC.Map3D._chessInfo = function () {
+    var m = {}, dup = 0;
+    for (var i = 0; i < chessSpots.length; i++) {
+      var k = Math.round(chessSpots[i].x * 50) + ',' + Math.round(chessSpots[i].z * 50);
+      if (m[k]) dup++; m[k] = 1;
+    }
+    var rr0 = renderer.domElement.getBoundingClientRect(), vv0 = new THREE.Vector3();
+    function __scr0(sp, dy) { vv0.set(sp.x, sp.y + dy, sp.z).project(camera); return [rr0.left + (vv0.x * 0.5 + 0.5) * rr0.width, rr0.top + (-vv0.y * 0.5 + 0.5) * rr0.height]; }
+    return { active: !!chessActive, fail: !!window.__LCChessFail, loading: !!window.__LCChessLoading, tpl: Object.keys(window.__LCChessTpl || {}), spots: chessSpots.length, groups: chessGroup ? chessGroup.children.length : 0, samePos: dup, disp: chessSpots.map(function (s) { return s.dispTile; }), tiles: chessSpots.map(function (s) { return s.tile; }), tiers: chessSpots.map(function (s) { return s.tier; }), screen: chessSpots.map(function (s) { return __scr0(s, 0.45); }), screenHigh: chessSpots.map(function (s) { return __scr0(s, 0.8); }), legacyShown: !!(armiesMesh && armiesMesh.visible) };
+  };
   function __placeRing(idx) {
     if (idx < 0 || !st.tiles[idx]) { __ring.visible = false; return; }
     var c = centerOf(st.tiles[idx]);

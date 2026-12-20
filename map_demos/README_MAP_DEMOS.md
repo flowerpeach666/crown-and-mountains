@@ -286,3 +286,19 @@
 - 新增 `LCProps.foundation`：12 边平顶石基，顶点高度取周边 8 点最大 `terrainY + 0.06`，外圈裙边按 `terrainY` 下压，解决坡地上改良/资源模型陷入地形；地图与展示页均已使用。
 - 战略资源模型细化：关隘（双塔+垛口+门楼+旗）、渡口（双排木桩+木板+踏石）、铁矿（三簇矿岩+矿脉+木轨+矿车）、牧马地（围栏+两匹马+水槽）、盐场（盐田+盐堆+木耙）、粮仓之地（三座谷垛+仓房）、文脉之地（四柱亭+重檐+石碑）。
 - 城内驻军展示位优先避开带改良/资源的格子，避免棋子与模型地基重叠。
+
+### 五级兵棋（国际象棋 GLB）与新等级划分同步进游戏（2026-12-20）
+
+- 等级划分（按军团 divisions.length）：**1–3 兵卒、4–6 骑士、7–9 主教、10–12 城堡、13+ 国王**（原 1–2/3–5/6–8/9+ 四级废用）。
+- 3D 兵棋改用 `3d_pieces_test` 定稿的五枚棋子（象牙+金饰+国色+燕尾旗），降面成游戏版：
+  pawn 2.6k / knight 40k / bishop 4k / rook 3.8k / king 6k 三角面（`assets/chess/*.glb`）。
+- 由于游戏是 `file://` 直接打开（play.bat），外部 GLB 不能 fetch：`tools/gen_chess_models_js.py`
+  把五枚 GLB 以 base64 写进 `map_demos/chess_models.js`（1.8 MB），`index.html` 增加
+  `map_demos/vendor/GLTFLoader.js` 与 `map_demos/chess_models.js` 两个脚本。
+- `map_demos/map3d_full.html`（引擎源）：新增 `loadChessModels()`（GLTFLoader.parse 解码 base64）、
+  `buildChessGroup()`（按军团生成实例，Faction/FactionBase 材质按国色染色，比例 0.58）、
+  `attachChessModels()`；军团据 `chessTier()` 选兵种。`chess_models.js` 缺失时退回旧 `addArmyPiece`。
+  2D 叠加层的档位点同步改为 1~5 级。改完用 `tools/gen_map3d_demo.py` 重新生成 `js/ui/map3d.js`。
+- `tools/build_single.py` 重新打包 `王冠与山河.html`（约 3.59 MB，含内嵌模型）。
+- 验证：`shots/game_map3d_chess.png`（demo 城市近景，棋子可见）、`shots/game_single_3d_tiers.png`
+  （单文件游戏 3D，5 支军团 1/4/7/11/14 队分列）。`army_tiers.html` 仍是旧四级演示页，未改。
