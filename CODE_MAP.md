@@ -44,6 +44,12 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.8 地图尺度（2026-12-20）
+- `js/core/map.js`：`SIZES`（standard 66×43 / large 99×65 / xlarge 198×129 / earth 预留）、`resolveSize`（上限 512×512，预留/未知键退回标准）、`EARTH_PORT`/`setEarthProvider`/`generateEarth`、`generate()` 的 earth 分支，导出 `LC.Map.EARTH_PORT / setEarthProvider / generateEarth`；`carveRivers` 的河阈值改为按标准图边长倍率次线性缩放（`7×lin^0.75` / `35×lin^0.5`，`lin=sqrt(n/2838)`）。
+- `js/core/game_parts/90_score_newgame.js`：`siteScore` 只算半径 2 的 19 格（格号升序累加）。
+- `js/ui/overlays.js`：开局界面尺度按钮渲染（预留槽为禁用按钮 + 提示）；`js/ui/ui.js`：`set-size` 拒绝预留/未知尺寸并 toast。
+- 测试：`mechanics_test.js` 尺寸/端口断言（457 项）；`e2e_ui4.py` 尺寸按钮与 198×129/99×65/66×43 断言；`e2e_map063.py` 改 large 99×65；`map_probe.js`/`map_probe_063.js`/`probe_3d_fog_perf.py`/`diag_ai_wars.js`/`playthrough_0.4.js` 同步。
+
 ## 0.7.7 3D 兵棋修复（2026-12-20）
 - 源：`map_demos/map3d_full.html`（兵棋加载/回退/错开/chessTile/重建逻辑）→ `python tools/gen_map3d_demo.py` → `js/ui/map3d.js`；拾取块与测试接口在 `tools/gen_map3d_demo.py`（`__tileFromEvent` 兵棋 raycast、`LC.Map3D._pickAt`、`LC.Map3D._chessInfo`）。
 - 关键函数：`loadChessModels(cb)`（失败回调/重试）、`buildChessGroup()`（`userData.chessTile`、`chessActive`）、`attachChessModels()`、`pickArmyDisplayTile(tileIdx, used)`、armyEntries 渲染 IIFE（同格环形偏移）、`animate()` 的 `__armyLod`（旧版回退显隐）。

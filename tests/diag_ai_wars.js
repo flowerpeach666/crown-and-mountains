@@ -363,7 +363,7 @@ function sampleWars(ctx) {
 
 // ---------- 单局推演（与 playthrough_0.5_strategies.js 的 play 同序） ----------
 function playWithSample(prof) {
-  const st = G.newGame(SEED, { size: 'medium' });
+  const st = G.newGame(SEED, { size: 'standard' });
   const ctx = { st, prof, phase: 'player', logs: [], wars: [], aiMoves: [], aiPaths: [], turnLog: [] };
   ctx.sample = function () { sampleWars(ctx); };
   CTX = ctx;

@@ -14,7 +14,9 @@ function probe(label, opts, seed) {
 }
 probe('default', undefined, 'probe-default');
 probe('standard', { size: 'standard' }, 'probe-std');
-probe('grand', { size: 'grand' }, 'probe-grand');
+probe('large', { size: 'large' }, 'probe-large');
+probe('xlarge', { size: 'xlarge' }, 'probe-xlarge');
 probe('multi', { size: 'standard', world: 'multi' }, 'probe-multi');
-probe('multi-small', { size: 'medium', world: 'multi' }, 'probe-multi2');
+probe('multi-std', { size: 'standard', world: 'multi' }, 'probe-multi2');
+probe('earth-reserved', { size: 'earth' }, 'probe-earth');
 console.log('terrain lake exists:', !!C.TERRAIN.lake);

@@ -73,8 +73,10 @@
           '既有<b>《文明》</b>式的城市与科技，也有<b>《钢铁雄心》</b>式的国策树与军团编制，<b>《十字军之王》</b>式的朝堂、特质与随机判定，还有<b>《骑马与砍杀》</b>式的国君亲征、俘将索赎与流寇清剿。</div>' +
         '<div class="seed-row"><label for="seedInput">世界种子</label><input id="seedInput" type="text" maxlength="24" value="' + esc(U.previewSeed) + '" spellcheck="false"><button class="btn" data-action="gen-world">生成新世界</button><span class="small muted">同一种子必得同一世界 · 换一批 = 换种子</span></div>' +
         '<div class="seed-row" style="margin-top:-6px"><label>地图尺度</label>' + Object.keys(LC.Map.SIZES).map(function (k) {
-          return '<button class="btn small' + ((U.previewSize || 'standard') === k ? ' gold' : '') + '" data-action="set-size" data-size="' + k + '">' + esc(LC.Map.SIZES[k].label) + '</button>';
-        }).join('') + '<span class="small muted">河流、山脉、关隘与战略点随地形生成</span></div>' +
+          var szk = LC.Map.SIZES[k];
+          if (szk.reserved) return '<button class="btn small" disabled title="' + esc(szk.note || '预留端口') + '" data-action="set-size" data-size="' + k + '" data-reserved="1">' + esc(szk.label) + '</button>';
+          return '<button class="btn small' + ((U.previewSize || 'standard') === k ? ' gold' : '') + '" data-action="set-size" data-size="' + k + '">' + esc(szk.label) + '</button>';
+        }).join('') + '<span class="small muted">河流、山脉、关隘与战略点随地形生成 · 大型=标准×1.5，超大=标准×3</span></div>' +
         '<div class="nation-grid">' + cards + '</div>' +
         '<div class="start-foot">' +
           (hasAuto ? '<button class="btn gold" data-action="continue-autosave">继续上次推演</button>' : '') +

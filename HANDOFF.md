@@ -2,6 +2,21 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.8 地图尺度重做（VERSION 0.7.8）
+- **修的 bug**：① `SIZES` 原有 6 档且互相矛盾（超大 60×40 比标准 66×43 还小、大战略 80×56 不是标准的 1.5 倍，UI 按钮顺序也乱）→ 只留 3 档 + 预留槽；② `resolveSize` 把自定义尺寸硬截到 96×64，任何大于标准的档位都会被静默裁掉 → 上限改为 512×512；③ `siteScore` 对每个候选格扫描全图（O(n²)），198×129 时开局会卡很久 → 改为只取六角距离 ≤2 的 19 格，按格号升序求和（结果与旧版逐位一致，不改变既有种子的地图）。
+- **新尺寸表**（按边长等比，`js/core/map.js` `SIZES`）：
+  - `standard`：标准 66×43
+  - `large`：大型 99×65（标准 ×1.5；43×1.5=64.5 四舍五入为 65）
+  - `xlarge`：超大 198×129（标准 ×3，地块数 25,542）
+  - `earth`：模拟地球 · 预留（`reserved:true`, cols/rows=0），开局界面显示为禁用按钮；`resolveSize` 遇到预留/未知键退回标准。
+- **模拟地球预留端口**（`js/core/map.js`）：`LC.Map.EARTH_PORT`、`LC.Map.setEarthProvider(fn)`、`LC.Map.generateEarth(seed, opts)`；`generate(seed, {world:'earth'})` 或 `{size:'earth'}` 时先调 provider，返回同结构世界对象即采用，返回 null/抛错/未注册则回退程序化生成（earth 尺寸走标准 66×43）。
+- 实测：Node newGame 标准 55ms / 大型 96ms / 超大 442ms；超大单回合 endTurn 约 5~10ms；浏览器超大预览 ~0.7s、开局 ~1.2s、2D 绘制 ~94ms、3D 打开 ~2.1s，无 JS 错误。
+- 测试更新：`mechanics_test.js` 尺寸段改为检查新尺寸表/预留槽/端口（并保留 multi 大陆测试，改用 standard）；`e2e_ui4.py` 改为 3 个可选按钮 + 1 个禁用预留按钮，验证 198×129、99×65、66×43；`e2e_map063.py`、`map_probe*.js`、`probe_3d_fog_perf.py`、`diag_ai_wars.js`、`playthrough_0.4.js` 的旧尺寸键同步更新。机制 **457** 通过；`e2e_ui4.py`、`e2e_map063.py` 通过。
+- `e2e_ui.py` 加固（0.7.8 顺带）：该测试每次用随机种子，开局军队可能落在顶栏遮挡区/地图边缘导致「真实点击选军团」偶发失败（一次跑出 3 项 FAIL、重跑通过）；在取坐标前先调用 `LC.Render.centerOnTile(a.tile)` 把目标军团居中，复跑通过。
+- 回归结果（0.7.8 最终）：机制 **457** 通过；`e2e_ui4.py`（尺寸按钮/新尺寸/预留 earth）、`e2e_map063.py`（3D+拾取）、UI 全套 **23/23** 通过；打包 0.7.8（可玩版 / 完整包），单文件因并行的道具模型内联增大到 ~9MB。
+- **河流阈值随尺寸修正**（`js/core/map.js` `carveRivers`）：旧 `MIN_FLOW=max(5, round(n/380))`、`GREAT_FLOW=max(22, MIN_FLOW*5)` 按面积放大，大图上大河绝迹；改为按相对标准图的边长倍率 `lin = sqrt(n / (66×43))` 做次线性缩放：`MIN_FLOW = max(5, round(7 × lin^0.75))`、`GREAT_FLOW = max(22, round(35 × lin^0.5))`（标准 lin=1 → 仍为 7/35，标准图与既有种子不变）。10 种子探针均值（小河等级边/大河等级边=整格河格）：标准 122.7 / 8、大型 161.3 / 9.1（每 10 个种子都有 ≥1）、超大 396.7 / 21.2（均有 ≥4）；改前旧公式为 标准 8 / 大型 4.6 / 超大 5.8（密度骤降）。
+- 注意：工作区同时有并行的 3D 道具模型改动（`map_demos/prop_models.js`、`map_demos/map3d_full.html`、`js/ui/map3d.js`、`index.html` 新增脚本引用等），本次提交不含这些文件。
+
 ## 2026-12-20 0.7.7 3D 兵棋修 4 个 Bug + 回归测试（VERSION 0.7.7）
 - 背景：0.7.6 测试发现 3D 兵棋 4 个 Bug；本轮全修（源在 `map_demos/map3d_full.html`，重新生成 `js/ui/map3d.js`；拾取块在 `tools/gen_map3d_demo.py`）。
 - **修复 1（点击兵棋选不中军团）**：兵棋实例写入 `userData.chessTile = 军团真实格`（`buildChessGroup`；`chessSpots` 增加 `tile`/`dispTile`）。拾取 `__tileFromEvent` 先对 `chessGroup` 做 raycast（递归），命中就映射回真实格；再与地形 raycast 比距离取近者。射线落空时的屏幕吸附也先扫兵棋（`sp.x, sp.y+0.7, sp.z` 投影，22px）再扫格子。左键选中/右键下令/悬停高亮都走同一映射。

@@ -1684,6 +1684,8 @@
       }
       case 'set-size': {
         if (!el.dataset.size) break;
+        var szDef = LC.Map.SIZES[el.dataset.size];
+        if (!szDef || szDef.reserved) { U.toast((szDef && szDef.note) || '该地图尺度暂未开放'); break; }
         U.previewSize = el.dataset.size;
         U.preview = G.newGame(U.previewSeed, { size: U.previewSize });
         U.renderStart();

@@ -24,10 +24,21 @@
 
   // ---------- 随机种子与开局 ----------
   function siteScore(st, tileIdx) {
-    var c = st.tiles[tileIdx], s = 0;
-    for (var i = 0; i < st.tiles.length; i++) {
-      var t = st.tiles[i];
-      if (M.distQR(c.q, c.r, t.q, t.r) > 2) continue;
+    // 0.7.8：只统计六角距离 ≤2 的格子（中心+6+12 共 19 格），避免大地图下逐候选全图扫描 O(n²) 卡死；
+    // 按格号升序累加，与旧版逐格扫描的求和顺序一致。
+    var c = st.tiles[tileIdx], idxs = {};
+    idxs[tileIdx] = 1;
+    var n1 = M.neighbors(st, c.q, c.r);
+    for (var a = 0; a < n1.length; a++) {
+      idxs[n1[a]] = 1;
+      var t1 = st.tiles[n1[a]]; if (!t1) continue;
+      var n2 = M.neighbors(st, t1.q, t1.r);
+      for (var b = 0; b < n2.length; b++) idxs[n2[b]] = 1;
+    }
+    var list = Object.keys(idxs).map(Number).sort(function (x, y) { return x - y; });
+    var s = 0;
+    for (var k = 0; k < list.length; k++) {
+      var t = st.tiles[list[k]]; if (!t) continue;
       var y = C.TERRAIN[t.terrain].yields;
       s += y.food * 1.1 + y.prod * 1.0 + y.gold * 0.7 + (C.TERRAIN[t.terrain].pass ? 0.1 : 0);
     }

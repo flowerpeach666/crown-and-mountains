@@ -26,7 +26,7 @@ function resolveEvent(st, civ) {
   G.resolveEventChoice(st, civ, best);
 }
 function play(seed) {
-  const st = G.newGame(seed, { size: 'medium' });
+  const st = G.newGame(seed, { size: 'standard' });
   const civ = st.civs[st.playerCiv];
   // 自捏君主：36 点，2 正 1 负
   const cr = G.applyCustomRuler(st, civ.id, { given: '照', gender: 'm', stats: { martial: 8, prowess: 7, intrigue: 7, stewardship: 8, charisma: 6 }, posTraits: ['diligent', 'just'], negTraits: ['suspicious'] });

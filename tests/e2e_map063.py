@@ -14,15 +14,15 @@ b = Browser(port=9425, profile=r'D:\game\tests\edge-map-063')
 try:
     b.navigate(URL, wait=1.8)
     info = b.eval("""(function(){var M=LC.Map,G=LC.Game;
-      var a=G.newGame('map063-ui'); var b2=G.newGame('map063-ui',{size:'grand'}); var m=G.newGame('map063-multi',{size:'standard',world:'multi'});
+      var a=G.newGame('map063-ui'); var b2=G.newGame('map063-ui',{size:'large'}); var m=G.newGame('map063-multi',{size:'standard',world:'multi'});
       function comps(st){var seen={},out=[];for(var i=0;i<st.tiles.length;i++){if(seen[i]||!LC.C.TERRAIN[st.tiles[i].terrain].pass)continue;var n=0,s=[i];seen[i]=1;while(s.length){var k=s.pop();n++;LC.Map.neighborsOfTile(st,k).forEach(function(nb){if(!seen[nb]&&LC.C.TERRAIN[st.tiles[nb].terrain].pass){seen[nb]=1;s.push(nb);}});}out.push(n);}return out.sort(function(x,y){return y-x;});}
       var mc=comps(m);
       var lakes=0; a.tiles.forEach(function(t){if(t.terrain==='lake')lakes++;});
       return {defCols:a.cols,defRows:a.rows,gCols:b2.cols,gRows:b2.rows,multiTop:mc.slice(0,2),lakes:lakes,
         lakeTerrain:!!LC.C.TERRAIN.lake, sizeKeys:Object.keys(M.SIZES), provinces:a.provinces.length};})()""")
     check(info['defCols'] == 66 and info['defRows'] == 43, 'default map is 66x43')
-    check(info['gCols'] == 80 and info['gRows'] == 56, 'grand option gives 80x56')
-    check('standard' in info['sizeKeys'] and 'grand' in info['sizeKeys'], 'map size options include standard/grand')
+    check(info['gCols'] == 99 and info['gRows'] == 65, 'large option gives 99x65 (= standard x1.5)')
+    check(sorted(info['sizeKeys']) == ['earth', 'large', 'standard', 'xlarge'], 'map size options are standard/large/xlarge + reserved earth')
     mt = info['multiTop']
     check(len(mt) >= 2 and mt[1] >= 60, 'multi-continent option yields two sizable landmasses (' + str(mt) + ')')
     check(info['lakeTerrain'], 'lake terrain is defined')

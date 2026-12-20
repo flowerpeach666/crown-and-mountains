@@ -833,9 +833,26 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   }
 }
 {
-  const hs = G.newGame('mech-044-huge', { size: 'huge' });
-  ok(!!LC.Map.SIZES.huge && hs.cols === LC.Map.SIZES.huge.cols && hs.rows === LC.Map.SIZES.huge.rows, 'huge map size (60x40) is available');
-  ok(hs.civs.length === 5 && hs.tiles.length === hs.cols * hs.rows && hs.mainTiles.length > 0, 'huge map generates a playable world with 5 civs');
+  // 0.7.8 地图尺度：只有 standard / large / xlarge 三档 + 预留 earth 槽
+  const ks = Object.keys(LC.Map.SIZES).sort().join(',');
+  ok(ks === 'earth,large,standard,xlarge', '0.7.8: map sizes are only standard/large/xlarge + reserved earth (' + ks + ')');
+  ok(LC.Map.SIZES.standard.cols === 66 && LC.Map.SIZES.standard.rows === 43, '0.7.8: standard map is 66x43');
+  ok(LC.Map.SIZES.large.cols === 99 && LC.Map.SIZES.large.rows === 65, '0.7.8: large map is 99x65 (= standard x1.5, rows rounded)');
+  ok(LC.Map.SIZES.xlarge.cols === 198 && LC.Map.SIZES.xlarge.rows === 129, '0.7.8: xlarge map is 198x129 (= standard x3)');
+  ok(LC.Map.SIZES.earth.reserved === true && LC.Map.SIZES.earth.cols === 0, '0.7.8: earth slot is reserved (no dims yet)');
+  const hs = G.newGame('mech-044-huge', { size: 'xlarge' });
+  ok(hs.cols === 198 && hs.rows === 129 && hs.tiles.length === hs.cols * hs.rows, '0.7.8: xlarge map generates 198x129 without the old 96x64 clamp');
+  ok(hs.civs.length === 5 && hs.mainTiles.length > 0, '0.7.8: xlarge map generates a playable world with 5 civs');
+  const lg = G.newGame('mech-078-large', { size: 'large' });
+  ok(lg.cols === 99 && lg.rows === 65 && lg.civs.length === 5, '0.7.8: large map generates 99x65 with 5 civs');
+  const e0 = G.newGame('mech-078-earth', { size: 'earth' });
+  ok(e0.cols === 66 && e0.rows === 43, '0.7.8: reserved earth size falls back to standard');
+  let earthCalled = 0;
+  LC.Map.setEarthProvider(function (seed, opts) { earthCalled++; return null; });
+  const e1 = G.newGame('mech-078-earth2', { world: 'earth' });
+  ok(earthCalled === 1 && LC.Map.EARTH_PORT.ready === true && e1.cols === 66 && e1.rows === 43, '0.7.8: earth port calls provider for world=earth; null provider falls back to procedural');
+  LC.Map.setEarthProvider(null);
+  ok(LC.Map.EARTH_PORT.ready === false, '0.7.8: earth port can be cleared');
 }
 {
   const st = fresh('mech-044-imp'); const civ = st.civs[st.playerCiv];
@@ -1346,8 +1363,8 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
 {
   const st = fresh('mech-063');
   ok(st.cols === 66 && st.rows === 43, '0.6.3: default map size is 66x43');
-  const big = G.newGame('mech-063-big', { size: 'grand' });
-  ok(big.cols === 80 && big.rows === 56, '0.6.3: grand map size 80x56 is available');
+  const big = G.newGame('mech-063-big', { size: 'large' });
+  ok(big.cols === 99 && big.rows === 65, '0.7.8: large map size 99x65 is available (replaces grand 80x56)');
   ok(!!C.TERRAIN.lake && C.TERRAIN.lake.water && !C.TERRAIN.lake.pass, '0.6.3: lake is a water terrain (freshwater, impassable on land)');
   let lakeIdx = -1, lakeNb = -1;
   for (let i = 0; i < st.tiles.length && lakeIdx < 0; i++) if (st.tiles[i].terrain === 'lake') { const nb = LC.Map.neighborsOfTile(st, i).find(n => C.TERRAIN[st.tiles[n].terrain].pass && !st.tiles[n].feature); if (nb !== undefined) { lakeIdx = i; lakeNb = nb; } }
@@ -1358,7 +1375,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   }
   let multi = null;
   for (let k = 0; k < 6 && !multi; k++) {
-    const m = G.newGame('mech-063-multi-' + k, { size: 'medium', world: 'multi' });
+    const m = G.newGame('mech-063-multi-' + k, { size: 'standard', world: 'multi' });
     const seen = {}, sizes = [];
     for (let i = 0; i < m.tiles.length; i++) { if (seen[i] || !C.TERRAIN[m.tiles[i].terrain].pass) continue; let n = 0; const s = [i]; seen[i] = 1; while (s.length) { const c2 = s.pop(); n++; LC.Map.neighborsOfTile(m, c2).forEach(nb => { if (!seen[nb] && C.TERRAIN[m.tiles[nb].terrain].pass) { seen[nb] = 1; s.push(nb); } }); } sizes.push(n); }
     sizes.sort((a, b) => b - a);

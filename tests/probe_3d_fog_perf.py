@@ -24,8 +24,8 @@ def check(cond, name):
 b = Browser(port=9426, profile=r'D:\game\tests\edge-probe-3d')
 try:
     b.navigate(URL, wait=2.0)
-    size = b.eval("(function(){var G=LC.Game,s=G.newGame('probe3d-grand',{size:'grand'}); G.beginGame(s,0); LC.state=s; LC.UI.afterNewGame(true); LC.UI.render(); return s.cols+'x'+s.rows;})()")
-    check(size == '80x56', 'grand map 80x56 created for 3D probe')
+    size = b.eval("(function(){var G=LC.Game,s=G.newGame('probe3d-grand',{size:'large'}); G.beginGame(s,0); LC.state=s; LC.UI.afterNewGame(true); LC.UI.render(); return s.cols+'x'+s.rows;})()")
+    check(size == '99x65', 'large map 99x65 created for 3D probe')
     b.click('[data-action="toggle-3d"]')
     time.sleep(2.5)
     info = b.eval("""(function(){var M=LC.Map3D,s=LC.state,c=s.civs[s.playerCiv]; var fi=M._fogInfo||{};

@@ -138,6 +138,7 @@ try:
     pos = b.eval("""(function(){
       var s=LC.state, civ=s.civs[s.playerCiv];
       var a=s.armies.filter(function(x){return x.owner===civ.id && !x.settler})[0];
+      if (LC.Render && LC.Render.centerOnTile) LC.Render.centerOnTile(a.tile); // 0.7.8：把目标军团居中，避免随机种子下落在界面遮挡区/边缘导致点击失效
       var sp=LC.Render.tileScreenPos(a.tile);
       var r=document.getElementById('mapCanvas').getBoundingClientRect();
       return [r.left+sp.x, r.top+sp.y, a.id];

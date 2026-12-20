@@ -28,15 +28,21 @@ try:
     # ---------- 地图尺度选择 ----------
     b.navigate(BASE)
     time.sleep(0.5)
-    check(b.eval("document.querySelectorAll('[data-action=\"set-size\"]').length") >= 4, "开始界面有多个地图尺度（含超大/标准/大战略）")
-    b.click('[data-action="set-size"][data-size="huge"]'); time.sleep(0.8)
-    check(b.eval("LC.UI.preview.cols === 60 && LC.UI.preview.rows === 40"), "超大图 60×40 生成", b.eval("LC.UI.preview.cols + 'x' + LC.UI.preview.rows"))
-    b.click('[data-action="set-size"][data-size="large"]'); time.sleep(0.6)
-    check(b.eval("LC.UI.preview.cols === 48 && LC.UI.preview.rows === 32"), "大图 48×32 生成", b.eval("LC.UI.preview.cols + 'x' + LC.UI.preview.rows"))
-    b.click('[data-action="set-size"][data-size="small"]'); time.sleep(0.4)
-    check(b.eval("LC.UI.preview.cols === 28 && LC.UI.preview.rows === 19"), "小图 28×19 生成")
-    b.click('[data-action="set-size"][data-size="medium"]'); time.sleep(0.4)
-    check(b.eval("LC.UI.preview.cols === 38 && LC.UI.preview.rows === 25"), "中图 38×25 生成")
+    check(b.eval("document.querySelectorAll('[data-action=\"set-size\"]').length") == 4, "开始界面 4 个地图尺度按钮（标准/大型/超大/模拟地球预留）")
+    check(b.eval("document.querySelectorAll('[data-action=\"set-size\"]:not([disabled])').length") == 3, "可选尺度只有 3 档（标准/大型/超大）")
+    check(b.eval("!!document.querySelector('[data-action=\"set-size\"][data-size=\"earth\"]') && document.querySelector('[data-action=\"set-size\"][data-size=\"earth\"]').disabled"), "模拟地球为禁用预留按钮")
+    b.click('[data-action="set-size"][data-size="xlarge"]')
+    for _ in range(40):
+        time.sleep(0.4)
+        if b.eval("!!(LC.UI.preview && LC.UI.preview.cols === 198 && LC.UI.preview.rows === 129)"): break
+    check(b.eval("LC.UI.preview.cols === 198 && LC.UI.preview.rows === 129"), "超大地图 198×129 生成（标准×3）", b.eval("LC.UI.preview.cols + 'x' + LC.UI.preview.rows"))
+    b.click('[data-action="set-size"][data-size="large"]')
+    for _ in range(30):
+        time.sleep(0.3)
+        if b.eval("!!(LC.UI.preview && LC.UI.preview.cols === 99 && LC.UI.preview.rows === 65)"): break
+    check(b.eval("LC.UI.preview.cols === 99 && LC.UI.preview.rows === 65"), "大型地图 99×65 生成（标准×1.5）", b.eval("LC.UI.preview.cols + 'x' + LC.UI.preview.rows"))
+    b.click('[data-action="set-size"][data-size="standard"]'); time.sleep(0.5)
+    check(b.eval("LC.UI.preview.cols === 66 && LC.UI.preview.rows === 43"), "标准地图 66×43 生成", b.eval("LC.UI.preview.cols + 'x' + LC.UI.preview.rows"))
     # 用种子固定后从开始界面开局
     b.eval("document.getElementById('seedInput').value='mech-050-bridge'")
     b.click('[data-action="gen-world"]'); time.sleep(0.5)
@@ -44,7 +50,7 @@ try:
     b.click(".nation-card", 0); time.sleep(0.5)
     if b.eval("!!document.querySelector('[data-action=\"guide-close\"]')"):
         b.click('[data-action="guide-close"]'); time.sleep(0.3)
-    check(b.eval("LC.state && LC.state.cols === 38 && LC.state.rows === 25"), "开局使用所选地图尺度")
+    check(b.eval("LC.state && LC.state.cols === 66 && LC.state.rows === 43"), "开局使用所选地图尺度（标准 66×43）")
     check(b.eval("Object.keys(LC.state.riverEdges).length > 0"), "地图含河流")
     check(b.eval("LC.state.strategic.length > 0 && LC.state.tiles.some(function(t){return t.terrain==='pass'})"), "地图含关隘与战略点")
     check(b.eval("LC.state.tiles.some(function(t){return t.feature==='ford'})"), "地图含渡口")

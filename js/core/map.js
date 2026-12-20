@@ -9,13 +9,14 @@
 
   var EVEN_DIRS = [[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]];
   var ODD_DIRS  = [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]];
+  // 0.7.8 地图尺度只保留三档（以“标准”为基准、按边长等比）：
+  //   标准 66×43；大型 = 标准 ×1.5 → 99×65（43×1.5=64.5 四舍五入）；超大 = 标准 ×3 → 198×129。
+  //   earth 为「模拟地球」预留槽：reserved=true，当前不可选，resolveSize 会退回标准尺寸。
   var SIZES = {
-    small:  { cols: 28, rows: 19, label: '小 · 28×19' },
-    medium: { cols: 38, rows: 25, label: '中 · 38×25（推荐）' },
-    large:  { cols: 48, rows: 32, label: '大 · 48×32' },
-    huge:   { cols: 60, rows: 40, label: '超大 · 60×40' },
-    standard: { cols: 66, rows: 43, label: '标准 · 66×43（推荐）' },
-    grand:  { cols: 80, rows: 56, label: '大战略 · 80×56' }
+    standard: { cols: 66, rows: 43, label: '标准 · 66×43' },
+    large:    { cols: 99, rows: 65, label: '大型 · 99×65（标准×1.5）' },
+    xlarge:   { cols: 198, rows: 129, label: '超大 · 198×129（标准×3）' },
+    earth:    { cols: 0, rows: 0, label: '模拟地球 · 预留', reserved: true, note: '预留端口：未来接入真实地球数据（地形/海陆/河流），暂不可用' }
   };
 
   function inBounds(state, q, r) { return q >= 0 && q < state.cols && r >= 0 && r < state.rows; }
@@ -249,8 +250,11 @@
     for (i = 0; i < n; i++) { flow[i] = isWater(tiles[i]) ? 0 : 1; if (!isWater(tiles[i])) order.push(i); }
     order.sort(function (a, b) { return hf[b] - hf[a]; });
     for (var oi = 0; oi < order.length; oi++) { var o = order[oi], d = down[o]; if (d >= 0) flow[d] += flow[o]; }
-    var MIN_FLOW = Math.max(5, Math.round(n / 380));
-    var GREAT_FLOW = Math.max(22, MIN_FLOW * 5);
+    // 0.7.8：河流阈值改为按相对“标准图”的边长倍率缩放（标准 66×43 时与旧版一致：MIN_FLOW=7、GREAT_FLOW=35，标准图种子结果不变）；
+    // 旧版按面积（n/380、×5）线性放大，导致大图上大河几乎绝迹（探针：标准 178/大型 90/超大 13）。
+    var __lin = Math.sqrt(n / (SIZES.standard.cols * SIZES.standard.rows));
+    var MIN_FLOW = Math.max(5, Math.round(7 * Math.pow(__lin, 0.75)));
+    var GREAT_FLOW = Math.max(22, Math.round(35 * Math.pow(__lin, 0.5)));
     var cnt = 0;
     for (i = 0; i < n; i++) {
       var d2 = down[i]; if (d2 < 0 || flow[i] < MIN_FLOW) continue;
@@ -495,8 +499,10 @@
   function resolveSize(opts) {
     if (!opts) return { cols: SIZES.standard.cols, rows: SIZES.standard.rows };
     if (typeof opts === 'string') opts = { size: opts };
-    if (opts.cols && opts.rows) return { cols: Math.max(16, Math.min(96, opts.cols | 0)), rows: Math.max(12, Math.min(64, opts.rows | 0)) };
+    if (opts.cols && opts.rows) return { cols: Math.max(16, Math.min(512, opts.cols | 0)), rows: Math.max(12, Math.min(512, opts.rows | 0)) };
     var sz = SIZES[opts.size] || SIZES.standard;
+    // 预留槽（earth）或未知尺寸：退回标准（旧上限 96×64 会静默截断新的大尺寸，已移除）
+    if (!sz || sz.reserved || !sz.cols || !sz.rows) sz = SIZES.standard;
     return { cols: sz.cols, rows: sz.rows };
   }
 
@@ -518,9 +524,28 @@
       }
     }
   }
+  // ---------- 模拟地球（预留端口） ----------
+  // 未来接入真实地球：由接入方调用 setEarthProvider(fn)，fn(seedStr, opts) 返回与 generate() 同结构的
+  // 世界对象 { cols, rows, tiles, landRatio, mainTiles, mainSize, riverEdges, strategic, riverCount, ... }；
+  // 返回 null 或抛错表示未接入/失败，generate() 会忽略端口并回退到程序化地形生成。
+  // opts.world === 'earth' 或 opts.size === 'earth' 时 generate() 会先调用该端口。
+  var EARTH_PORT = { reserved: true, ready: false, hook: null };
+  function setEarthProvider(fn) { EARTH_PORT.hook = (typeof fn === 'function') ? fn : null; EARTH_PORT.ready = !!EARTH_PORT.hook; }
+  function generateEarth(seedStr, opts) {
+    if (EARTH_PORT.hook) {
+      try { return EARTH_PORT.hook(seedStr, opts); }
+      catch (e) { if (typeof console !== 'undefined') console.error('[earth] provider failed', e); }
+    }
+    return null;
+  }
   function generate(seedStr, opts) {
     var dim = resolveSize(opts), COLS = dim.cols, ROWS = dim.rows;
     var world = (opts && opts.world) || 'single';
+    if (opts && (opts.world === 'earth' || opts.size === 'earth')) {
+      var earth = generateEarth(seedStr, opts);
+      if (earth && earth.tiles && earth.tiles.length && earth.cols && earth.rows) return earth;
+      world = 'single'; // 预留端口未接入：回退到程序化生成（earth 尺寸走标准）
+    }
     var seedNum = R.hashStr('map:' + seedStr) >>> 0;
     var best = null, bestScore = -Infinity;
     var maxAttempts = world === 'multi' ? 64 : 16;
@@ -591,6 +616,7 @@
   LC.Map = {
     EVEN_DIRS: EVEN_DIRS, ODD_DIRS: ODD_DIRS, SIZES: SIZES,
     inBounds: inBounds, tileAt: tileAt, neighbors: neighbors, neighborsOfTile: neighborsOfTile,
-    distQR: distQR, tileDist: tileDist, edgeKey: edgeKey, generate: generate, fbm: fbm, vnoise: vnoise
+    distQR: distQR, tileDist: tileDist, edgeKey: edgeKey, generate: generate, fbm: fbm, vnoise: vnoise,
+    EARTH_PORT: EARTH_PORT, setEarthProvider: setEarthProvider, generateEarth: generateEarth
   };
 })(typeof window !== 'undefined' ? window : globalThis);
