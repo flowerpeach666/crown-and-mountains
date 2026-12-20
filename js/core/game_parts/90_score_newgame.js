@@ -64,6 +64,7 @@
       techs: [], techProgress: {}, research: null, focusProgress: {}, focus: null, focusDone: [],
       templates: [], rel: {}, wars: [], warSince: {}, prisoners: [], marriageTies: {},
       tradeAgreements: {}, tradeTariffs: {}, tradeEmbargo: {}, tradeDump: {}, tradeMonopoly: {}, tradeVictoryHold: 0,
+      spirits: [],
       seen: {}, visible: {},
       policyOwned: [], policies: [], openingTraits: [], openingTraitRoll: [], cultureEarned: 0, cultureVictoryHold: 0,
       greatPeople: [], greatMilestones: {}, battleWins: 0, religion: null, faith: 0, favorUntil: 0,
@@ -125,6 +126,7 @@
       economicRule: (function () { var e = C.ECONOMIC_VICTORY || {}; return { sharePct: e.sharePct !== undefined ? e.sharePct : 55, holdYears: e.holdYears !== undefined ? e.holdYears : 5, minSurplus: e.minSurplus !== undefined ? e.minSurplus : 0 }; })(),
       tutorialReward: false,
       onboard: { step: 0, done: false, skipped: false },
+      eraChoices: {}, pendingEraChoice: null, crisisDone: {},
       provinces: [], provinceSeq: 0,
       mainTiles: map.mainTiles.slice()
     };
@@ -179,6 +181,7 @@
     def('tutorialReward', false); def('provinceSeq', 0); def('climateKind', 'normal'); def('climateLeft', 5);
     // 0.6.3 之前存档没有开局引导：旧档不弹出步进引导（可随时用「重看开局引导」重开）
     if (!st.onboard) st.onboard = { step: 0, done: true, skipped: true };
+    def('eraChoices', {}); def('crisisDone', {}); if (st.pendingEraChoice === undefined) st.pendingEraChoice = null;
     if (!Array.isArray(st.zoneWeather) || st.zoneWeather.length < 3) st.zoneWeather = [st.weather || 'clear', st.weather || 'clear', st.weather || 'clear'];
     if (!Array.isArray(st.zoneNextWeather) || st.zoneNextWeather.length < 3) st.zoneNextWeather = st.zoneWeather.slice();
     if (!st.nextWeather) st.nextWeather = st.zoneNextWeather[0] || 'clear';
@@ -199,6 +202,7 @@
       civ.wars = civ.wars || []; civ.warSince = civ.warSince || {}; civ.rel = civ.rel || {};
       civ.prisoners = civ.prisoners || []; civ.marriageTies = civ.marriageTies || {};
       civ.templates = civ.templates || []; civ.rulerHistory = civ.rulerHistory || [];
+      civ.spirits = civ.spirits || [];
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
     (st.cities || []).forEach(function (c) { if (!Array.isArray(c.queue)) c.queue = []; if (!Array.isArray(c.buildings)) c.buildings = []; });

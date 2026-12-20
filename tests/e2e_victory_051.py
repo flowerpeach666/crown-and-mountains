@@ -33,7 +33,7 @@ try:
     check(b.eval("document.getElementById('overlay').classList.contains('hidden') && !LC.state.finished"), 'unification continue sandbox keeps playing')
 
     fresh()
-    b.eval("(function(){var s=LC.state,c=s.civs[s.playerCiv]; c.gold=1000000; s.turn=121; s.year=121; s.finished=true; LC.Game.checkVictory(s,true); LC.UI.render(); LC.UI.checkStates(); return true;})()")
+    b.eval("(function(){var s=LC.state,c=s.civs[s.playerCiv]; c.gold=1000000; s.turn=201; s.year=201; s.finished=true; LC.Game.checkVictory(s,true); LC.UI.render(); LC.UI.checkStates(); return true;})()")
     check(modal_title() == '盛世 · 列国第一' and has_continue(), 'high-score victory popup')
     b.click('[data-action="continue-sandbox"]'); time.sleep(0.25)
     check(b.eval("!LC.state.finished && LC.state.autoEndDone === true"), 'high-score continue sandbox marks end handled')

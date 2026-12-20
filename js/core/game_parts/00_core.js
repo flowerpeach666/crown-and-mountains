@@ -654,6 +654,10 @@
       if (civ.stockShort.horse) { mods.armyAtkPct -= 0.10; }
       if (civ.stockShort.salt) { mods.growthPct -= 0.25; }
     }
+    // 0.6.3-fix 国家精神（时代评定时选取；上限 4 个）
+    if (civ.spirits && C.ERA_SPIRIT_BY_ID) {
+      civ.spirits.forEach(function (sid) { var sp = C.ERA_SPIRIT_BY_ID[sid]; if (sp) addMods(mods, sp.mods); });
+    }
     return mods;
   }
 
@@ -678,4 +682,3 @@
     C.UNIT_ORDER.forEach(function (u) { var n = Math.max(0, Math.min(6, Math.floor(Number(comp[u]) || 0))); if (n > 0) out[u] = n; });
     return out;
   }
-

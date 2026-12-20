@@ -2,6 +2,15 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.0 时代篇（五时代 / 危机 / 时代评定 / 国策消解反转 / 200 年曲线）
+- **200 年五时代**：`C.MAX_TURNS=200`、`C.ERA_LENGTH=40`、`C.ERA_STAGES` = 开篇/启蒙/发展/争霸/终章（纯时间制，`advanceEra`/`eraIndexForYear`）；高分胜利文案、`LATE_EVENTS`（+60 年，141–150 触发）、AI 宣战年代分层（≤50 / ≤120 / 之后）同步。
+- **危机**：`C.ERA_CRISES` 10 个（每时代 2 个：第 20 年时代中段、第 40 年时代末），由 `processEraTurn(st)` 岁末触发（覆盖当回合随机事件，设置 `st.pendingEvent` 走原事件弹窗）；普通事件池过滤 `crisis`。
+- **时代评定**：每时代末 `st.pendingEraChoice = { era, options:{eraName, traits[3], spirits[3]} }`（2 正 1 负，君特/国精池分开、各 20 条：13 正 7 负）；`G.eraChoiceInfo / G.resolveEraChoice`；UI `U.showEraChoice`（三+三选择，`era-pick`/`era-confirm`）；君主特质进 `C.TRAITS`（不进随机池），国家精神 `civ.spirits`（上限 4，满了替换最旧）在 getMods 生效；国策页显示国家精神。
+- **国策消解/反转**：7 个负面精神挂 `counter`（g2/m2/t2/c3b/m3b/g4/m4）与 `flip` 正面；`completeFocus` 调 `resolveSpiritsByFocus` 消解并转正。
+- **曲线**：科技原始成本 ×1.35（生效成本 printing 2280 / engineering 440），国策成本不动（38 节点总 176 年量级适合 200 年）。
+- **测试**：mechanics 388；新增 `tests/e2e_era_063.py`（并入 UI 套件，18 套）；`e2e_victory_051` 修正 121→201；UI 18/18；50 局 200 年套件 `tests/suite_50_v0.6.3-200y.*` **50/50 存活**（龟缩 10/10 均分 791.3 仍 #5；均衡 1837.1、征服 1206.6 均 3.4、爆铺 2163.8 #1、文化 1563.3 #1.2）；50 局套件 `suite_50.js` 每 seed 超时 300s→900s（200 年单局变长导致老超时）。
+- **排期（用户拍板）**：0.7 拆三段——0.7.0 时代篇（本批，做 ② 消解反转 + ⑤ 曲线平衡）、0.7.1 省制篇（原 0.7 省制）、0.7.2 外交与大战篇（友善/同盟/自动共同防御 + 100 年后世界大战 + 固定精神/特质 + AI 固定特质/基础数值校准）。
+
 ## 2026-12-19 第四批：开局步进引导（ONBOARD，前 10 个动作 / 12 步）
 - **数据**：`content.js` 新增 `ONBOARD`（欢迎 + 建建筑 + 选科研 + 推国策 + 征募 + 选中军团 + 移动军团 + 调军粮比例 + 结束本年 + 打开外交 + 手动存档 + 完成）；现有 14 节 `TUTORIAL` 文字教程保留作手册。
 - **引擎**（`ui.js`）：`U.guideTick / U.guideInitBase / U.guideStepDone / U.guideState`，每次 `U.render()` 末尾按状态判定当前步骤是否完成（看队列/科研/国策/选中军团/军团是否移动/军粮比例/回合数/是否在外交页/是否点过存档），完成自动下一步。不改规则层；唯一埋点是 `case 'save'` 设 `U._guideSaved` 后 tick。

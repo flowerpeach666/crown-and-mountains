@@ -327,6 +327,7 @@
     if (s.peaceOffers && s.peaceOffers.length) { U.showPeaceOffer(s.peaceOffers[0]); return true; }
     if (s.tributeDemands && s.tributeDemands.length) { U.showTributeDemand(s.tributeDemands[0]); return true; }
     if (s.ceremony && !U.ceremonyShowing) { U.ceremonyShowing = true; U.showCeremony(s.ceremony); return true; }
+    if (s.pendingEraChoice) { U.showEraChoice(); return true; }
     if (s.victoryQueue && s.victoryQueue.length) {
       var v = s.victoryQueue.shift();
       var vt = C.VICTORY_TYPES[v && v.type ? v.type : v];
@@ -345,6 +346,29 @@
       '<div class="note" style="margin-top:10px">时代推进：请继续经营，完成「下一目标」。</div>';
     U.showModal({ title: '时代推进', sub: '第 ' + ((s && s.year) || ev.year || 1) + ' 年', body: body, closable: false,
       actions: '<button class="btn gold" data-action="event-continue">继续</button>' });
+  };
+  // ---------- 0.6.3-fix 时代评定：君主特质 + 国家精神 各选一 ----------
+  U.eraPick = null;
+  U.showEraChoice = function () {
+    var s = LC.state; if (!s || !s.pendingEraChoice) return;
+    var pc = s.pendingEraChoice, opts = pc.options;
+    if (!U.eraPick || U.eraPick.era !== pc.era) U.eraPick = { era: pc.era, trait: null, spirit: null };
+    function cards(list, kind, pickedId, lookup) {
+      return list.map(function (id) {
+        var it = lookup(id); if (!it) return '';
+        var sel = pickedId === id;
+        return '<button class="choice-btn' + (sel ? ' sel' : '') + '" data-action="era-pick" data-kind="' + kind + '" data-id="' + id + '">' +
+          esc(it.name) + '<span class="chk">' + esc(it.desc || '') + '</span></button>';
+      }).join('');
+    }
+    var body = '<div class="result-text small">「' + esc(opts.eraName) + '」时代落幕。请为这一时代作结：选择一项<b>君主特质</b>（随当前君主）与一项<b>国家精神</b>（国家永久，上限 4 个，满了替换最旧）。</div>' +
+      '<div class="sub-title">君主特质（三选一）</div>' + cards(opts.traits, 'trait', U.eraPick.trait, function (id) { return C.TRAITS[id]; }) +
+      '<div class="sub-title">国家精神（三选一）</div>' + cards(opts.spirits, 'spirit', U.eraPick.spirit, function (id) { return C.ERA_SPIRIT_BY_ID[id]; });
+    var ready = !!(U.eraPick.trait && U.eraPick.spirit);
+    U.showModal({
+      title: '时代评定 · ' + (opts.eraName || '') + '时代', sub: '第 ' + (s.year - 1) + ' 年', body: body, cls: 'wide', closable: false,
+      actions: '<button class="btn gold" data-action="era-confirm"' + (ready ? '' : ' disabled style="opacity:.45;cursor:not-allowed"') + '>确认评定</button>'
+    });
   };
   // ---------- 0.5.0 战争通报 / 求和提案 / 索贡 ----------
   U.showWarAlert = function (al) {

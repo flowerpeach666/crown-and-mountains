@@ -44,6 +44,16 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.0 时代系统（2026-12-20）
+- `content.js`：`ERA_LENGTH/ERA_COUNT`、`ERA_STAGES`（5 时代，各 40 年）、`ERA_MONARCH_TRAITS`（20 条，注册进 `TRAITS` 供显示/生效但不进随机池）、`ERA_SPIRITS`（20 条，7 负带 `counter`/`flip`）、`ERA_SPIRIT_BY_ID`、`ERA_CRISES`（10 个危机事件，`crisis:true`，并进 `EVENTS`）、`MAX_TURNS=200`；科技原始成本 ×1.35（`TECHS.forEach` 内 era 倍率前已乘）。
+- `game_parts/80_events_victory_turn.js`：`eraIndexForYear/advanceEra/eraState`（纯时间）、`ensureEraState/processEraTurn/rollEraChoice/eraChoiceInfo/resolveEraChoice/resolveSpiritsByFocus`；`endTurn` 在 `turn/year++` 后调 `processEraTurn`；`maybeEvent` 过滤 `crisis`；`resolveEraChoice` 上限 4 条（`shift` 最旧）。
+- `game_parts/40_characters_diplomacy.js`：`completeFocus` 末尾调 `resolveSpiritsByFocus`（完成 `counter` 国策 → 负面消解并转 `flip`）。
+- `game_parts/00_core.js`：`getMods` 末尾累加 `civ.spirits`。
+- `game_parts/90_score_newgame.js`：`newGame` 初始化 `eraChoices/pendingEraChoice/crisisDone`、`civ.spirits`；`migrateState` 补默认。
+- `ai.js`：宣战年代分层改 ≤50 / ≤120 / 之后。
+- `ui.js`：`focusHTML` 显示国家精神；`handleAction` 的 `era-pick/era-confirm`；`overlays.js`：`checkStates` 命中 `pendingEraChoice` → `showEraChoice`（6 张卡选择，`data-action="era-pick"` + `era-confirm`）。
+- 测试：`tests/e2e_era_063.py`（已进 `run_ui_suite_060.py`，18 套）；`tests/mechanics_test.js` 第 36 节；`tests/playthrough_0.5_strategies.js` 每回合自动结算 `pendingEraChoice`；`tests/suite_50.js` timeout 900s、文案 201 年。
+
 ## 新手引导（0.6.3-fix）
 - 数据：`js/core/content.js` 的 `ONBOARD`（12 步：欢迎 + 建建筑 + 选科研 + 推国策 + 征募 + 选军团 + 移动 + 调军粮比例 + 结束本年 + 外交 + 存档 + 完成；`manual:true` 的步带按钮，其余按状态自动判定）；`TUTORIAL` 14 节文字教程保留作手册。
 - 引擎：`js/ui/ui.js` 的 `U.guideTick / U.guideInitBase / U.guideStepDone / U.guideState`（`U.render()` 末尾调用）；动作：`guide-next` / `guide-skip` / `guide-replay`；状态存 `st.onboard = {step, done, skipped}`（`newGame` 初始化；`migrateState` 旧档默认 done+skipped）。

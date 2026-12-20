@@ -168,7 +168,7 @@
     });
     // 宣战机会（0.5.0：年份分层；宣战前 1~2 年下边报，不立即开战；军力悬殊时改为索贡）
     if (civ.wars.length === 0 && Object.keys(civ.warPlan).length === 0) {
-      var era = st.year <= 30 ? 0.55 : (st.year <= 70 ? 1.0 : 1.35);
+      var era = st.year <= 50 ? 0.55 : (st.year <= 120 ? 1.0 : 1.35);
       var targets = [];
       aliveCivs(st).forEach(function (o) {
         if (o.id === civ.id) return;

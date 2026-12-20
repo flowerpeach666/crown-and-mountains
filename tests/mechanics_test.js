@@ -1006,7 +1006,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
 // 26 0.5.1：胜利、时代、后期危机、曲线、奇观目标、终局编年史
 {
   ok(C.EVENTS.filter(e => e.when && e.when.minTurn >= 81).length >= 8, 'at least 8 late-game crisis events exist');
-  ok(C.TECH_BY_ID.printing.cost === 1680 && C.TECH_BY_ID.engineering.cost === 320 && C.FOCUS_BY_ID.e5.cost === 10,
+  ok(C.TECH_BY_ID.printing.cost === 2280 && C.TECH_BY_ID.engineering.cost === 440 && C.FOCUS_BY_ID.e5.cost === 10,
     'tech/focus cost curves are shifted later');
   const st = fresh('mech-051-domination');
   ok(st.originalCapitals.length === 5, 'newGame stores all original capitals');
@@ -1029,11 +1029,12 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(nv.indexOf('highScore') >= 0 && st3.victories.highScore, 'high-score victory triggers at year-end rank 1');
 
   const st4 = fresh('mech-051-era');
-  st4.year = 20; G.advanceEra(st4);
-  ok(st4.eraStage === 1 && G.eraState(st4).name === '争霸' && (st4.eraEvents || []).length === 1, 'era stage advances and queues an era event');
-  st4.year = 60; G.advanceEra(st4);
-  st4.year = 100; G.advanceEra(st4);
-  ok(st4.eraStage === 3 && G.eraState(st4).name === '盛世', 'era reaches 盛世 by year 100');
+  st4.year = 41; G.advanceEra(st4);
+  ok(st4.eraStage === 1 && G.eraState(st4).name === '启蒙' && (st4.eraEvents || []).length === 1, 'era advances by 40-year timeline and queues an era event');
+  st4.year = 81; G.advanceEra(st4);
+  st4.year = 121; G.advanceEra(st4);
+  st4.year = 161; G.advanceEra(st4);
+  ok(st4.eraStage === 4 && G.eraState(st4).name === '终章', 'era reaches 终章 at year 161');
 
   const st5 = fresh('mech-051-chron');
   const chron = LC.Chronicle.endSummary(st5, st5.civs[st5.playerCiv]);
@@ -1048,10 +1049,10 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(st6.wonderGoals[0].status === 'surpassed', 'building another wonder completes the surpass goal');
 
   const st7 = fresh('mech-051-sandbox');
-  st7.turn = 121; st7.year = 121; st7.finished = true;
+  st7.turn = 201; st7.year = 201; st7.finished = true;
   G.continueSandbox(st7);
   const sr = G.endTurn(st7);
-  ok(sr.ok && !st7.finished, 'continue sandbox after the 120-year end keeps accepting turns');
+  ok(sr.ok && !st7.finished, 'continue sandbox after the 200-year end keeps accepting turns');
 }
 
 // 27 0.5.2 商贸、关税、禁运、商战与经济胜利
@@ -1414,6 +1415,35 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(Object.keys(c.seen).length > 0 && Object.keys(c.visible).length > 0, 'migrateState recomputes fog');
   const r = G.endTurn(st); drainEvents(st);
   ok(r.ok, 'migrated old save can advance a turn');
+}
+
+// 36 0.6.3-fix 五时代 / 危机 / 时代评定（君主特质 + 国家精神）
+{
+  const st = fresh('mech-era-063'); const civ = st.civs[st.playerCiv];
+  ok(C.MAX_TURNS === 200 && C.ERA_STAGES.length === 5 && C.ERA_STAGES.map(e => e.name).join('/') === '开篇/启蒙/发展/争霸/终章', '200-year timeline with five 40-year eras');
+  ok(C.ERA_MONARCH_TRAITS.length >= 20 && C.ERA_SPIRITS.length >= 20, 'monarch trait and national spirit pools are broad (>=20 each)');
+  while (st.pendingEvent) G.resolveEventChoice(st, civ, 0);
+  st.turn = 20; st.year = 20;
+  let r = G.endTurn(st);
+  while (st.pendingEvent) G.resolveEventChoice(st, civ, 0);
+  ok(r.ok && !!st.crisisDone.crisis_kp_1, 'mid-era crisis fires at the end of year 20');
+  st.turn = 40; st.year = 40;
+  r = G.endTurn(st);
+  while (st.pendingEvent) G.resolveEventChoice(st, civ, 0);
+  ok(r.ok && !!st.crisisDone.crisis_kp_2, 'era-end crisis fires at the end of year 40');
+  const pend = G.eraChoiceInfo(st);
+  ok(!!pend && pend.options.traits.length === 3 && pend.options.spirits.length === 3, 'era end creates a 3+3 trait/spirit choice');
+  ok(pend.options.traits.every(id => !!C.TRAITS[id]) && pend.options.spirits.every(id => !!C.ERA_SPIRIT_BY_ID[id]), 'era choice options resolve in their separate pools');
+  const tr = pend.options.traits[0], sp = pend.options.spirits[0];
+  const res = G.resolveEraChoice(st, tr, sp);
+  ok(res.ok && st.civs[st.playerCiv].spirits.indexOf(sp) >= 0 && G.getRuler(st, civ).traits.indexOf(tr) >= 0, 'era choice applies monarch trait and national spirit');
+  ok(G.eraChoiceInfo(st) === null && !!st.eraChoices[0], 'era choice is recorded and cleared');
+  ok(G.resolveEraChoice(st, tr, sp).ok === false, 'era choice cannot be resolved twice');
+  // 国策消解/反转负面国家精神
+  const stF = fresh('mech-era-focus'); const civF = stF.civs[stF.playerCiv];
+  civF.spirits = ['sp_famine_memory'];
+  G._internal.completeFocus(stF, civF, C.FOCUS_BY_ID.g2);
+  ok(civF.spirits.indexOf('sp_famine_memory') < 0 && civF.spirits.indexOf('sp_agrarian') >= 0, 'a counter focus removes the negative spirit and flips it to a positive one');
 }
 
 if (process.env.STRESS) {

@@ -192,33 +192,33 @@
 
   // 科技四纪元。mods 为累积百分比修正（0.1 = +10%），instant 为完成时一次性奖励
   var TECHS = [
-    { id: 'navigation', name: '航海术', era: 2, cost: 40, req: ['masonry'], mods: { goldPct: 0.05 }, desc: '造船航海之术。金收 +5%，解锁战船与运输船（需先在临海城建港口）；陆军也可涉渡大河（多耗 2 行军力）。' },
-    { id: 'seafaring',  name: '远洋术', era: 3, cost: 55, req: ['navigation'], mods: { goldPct: 0.05 }, desc: '罗盘牵星，涉彼重洋。金收 +5%，水师可驶入深海格。' },
+    { id: 'navigation', name: '航海术', era: 2, cost: 55, req: ['masonry'], mods: { goldPct: 0.05 }, desc: '造船航海之术。金收 +5%，解锁战船与运输船（需先在临海城建港口）；陆军也可涉渡大河（多耗 2 行军力）。' },
+    { id: 'seafaring',  name: '远洋术', era: 3, cost: 75, req: ['navigation'], mods: { goldPct: 0.05 }, desc: '罗盘牵星，涉彼重洋。金收 +5%，水师可驶入深海格。' },
     // 第一纪元 · 萌芽
-    { id: 'agriculture', name: '农耕术', era: 1, cost: 20, req: [], mods: { foodPct: 0.10 }, desc: '选育良种，推广轮作。粮食产出 +10%。' },
-    { id: 'writing',     name: '文字',   era: 1, cost: 22, req: [], mods: { sciPct: 0.10 }, unlock: ['library'], desc: '结绳记事变为刻写文书。科研 +10%，解锁学宫。' },
-    { id: 'bronze',      name: '青铜铸造', era: 1, cost: 24, req: [], mods: { armyAtkPct: 0.08 }, unlock: ['barracks'], desc: '熔铜为兵。陆军攻击 +8%，解锁兵营。' },
-    { id: 'rites',       name: '礼制',   era: 1, cost: 22, req: [], mods: { culturePct: 0.10 }, unlock: ['temple'], desc: '定尊卑、明祭祀。文化 +10%，解锁神庙。' },
-    { id: 'currency',    name: '铸币',   era: 1, cost: 26, req: [], mods: { goldPct: 0.10 }, desc: '统一币制，商旅称便。金收 +10%。' },
+    { id: 'agriculture', name: '农耕术', era: 1, cost: 25, req: [], mods: { foodPct: 0.10 }, desc: '选育良种，推广轮作。粮食产出 +10%。' },
+    { id: 'writing',     name: '文字',   era: 1, cost: 30, req: [], mods: { sciPct: 0.10 }, unlock: ['library'], desc: '结绳记事变为刻写文书。科研 +10%，解锁学宫。' },
+    { id: 'bronze',      name: '青铜铸造', era: 1, cost: 30, req: [], mods: { armyAtkPct: 0.08 }, unlock: ['barracks'], desc: '熔铜为兵。陆军攻击 +8%，解锁兵营。' },
+    { id: 'rites',       name: '礼制',   era: 1, cost: 30, req: [], mods: { culturePct: 0.10 }, unlock: ['temple'], desc: '定尊卑、明祭祀。文化 +10%，解锁神庙。' },
+    { id: 'currency',    name: '铸币',   era: 1, cost: 35, req: [], mods: { goldPct: 0.10 }, desc: '统一币制，商旅称便。金收 +10%。' },
     // 第二纪元 · 古典
-    { id: 'riding',      name: '骑术',   era: 2, cost: 40, req: ['bronze'], mods: { armyAtkPct: 0.05 }, unlock: ['cavalry'], desc: '驯马备鞍，编练骑队。攻击 +5%，解锁骑兵。' },
-    { id: 'irrigation',  name: '灌溉',   era: 2, cost: 45, req: ['agriculture'], mods: { foodPct: 0.10, growthPct: 0.10 }, unlock: ['aqueduct'], desc: '开渠引水。粮食 +10%、增长 +10%，解锁水渠。' },
-    { id: 'masonry',     name: '营造术', era: 2, cost: 45, req: ['bronze'], mods: { prodPct: 0.10, cityDefPct: 0.10 }, unlock: ['walls'], desc: '版筑夯土，城郭益固。生产 +10%、城防 +10%，解锁城墙。' },
-    { id: 'iron',        name: '铁器',   era: 2, cost: 50, req: ['bronze'], mods: { armyAtkPct: 0.10, prodPct: 0.05 }, unlock: ['heavy'], desc: '熟铁锻打，农具兵器俱利。攻击 +10%、生产 +5%，解锁重甲步卒。' },
-    { id: 'bureaucracy', name: '官僚制', era: 2, cost: 55, req: ['writing'], mods: { goldPct: 0.12 }, instant: { stability: 5 }, unlock: ['courthouse'], desc: '设官分职，考课黜陟。金收 +12%，解锁官署。' },
-    { id: 'philosophy',  name: '百家争鸣', era: 2, cost: 55, req: ['writing', 'rites'], mods: { sciPct: 0.15, culturePct: 0.10 }, desc: '处士横议，学派并起。科研 +15%、文化 +10%。' },
+    { id: 'riding',      name: '骑术',   era: 2, cost: 55, req: ['bronze'], mods: { armyAtkPct: 0.05 }, unlock: ['cavalry'], desc: '驯马备鞍，编练骑队。攻击 +5%，解锁骑兵。' },
+    { id: 'irrigation',  name: '灌溉',   era: 2, cost: 60, req: ['agriculture'], mods: { foodPct: 0.10, growthPct: 0.10 }, unlock: ['aqueduct'], desc: '开渠引水。粮食 +10%、增长 +10%，解锁水渠。' },
+    { id: 'masonry',     name: '营造术', era: 2, cost: 60, req: ['bronze'], mods: { prodPct: 0.10, cityDefPct: 0.10 }, unlock: ['walls'], desc: '版筑夯土，城郭益固。生产 +10%、城防 +10%，解锁城墙。' },
+    { id: 'iron',        name: '铁器',   era: 2, cost: 70, req: ['bronze'], mods: { armyAtkPct: 0.10, prodPct: 0.05 }, unlock: ['heavy'], desc: '熟铁锻打，农具兵器俱利。攻击 +10%、生产 +5%，解锁重甲步卒。' },
+    { id: 'bureaucracy', name: '官僚制', era: 2, cost: 75, req: ['writing'], mods: { goldPct: 0.12 }, instant: { stability: 5 }, unlock: ['courthouse'], desc: '设官分职，考课黜陟。金收 +12%，解锁官署。' },
+    { id: 'philosophy',  name: '百家争鸣', era: 2, cost: 75, req: ['writing', 'rites'], mods: { sciPct: 0.15, culturePct: 0.10 }, desc: '处士横议，学派并起。科研 +15%、文化 +10%。' },
     // 第三纪元 · 封建
-    { id: 'engineering', name: '攻城术', era: 3, cost: 80, req: ['masonry', 'iron'], mods: { siegePct: 0.20 }, desc: '云梯、冲车、投石之具。攻城伤害 +20%。' },
-    { id: 'guilds',      name: '行会',   era: 3, cost: 80, req: ['currency', 'bureaucracy'], mods: { goldPct: 0.15, prodPct: 0.10 }, unlock: ['guildhall'], desc: '匠户结社，百工竞巧。金收 +15%、生产 +10%，解锁行会公所。' },
-    { id: 'stirrups',    name: '马镫',   era: 3, cost: 85, req: ['riding', 'iron'], mods: { armyAtkPct: 0.12 }, desc: '双镫既具，马上挥击自如。陆军攻击 +12%。' },
-    { id: 'academy',     name: '书院',   era: 3, cost: 85, req: ['philosophy', 'bureaucracy'], mods: { sciPct: 0.15 }, unlock: ['university'], desc: '聚徒讲学，藏书刻经。科研 +15%，解锁太学。' },
-    { id: 'banking',     name: '银行',   era: 3, cost: 95, req: ['guilds'], mods: { goldPct: 0.15 }, unlock: ['bank'], desc: '汇兑、放贷、生息。金收 +15%，解锁钱庄。' },
-    { id: 'strategy',    name: '兵法',   era: 3, cost: 80, req: ['iron'], mods: { armyDefPct: 0.12, cityDefPct: 0.10 }, desc: '兵者诡道，先为不可胜。陆军防御 +12%、城防 +10%。' },
+    { id: 'engineering', name: '攻城术', era: 3, cost: 110, req: ['masonry', 'iron'], mods: { siegePct: 0.20 }, desc: '云梯、冲车、投石之具。攻城伤害 +20%。' },
+    { id: 'guilds',      name: '行会',   era: 3, cost: 110, req: ['currency', 'bureaucracy'], mods: { goldPct: 0.15, prodPct: 0.10 }, unlock: ['guildhall'], desc: '匠户结社，百工竞巧。金收 +15%、生产 +10%，解锁行会公所。' },
+    { id: 'stirrups',    name: '马镫',   era: 3, cost: 115, req: ['riding', 'iron'], mods: { armyAtkPct: 0.12 }, desc: '双镫既具，马上挥击自如。陆军攻击 +12%。' },
+    { id: 'academy',     name: '书院',   era: 3, cost: 115, req: ['philosophy', 'bureaucracy'], mods: { sciPct: 0.15 }, unlock: ['university'], desc: '聚徒讲学，藏书刻经。科研 +15%，解锁太学。' },
+    { id: 'banking',     name: '银行',   era: 3, cost: 130, req: ['guilds'], mods: { goldPct: 0.15 }, unlock: ['bank'], desc: '汇兑、放贷、生息。金收 +15%，解锁钱庄。' },
+    { id: 'strategy',    name: '兵法',   era: 3, cost: 110, req: ['iron'], mods: { armyDefPct: 0.12, cityDefPct: 0.10 }, desc: '兵者诡道，先为不可胜。陆军防御 +12%、城防 +10%。' },
     // 第四纪元 · 盛世
-    { id: 'printing',    name: '印刷术', era: 4, cost: 140, req: ['academy'], mods: { sciPct: 0.20, culturePct: 0.15 }, desc: '雕版既成，典籍流布。科研 +20%、文化 +15%。' },
-    { id: 'gunpowder',   name: '火药',   era: 4, cost: 150, req: ['engineering', 'strategy'], mods: { armyAtkPct: 0.15 }, desc: '硝石硫黄，震天动地。陆军攻击 +15%。' },
-    { id: 'exam',        name: '科举取士', era: 4, cost: 140, req: ['academy', 'bureaucracy'], mods: { sciPct: 0.10, goldPct: 0.10 }, instant: { manpower: 20, stability: 5 }, desc: '以文取士，寒门可进。科研 +10%、金收 +10%。' },
-    { id: 'nationalism', name: '家国一体', era: 4, cost: 150, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '编户与国同休，耕战一体。人力 +20%、防御 +10%。' }
+    { id: 'printing',    name: '印刷术', era: 4, cost: 190, req: ['academy'], mods: { sciPct: 0.20, culturePct: 0.15 }, desc: '雕版既成，典籍流布。科研 +20%、文化 +15%。' },
+    { id: 'gunpowder',   name: '火药',   era: 4, cost: 200, req: ['engineering', 'strategy'], mods: { armyAtkPct: 0.15 }, desc: '硝石硫黄，震天动地。陆军攻击 +15%。' },
+    { id: 'exam',        name: '科举取士', era: 4, cost: 190, req: ['academy', 'bureaucracy'], mods: { sciPct: 0.10, goldPct: 0.10 }, instant: { manpower: 20, stability: 5 }, desc: '以文取士，寒门可进。科研 +10%、金收 +10%。' },
+    { id: 'nationalism', name: '家国一体', era: 4, cost: 200, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '编户与国同休，耕战一体。人力 +20%、防御 +10%。' }
   ];
   var ERA_NAMES = { 1: '第一纪元 · 萌芽', 2: '第二纪元 · 古典', 3: '第三纪元 · 封建', 4: '第四纪元 · 盛世' };
   // 0.5.1：科技成本曲线后移（不再 60～100 年点满；早期保持便宜，后期更重）
@@ -1083,7 +1083,7 @@
   // 0.5.1 后期危机事件：第 80 年之后才会进入事件池（once 默认只出现一次）
   var LATE_EVENTS = [
     {
-      id: 'late_plague', title: '大疫流行', when: { minTurn: 81 },
+      id: 'late_plague', title: '大疫流行', when: { minTurn: 141 },
       text: '大疫起于郡县，旬月之间蔓延数城。里巷闭户，医者不足，郡守飞章告急，请君上裁断。',
       choices: [
         { label: '开仓施药', effects: { gold: -40, stability: 5, prestige: 2 }, result: '药饵遍及闾里，疫势稍缓。百姓扶老携幼，望宫门而拜。' },
@@ -1094,7 +1094,7 @@
       ]
     },
     {
-      id: 'late_famine', title: '赤地千里', when: { minTurn: 82 },
+      id: 'late_famine', title: '赤地千里', when: { minTurn: 142 },
       text: '连岁亢旱，河渠断流，粟价腾贵。流民载道，边郡已有啸聚者。',
       choices: [
         { label: '开仓赈饥', effects: { gold: -35, stability: 6, prestige: 2 }, result: '粮车出关，粥棚相接。流民得食，道路渐安。' },
@@ -1105,7 +1105,7 @@
       ]
     },
     {
-      id: 'late_powerful_minister', title: '权臣秉政', when: { minTurn: 83 },
+      id: 'late_powerful_minister', title: '权臣秉政', when: { minTurn: 143 },
       text: '相国久掌枢机，门生故吏遍于朝野，近日又私纳边将。朝中议论纷纷，皆言相权太重。',
       choices: [
         { label: '明升暗降', effects: { prestige: 2, stability: 2, courtOpinion: -3 }, result: '相国拜太傅，名位尊崇，实权渐移。其党羽心知肚明，却无人敢言。' },
@@ -1116,7 +1116,7 @@
       ]
     },
     {
-      id: 'late_succession', title: '储位之争', when: { minTurn: 84 },
+      id: 'late_succession', title: '储位之争', when: { minTurn: 144 },
       text: '储君年渐长，而诸子各结朝臣，宫闱之内暗流涌动。有近臣密请早定名分，以安国本。',
       choices: [
         { label: '立长以定名分', effects: { stability: 4, prestige: 2 }, result: '诏书既下，长幼有序，群臣山呼。诸子虽有人不服，也只能俯首。' },
@@ -1129,7 +1129,7 @@
       ]
     },
     {
-      id: 'late_fiscal', title: '府库告急', when: { minTurn: 85 },
+      id: 'late_fiscal', title: '府库告急', when: { minTurn: 145 },
       text: '府库连年用兵，入不敷出。岁末赏赉将发，度支称金帛不足，群臣请增赋或裁费。',
       choices: [
         { label: '加赋于民', effects: { gold: 45, stability: -7 }, result: '诏加田赋，府库稍充。乡间里巷却已传开怨声。' },
@@ -1138,7 +1138,7 @@
       ]
     },
     {
-      id: 'late_army_unrest', title: '军中怨望', when: { minTurn: 86, atWar: true },
+      id: 'late_army_unrest', title: '军中怨望', when: { minTurn: 146, atWar: true },
       text: '边军久戍，粮饷已欠数月。军中有怨言，诸将恐生变，急报入都。',
       choices: [
         { label: '犒赏三军', effects: { gold: -35, stability: 2, prestige: 3 }, result: '酒肉入营，士卒欢呼。边将趁势整军，军心稍定。' },
@@ -1151,7 +1151,7 @@
       ]
     },
     {
-      id: 'late_border_raid', title: '边患大起', when: { minTurn: 87 },
+      id: 'late_border_raid', title: '边患大起', when: { minTurn: 147 },
       text: '北境边报：胡骑数万越塞而入，焚亭障、掠人畜。边将请益兵，朝中主战主和两议未决。',
       choices: [
         { label: '发兵逐北', stat: 'martial', dc: 9,
@@ -1162,7 +1162,7 @@
       ]
     },
     {
-      id: 'late_heresy', title: '妖言惑众', when: { minTurn: 88 },
+      id: 'late_heresy', title: '妖言惑众', when: { minTurn: 148 },
       text: '有方士倡言“天变将至”，聚徒数千，闾里争奉其言。有司请禁，士林亦有为其张目者。',
       choices: [
         { label: '禁毁其书', effects: { stability: 4, culture: -6, sci: -5 }, result: '官军查封经卷，方士遁走。街巷安静下来，士林却私下藏起抄本。' },
@@ -1173,7 +1173,7 @@
       ]
     },
     {
-      id: 'late_corruption', title: '贪墨大案', when: { minTurn: 89 },
+      id: 'late_corruption', title: '贪墨大案', when: { minTurn: 149 },
       text: '御史劾奏一部尚书贪墨军资，牵连郡守十余人。案牍如山，朝野侧目，或请严办，或请安定。',
       choices: [
         { label: '彻查到底', stat: 'intrigue', dc: 9,
@@ -1184,7 +1184,7 @@
       ]
     },
     {
-      id: 'late_old_guard', title: '元老持旧', when: { minTurn: 90 },
+      id: 'late_old_guard', title: '元老持旧', when: { minTurn: 150 },
       text: '开国元老尚在朝者数人，颇持旧制，屡沮新法。今岁又有老臣当廷力争，称“祖宗之法不可变”。',
       choices: [
         { label: '尊以虚位', effects: { prestige: 2, stability: 3, courtOpinion: 2 }, result: '君上益其俸禄，尊以“国老”之名，而不使预机务。老臣体面犹存，新法得行。' },
@@ -1262,7 +1262,122 @@
       ]
     }
   ];
-  EVENTS = EVENTS.concat(LATE_EVENTS).concat(TRAIT_EVENTS);
+  // ---------- 0.6.3-fix 五时代 · 危机 · 时代评定（君主特质 / 国家精神）----------
+  var ERA_LENGTH = 40, ERA_COUNT = 5;
+  // 时代评定池：君主特质（个人，随君主；只进 TRAITS 查找表，不进随机特质池）
+  var ERA_MONARCH_TRAITS = [
+    { id: 'mt_legislator', name: '立法者', desc: '治国+2；金收+5%、生产+5%。', stats: { stewardship: 2 }, mods: { goldPct: 0.05, prodPct: 0.05 } },
+    { id: 'mt_conqueror', name: '征服者', desc: '武略+2、武艺+1；陆军攻击+7%。', stats: { martial: 2, prowess: 1 }, mods: { armyAtkPct: 0.07 } },
+    { id: 'mt_patron', name: '文教之主', desc: '魅力+1、智谋+2；文化+8%、科研+4%。', stats: { charisma: 1, intrigue: 2 }, mods: { culturePct: 0.08, sciPct: 0.04 } },
+    { id: 'mt_merchant_prince', name: '善贾之君', desc: '治国+2；金收+8%。', stats: { stewardship: 2 }, mods: { goldPct: 0.08 } },
+    { id: 'mt_builder', name: '营造之君', desc: '治国+2；生产+6%、城防+5%。', stats: { stewardship: 2 }, mods: { prodPct: 0.06, cityDefPct: 0.05 } },
+    { id: 'mt_defender', name: '守成之主', desc: '武略+1、治国+1；陆军防御+6%、城防+8%。', stats: { martial: 1, stewardship: 1 }, mods: { armyDefPct: 0.06, cityDefPct: 0.08 } },
+    { id: 'mt_diplomat', name: '纵横之君', desc: '魅力+2；赠礼效果+40%。', stats: { charisma: 2 }, mods: { giftBonus: 0.4 } },
+    { id: 'mt_reformer', name: '变法者', desc: '智谋+2；科研+6%、生产+4%。', stats: { intrigue: 2 }, mods: { sciPct: 0.06, prodPct: 0.04 } },
+    { id: 'mt_beloved', name: '民心之主', desc: '魅力+2；人口增长+6%。', stats: { charisma: 2 }, mods: { growthPct: 0.06 } },
+    { id: 'mt_ironhand', name: '铁腕君主', desc: '武略+2；陆军攻击+4%、防御+4%。', stats: { martial: 2 }, mods: { armyAtkPct: 0.04, armyDefPct: 0.04 } },
+    { id: 'mt_learned', name: '好学士', desc: '智谋+2；科研+8%。', stats: { intrigue: 2 }, mods: { sciPct: 0.08 } },
+    { id: 'mt_devout', name: '虔信者', desc: '魅力+1；文化+6%、人口增长+4%。', stats: { charisma: 1 }, mods: { culturePct: 0.06, growthPct: 0.04 } },
+    { id: 'mt_just_ruler', name: '明法之君', desc: '治国+2、魅力+1；金收+3%、人口增长+3%。', stats: { stewardship: 2, charisma: 1 }, mods: { goldPct: 0.03, growthPct: 0.03 } },
+    { id: 'mt_tyrant', name: '暴君', desc: '魅力-1；人口增长-5%、金收+4%。', stats: { charisma: -1 }, mods: { growthPct: -0.05, goldPct: 0.04 }, neg: true },
+    { id: 'mt_indecisive', name: '优柔寡断', desc: '武略-1、治国-1；陆军攻击-5%。', stats: { martial: -1, stewardship: -1 }, mods: { armyAtkPct: -0.05 }, neg: true },
+    { id: 'mt_extravagant', name: '奢靡之主', desc: '治国-1；金收-6%。', stats: { stewardship: -1 }, mods: { goldPct: -0.06 }, neg: true },
+    { id: 'mt_suspicious_era', name: '猜忌之主', desc: '魅力-1；科研-5%、陆军防御-3%。', stats: { charisma: -1 }, mods: { sciPct: -0.05, armyDefPct: -0.03 }, neg: true },
+    { id: 'mt_frail', name: '体弱多病', desc: '武艺-1、武略-1；生产-4%。', stats: { prowess: -1, martial: -1 }, mods: { prodPct: -0.04 }, neg: true },
+    { id: 'mt_stubborn', name: '刚愎自用', desc: '魅力-1；赠礼效果-20%、陆军防御-3%。', stats: { charisma: -1 }, mods: { giftBonus: -0.2, armyDefPct: -0.03 }, neg: true },
+    { id: 'mt_war_hungry', name: '穷兵黩武', desc: '武略+1；陆军攻击+5%、金收-6%。', stats: { martial: 1 }, mods: { armyAtkPct: 0.05, goldPct: -0.06 }, neg: true }
+  ];
+  ERA_MONARCH_TRAITS.forEach(function (t) { TRAITS[t.id] = t; });
+  // 国家精神池（国家层面，计入 getMods；上限 4 个）
+  var ERA_SPIRITS = [
+    { id: 'sp_merchant', name: '商路通达', desc: '金收+10%。', mods: { goldPct: 0.10 } },
+    { id: 'sp_agrarian', name: '劝农重本', desc: '粮食产出+10%。', mods: { foodPct: 0.10 } },
+    { id: 'sp_craftsmen', name: '百工兴盛', desc: '生产+10%。', mods: { prodPct: 0.10 } },
+    { id: 'sp_scholars', name: '文教昌明', desc: '科研+8%、文化+8%。', mods: { sciPct: 0.08, culturePct: 0.08 } },
+    { id: 'sp_legions', name: '军容整肃', desc: '陆军攻击+6%、防御+6%。', mods: { armyAtkPct: 0.06, armyDefPct: 0.06 } },
+    { id: 'sp_fortress', name: '筑城守土', desc: '城防+15%。', mods: { cityDefPct: 0.15 } },
+    { id: 'sp_unity', name: '上下一心', desc: '人口增长+8%、人力增长+8%。', mods: { growthPct: 0.08, manpowerPct: 0.08 } },
+    { id: 'sp_iron', name: '铁器精良', desc: '陆军攻击+5%、生产+5%。', mods: { armyAtkPct: 0.05, prodPct: 0.05 } },
+    { id: 'sp_cavalry', name: '骑阵雄健', desc: '陆军攻击+8%。', mods: { armyAtkPct: 0.08 } },
+    { id: 'sp_engineers', name: '营造有法', desc: '攻城伤害+15%、生产+5%。', mods: { siegePct: 0.15, prodPct: 0.05 } },
+    { id: 'sp_diplomats', name: '折冲樽俎', desc: '赠礼效果+50%。', mods: { giftBonus: 0.5 } },
+    { id: 'sp_piety', name: '敬天法祖', desc: '人口增长+10%。', mods: { growthPct: 0.10 } },
+    { id: 'sp_veterans', name: '百战之师', desc: '陆军防御+8%、攻击+4%。', mods: { armyDefPct: 0.08, armyAtkPct: 0.04 } },
+    { id: 'sp_famine_memory', name: '饥馑余悸', desc: '粮食产出-8%、人口增长-5%。', mods: { foodPct: -0.08, growthPct: -0.05 }, neg: true, counter: 'g2', flip: 'sp_agrarian' },
+    { id: 'sp_war_weariness', name: '厌战', desc: '陆军攻击-8%、防御-5%。', mods: { armyAtkPct: -0.08, armyDefPct: -0.05 }, neg: true, counter: 'm2', flip: 'sp_legions' },
+    { id: 'sp_debt', name: '债台高筑', desc: '金收-8%。', mods: { goldPct: -0.08 }, neg: true, counter: 't2', flip: 'sp_merchant' },
+    { id: 'sp_faction', name: '朋党相争', desc: '科研-6%、文化-6%。', mods: { sciPct: -0.06, culturePct: -0.06 }, neg: true, counter: 'c3b', flip: 'sp_scholars' },
+    { id: 'sp_paranoia', name: '君疑臣惧', desc: '陆军防御-6%、生产-5%。', mods: { armyDefPct: -0.06, prodPct: -0.05 }, neg: true, counter: 'm3b', flip: 'sp_unity' },
+    { id: 'sp_drought_scar', name: '旱涝之患', desc: '粮食产出-10%。', mods: { foodPct: -0.10 }, neg: true, counter: 'g4', flip: 'sp_agrarian' },
+    { id: 'sp_arrogance', name: '骄兵', desc: '陆军防御-8%、城防-10%。', mods: { armyDefPct: -0.08, cityDefPct: -0.10 }, neg: true, counter: 'm4', flip: 'sp_veterans' }
+  ];
+  var ERA_SPIRIT_BY_ID = {};
+  ERA_SPIRITS.forEach(function (s) { ERA_SPIRIT_BY_ID[s.id] = s; });
+
+  // 每时代两次危机（每 20 年一次；第 1 次在时代中段，第 2 次在时代末并与时代评定同一回合）
+  var ERA_CRISES = [
+    { id: 'crisis_kp_1', crisis: true, title: '开篇 · 春荒', text: '新朝初立，仓廪未实。开春青黄不接，郡县飞书告急，流民已聚于城外。',
+      choices: [
+        { label: '开仓赈济', effects: { gold: -20, stability: 5, prestige: 1 }, result: '粮车出城，饥民得食。朝野都记住了新君的第一道恩令。' },
+        { label: '令富户出粟', effects: { gold: 10, stability: -4 }, result: '豪强怨声载道，流民却暂得一口粥。' },
+        { label: '遣使劝农', effects: { sci: 6, stability: 2 }, result: '使者巡行阡陌，督修沟渠，田畴里渐渐又有了人声。' }
+      ] },
+    { id: 'crisis_kp_2', crisis: true, title: '开篇 · 群盗并起', text: '山泽之间群盗并起，商旅不通，郡兵屡剿屡散。',
+      choices: [
+        { label: '发兵征剿', effects: { gold: -18, stability: 4, prestige: 2 }, result: '官军荡平山寨，道路复通，只是府库又空了一截。' },
+        { label: '招安为首者', effects: { gold: -8, stability: 2, manpower: 6 }, result: '盗首受印归降，部众编入行伍；乡里仍有隐忧。' },
+        { label: '只守城邑', effects: { stability: -3, gold: 6 }, result: '盗众掠了乡野便退，城中安稳，乡民却暗暗心寒。' }
+      ] },
+    { id: 'crisis_qm_1', crisis: true, title: '启蒙 · 百家争鸣', text: '学派蜂起，士人聚于都下争论治国之道，朝中也分成了几派。',
+      choices: [
+        { label: '立学宫取士', effects: { gold: -20, sci: 14, culture: 8 }, result: '学宫落成，诸子各吐其说，国中学术为之一新。' },
+        { label: '独尊一说', effects: { stability: 6, culture: -4 }, result: '朝廷定于一尊，议论渐息，士人却各有去留。' },
+        { label: '听其自便', effects: { culture: 8, stability: -2 }, result: '不设禁令，市井之间辩声不绝。' }
+      ] },
+    { id: 'crisis_qm_2', crisis: true, title: '启蒙 · 盐铁之议', text: '盐铁利厚，朝议纷纷：官营则利归国库，私营则商贾富而民便。',
+      choices: [
+        { label: '收归官营', effects: { gold: 26, stability: -3 }, result: '盐铁之利尽入府库，市井间已有怨言。' },
+        { label: '听民私营', effects: { gold: 8, stability: 3 }, result: '商贾欢欣，抽分入税，府库也添了几分进项。' },
+        { label: '官民分营', effects: { gold: 14, sci: 4, stability: 1 }, result: '官营一半，民营一半，两边都说得过去。' }
+      ] },
+    { id: 'crisis_fz_1', crisis: true, title: '发展 · 大水决堤', text: '连日暴雨，大河决堤，田庐漂没，流民载道。',
+      choices: [
+        { label: '征夫筑堤', effects: { gold: -30, stability: 4, prestige: 2 }, result: '万人上堤，水势渐退。百姓称颂，府库吃紧。' },
+        { label: '开仓抚流民', effects: { gold: -18, stability: 5 }, result: '粥棚沿街摆开，饿殍渐少，士气稍定。' },
+        { label: '徙民就食', effects: { gold: -8, manpower: 8, stability: -2 }, result: '灾民北徙，他乡添了人手，故土却空了一片。' }
+      ] },
+    { id: 'crisis_fz_2', crisis: true, title: '发展 · 权臣当道', text: '朝中重臣久居枢要，门生遍于郡县，君上之令有时竟出不了宫门。',
+      choices: [
+        { label: '收回权柄', effects: { stability: -4, prestige: 4, courtOpinion: -6 }, result: '权臣交印归第，朝堂一夜之间静了下来。' },
+        { label: '与之共治', effects: { gold: 8, sci: 6, stability: 2 }, result: '君相同心，政务顺畅，只是君权又添了一层阴影。' },
+        { label: '外放边郡', effects: { prestige: 1, stability: 1 }, result: '以边任远之，朝中党羽一时失了首领。' }
+      ] },
+    { id: 'crisis_zb_1', crisis: true, title: '争霸 · 邻邦挑衅', text: '邻国陈兵边境，遣使索地，言辞倨傲，列国都在看着我国的反应。',
+      choices: [
+        { label: '强兵拒之', effects: { gold: -22, prestige: 4, stability: 2 }, result: '边军列阵，来使无功而返，列国闻之侧目。' },
+        { label: '割地求和', effects: { stability: -3, prestige: -4, gold: 6 }, result: '使者携地券而归，举国上下都觉得抬不起头。' },
+        { label: '合纵求援', effects: { gold: -10, relationsAll: 6 }, result: '书信遍走列国，有几家愿意为我国的边疆说一句话了。' }
+      ] },
+    { id: 'crisis_zb_2', crisis: true, title: '争霸 · 合纵连横', text: '列国之间使者往来不绝，或相约攻守，或互相窥探。',
+      choices: [
+        { label: '重金结盟', effects: { gold: -24, relationsAll: 10 }, result: '盟约既成，列国都知道了我国的钱袋与立场。' },
+        { label: '静观其变', effects: { stability: 2, prestige: -1 }, result: '君上按兵不动，静待列国自己先乱起来。' },
+        { label: '散布流言', effects: { prestige: 3, relationsAll: -6 }, result: '流言在列国宫廷里扎了根，谁也不知道下一个信谁。' }
+      ] },
+    { id: 'crisis_zz_1', crisis: true, title: '终章 · 边关大战', text: '边境烽烟大起，敌国主力尽出，一场会战已在所难免。',
+      choices: [
+        { label: '倾国迎战', effects: { gold: -30, prestige: 6, stability: 2 }, result: '大军尽出，边关旌旗蔽日，胜负已在一战之间。' },
+        { label: '凭城固守', effects: { gold: -12, stability: 4, prestige: 1 }, result: '诸城坚壁清野，敌军顿于坚城之下。' },
+        { label: '遣使议和', effects: { gold: -16, prestige: -3, stability: 3 }, result: '和议既成，边关暂息兵戈，列国各有评说。' }
+      ] },
+    { id: 'crisis_zz_2', crisis: true, title: '终章 · 储位之危', text: '诸子争位，朝中各有拥戴，储君之位悬而未决，人心浮动。',
+      choices: [
+        { label: '早立太子', effects: { stability: 6, prestige: 2, courtOpinion: -4 }, result: '储位既定，朝堂稍安，失意者却已生异心。' },
+        { label: '暂缓其事', effects: { stability: -3, culture: 4 }, result: '君上对此事闭口不言，暗流仍在宫墙下涌动。' },
+        { label: '令诸子历练', effects: { sci: 8, culture: 6, stability: -2 }, result: '诸子分赴郡县，各有建树，也各有党羽。' }
+      ] }
+  ];
+  EVENTS = EVENTS.concat(LATE_EVENTS).concat(TRAIT_EVENTS).concat(ERA_CRISES);
   var EVENT_BY_ID = {};
   EVENTS.forEach(function (e) { EVENT_BY_ID[e.id] = e; });
 
@@ -1282,20 +1397,22 @@
   var VICTORY_TYPES = {
     unification: { id: 'unification', name: '一统胜利', title: '四海宾服', enabled: true, desc: '灭尽列国，天下混一。', narr: '史官曰：自起兵以来，削平群雄，混一天下，功盖当世。' },
     domination: { id: 'domination', name: '统治胜利', title: '天下共主', enabled: true, desc: '控制所有国家的原始首都。', narr: '史官曰：列国旧都尽入版图，诸侯虽在，已无宗庙可依。君上可谓天下共主。' },
-    highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 120 年结算时分数列国第一。', narr: '史官曰：立国百二十年，内修法度，外定疆场，终以列国第一之绩比肩前代盛世。' },
+    highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 200 年结算时分数列国第一。', narr: '史官曰：立国二百年，内修法度，外定疆场，终以列国第一之绩比肩前代盛世。' },
     economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '贸易份额达到 55%、顺差为正并保持 5 年（阈值可在商贸面板调整）。', narr: '史官曰：商路四通，府库充盈。列国货殖之利，半入我朝；不烦一兵而富强甲于天下。' },
     culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '文化影响力份额达到 40%、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官曰：礼乐既兴，文教四播。列国士民仰望风教，如众星之拱北辰；不必以兵车相加，而天下自化。' }
   };
-  // 0.5.1 时代阶段与阶段事件：阶段推进条件在 game.js 的 advanceEra 中判定。
+  // 0.6.3-fix 五时代（各 40 年，总 200 年）：开篇 / 启蒙 / 发展 / 争霸 / 终章；每 40 年末做「时代评定」。
   var ERA_STAGES = [
-    { id: 'kaituo', name: '开拓', goal: '城邑达到 2 座（或坚持到第 20 年）', event: {
-      title: '时代 · 开拓', text: '列国初立，四野未辟。当务之急是筑城、劝农、立制度，让社稷先站稳脚跟。' } },
-    { id: 'zhengba', name: '争霸', goal: '城邑达到 4 座（或坚持到第 60 年）', event: {
-      title: '时代 · 争霸', text: '城邑渐众，兵甲渐备，列国之间已有争雄之势。此后当图霸业：扩土、强兵、结盟，或凭文教与经济胜人。' } },
-    { id: 'yitong', name: '一统', goal: '占领所有原始首都或灭尽列国（或坚持到第 100 年）', event: {
-      title: '时代 · 一统', text: '霸业既立，天下尚未归一。列国各有其主，原始首都散在四方。下一步是夺得所有原始首都或尽灭列国，也可等到第 120 年以最高分胜出。' } },
-    { id: 'shengshi', name: '盛世', goal: '第 120 年以列国最高分完成结算（可继续沙盒）', event: {
-      title: '时代 · 盛世', text: '经营数十年，国势已成；或已一统，或已列国第一。盛世并非终点：可继续治国，直至第 120 年以高分结算。' } }
+    { id: 'kaipian', name: '开篇', goal: '第 1–40 年：站稳脚跟，建城、劝农、立制度（第 40 年末时代评定）', event: {
+      title: '时代 · 开篇', text: '列国初立，四野未辟。开篇四十年，当务之急是筑城、劝农、立制度，让社稷先站稳脚跟。' } },
+    { id: 'qimeng', name: '启蒙', goal: '第 41–80 年：兴学、通商、变法（第 80 年末时代评定）', event: {
+      title: '时代 · 启蒙', text: '仓廪渐实，士人始兴。启蒙四十年，学问、律法与商路将决定谁能走得更远。' } },
+    { id: 'fazhan', name: '发展', goal: '第 81–120 年：充实国力、经营四方（第 120 年末时代评定）', event: {
+      title: '时代 · 发展', text: '府库既盈，兵甲渐备。发展四十年，正是筑城、通商、扩军、结盟的好时候。' } },
+    { id: 'zhengba', name: '争霸', goal: '第 121–160 年：列国争雄，图谋霸业（第 160 年末时代评定）', event: {
+      title: '时代 · 争霸', text: '列国之间已无缓冲。争霸四十年，或扩土强兵，或凭文教经济胜人；百五十年后，天下大势将定。' } },
+    { id: 'zhongzhang', name: '终章', goal: '第 161–200 年：终局之战，第 200 年结算列国最高分', event: {
+      title: '时代 · 终章', text: '百年经营，终章开启。最后四十年，是收官、定鼎，还是被后来者超越，全看君上。' } }
   ];
   var ECONOMIC_VICTORY = { sharePct: 55, holdYears: 5, minSurplus: 0 };
   var CULTURE_VICTORY = { sharePct: 40, holdYears: 5, minWonders: 2 };
@@ -1305,7 +1422,7 @@
   // 0.6.3-fix 开局步进引导（手把手 10~15 步；引擎在 js/ui/ui.js 的 U.guideTick）
   var ONBOARD = [
     { id: 'welcome', title: '欢迎，君主', manual: true, btn: '开始引导',
-      text: '你执掌一国：一座都城、一支军团、80 金。每年是一个回合，120 年里壮大自己即可（统治/一统/高分/经济/文化任一胜利）。跟着下面十来步走一遍，就懂怎么玩了。',
+      text: '你执掌一国：一座都城、一支军团、80 金。每年是一个回合，200 年里壮大自己即可（统治/一统/高分/经济/文化任一胜利）。跟着下面十来步走一遍，就懂怎么玩了。',
       hint: '' },
     { id: 'build', title: '第一步：建一座建筑', tab: 'city', target: '[data-action="queue-building"]',
       text: '城市提供金、粮、科研与人力。先让都城开工一项建筑。',
@@ -1344,8 +1461,8 @@
 
   var TUTORIAL = [
     { id: 'intro', title: '开局与目标',
-      what: '你执掌列国之一，在 <b>120 年</b>里经营城邑、朝堂与军队。每年是一个回合，年底会结算生产、科研、国策、贸易与列国行动。',
-      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 120 年列国第一）、<b>经济</b>（贸易份额 55%＋顺差＋保持 5 年，阈值可调）、<b>文化</b>（文化影响力 40%＋2 座奇观＋保持 5 年）。',
+      what: '你执掌列国之一，在 <b>200 年</b>里经营城邑、朝堂与军队。每年是一个回合，年底会结算生产、科研、国策、贸易与列国行动；全史分五时代（开篇/启蒙/发展/争霸/终章，各 40 年）。',
+      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 200 年列国第一）、<b>经济</b>（贸易份额 55%＋顺差＋保持 5 年，阈值可调）、<b>文化</b>（文化影响力 40%＋2 座奇观＋保持 5 年）。',
       how: '开局先在主界面选国或自捏君主；进入后点地图选军队、点城市管内政；每回合准备好后点右上角<b>结束本年</b>。右侧页签（城市/国策/军团/朝堂/科技/外交/国史/纪事）是八大面板，顶栏可展开「更多」与「战略物资」。' },
     { id: 'map', title: '地图与行军',
       what: '地图是六角格：草原/平原/森林/丘陵/山地/荒漠/冻土/沼泽/高原等各有产出与通行消耗；山地不可通行，只能走山间<b>关隘</b>。河流沿格边或格心流动，<b>小河</b>可涉渡（多耗行军力、渡河进攻减益），<b>大河</b>只有渡口或桥才能过。',
@@ -1392,14 +1509,14 @@
       why: '没有铁/马就征不了重甲/骑兵，缺料会打折扣；粮不够会掉稳定、驻军逃散；盐的库存可高价卖成金。资源有余可卖成金，是本作新的经济循环。',
       how: '顶栏「战略物资」行看库存与年净，点「资源账」看年产/年耗/缺口、调<b>军粮比例</b>（0～80%：越高军粮越多、口粮越少）、<b>卖库存</b>或<b>预售回合产出</b>。城市征募卡会标明所需铁/马。资源点格子在工程队走到后可修专属改良。' },
     { id: 'victory', title: '胜利、时代与史评',
-      what: '推演至第 120 年按城市、疆域、人口、科技、国策、奇观、威望、文化、金库评总分；期间还按条件触发统治/一统/经济/文化胜利。时代阶段从开拓→争霸→一统→盛世，会触发阶段目标与后期危机事件。',
+      what: '推演至第 200 年按城市、疆域、人口、科技、国策、奇观、威望、文化、金库评总分；期间还按条件触发统治/一统/经济/文化胜利。时代分五段：开篇→启蒙→发展→争霸→终章（各 40 年），每时代两次危机、时代末做一次时代评定（君主特质+国家精神各三选一）。',
       why: '知道现在该干什么：顶栏「下一目标」与「奇观目标」会提示当前最优先的事；胜利后可以继续沙盒或重新开局。',
       how: '平时看顶栏目标与「国史」「纪事」页；终局或提前达成条件会弹功业评定，可「继续沙盒」；「纪事」里可随时提前评定。' }
   ];
 
   var C = {
-  VERSION: '0.6.3',
-    MAX_TURNS: 120,
+  VERSION: '0.7.0',
+    MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,
     STAT_KEYS: STAT_KEYS,
@@ -1443,6 +1560,9 @@
     VICTORY_ORDER: VICTORY_ORDER,
     VICTORY_TYPES: VICTORY_TYPES,
     ERA_STAGES: ERA_STAGES,
+    ERA_LENGTH: ERA_LENGTH, ERA_COUNT: ERA_COUNT,
+    ERA_MONARCH_TRAITS: ERA_MONARCH_TRAITS, ERA_SPIRITS: ERA_SPIRITS, ERA_SPIRIT_BY_ID: ERA_SPIRIT_BY_ID,
+    ERA_CRISES: ERA_CRISES,
     ECONOMIC_VICTORY: ECONOMIC_VICTORY,
     CULTURE_VICTORY: CULTURE_VICTORY,
     FOCUS_RUSH_COST: FOCUS_RUSH_COST,

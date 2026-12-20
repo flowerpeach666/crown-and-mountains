@@ -247,8 +247,9 @@
     civ.focusDone.push(f.id);
     if (civ.focus === f.id) civ.focus = null;
     civ.focusProgress[f.id] = f.cost;
-    applyEffects(st, civ, f.instant, 'focus');
-    addLog(st, 'focus', civ.name + '完成国策「' + f.name + '」。', civ.id);
+  applyEffects(st, civ, f.instant, 'focus');
+  resolveSpiritsByFocus(st, civ, f.id);
+  addLog(st, 'focus', civ.name + '完成国策「' + f.name + '」。', civ.id);
     notify(st, civ.id, '国策完成：' + f.name + '。');
   }
   function applyEffects(st, civ, eff, source) {
@@ -470,4 +471,3 @@
     notify(st, civ.id, '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」（花费 ' + goldCost + ' 金、' + mpCost + ' 人力）');
     return { ok: true, msg: '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」' };
   }
-

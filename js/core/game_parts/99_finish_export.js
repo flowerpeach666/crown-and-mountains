@@ -54,6 +54,7 @@
     updateFog: updateFog, canSee: canSee, hasSeen: hasSeen,
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
     migrateState: migrateState,
+    eraChoiceInfo: eraChoiceInfo, resolveEraChoice: resolveEraChoice,
     addLog: addLog, notify: notify, addNotice: addNotice,
     // 供 AI 与调试使用
     _internal: {
@@ -63,7 +64,7 @@
       siteScore: siteScore, banditLoot: banditLoot, removeChar: killChar, allocateResearch: allocateResearch, destroyCiv: destroyCiv
       , settleStrategic: settleStrategic, ensureStrategic: ensureStrategic
       , ensureWarState: ensureWarState, armyBattleShock: armyBattleShock
-      , queueEngineer: queueEngineer
+      , queueEngineer: queueEngineer, completeFocus: completeFocus
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

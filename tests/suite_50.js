@@ -20,7 +20,7 @@ SEEDS.forEach((seed, si) => {
   const out = '_suite_tmp_' + seed + '.json';
   execFileSync(process.execPath, [STRAT, seed], {
     env: Object.assign({}, process.env, { PLAY_OUT: out }),
-    cwd: path.join(__dirname, '..'), stdio: ['ignore', 'ignore', 'inherit'], timeout: 300000
+    cwd: path.join(__dirname, '..'), stdio: ['ignore', 'ignore', 'inherit'], timeout: 900000
   });
   const rr = JSON.parse(fs.readFileSync(path.join(__dirname, out), 'utf8'));
   fs.unlinkSync(path.join(__dirname, out));
@@ -57,7 +57,7 @@ const out = [];
 out.push('# 固定 50 局试玩套件 · ' + TAG + '（10 种子 × 5 策略）');
 out.push('');
 out.push('- 脚本：`tests/suite_50.js`；种子：`' + SEEDS.join('`, `') + '`；调用 `tests/playthrough_0.5_strategies.js`（Node 规则层，自捏「照」、策略参数同 50 局套件，并回应 0.5.0 的宣战通报/索贡/求和弹窗）。');
-out.push('- 总计：**' + rows.filter(r => r.alive && r.finished).length + '/' + rows.length + ' 存活到 121 年**。');
+out.push('- 总计：**' + rows.filter(r => r.alive && r.finished).length + '/' + rows.length + ' 存活到 201 年**。');
 out.push('');
 out.push('## 各策略汇总');
 out.push('');

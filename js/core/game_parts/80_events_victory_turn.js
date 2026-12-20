@@ -26,7 +26,7 @@
     var force = st.turnsSinceEvent >= 3;
     if (!force && !R.chance(st, 0.42)) return null;
     var pool = [];
-    for (var i = 0; i < C.EVENTS.length; i++) if (eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
+    for (var i = 0; i < C.EVENTS.length; i++) if (!C.EVENTS[i].crisis && eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
     if (!pool.length) return null;
     var latePool = pool.filter(function (e) { return e.when && e.when.minTurn && e.when.minTurn >= 81; });
     if (latePool.length && R.chance(st, 0.6)) pool = latePool;
@@ -134,22 +134,19 @@
     }
     return newly;
   }
+  // 0.6.3-fix 时代改为纯时间制：每个时代 40 年，共 5 个时代（开篇/启蒙/发展/争霸/终章）
+  function eraIndexForYear(year) {
+    return Math.max(0, Math.min(C.ERA_STAGES.length - 1, Math.floor((year - 1) / (C.ERA_LENGTH || 40))));
+  }
   function advanceEra(st) {
     if (!st) return false;
-    st.eraStage = Math.max(0, Math.min(C.ERA_STAGES.length - 1, st.eraStage || 0));
-    var civ = getCiv(st, st.playerCiv);
-    if (!civ || !civ.alive) return false;
-    var prev = st.eraStage, next = prev;
-    var won = !!(st.victories && Object.keys(st.victories).length);
-    if (won && prev < 3) next = 3;
-    else if (prev === 0 && (civ.cities.length >= 2 || st.year >= 20)) next = 1;
-    else if (prev === 1 && (civ.cities.length >= 4 || st.year >= 60)) next = 2;
-    else if (prev === 2 && st.year >= 100) next = 3;
-    if (next === prev) return false;
-    st.eraStage = next;
-    var stage = C.ERA_STAGES[next];
+    var idx = eraIndexForYear(st.year);
+    var prev = st.eraStage || 0;
+    if (idx <= prev) { if (st.eraStage === undefined) st.eraStage = idx; return false; }
+    st.eraStage = idx;
+    var stage = C.ERA_STAGES[idx];
     st.eraEvents = st.eraEvents || [];
-    if (stage && stage.event) st.eraEvents.push({ stage: next, title: stage.event.title, text: stage.event.text, year: st.year });
+    if (stage && stage.event) st.eraEvents.push({ stage: idx, title: stage.event.title, text: stage.event.text, year: st.year });
     addLog(st, 'system', '【时代】进入「' + stage.name + '」时代。', st.playerCiv);
     return true;
   }
@@ -157,6 +154,84 @@
     var idx = Math.max(0, Math.min(C.ERA_STAGES.length - 1, (st && st.eraStage) || 0));
     var stage = C.ERA_STAGES[idx];
     return { index: idx, name: stage.name, goal: stage.goal };
+  }
+  // ---------- 0.6.3-fix 时代危机 / 时代评定（君主特质 + 国家精神） ----------
+  function ensureEraState(st) {
+    if (!st.eraChoices) st.eraChoices = {};
+    if (st.pendingEraChoice === undefined) st.pendingEraChoice = null;
+    if (!st.crisisDone) st.crisisDone = {};
+    st.civs.forEach(function (c) { if (c && !c.spirits) c.spirits = []; });
+    return st;
+  }
+  // 岁末调用：每 20 年一次危机（时代中段 + 时代末）；每 40 年末、即时代结束时生成一次时代评定
+  function processEraTurn(st) {
+    ensureEraState(st);
+    var endedYear = st.year - 1;
+    if (endedYear < 1 || endedYear % 20 !== 0) return null;
+    if (endedYear > (C.MAX_TURNS || 200)) return null;
+    var era = Math.min(C.ERA_STAGES.length - 1, Math.floor((endedYear - 1) / (C.ERA_LENGTH || 40)));
+    var phase = Math.floor((endedYear - 1) / 20) % 2; // 0 时代中段，1 时代末
+    var tag = ['kp', 'qm', 'fz', 'zb', 'zz'][era] || 'kp';
+    var cid = 'crisis_' + tag + '_' + (phase + 1);
+    var out = { crisis: null, choice: false };
+    if (!st.crisisDone[cid] && C.EVENT_BY_ID[cid]) { st.crisisDone[cid] = true; out.crisis = cid; }
+    if (phase === 1 && !st.eraChoices[era] && !st.pendingEraChoice) {
+      st.pendingEraChoice = { era: era, options: rollEraChoice(st, era) };
+      out.choice = true;
+    }
+    return out;
+  }
+  // 生成三选一：2 个正面 + 1 个负面（君主特质与国家精神各自独立池）
+  function rollEraChoice(st, era) {
+    function pick3(pool) {
+      var pos = pool.filter(function (x) { return !x.neg; }), ng = pool.filter(function (x) { return x.neg; });
+      var a = R.shuffle(st, pos).slice(0, 2), b = R.shuffle(st, ng).slice(0, 1);
+      return a.concat(b).map(function (x) { return x.id; });
+    }
+    return {
+      era: era, eraName: (C.ERA_STAGES[era] || {}).name || '',
+      traits: pick3(C.ERA_MONARCH_TRAITS), spirits: pick3(C.ERA_SPIRITS)
+    };
+  }
+  function eraChoiceInfo(st) { return (st && st.pendingEraChoice) ? st.pendingEraChoice : null; }
+  // 0.6.3-fix 国策消解 / 反转负面国家精神：完成 counter 指定的国策时，负面精神移除并转为 flip 的正面精神
+  function resolveSpiritsByFocus(st, civ, focusId) {
+    if (!civ || !civ.spirits || !civ.spirits.length) return;
+    var fname = (C.FOCUS_BY_ID[focusId] || {}).name || focusId;
+    for (var i = civ.spirits.length - 1; i >= 0; i--) {
+      var sp = C.ERA_SPIRIT_BY_ID[civ.spirits[i]];
+      if (!sp || !sp.neg || sp.counter !== focusId) continue;
+      var oldName = sp.name;
+      civ.spirits.splice(i, 1);
+      var msg;
+      if (sp.flip && C.ERA_SPIRIT_BY_ID[sp.flip]) {
+        if (civ.spirits.indexOf(sp.flip) < 0) civ.spirits.push(sp.flip);
+        msg = '【国策】「' + fname + '」既成：国家精神「' + oldName + '」消解，转为「' + C.ERA_SPIRIT_BY_ID[sp.flip].name + '」。';
+      } else {
+        msg = '【国策】「' + fname + '」既成：国家精神「' + oldName + '」消解。';
+      }
+      addLog(st, 'focus', msg, civ.id);
+      notify(st, civ.id, msg);
+    }
+  }
+  function resolveEraChoice(st, traitId, spiritId) {
+    ensureEraState(st);
+    var pend = st.pendingEraChoice; if (!pend) return { ok: false, msg: '当前没有待定的时代评定' };
+    var civ = getCiv(st, st.playerCiv); if (!civ || !civ.alive) return { ok: false, msg: '国已不存' };
+    if (pend.options.traits.indexOf(traitId) < 0 || pend.options.spirits.indexOf(spiritId) < 0) return { ok: false, msg: '所选不在本次评定之中' };
+    var ruler = getRuler(st, civ), trait = C.TRAITS[traitId], spirit = C.ERA_SPIRIT_BY_ID[spiritId];
+    if (!trait || !spirit) return { ok: false, msg: '评定内容有误' };
+    if (ruler && ruler.traits.indexOf(traitId) < 0) ruler.traits.push(traitId);
+    if (civ.spirits.indexOf(spiritId) < 0) {
+      if (civ.spirits.length >= 4) civ.spirits.shift(); // 上限 4：满则替换最旧
+      civ.spirits.push(spiritId);
+    }
+    st.eraChoices[pend.era] = { trait: traitId, spirit: spiritId, year: st.year };
+    st.pendingEraChoice = null;
+    var msg = '【时代评定】' + (pend.options.eraName || '') + '时代落幕：君主获得特质「' + trait.name + '」，国家获得精神「' + spirit.name + '」。';
+    addLog(st, 'system', msg, civ.id);
+    notify(st, civ.id, msg);
+    return { ok: true, msg: msg, trait: traitId, spirit: spiritId };
   }
   function noteWonderLost(st, civ, wonderId, byCivId, cityId, reason) {
     if (!st || !civ || civ.id !== st.playerCiv) return;
@@ -221,6 +296,10 @@
       if (ev) st.pendingEvent = ev.id;
     }
     st.turn += 1; st.year += 1;
+    // 0.6.3-fix 时代系统：每 20 年一次危机（时代中段/时代末），每 40 年末时代结束时生成一次评定（君主特质+国家精神）
+    var pcr = getCiv(st, st.playerCiv);
+    var eraOut = (pcr && pcr.alive) ? processEraTurn(st) : null;
+    if (eraOut && eraOut.crisis) { st.pendingEvent = eraOut.crisis; ev = C.EVENT_BY_ID[eraOut.crisis]; }
     // 0.6.3 区域天气 + 多年气候周期：三个纬度带各自预骰明年天时；st.weather/st.nextWeather 仍是玩家都城所在带的口径
     climateNext(st);
     if (!st.zoneWeather || !st.zoneNextWeather) {
@@ -334,4 +413,3 @@
     for (var i = 0; i < ws.length; i++) { r -= ws[i][1]; if (r <= 0) return ws[i][0]; }
     return 'clear';
   }
-

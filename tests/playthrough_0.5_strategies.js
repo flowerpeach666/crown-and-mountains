@@ -506,6 +506,7 @@ function play(prof, seed) {
     const res = G.endTurn(st);
     if (res && res.ok === false) { resolveEvent(st, civ); break; }
     resolveEvent(st, civ);
+    if (st.pendingEraChoice) { const pe = st.pendingEraChoice.options; G.resolveEraChoice(st, pe.traits[0], pe.spirits[0]); }
     respondDiplomacy(st, civ, prof, diploStat);
     const afterSet = new Set(civ.cities);
     lostCities += Math.max(0, midSet.size - afterSet.size);

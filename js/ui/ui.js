@@ -691,7 +691,20 @@
       var pool = (civ.openingTraitRoll || []).map(function (id) { var t = C.OPENING_BY_ID[id]; return t ? esc(t.name) + '（' + esc(qn[t.quality] || t.quality) + '）' : ''; }).filter(Boolean).join('、');
       h += '<div class="card"><div class="card-title">本局天命词条（2 正 1 负）</div><div class="small">' + applied + '</div><div class="small faint" style="margin-top:4px">本局词条池（10）：' + pool + '</div></div>';
     }
-    var fBranches = C.FOCUS_BRANCHES.concat((G.flavorBranchesFor ? G.flavorBranchesFor(s, civ) : []));
+  if (civ.spirits && civ.spirits.length) {
+    var spHtml = civ.spirits.map(function (id) {
+      var sp = C.ERA_SPIRIT_BY_ID[id]; if (!sp) return '';
+      var tip = sp.desc || '';
+      if (sp.neg && sp.counter && C.FOCUS_BY_ID[sp.counter]) {
+        var fb = sp.flip && C.ERA_SPIRIT_BY_ID[sp.flip];
+        tip += '｜以国策「' + C.FOCUS_BY_ID[sp.counter].name + '」消解' + (fb ? '，转为「' + fb.name + '」' : '');
+      }
+      return '<span class="tag ' + (sp.neg ? 'red' : '') + '" title="' + esc(tip) + '">' + esc(sp.name) + '</span>';
+    }).join('');
+    h += '<div class="card"><div class="card-title">国家精神（' + civ.spirits.length + '/4）</div><div class="small">' + spHtml + '</div>' +
+      '<div class="small faint" style="margin-top:4px">时代评定中获得；负面精神可用对应国策消解或反转（悬停查看）。</div></div>';
+  }
+  var fBranches = C.FOCUS_BRANCHES.concat((G.flavorBranchesFor ? G.flavorBranchesFor(s, civ) : []));
     if (!U.focusBranch) U.focusBranch = 'governance';
     var cur = fBranches.filter(function (b) { return b.id === U.focusBranch; })[0] || fBranches[0];
     U.focusBranch = cur.id;
@@ -1454,6 +1467,18 @@
       case 'attack-cancel': U.pendingAttack = null; U.closeOverlay(); break;
       case 'ceremony-close': U.ceremonyShowing = false; if (s) s.ceremony = null; U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break;
       case 'save': LC.Main.saveManual(); U._guideSaved = true; U.guideTick(); break;
+      case 'era-pick': {
+        if (!U.eraPick) U.eraPick = {};
+        if (el.dataset.kind === 'trait') U.eraPick.trait = el.dataset.id; else U.eraPick.spirit = el.dataset.id;
+        if (LC.state && LC.state.pendingEraChoice) U.showEraChoice();
+        break;
+      }
+      case 'era-confirm': {
+        var ec = G.resolveEraChoice(s, U.eraPick && U.eraPick.trait, U.eraPick && U.eraPick.spirit);
+        if (ec && ec.ok) { U.eraPick = null; U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); }
+        else if (ec) U.toast(ec.msg, 'bad');
+        break;
+      }
       case 'guide-next': {
         var gd = U.guideState(), gl = C.ONBOARD || [];
         if (gd) {
