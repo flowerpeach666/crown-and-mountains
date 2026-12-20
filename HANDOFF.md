@@ -2,6 +2,12 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.10 修矮窗口下 3D 按钮被引导卡盖住（VERSION 0.7.10）
+- 现象（用户反馈"进入不了 3D 地图"）：视口高度约 ≲530 CSS px（如 1366×768 笔记本 125% 缩放、1080p 150% 再加浏览器边框）时，左下角「开局引导」卡向上长到盖住地图左侧按钮列（`#mapCtrls`：+ - 全图 资源 **3D**），点 3D 实际点到引导卡（`elementFromPoint` = `SPAN.guide-step`）→ `LC.Map3D.active` 仍 false。复现：1024×600 窗口；1366×768 / 1280×720 / 1600×1000 修复前正常。
+- 修：`css/ui-v02.css` + `css/style.css` 的 `#mapCtrls` z-index 4→65（抬到引导卡 z60 之上兜底）；`css/guide.css` `#guideCard` 加 `max-height: calc(100vh - 24px)`、`.guide-card` 加 `max-height:100%; overflow-y:auto`；新增 `@media (max-height: 640px) { #guideCard { left: 78px; max-width: min(420px, calc(100vw - 110px)); } }` 让引导卡右移避开按钮列。修复后 1024×600 elementFromPoint = `BUTTON.mapbtn[toggle-3d]`，点击进入 3D、按钮变 2D。
+- 测试：新增 `tests/e2e_3dbtn_0710.py`（1024×600 / 1280×720 / 1600×1000 三种窗口 × 7 项：3D 按钮存在、引导卡可见、按钮中心点是最上层、引导卡不与按钮列重叠、点击进入 3D、按钮变 2D、无 JS 错误），加入 `run_ui_suite_060.py`（25 套）。
+- 3D 近景雾（`map3d.js` `__fMesh`）与道具模型仍未动（归另一会话）。
+
 ## 2026-12-20 0.7.9 迷雾重做：羊皮纸未探明 + 手绘国旗/古地图装饰 + 已探明褪色（VERSION 0.7.9）
 - **配色**（用户选定）：底纹用 AI 生成第③张“暖象牙”，`generated/images/image-1ceaa42e.png`（dashscope qwen-image-3.0-pro），经 `tools/make_fog_parchment.py` 做无缝融合（上下接缝 6.21→0.9）、轻提对比 1.35、压暗到均值约 (231,220,196)，输出 `assets/fog/parchment.jpg`（768²，39KB）；`tools/gen_fog_assets.py` 嵌成 `js/ui/fog_assets.js`（`window.LCFogAssets.parchment`，base64，52KB）。index.html 在 render.js 前引入 `fog_assets.js`。
 - **三档迷雾**（`js/ui/render.js`，画在所有地形/道路/城市/军队之后、弹回屏幕变换之前 `drawFogAtmosphere`）：

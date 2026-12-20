@@ -1,6 +1,6 @@
 /* 0.6.3-fix 开局步进引导：提示卡 + 目标高亮 */
-#guideCard { position: fixed; left: 18px; bottom: 18px; z-index: 60; max-width: 440px; display: none; pointer-events: none; }
-.guide-card { pointer-events: auto; background: linear-gradient(180deg, rgba(18,32,42,.97), rgba(10,20,28,.97)); border: 1px solid #d6b06a; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 0 0 1px rgba(214,176,106,.25); color: #f1e7d0; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+#guideCard { position: fixed; left: 18px; bottom: 18px; z-index: 60; max-width: 440px; max-height: calc(100vh - 24px); display: none; pointer-events: none; }
+.guide-card { pointer-events: auto; background: linear-gradient(180deg, rgba(18,32,42,.97), rgba(10,20,28,.97)); border: 1px solid #d6b06a; border-radius: 10px; box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 0 0 1px rgba(214,176,106,.25); color: #f1e7d0; padding: 12px 14px; font-size: 13px; line-height: 1.6; max-height: 100%; overflow-y: auto; }
 .guide-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .guide-step { font-size: 11px; color: #d6b06a; letter-spacing: .5px; white-space: nowrap; }
 .guide-title { font-weight: 700; color: #f6e7bf; font-size: 14px; flex: 1; }
@@ -15,3 +15,6 @@
   0%, 100% { box-shadow: 0 0 0 4px rgba(255,215,122,.18), 0 0 10px rgba(255,215,122,.4) !important; }
   50% { box-shadow: 0 0 0 6px rgba(255,215,122,.30), 0 0 18px rgba(255,215,122,.75) !important; }
 }
+
+/* 0.7.10：矮窗口时引导卡右移、让出左侧地图按钮列（3D 按钮在按钮列最下面），否则卡片会盖住按钮导致点不到；地图按钮层级提到引导卡之上兜底 */
+@media (max-height: 640px) { #guideCard { left: 78px; max-width: min(420px, calc(100vw - 110px)); } }

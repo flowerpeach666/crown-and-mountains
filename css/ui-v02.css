@@ -1147,7 +1147,7 @@ body { background: #05090c; color: var(--dk-text-1); font-family: var(--dk-sans)
               0 0 0 4px rgba(11, 24, 32, .85), 0 0 0 5px rgba(214, 176, 106, .18);
   background: #0b1820; cursor: pointer; z-index: 3; opacity: .97;
 }
-#mapCtrls { position: absolute; left: 12px; top: 42px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+#mapCtrls { position: absolute; left: 12px; top: 42px; display: flex; flex-direction: column; gap: 4px; z-index: 65; }
 #selHint {
   position: absolute; left: 10px; top: 8px; z-index: 3; pointer-events: none;
   background: rgba(7, 13, 17, .72); border: 1px solid rgba(214, 176, 108, .2);

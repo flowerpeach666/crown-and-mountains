@@ -135,7 +135,7 @@ button { font-family: inherit; }
 #mapCanvas { position: absolute; left: 0; top: 0; display: block; cursor: default; }
 #mapCanvas.pointer { cursor: pointer; }
 #miniMap { position: absolute; right: 10px; top: 10px; width: 220px; height: 150px; border: 1px solid rgba(255, 236, 190, .38); border-radius: 10px; box-shadow: 0 8px 26px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .05); background: rgba(8, 13, 19, .92); cursor: pointer; z-index: 3; opacity: .97; }
-#mapCtrls { position: absolute; left: 10px; top: 40px; display: flex; flex-direction: column; gap: 4px; z-index: 4; }
+#mapCtrls { position: absolute; left: 10px; top: 40px; display: flex; flex-direction: column; gap: 4px; z-index: 65; }
 .mapbtn { background: rgba(10, 16, 23, .84); color: var(--ink); border: 1px solid var(--line2); border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; min-width: 44px; text-align: center; line-height: 1.6; white-space: nowrap; }
 .mapbtn:hover { border-color: var(--gold); color: var(--gold2); }
 @media (max-width: 860px) { #miniMap { width: 140px; height: 96px; } }

@@ -44,6 +44,11 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.10 引导卡/地图按钮层级（2026-12-20）
+- `css/ui-v02.css`、`css/style.css`：`#mapCtrls` z-index 4→65（高于 `#guideCard` z60）。
+- `css/guide.css`：`#guideCard` max-height `calc(100vh - 24px)`、`.guide-card` `max-height:100%; overflow-y:auto`、`@media (max-height:640px)` 引导卡 `left:78px` 限宽。
+- `tests/e2e_3dbtn_0710.py`（矮窗口 3D 按钮可点可进 3D；3 尺寸 × 7 项）；`tests/run_ui_suite_060.py` 25 套。
+
 ## 0.7.9 迷雾（2026-12-20）
 - `js/ui/render.js`：`drawFogAtmosphere(ctx, st, S, pcivF)`（画在 R.draw 末尾、世界变换 restore 前）：未探明=羊皮纸 pattern + 淡格线 + 装饰（`fogDecoEnsure`/`fogFlag`/`fogCompass`/`fogShip`/`fogMtn`/`fogTrees`/`fogWaves`，位置按 `st.seed` 确定性）；已探明无视野= saturation 去饱和 + 暖褐罩 + 纸纹；视野边缘=半透明纸罩软边；`R._fogDebug()` 测试接口；`R.drawMini` 三档迷雾（未探明纸色、褪色降饱和蒙纸、隐藏未探明城点）。旧黑雾块已删（仅留 `var pcivF`）。
 - `js/ui/fog_assets.js`（生成物，52KB：`window.LCFogAssets.parchment` base64，~39KB JPEG）+ `assets/fog/parchment.jpg`（768²，无缝，暖象牙）。
