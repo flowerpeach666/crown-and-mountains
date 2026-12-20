@@ -44,6 +44,14 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.9 迷雾（2026-12-20）
+- `js/ui/render.js`：`drawFogAtmosphere(ctx, st, S, pcivF)`（画在 R.draw 末尾、世界变换 restore 前）：未探明=羊皮纸 pattern + 淡格线 + 装饰（`fogDecoEnsure`/`fogFlag`/`fogCompass`/`fogShip`/`fogMtn`/`fogTrees`/`fogWaves`，位置按 `st.seed` 确定性）；已探明无视野= saturation 去饱和 + 暖褐罩 + 纸纹；视野边缘=半透明纸罩软边；`R._fogDebug()` 测试接口；`R.drawMini` 三档迷雾（未探明纸色、褪色降饱和蒙纸、隐藏未探明城点）。旧黑雾块已删（仅留 `var pcivF`）。
+- `js/ui/fog_assets.js`（生成物，52KB：`window.LCFogAssets.parchment` base64，~39KB JPEG）+ `assets/fog/parchment.jpg`（768²，无缝，暖象牙）。
+- 工具：`tools/make_fog_parchment.py`（接缝羽化 + 提对比 + 压暗，源 `generated/images/image-1ceaa42e.png`）；`tools/gen_fog_assets.py`（嵌 base64）。
+- `index.html`：render.js 前加 `<script src="js/ui/fog_assets.js"></script>`（提交时只暂存本行，不提交另一会话的 prop_models 行）。
+- 测试：`tests/e2e_fog_079.py`（14 项）；`tests/run_ui_suite_060.py` 加第 24 套。截图 `shots/fog_start.png` / `fog_explored.png` / `fog_explored_zoom.png`。
+- 未做：`map3d.js` 的 `__fMesh` 3D 雾仍为黑色（等道具模型那边落定后同步）。
+
 ## 0.7.8 地图尺度（2026-12-20）
 - `js/core/map.js`：`SIZES`（standard 66×43 / large 99×65 / xlarge 198×129 / earth 预留）、`resolveSize`（上限 512×512，预留/未知键退回标准）、`EARTH_PORT`/`setEarthProvider`/`generateEarth`、`generate()` 的 earth 分支，导出 `LC.Map.EARTH_PORT / setEarthProvider / generateEarth`；`carveRivers` 的河阈值改为按标准图边长倍率次线性缩放（`7×lin^0.75` / `35×lin^0.5`，`lin=sqrt(n/2838)`）。
 - `js/core/game_parts/90_score_newgame.js`：`siteScore` 只算半径 2 的 19 格（格号升序累加）。

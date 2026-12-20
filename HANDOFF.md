@@ -2,6 +2,18 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.9 迷雾重做：羊皮纸未探明 + 手绘国旗/古地图装饰 + 已探明褪色（VERSION 0.7.9）
+- **配色**（用户选定）：底纹用 AI 生成第③张“暖象牙”，`generated/images/image-1ceaa42e.png`（dashscope qwen-image-3.0-pro），经 `tools/make_fog_parchment.py` 做无缝融合（上下接缝 6.21→0.9）、轻提对比 1.35、压暗到均值约 (231,220,196)，输出 `assets/fog/parchment.jpg`（768²，39KB）；`tools/gen_fog_assets.py` 嵌成 `js/ui/fog_assets.js`（`window.LCFogAssets.parchment`，base64，52KB）。index.html 在 render.js 前引入 `fog_assets.js`。
+- **三档迷雾**（`js/ui/render.js`，画在所有地形/道路/城市/军队之后、弹回屏幕变换之前 `drawFogAtmosphere`）：
+  - 未探明：整半径 S+0.8 的六边形合并 Path2D 一次性填羊皮纸（盖住格缝，修掉旧版 S-0.5 缝隙漏出亮线）；淡格线（rgba(96,74,44,0.15)）；装饰裁剪在未探明区域：罗盘×1-2、帆船、山峦、树林、水波、以及**平涂手绘小旗**（旗面写国名，从 `C.NAMES.stateNames` 52 个国名池按地图种子随机挑 4~8 个，纯装饰、不代表真实位置）；装饰位置按 `st.seed` 确定性生成（`fogDecoEnsure` 缓存）。
+  - 已探明无视野：`globalCompositeOperation='saturation'` 去饱和 + 暖褐罩 rgba(160,118,66,0.27) + 半透明纸纹（贴未探明边界的格子纸纹更浓 → 柔边）；不再叠黑。
+  - 视野内：原色；视野内但贴着未探明/褪色格的格子罩半透明纸色（软边，最多 0.42）。
+  - 旧版纯黑雾 `rgba(7,11,15,0.94/0.28)` 已删除；小地图 `R.drawMini` 也按 seen/visible 三档渲染（未探明=纸色、褪色=降饱和+蒙纸罩、隐藏未探明的城点）。
+  - 调试接口 `LC.Render._fogDebug()`（测试用：asset/pattern/flags/items）。
+- **测试**：新增 `tests/e2e_fog_079.py`（14 项：底纹加载/pattern、≥4 国旗且名字来自国名池、≥8 装饰、未探明像素中位亮度>170 且 p20>90、可见格色度、褪色格色度≤可见 55%、褪色亮度≥80、无 JS 错误），已加入 `run_ui_suite_060.py`（24 套）。
+- **截图**：`shots/fog_start.png`（开局整屏羊皮纸+国旗/罗盘/帆船）、`shots/fog_explored.png`（模拟探索半径 13）、`shots/fog_explored_zoom.png`（2.2 倍）。
+- **未做/说明**：3D 近景的雾（`map3d.js` 的 `__fMesh`，颜色 `#070b0f` 0.94/0.28）尚未同步 → 因另一会话在改 3D 道具模型（`map3d_full.html`/`map3d.js` 未提交），等那边落定再改：未探明→羊皮纸色(≈#e7dcc0, 0.96)，已探明无视野→暖灰半透明罩。2D 主画面已全部生效。
+
 ## 2026-12-20 0.7.8 地图尺度重做（VERSION 0.7.8）
 - **修的 bug**：① `SIZES` 原有 6 档且互相矛盾（超大 60×40 比标准 66×43 还小、大战略 80×56 不是标准的 1.5 倍，UI 按钮顺序也乱）→ 只留 3 档 + 预留槽；② `resolveSize` 把自定义尺寸硬截到 96×64，任何大于标准的档位都会被静默裁掉 → 上限改为 512×512；③ `siteScore` 对每个候选格扫描全图（O(n²)），198×129 时开局会卡很久 → 改为只取六角距离 ≤2 的 19 格，按格号升序求和（结果与旧版逐位一致，不改变既有种子的地图）。
 - **新尺寸表**（按边长等比，`js/core/map.js` `SIZES`）：

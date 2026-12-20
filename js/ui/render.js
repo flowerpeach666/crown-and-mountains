@@ -672,6 +672,303 @@
     }
   }
 
+
+  // ---------- 0.7.9 迷雾：未探明 = 羊皮纸 + 手绘国旗与古地图装饰；已探明无视野 = 褪色氧化；视野内 = 原色 ----------
+  var FOG = { img: null, pattern: null, deco: null, failed: false };
+  var FOG_INK = '#4e3d28';
+  var FOG_FLAG_COLS = ['#a85f48', '#54788f', '#b89246', '#73895a', '#8a6b93', '#9a5f6a'];
+  var FOG_TEX_SCALE = 0.62;   // 底纹 768px → 世界坐标约 476px（约 30 格宽），随地图一起平移缩放
+
+  function fogRng(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return function () {
+      h = (h + 0x6D2B79F5) >>> 0;
+      var t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function fogPattern(ctx) {
+    var A = window.LCFogAssets;
+    if (!A || !A.parchment || FOG.failed) return null;
+    if (!FOG.img) {
+      FOG.img = new Image();
+      FOG.img.onload = function () { FOG.pattern = null; if (R.schedule) R.schedule(); };
+      FOG.img.onerror = function () { FOG.failed = true; };
+      FOG.img.src = A.parchment;
+      return null;
+    }
+    if (!FOG.img.complete || !FOG.img.naturalWidth) return null;
+    if (!FOG.pattern) {
+      var pat = ctx.createPattern(FOG.img, 'repeat');
+      if (pat && pat.setTransform) { try { pat.setTransform(new DOMMatrix([FOG_TEX_SCALE, 0, 0, FOG_TEX_SCALE, 0, 0])); } catch (e) { } }
+      FOG.pattern = pat;
+    }
+    return FOG.pattern;
+  }
+  function fogHexPath(ctx, cx, cy, rad) {
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 180 * (-90 + 60 * i);
+      var x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+  function fogHexInto(p, x, y, rad) {
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 180 * (-90 + 60 * i);
+      var px = x + rad * Math.cos(a), py = y + rad * Math.sin(a);
+      if (i === 0) p.moveTo(px, py); else p.lineTo(px, py);
+    }
+    p.closePath();
+  }
+
+  // ----- 平涂手绘小旗：旗面写国名 -----
+  function fogFlag(ctx, S, x, y, name, ci, tilt, sc) {
+    var col = FOG_FLAG_COLS[ci % FOG_FLAG_COLS.length];
+    var poleH = 5.6 * S * sc, bh = 1.95 * S * sc;
+    var lw = Math.max(1.1, S * 0.10 * sc);
+    ctx.save();
+    ctx.translate(x, y);
+    var tx = tilt * 0.14 * poleH;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = FOG_INK; ctx.lineWidth = Math.max(1.2, S * 0.16 * sc);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(tx, -poleH); ctx.stroke();
+    ctx.fillStyle = FOG_INK;
+    ctx.beginPath(); ctx.arc(tx, -poleH, Math.max(1.1, S * 0.13 * sc), 0, Math.PI * 2); ctx.fill();
+    // 旗面：宽度随字数（国名多为 2 字）
+    var n = Math.max(1, name.length);
+    var bw = (n * 1.45 + 1.1) * S * sc;
+    var bx = tx + S * 0.10, by = -poleH + S * 0.30;
+    var wave = S * 0.26 * sc;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + bw * 0.58, by + wave * 0.45);
+    ctx.quadraticCurveTo(bx + bw * 0.84, by - wave, bx + bw, by + wave * 0.1);
+    ctx.lineTo(bx + bw, by + bh + wave * 0.1);
+    ctx.lineTo(bx + bw * 0.58, by + bh + wave * 0.45);
+    ctx.quadraticCurveTo(bx + bw * 0.30, by + bh - wave, bx, by + bh);
+    ctx.closePath();
+    ctx.fillStyle = col; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = FOG_INK; ctx.stroke();
+    ctx.fillStyle = '#2f2416';
+    ctx.font = '700 ' + (bh * 0.62) + 'px "Noto Serif SC","Songti SC","STSong","SimSun",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(name, bx + bw * 0.5, by + bh * 0.54 + wave * 0.22);
+    ctx.restore();
+  }
+
+  // ----- 古地图装饰：罗盘、帆船、山峦、树林、水波 -----
+  function fogCompass(ctx, S, x, y, sc, rot) {
+    var r = 3.0 * S * sc, lw = Math.max(1, S * 0.10 * sc);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = FOG_INK; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.70, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    for (var i = 0; i < 16; i++) {
+      var a = i * Math.PI / 8;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke();
+    }
+    for (var k = 0; k < 8; k++) {
+      var a1 = k * Math.PI / 4, long = (k % 2 === 0) ? r * 0.80 : r * 0.42;
+      var px = Math.cos(a1), py = Math.sin(a1), qx = -py, qy = px, w = r * 0.13;
+      ctx.beginPath(); ctx.moveTo(px * long, py * long); ctx.lineTo(qx * w, qy * w); ctx.lineTo(0, 0); ctx.closePath(); ctx.fillStyle = (k % 4 === 0) ? FOG_INK : 'rgba(168,95,72,0.85)'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(px * long, py * long); ctx.lineTo(-qx * w, -qy * w); ctx.lineTo(0, 0); ctx.closePath(); ctx.fillStyle = 'rgba(244,236,214,0.9)'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.10, 0, Math.PI * 2); ctx.fillStyle = FOG_INK; ctx.fill();
+    ctx.fillStyle = FOG_INK; ctx.font = '700 ' + (S * 0.95 * sc) + 'px "Noto Serif SC","Songti SC","SimSun",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('北', 0, -r * 1.24);
+    ctx.restore();
+  }
+  function fogShip(ctx, S, x, y, sc, flip) {
+    ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.scale(sc, sc);
+    var lw = Math.max(1, S * 0.12);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-S * 1.95, 0); ctx.quadraticCurveTo(-S * 1.35, S * 0.72, 0, S * 0.72);
+    ctx.quadraticCurveTo(S * 1.35, S * 0.72, S * 2.05, 0); ctx.closePath();
+    ctx.fillStyle = '#9a6a45'; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = FOG_INK; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -S * 2.85); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(S * 0.12, -S * 2.66); ctx.quadraticCurveTo(S * 1.42, -S * 1.72, S * 0.12, -S * 0.55); ctx.closePath();
+    ctx.fillStyle = '#efe3c4'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-S * 0.12, -S * 2.40); ctx.quadraticCurveTo(-S * 1.02, -S * 1.60, -S * 0.12, -S * 0.60); ctx.closePath();
+    ctx.fillStyle = '#e7d9b8'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -S * 2.80); ctx.lineTo(S * 0.72, -S * 2.56); ctx.lineTo(0, -S * 2.36); ctx.closePath(); ctx.fillStyle = '#a85f48'; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function fogMtn(ctx, S, x, y, sc) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+    var peaks = [[-2.0, 0.25, 0.78, 1.45], [-0.75, 0, 0.85, 2.05], [0.65, 0.1, 0.78, 1.75], [1.85, 0.25, 0.62, 1.25]];
+    for (var i = 0; i < peaks.length; i++) {
+      var p = peaks[i], px = p[0] * S, pb = p[1] * S + S * 0.55, hw = p[2] * S * 0.62, hh = p[3] * S;
+      ctx.beginPath(); ctx.moveTo(px - hw, pb); ctx.lineTo(px, pb - hh); ctx.lineTo(px + hw, pb); ctx.closePath();
+      ctx.fillStyle = '#e9dcbb'; ctx.fill();
+      ctx.lineWidth = Math.max(1, S * 0.11); ctx.strokeStyle = FOG_INK; ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.moveTo(px, pb - hh); ctx.lineTo(px + hw, pb); ctx.lineTo(px + hw * 0.1, pb); ctx.closePath(); ctx.clip();
+      ctx.strokeStyle = 'rgba(78,61,40,0.42)'; ctx.lineWidth = Math.max(0.8, S * 0.07);
+      for (var k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(px - hw * 0.3, pb - hh * (k / 4)); ctx.lineTo(px + hw * 1.1, pb - hh * (k / 4) + hw * 0.7); ctx.stroke(); }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function fogTrees(ctx, S, x, y, sc) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+    ctx.lineCap = 'round';
+    var spots = [[-0.95, 0.18], [0.02, -0.16], [0.98, 0.15]];
+    for (var i = 0; i < spots.length; i++) {
+      var tx = spots[i][0] * S, ty = spots[i][1] * S;
+      ctx.strokeStyle = FOG_INK; ctx.lineWidth = Math.max(1, S * 0.12);
+      ctx.beginPath(); ctx.moveTo(tx, ty + S * 0.95); ctx.lineTo(tx, ty + S * 0.32); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx, ty - S * 0.08, S * 0.52, 0, Math.PI * 2); ctx.fillStyle = '#7f9460'; ctx.fill();
+      ctx.lineWidth = Math.max(0.9, S * 0.09); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx - S * 0.3, ty + S * 0.22, S * 0.30, 0, Math.PI * 2); ctx.fillStyle = '#738a56'; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function fogWaves(ctx, S, x, y, sc) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+    ctx.strokeStyle = 'rgba(88,120,140,0.75)'; ctx.lineWidth = Math.max(1, S * 0.11); ctx.lineCap = 'round';
+    for (var r = 0; r < 3; r++) {
+      var yy = r * S * 0.62;
+      ctx.beginPath();
+      for (var k = 0; k < 3; k++) { var bx = (k - 1) * S * 0.95; ctx.moveTo(bx - S * 0.38, yy); ctx.quadraticCurveTo(bx, yy - S * 0.24, bx + S * 0.38, yy); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function fogDecoEnsure(st, pcivF) {
+    var key = String(st.seed || '') + '|' + st.tiles.length + '|' + st.cols + 'x' + st.rows;
+    if (FOG.deco && FOG.deco.key === key) return FOG.deco;
+    var rnd = fogRng('fogdeco:' + key);
+    var unseen = [], land = [], sea = [];
+    for (var i = 0; i < st.tiles.length; i++) {
+      if (pcivF.seen[i]) continue;
+      unseen.push(i);
+      var tt = st.tiles[i].terrain;
+      if (tt === 'ocean' || tt === 'coast' || tt === 'lake') sea.push(i);
+      else if (C.TERRAIN[tt].pass) land.push(i);
+    }
+    var used = {};
+    function pick(arr) {
+      if (!arr.length) return -1;
+      for (var k = 0; k < 30; k++) { var t = arr[Math.floor(rnd() * arr.length)]; if (!used[t]) { used[t] = 1; return t; } }
+      return arr[Math.floor(rnd() * arr.length)];
+    }
+    // 国名：从国名池随机挑几个（纯装饰，不代表真实位置）
+    var pool = (C.NAMES && C.NAMES.stateNames) ? C.NAMES.stateNames : [];
+    var flagN = Math.max(4, Math.min(8, Math.round(unseen.length / 380)));
+    var names = [], guard = 0;
+    while (names.length < flagN && names.length < pool.length && guard++ < 200) { var nm = pool[Math.floor(rnd() * pool.length)]; if (names.indexOf(nm) < 0) names.push(nm); }
+    var flags = [];
+    for (var fi = 0; fi < names.length; fi++) {
+      var ft = pick(land.length ? land : unseen); if (ft < 0) continue;
+      flags.push({ tile: ft, name: names[fi], ci: Math.floor(rnd() * FOG_FLAG_COLS.length), tilt: (rnd() * 2 - 1), sc: 0.92 + rnd() * 0.32 });
+    }
+    var items = [], n = unseen.length, t2;
+    var cmpN = 1 + Math.round(n / 2200);
+    for (i = 0; i < cmpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'compass', tile: t2, sc: 0.92 + rnd() * 0.22, rot: (rnd() * 2 - 1) * 0.28 }); }
+    var shipN = 2 + Math.round(n / 1100);
+    for (i = 0; i < shipN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'ship', tile: t2, sc: 0.85 + rnd() * 0.35, flip: rnd() < 0.5 }); }
+    var mtnN = 2 + Math.round(n / 800);
+    for (i = 0; i < mtnN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'mtn', tile: t2, sc: 0.88 + rnd() * 0.3 }); }
+    var treeN = 3 + Math.round(n / 520);
+    for (i = 0; i < treeN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'trees', tile: t2, sc: 0.82 + rnd() * 0.3 }); }
+    var waveN = 3 + Math.round(n / 700);
+    for (i = 0; i < waveN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'waves', tile: t2, sc: 0.85 + rnd() * 0.3 }); }
+    FOG.deco = { key: key, flags: flags, items: items };
+    return FOG.deco;
+  }
+
+  function drawFogAtmosphere(ctx, st, S, pcivF) {
+    if (!pcivF || !pcivF.seen) return;
+    var seen = pcivF.seen, vis = pcivF.visible || {};
+    var pat = fogPattern(ctx);
+    var i, t, c, k;
+    // A) 已探明无视野：去饱和 + 暖褐氧化罩 + 半透明纸纹（"氧化褪色"感）
+    var hasFaded = false;
+    for (i = 0; i < st.tiles.length; i++) if (seen[i] && !vis[i]) { hasFaded = true; break; }
+    if (hasFaded) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'saturation';
+      ctx.fillStyle = 'hsl(0, 0%, 50%)';
+      for (i = 0; i < st.tiles.length; i++) {
+        if (!seen[i] || vis[i]) continue;
+        c = centerOf(st.tiles[i]);
+        ctx.beginPath(); fogHexPath(ctx, c.x, c.y, S + 0.7); ctx.fill();
+      }
+      ctx.restore();
+      for (i = 0; i < st.tiles.length; i++) {
+        if (!seen[i] || vis[i]) continue;
+        c = centerOf(st.tiles[i]);
+        var nbsF = M.neighborsOfTile(st, i), nbU = 0;
+        for (k = 0; k < nbsF.length; k++) if (!seen[nbsF[k]]) nbU++;
+        ctx.beginPath(); fogHexPath(ctx, c.x, c.y, S + 0.7);
+        ctx.fillStyle = 'rgba(160,118,66,0.27)'; ctx.fill();
+        if (pat) { ctx.globalAlpha = 0.19 + 0.34 * (nbU / 6); ctx.fillStyle = pat; ctx.fill(); ctx.globalAlpha = 1; }
+      }
+    }
+    // B) 视野边缘的柔化：视野内、但贴着未探明/褪色格的格子罩一层半透明纸色（软边）
+    for (i = 0; i < st.tiles.length; i++) {
+      if (!vis[i]) continue;
+      var nbs = M.neighborsOfTile(st, i), kn = 0;
+      for (k = 0; k < nbs.length; k++) { if (!seen[nbs[k]]) kn += 1; else if (!vis[nbs[k]]) kn += 0.6; }
+      if (kn <= 0) continue;
+      c = centerOf(st.tiles[i]);
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.42, 0.42 * (kn / 6));
+      ctx.fillStyle = pat || '#e6dac0';
+      ctx.beginPath(); fogHexPath(ctx, c.x, c.y, S + 0.7); ctx.fill();
+      ctx.restore();
+    }
+    // C) 未探明：整块羊皮纸（略外扩盖住格缝）+ 淡格线 + 手绘装饰（裁剪在未探明区域内）
+    var up = new Path2D(), any = false;
+    for (i = 0; i < st.tiles.length; i++) { if (seen[i]) continue; c = centerOf(st.tiles[i]); fogHexInto(up, c.x, c.y, S + 0.8); any = true; }
+    if (!any) return;
+    ctx.save();
+    ctx.fillStyle = pat || '#e6dac0';
+    ctx.fill(up);
+    ctx.strokeStyle = 'rgba(96,74,44,0.15)'; ctx.lineWidth = Math.max(0.8 / R.zoom, S * 0.022);
+    for (i = 0; i < st.tiles.length; i++) {
+      if (seen[i]) continue;
+      c = centerOf(st.tiles[i]);
+      ctx.beginPath(); fogHexPath(ctx, c.x, c.y, S - 0.3); ctx.stroke();
+    }
+    ctx.save();
+    ctx.clip(up);
+    var deco = fogDecoEnsure(st, pcivF);
+    for (var di = 0; di < deco.items.length; di++) {
+      var it = deco.items[di], ic = centerOf(st.tiles[it.tile]); if (!ic) continue;
+      if (it.kind === 'compass') fogCompass(ctx, S, ic.x, ic.y, it.sc, it.rot);
+      else if (it.kind === 'ship') fogShip(ctx, S, ic.x, ic.y + S * 0.8, it.sc, it.flip);
+      else if (it.kind === 'mtn') fogMtn(ctx, S, ic.x, ic.y, it.sc);
+      else if (it.kind === 'trees') fogTrees(ctx, S, ic.x, ic.y, it.sc);
+      else if (it.kind === 'waves') fogWaves(ctx, S, ic.x, ic.y, it.sc);
+    }
+    for (var fj = 0; fj < deco.flags.length; fj++) {
+      var fl = deco.flags[fj], fc = centerOf(st.tiles[fl.tile]); if (!fc) continue;
+      fogFlag(ctx, S, fc.x, fc.y + S * 0.5, fl.name, fl.ci, fl.tilt, fl.sc);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  R._fogDebug = function () {
+    var st = LC.state, deco = FOG.deco;
+    var unseen = 0;
+    if (st && st.civs && st.civs[st.playerCiv] && st.civs[st.playerCiv].seen) {
+      var pv = st.civs[st.playerCiv];
+      for (var i = 0; i < st.tiles.length; i++) if (!pv.seen[i]) unseen++;
+    }
+    return {
+      hasAsset: !!(window.LCFogAssets && window.LCFogAssets.parchment),
+      pattern: !!FOG.pattern, failed: FOG.failed, unseen: unseen,
+      flags: deco ? deco.flags.map(function (f) { return f.name; }) : [],
+      items: deco ? deco.items.length : 0
+    };
+  };
   R.draw = function () {
     var st = LC.state, ctx = R.ctx;
     if (!ctx) return;
@@ -777,14 +1074,7 @@
     }
     // 3 河流
     drawRivers(ctx, st);
-    // 3.5 0.6.3 浅迷雾：未探明 → 全黑；已探明但无视野 → 压暗（地形/资源细节已画，再盖一层）
     var pcivF = st.civs[st.playerCiv];
-    if (pcivF && pcivF.seen) {
-      for (i = 0; i < st.tiles.length; i++) {
-        if (!pcivF.seen[i]) { var cF1 = centerOf(st.tiles[i]); hexPath(ctx, cF1.x, cF1.y, S - 0.5); ctx.fillStyle = 'rgba(7,11,15,0.94)'; ctx.fill(); }
-        else if (!pcivF.visible[i]) { var cF2 = centerOf(st.tiles[i]); hexPath(ctx, cF2.x, cF2.y, S - 0.5); ctx.fillStyle = 'rgba(7,11,15,0.28)'; ctx.fill(); }
-      }
-    }
     // 4 可达格
     if (UI.reach) {
       var selA = UI.selArmy ? G.getArmy(st, UI.selArmy) : null;
@@ -873,6 +1163,7 @@
       ctx.fillStyle = 'rgba(255, 238, 190, 0.10)'; ctx.strokeStyle = 'rgba(255, 238, 190, 0.95)';
       ctx.fillRect(wx0, wy0, ww0, wh0); ctx.strokeRect(wx0, wy0, ww0, wh0); ctx.restore();
     }
+    drawFogAtmosphere(ctx, st, S, pcivF);
     ctx.restore();
     // 屏幕边角压暗
     var vg = ctx.createRadialGradient(R.W / 2, R.H / 2, Math.min(R.W, R.H) * 0.42, R.W / 2, R.H / 2, Math.max(R.W, R.H) * 0.80);
@@ -908,15 +1199,20 @@
     var dxb = t10 ? Math.abs(fx(centerOf(t10).x) - fx(c00.x)) : W / Math.max(1, st.cols);
     var dyb = t01 ? Math.abs(fy(centerOf(t01).y) - fy(c00.y)) : H / Math.max(1, st.rows);
     var bw = Math.max(2.2, dxb * 1.22), bh = Math.max(2.2, dyb * 1.22);
+    var pfM = st.civs[st.playerCiv] || null;
     for (var i = 0; i < st.tiles.length; i++) {
       var t = st.tiles[i], c = centerOf(t);
       var x = fx(c.x) - bw / 2, y = fy(c.y) - bh / 2;
+      var unseenM = pfM && pfM.seen && !pfM.seen[i];
+      var fadedM = pfM && pfM.seen && pfM.seen[i] && !(pfM.visible && pfM.visible[i]);
+      if (unseenM) { ctx.fillStyle = '#e2d5b6'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3); continue; }
       ctx.fillStyle = C.TERRAIN[t.terrain].color;
       ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
       if (t.owner !== null && st.civs[t.owner]) {
-        ctx.fillStyle = rgba(st.civs[t.owner].color, 0.82);
+        ctx.fillStyle = rgba(st.civs[t.owner].color, fadedM ? 0.38 : 0.82);
         ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
       }
+      if (fadedM) { ctx.fillStyle = 'rgba(224,211,182,0.55)'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3); }
     }
     // 轻微高光/暗角
     var vg = ctx.createLinearGradient(0, 0, 0, H);
@@ -925,8 +1221,10 @@
     // 城邑亮点
     for (var ci = 0; ci < st.cities.length; ci++) {
       var city = st.cities[ci], cc = centerOf(st.tiles[city.tile]);
+      if (pfM && pfM.seen && !pfM.seen[city.tile]) continue;
+      var fadedC = pfM && pfM.seen && !(pfM.visible && pfM.visible[city.tile]);
       var cs = city.capital ? 3.4 : 2.4;
-      ctx.fillStyle = city.capital ? '#ffe9a8' : '#fff8e6';
+      ctx.fillStyle = city.capital ? (fadedC ? 'rgba(214,196,150,0.6)' : '#ffe9a8') : (fadedC ? 'rgba(200,186,150,0.55)' : '#fff8e6');
       ctx.strokeStyle = 'rgba(10,16,22,0.8)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(fx(cc.x), fy(cc.y), cs * 0.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
