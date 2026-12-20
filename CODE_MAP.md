@@ -44,6 +44,12 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.12 3D 真迷雾/操作反馈（2026-12-20）
+- `tools/gen_map3d_demo.py`：键位（LEFT=PAN、RIGHT=-1、window 捕获 Shift/Alt→ROTATE）；`__tileFromEvent` 兵棋 18px 屏幕吸附；`__hlGroup/__selRing/__pathLine` 可达格高亮/选中环/悬停路径 + `_hlInfo/_updatePath`；19 处构建循环注入 `__tileSeen` 跳过；主地形循环未探明 → 羊皮纸浮雕（`hexLin('#e3d8bd')`+`gridEdges`）；fog 只剩贴地形暖灰薄罩；`body.mode3d` 加/去。
+- `css/style.css`：`body.mode3d #selHint/#mapLegend/#hoverTip{pointer-events:none}`、`body.mode3d #guideCard{display:none!important}`。
+- `js/ui/render.js`：`FOG_STAMP_SIZE` 放大、装饰数量减、`pick(arr,minD)` 最小间距、旗幡 box 8.4S。
+- 测试：`tests/e2e_3dctl_0711.py`（24 项，重写）；`tests/play_3d_0712.py`（只用 3D 真实鼠标玩 15 回合）。
+
 ## 0.7.11 3D 操作/3D 雾 + 2D 迷雾图章（2026-12-20）
 - `tools/gen_map3d_demo.py`：注入 OrbitControls 键位（LEFT=PAN/RIGHT=ROTATE/MIDDLE=DOLLY、touches、screenSpacePanning）；重写 fog 注入（`__fTri/__fMeshFrom`，未探明羊皮纸贴图 0.98 @`__fMaxY+2.4`、已探明无视野暖灰 0.42、`_fogInfo.top`）；`_focusTile/_focusZoom` 聚焦块；生成 `js/ui/map3d.js`。
 - `js/ui/render.js`：`auto3DCheck()`（在 `animateCam` 收尾与 `R.zoomAt` 调用；`R._noAuto3D` 2.2 复位；写 `LC.Map3D._focusTile/_focusZoom`）；迷雾装饰换图章（`fogStampImg/fogStamp/fogFlag`，`FOG.stamps` 缓存，`FOG_STAMP_SIZE`，`FOG_BANNERS`）；未探明边缘 blur 墨晕（halo Path2D）。

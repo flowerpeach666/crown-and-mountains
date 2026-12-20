@@ -124,10 +124,18 @@
   scene.fog = new THREE.Fog(0xa8b2a6, 72, 320);
   var camera = new THREE.PerspectiveCamera(34, host.clientWidth / host.clientHeight, 0.5, 400);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: -1 };
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.screenSpacePanning = true;
   controls.enablePan = true; controls.enableRotate = true; controls.enableZoom = true;
+  // 0.7.12 左键拖=平移地图；Shift/Alt + 左键拖=旋转/俯仰（不占右键，避免浏览器右键菜单）；右键单击仍是下令/取消
+  (function () {
+    var dom = renderer.domElement;
+    function setLeft(e) { controls.mouseButtons.LEFT = (e.shiftKey || e.altKey) ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN; }
+    // 监听必须挂在 window 捕获阶段：OrbitControls 在 canvas 自身（目标阶段）先注册，挂在 canvas 上会晚于它
+    window.addEventListener('pointerdown', function (e) { if (e.target === dom && e.button === 0) setLeft(e); }, true);
+    window.addEventListener('pointerup', function (e) { if (e.button === 0 || e.button === 2) controls.mouseButtons.LEFT = THREE.MOUSE.PAN; }, true);
+  })();
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minDistance = 8; controls.maxDistance = 160;
   controls.maxPolarAngle = 1.42;
@@ -866,6 +874,25 @@
 
   region.forEach(function (t) {
     var c = centerOf(t);
+    if (!__tileSeen(t.i)) {
+      // 0.7.12 真迷雾（未探明）：不画地形色/水色，只画一张羊皮纸浮雕（高度明暗 + 淡格线），不暴露地形色、归属、地物
+      var __upaper = hexLin('#e3d8bd');
+      function __uh(x, z) { return Math.max(SEA_Y + 0.015, terrainY(x, z)); }
+      function __uc() { return __upaper; }
+      var __ur = ring12(c.x, c.z, __uh, __uc);
+      var __uch = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z));
+      for (var __j = 0; __j < 12; __j++) {
+        var __u1 = __ur[__j], __u2 = __ur[(__j + 1) % 12];
+        var __uhA = (__uch + __u1.h + __u2.h) / 3;
+        var __um = 0.80 + Math.max(0, Math.min(0.22, (__uhA - SEA_Y) * 0.12)) + rng() * 0.05;
+        bmTer.tri([c.x, __uch, c.z], [__u1.x, __u1.h, __u1.z], [__u2.x, __u2.h, __u2.z], tint(__upaper, __um));
+      }
+      for (var __k = 0; __k < 6; __k++) {
+        var __g1 = __ur[__k * 2], __gm = __ur[__k * 2 + 1], __g2 = __ur[(__k * 2 + 2) % 12];
+        gridEdges.push(__g1.x, __g1.h + 0.025, __g1.z, __gm.x, __gm.h + 0.025, __gm.z, __gm.x, __gm.h + 0.025, __gm.z, __g2.x, __g2.h + 0.025, __g2.z);
+      }
+      return;
+    }
     if (isSeaTile(t)) {
       var baseCol = seaColMap[t.i] || hexLin(t.terrain === 'ocean' ? '#1f4d72' : '#5aa9c8');
       var cs = [];
@@ -926,6 +953,7 @@
   // coast walls: land tile edges next to sea → vertical sandy wall down to sea level
   region.forEach(function (t) {
     if (isSeaTile(t) || isRiverTile(t)) return;
+    if (!__tileSeen(t.i)) return;
     var c = centerOf(t);
     var nbs = LC.Map.neighbors(st, t.q, t.r);
     for (var ni = 0; ni < nbs.length; ni++) {
@@ -950,6 +978,7 @@
   // 河/湖入海口的落差墙：河面比海面高时补齐
   region.forEach(function (t) {
     if (!isRiverTile(t)) return;
+    if (!__tileSeen(t.i)) return;
     var c = centerOf(t), nbs = LC.Map.neighbors(st, t.q, t.r);
     for (var ni = 0; ni < nbs.length; ni++) {
       var nt = st.tiles[nbs[ni]];
@@ -971,6 +1000,7 @@
   // big river banks
   region.forEach(function (t) {
     if (t.terrain !== 'river') return;
+    if (!__tileSeen(t.i)) return;
     var c = centerOf(t), nbs = LC.Map.neighbors(st, t.q, t.r);
     for (var ni = 0; ni < nbs.length; ni++) {
       var nt = st.tiles[nbs[ni]];
@@ -1007,6 +1037,7 @@
   }
   region.forEach(function (t) {
     if (t.owner === null || t.owner === undefined || isWater(t)) return;
+    if (!__tileSeen(t.i)) return;
     ownerCivs[t.owner] = 1;
     if (isWater(t)) return;
     var civ = st.civs[t.owner]; if (!civ) return;
@@ -1020,6 +1051,7 @@
   var borderPos = [];
   region.forEach(function (t) {
     if (t.cityId === null || t.cityId === undefined) return;
+    if (!__tileSeen(t.i)) return;
     var c = centerOf(t), nbs = LC.Map.neighbors(st, t.q, t.r);
     for (var ni = 0; ni < nbs.length; ni++) {
       var nt = st.tiles[nbs[ni]];
@@ -1091,6 +1123,7 @@
   });
   region.forEach(function (t) {
     var eo = effOwner[t.i]; if (eo === undefined) return;
+    if (!__tileSeen(t.i)) return;
     var oc = st.civs[eo]; if (!oc) return;
     var c = centerOf(t), nbs = LC.Map.neighbors(st, t.q, t.r);
     for (var ni = 0; ni < nbs.length; ni++) {
@@ -1098,6 +1131,7 @@
       var en = effOwner[nb];
       if (en === eo) continue;
       if (en !== undefined && nb < t.i) continue;
+      if (!__tileSeen(nb)) continue;
       var nc = centerOf(nt), ang = Math.atan2(nc.z - c.z, nc.x - c.x) * 180 / Math.PI;
       var k = Math.round((ang - 60) / 60); k = ((k % 6) + 6) % 6;
       var a = cornerOf(c.x, c.z, k), b = cornerOf(c.x, c.z, (k + 1) % 6);
@@ -1187,7 +1221,7 @@
     for (i = 0; i < n; i++) bm.tri(top[i], top[(i + 1) % n], ctr, tint(col, 1.02));
   }
 
-  var mtTiles = region.filter(function (t) { return t.terrain === 'mountain'; });
+  var mtTiles = region.filter(function (t) { return t.terrain === 'mountain' && __tileSeen(t.i); });
   counts.mountains = mtTiles.length;
   var mtSet = {}, mtSeen = {};
   mtTiles.forEach(function (t) { mtSet[t.i] = 1; });
@@ -1356,6 +1390,7 @@
   }
   region.forEach(function (t) {
     if (t.terrain !== 'forest' && t.terrain !== 'woodland') return;
+    if (!__tileSeen(t.i)) return;
     if (cityTileSet[t.i] || armyDisplayTiles[t.i]) return;
     counts.forests++;
     var c = centerOf(t);
@@ -1383,6 +1418,7 @@
   if (mtTiles.length) {
     region.forEach(function (t) {
       if (t.terrain !== 'river' || lakeSet[t.i]) return;
+      if (!__tileSeen(t.i)) return;
       var nbs = LC.Map.neighbors(st, t.q, t.r), bestM = null, bestE = -1e9;
       for (var i = 0; i < nbs.length; i++) {
         var nt = st.tiles[nbs[i]];
@@ -1430,6 +1466,7 @@
   }
   Object.keys(st.riverEdges || {}).forEach(function (ek) {
     var parts = ek.split('-');
+    if (!__tileSeen(Number(parts[0])) || !__tileSeen(Number(parts[1]))) return;
     addRiverEdge(Number(parts[0]), Number(parts[1]), st.riverEdges[ek]);
   });
 
@@ -1517,6 +1554,7 @@
   // 农田：城邑领地内平地上的小块田垄（减少大片空白地）
   region.forEach(function (t) {
     if (isWater(t) || t.terrain === 'mountain' || !t.cityId) return;
+    if (!__tileSeen(t.i)) return;
     if (cityTileSet[t.i]) return;
     if (!(t.terrain === 'plains' || t.terrain === 'grassland' || t.terrain === 'desert_plains' || t.terrain === 'hills')) return;
     var cc0 = centerOf(t);
@@ -1542,6 +1580,7 @@
   function propY(x, z) { return Math.max(SEA_Y + 0.015, terrainY(x, z)) + 0.07; }
   region.forEach(function (t) {
     if (isWater(t) || t.terrain === 'mountain') return;
+    if (!__tileSeen(t.i)) return;
     if (LC.Game.cityCenterAt(st, t.i)) return;
     if (!(t.improvement && LC.C.IMPROVEMENTS[t.improvement]) && !(t.feature && LC.C.FEATURES[t.feature])) return;
     var c = centerOf(t), psc = 0.84, prad = 0.50 * psc;
@@ -1560,9 +1599,11 @@
   var drawnRoadEdges = {};
   region.forEach(function (t) {
     if (!t.road) return;
+    if (!__tileSeen(t.i)) return;
     var a = centerOf(t), nbs = LC.Map.neighbors(st, t.q, t.r);
     nbs.forEach(function (nb) {
       var nt = st.tiles[nb]; if (!nt || (!nt.road && !LC.Game.cityCenterAt(st, nb))) return;
+      if (!__tileSeen(nb)) return;
       if (nt.road && nb < t.i) return;
       var ek = Math.min(t.i, nb) + '-' + Math.max(t.i, nb);
       if (drawnRoadEdges[ek]) return; drawnRoadEdges[ek] = 1;
@@ -2297,6 +2338,21 @@
     var terD = (hits && hits.length) ? hits[0].distance : Infinity, terTile = -1;
     if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) terTile = t.i; }
     if (chTile >= 0 && (terTile < 0 || chD <= terD)) return chTile;
+    // 0.7.12 点选容错：光标落在兵棋屏幕位置的 18px 内也算点到该棋（返回兵棋真实格，不是它错开显示的那格）
+    try {
+      if (chessActive && chessGroup && chessGroup.visible && chessSpots && chessSpots.length) {
+        var __sb = -1, __sd = 18 * 18, __qv = new THREE.Vector3();
+        for (var __qi = 0; __qi < chessSpots.length; __qi++) {
+          var __qs = chessSpots[__qi];
+          if (__qs.tile === undefined || __qs.tile === null || __qs.tile < 0) continue;
+          __qv.set(__qs.x, __qs.y + 0.45, __qs.z).project(camera);
+          if (__qv.z > 1) continue;
+          var __qx = (__qv.x * 0.5 + 0.5) * r.width + r.left - ev.clientX, __qy = (-__qv.y * 0.5 + 0.5) * r.height + r.top - ev.clientY;
+          if (__qx * __qx + __qy * __qy < __sd) { __sd = __qx * __qx + __qy * __qy; __sb = __qs.tile; }
+        }
+        if (__sb >= 0) return __sb;
+      }
+    } catch (__e) { }
     if (terTile >= 0) return terTile;
     // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近兵棋/格子（22px 内）
     try {
@@ -2343,7 +2399,9 @@
   __cv.addEventListener('pointerdown', function (ev) { __downPt = { x: ev.clientX, y: ev.clientY, b: ev.button }; });
   __cv.addEventListener('pointermove', function (ev) {
     if (__downPt) return;
-    __placeRing(__tileFromEvent(ev));
+    var __pi = __tileFromEvent(ev);
+    __placeRing(__pi);
+    if (__updatePath) __updatePath(__pi);
   });
   __cv.addEventListener('pointerup', function (ev) {
     var d = __downPt; __downPt = null;
@@ -2365,6 +2423,8 @@
   LC.Map3D._close = function () {
     if (__dead) return;
     __dead = true;
+    try { clearInterval(__hlTimer); } catch (e) { }
+    try { document.body.classList.remove('mode3d'); } catch (e) { }
     try { cancelAnimationFrame(__raf); } catch (e) { }
     try { window.removeEventListener('resize', __onResize); } catch (e) { }
     try { controls.dispose(); } catch (e) { }
@@ -2377,8 +2437,65 @@
     var __kc = LC.Map3D._keepCam; LC.Map3D._keepCam = null;
     try { camera.position.fromArray(__kc.p); controls.target.fromArray(__kc.t); controls.update(); } catch (e) { }
   }
+  try { document.body.classList.add('mode3d'); } catch (e) { }
   LC.Map3D.active = true;
   LC.Map3D._sigNow = LC.Map3D._sig ? LC.Map3D._sig(st) : '';
+  // 0.7.12 3D 里的操作反馈：可达格高亮（金=移动、红=进攻）、选中环、悬停路径（对应 2D 的金边格/金框/虚线）
+  var __hlGroup = new THREE.Group(); scene.add(__hlGroup);
+  var __hlGeo = new THREE.CircleGeometry(1, 6, -Math.PI / 2); __hlGeo.rotateX(-Math.PI / 2);
+  var __hlRingGeo = new THREE.RingGeometry(0.86, 1.0, 6, 1, -Math.PI / 2); __hlRingGeo.rotateX(-Math.PI / 2);
+  var __selRing = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
+  __selRing.visible = false; scene.add(__selRing);
+  var __pathGeo = new THREE.BufferGeometry();
+  var __pathPos = new Float32Array(64 * 3);
+  __pathGeo.setAttribute('position', new THREE.BufferAttribute(__pathPos, 3));
+  __pathGeo.setDrawRange(0, 0);
+  var __pathLine = new THREE.Line(__pathGeo, new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.95, depthWrite: false }));
+  __pathLine.visible = false; scene.add(__pathLine);
+  var __hlSig = null, __hlTimer = 0;
+  function __hlTick() {
+    var s = LC.state, ui = LC.UI || {};
+    var sa = ui.selArmy && LC.Game.getArmy(s, ui.selArmy);
+    var sig = (ui.selArmy || '') + '|' + (ui.selCity || '') + '|' + (ui.selTile === undefined || ui.selTile === null ? '' : ui.selTile) + '|' + (sa ? sa.tile : '') + '|' + Object.keys(ui.reach || {}).join(',');
+    if (sig === __hlSig) return;
+    __hlSig = sig;
+    for (var i = __hlGroup.children.length - 1; i >= 0; i--) { var m = __hlGroup.children[i]; __hlGroup.remove(m); if (m.material) m.material.dispose(); }
+    var reach = ui.reach || {};
+    for (var k in reach) {
+      var idx = Number(k), t = s.tiles[idx]; if (!t) continue;
+      var c = centerOf(t), y = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.075;
+      var atk = !!(reach[k] && reach[k].attack), col = atk ? 0xe2574a : 0xf2d58a;
+      var fill = new THREE.Mesh(__hlGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: atk ? 0.38 : 0.2, depthWrite: false, side: THREE.DoubleSide }));
+      fill.position.set(c.x, y, c.z); fill.scale.set(S * 0.93, 1, S * 0.93); __hlGroup.add(fill);
+      var ring = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+      ring.position.set(c.x, y + 0.012, c.z); ring.scale.set(S * 0.93, 1, S * 0.93); __hlGroup.add(ring);
+    }
+    var selT = -1;
+    if (ui.selArmy && sa) selT = sa.tile;
+    else if (ui.selCity) { var sc = LC.Game.getCity(s, ui.selCity); if (sc) selT = sc.tile; }
+    else if (ui.selTile !== undefined && ui.selTile !== null && s.tiles[ui.selTile]) selT = ui.selTile;
+    if (selT >= 0) {
+      var stt = s.tiles[selT], sc2 = centerOf(stt);
+      __selRing.position.set(sc2.x, Math.max(SEA_Y + 0.015, terrainY(sc2.x, sc2.z)) + 0.09, sc2.z);
+      __selRing.scale.set(S * 0.98, 1, S * 0.98); __selRing.visible = true;
+    } else __selRing.visible = false;
+  }
+  function __updatePath(idx) {
+    try {
+      var s = LC.state, ui = LC.UI || {};
+      var sa = ui.selArmy && LC.Game.getArmy(s, ui.selArmy);
+      if (!sa || idx < 0 || !(ui.reach && ui.reach[idx]) || idx === sa.tile) { __pathLine.visible = false; __pathGeo.setDrawRange(0, 0); return; }
+      var fp = LC.Game.findPath(s, s.civs[s.playerCiv].id, sa.tile, idx, { settler: sa.settler, fleet: !!sa.fleet });
+      if (!fp || !fp.path || fp.path.length < 2) { __pathLine.visible = false; return; }
+      var n = Math.min(fp.path.length, 64), pos = __pathGeo.attributes.position.array;
+      for (var i = 0; i < n; i++) { var c = centerOf(s.tiles[fp.path[i]]); pos[i * 3] = c.x; pos[i * 3 + 1] = Math.max(SEA_Y + 0.02, terrainY(c.x, c.z)) + 0.22; pos[i * 3 + 2] = c.z; }
+      __pathGeo.setDrawRange(0, n); __pathGeo.attributes.position.needsUpdate = true;
+      __pathLine.visible = true;
+    } catch (e) { __pathLine.visible = false; }
+  }
+  LC.Map3D._hlInfo = function () { return { reach: __hlGroup.children.length, selVisible: !!__selRing.visible, pathVisible: !!(__pathLine && __pathLine.visible) }; };
+  __hlTimer = setInterval(function () { if (!__dead) { try { __hlTick(); } catch (e) { } } }, 120);
+
   // 0.7.11 从主 2D 地图放大自动进 3D：_focusTile / _focusZoom 由 LC.Render 传入，镜头对准当时视野中心
   if (LC.Map3D._focusTile !== undefined && LC.Map3D._focusTile !== null) {
     var __fti = LC.Map3D._focusTile; LC.Map3D._focusTile = null;
@@ -2394,48 +2511,35 @@
   }
 
 
-  // 0.7.11 迷雾（与 2D 一致）：未探明=羊皮纸整块盖住（抬到所有地物之上，彻底解决“漏山”）；已探明无视野=暖灰褪色罩
+  // 0.7.12 3D 迷雾：未探明 = 羊皮纸浮雕（主地形循环里生成，没有盖板、不漏山）；这里只做“已探明无视野”的暖灰褪色薄罩（贴着地形，不悬空）
   if (LC.Map3D) LC.Map3D._fogInfo = { on: false, unseen: 0, seenOnly: 0 };
   if (__fog) {
-    var __fUnseenXZ = [], __fSeenXZ = [];
+    var __fSeenPos = [];
     var __fUnseenN = 0, __fSeenN = 0;
-    var __fMaxY = SEA_Y + 0.2;
-    function __fTri(arr, ax, az, bx, bz, cx2, cz2) { arr.push(ax, az, bx, bz, cx2, cz2); }
-    st.tiles.forEach(function (t) {
-      if (__tileVisible(t.i)) return;
-      var arr = __tileSeen(t.i) ? __fSeenXZ : __fUnseenXZ;
-      if (__tileSeen(t.i)) __fSeenN++; else __fUnseenN++;
-      var c = centerOf(t);
-      __fMaxY = Math.max(__fMaxY, terrainY(c.x, c.z));
-      var cs = [];
-      for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], cc[1]]); __fMaxY = Math.max(__fMaxY, terrainY(cc[0], cc[1])); }
-      for (k = 0; k < 6; k++) __fTri(arr, c.x, c.z, cs[k][0], cs[k][1], cs[(k + 1) % 6][0], cs[(k + 1) % 6][1]);
-    });
-    var __fTop = __fMaxY + 2.4;
-    function __fMeshFrom(xz, opacity, colorHex, tex, lift) {
-      if (!xz.length) return null;
-      var pos = [], uv = [];
-      var yy = __fTop - (lift || 0);
-      for (var i = 0; i < xz.length; i += 2) { pos.push(xz[i], yy, xz[i + 1]); uv.push(xz[i] * 0.06, xz[i + 1] * 0.06); }
-      var geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-      if (tex) { mat.map = tex; mat.color.setHex(0xffffff); mat.needsUpdate = true; }
-      var mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 6; return mesh;
+    function __fPush(a, b, c) { __fSeenPos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
+    function __fMid(a, b) { var mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; return [mx, Math.max(SEA_Y + 0.015, terrainY(mx, mz)) + 0.12, mz]; }
+    function __fSub(a, b, c, depth) {
+      if (depth <= 0) { __fPush(a, b, c); return; }
+      var mab = __fMid(a, b), mbc = __fMid(b, c), mca = __fMid(c, a);
+      __fSub(a, mab, mca, depth - 1); __fSub(mab, b, mbc, depth - 1);
+      __fSub(mca, mbc, c, depth - 1); __fSub(mab, mbc, mca, depth - 1);
     }
-    var __fTex = null;
-    try {
-      if (window.LCFogAssets && LCFogAssets.parchment) {
-        __fTex = new THREE.TextureLoader().load(LCFogAssets.parchment);
-        __fTex.wrapS = __fTex.wrapT = THREE.RepeatWrapping;
-        if ('colorSpace' in __fTex) { try { __fTex.colorSpace = THREE.SRGBColorSpace; } catch (e) { } }
-        else if ('encoding' in __fTex && THREE.sRGBEncoding !== undefined) { try { __fTex.encoding = THREE.sRGBEncoding; } catch (e) { } }
-      }
-    } catch (e) { __fTex = null; }
-    var __fm1 = __fMeshFrom(__fUnseenXZ, 0.98, 0xe8dcc0, __fTex, 0); if (__fm1) group.add(__fm1);
-    var __fm2 = __fMeshFrom(__fSeenXZ, 0.42, 0x9a9180, null, 0.05); if (__fm2) group.add(__fm2);
-    if (LC.Map3D) LC.Map3D._fogInfo = { on: true, unseen: __fUnseenN, seenOnly: __fSeenN, top: __fTop };
+    st.tiles.forEach(function (t) {
+      if (!__tileSeen(t.i)) { __fUnseenN++; return; }
+      if (__tileVisible(t.i)) return;
+      __fSeenN++;
+      var c = centerOf(t), cs = [];
+      for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], Math.max(SEA_Y + 0.015, terrainY(cc[0], cc[1])) + 0.12, cc[1]]); }
+      var ctr = [c.x, Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.12, c.z];
+      for (k = 0; k < 6; k++) __fSub(ctr, cs[k], cs[(k + 1) % 6], 0);
+    });
+    if (__fSeenPos.length) {
+      var __fGeo = new THREE.BufferGeometry();
+      __fGeo.setAttribute('position', new THREE.Float32BufferAttribute(__fSeenPos, 3));
+      var __fMat = new THREE.MeshBasicMaterial({ color: 0x9a9180, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      var __fMesh = new THREE.Mesh(__fGeo, __fMat); __fMesh.renderOrder = 6; group.add(__fMesh);
+    }
+    if (LC.Map3D) LC.Map3D._fogInfo = { on: true, unseen: __fUnseenN, seenOnly: __fSeenN, top: 0.12 };
   }
 
   $('loading').style.display = 'none';

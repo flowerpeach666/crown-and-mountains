@@ -743,7 +743,7 @@
   }
 
   // ----- 古地图手绘插图（AI 生成图章，白底以 multiply 叠到羊皮纸上） -----
-  var FOG_STAMP_SIZE = { compass: 6.2, ship: 6.6, serpent: 7.6, mountains: 6.4, trees: 4.0 };
+  var FOG_STAMP_SIZE = { compass: 10.0, ship: 11.5, serpent: 12.0, mountains: 9.0, trees: 5.0 };
   function fogStampImg(key) {
     var A = window.LCFogAssets;
     if (!A || !A.stamps || !A.stamps[key]) return null;
@@ -791,7 +791,7 @@
     var img = fogStampImg(key);
     var A = window.LCFogAssets, meta = (A && A.meta && A.meta[key]) || { w: 320, h: 340, tc: [0.55, 0.33], tf: 0.17 };
     var w = meta.w, h = meta.h;
-    var box = 5.6 * S * sc;                     // 图章长边
+    var box = 8.4 * S * sc;                     // 图章长边
     var sc2 = box / Math.max(w, h), dw = w * sc2, dh = h * sc2;
     if (!img) return;
     var dx = -dw / 2, dy = -dh + S * 0.55;      // 旗杆底端落在目标格中心略下
@@ -822,35 +822,41 @@
       if (tt === 'ocean' || tt === 'coast' || tt === 'lake') sea.push(i);
       else if (C.TERRAIN[tt].pass) land.push(i);
     }
-    var used = {};
-    function pick(arr) {
+    var usedT = [];
+    function pick(arr, minD) {
       if (!arr.length) return -1;
-      for (var k = 0; k < 30; k++) { var t = arr[Math.floor(rnd() * arr.length)]; if (!used[t]) { used[t] = 1; return t; } }
-      return arr[Math.floor(rnd() * arr.length)];
+      minD = minD || 0;
+      for (var k = 0; k < 90; k++) {
+        var t = arr[Math.floor(rnd() * arr.length)], tt = st.tiles[t], ok = true;
+        for (var u = 0; u < usedT.length; u++) { var ut = st.tiles[usedT[u]]; if (M.distQR(tt.q, tt.r, ut.q, ut.r) < minD) { ok = false; break; } }
+        if (ok) { usedT.push(t); return t; }
+      }
+      return -1;
     }
     // 国名：从国名池随机挑几个（纯装饰，不代表真实位置）
     var pool = (C.NAMES && C.NAMES.stateNames) ? C.NAMES.stateNames : [];
-    var flagN = Math.max(4, Math.min(8, Math.round(unseen.length / 380)));
+    var flagN = Math.max(3, Math.min(5, Math.round(unseen.length / 700)));
     var names = [], guard = 0;
     while (names.length < flagN && names.length < pool.length && guard++ < 200) { var nm = pool[Math.floor(rnd() * pool.length)]; if (names.indexOf(nm) < 0) names.push(nm); }
     var flags = [];
     for (var fi = 0; fi < names.length; fi++) {
-      var ft = pick(land.length ? land : unseen); if (ft < 0) continue;
+      var ft = pick(land.length ? land : unseen, 4); if (ft < 0) continue;
       flags.push({ tile: ft, name: names[fi], variant: Math.floor(rnd() * FOG_BANNERS.length), tilt: (rnd() * 2 - 1), sc: 0.9 + rnd() * 0.3 });
     }
+    // 0.7.12 少而精：数量约为原来 1/3，尺寸放大 1.6~2 倍，并保证彼此间隔（minD 格）
     var items = [], n = unseen.length, t2;
-    var cmpN = 1 + Math.round(n / 2400);
-    for (i = 0; i < cmpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'compass', tile: t2, sc: 0.9 + rnd() * 0.25 }); }
-    var shipN = 2 + Math.round(n / 1300);
-    for (i = 0; i < shipN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'ship', tile: t2, sc: 0.85 + rnd() * 0.35, flip: rnd() < 0.5 }); }
-    var serpN = 1 + Math.round(n / 2800);
-    for (i = 0; i < serpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'serpent', tile: t2, sc: 0.85 + rnd() * 0.3, flip: rnd() < 0.5 }); }
-    var mtnN = 2 + Math.round(n / 900);
-    for (i = 0; i < mtnN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'mtn', tile: t2, sc: 0.85 + rnd() * 0.35 }); }
-    var treeN = 2 + Math.round(n / 800);
-    for (i = 0; i < treeN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'trees', tile: t2, sc: 0.85 + rnd() * 0.3 }); }
-    var waveN = 3 + Math.round(n / 700);
-    for (i = 0; i < waveN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'waves', tile: t2, sc: 0.85 + rnd() * 0.3 }); }
+    var cmpN = 1;
+    for (i = 0; i < cmpN; i++) { t2 = pick(sea.length ? sea : unseen, 9); if (t2 >= 0) items.push({ kind: 'compass', tile: t2, sc: 0.92 + rnd() * 0.18 }); }
+    var shipN = 1 + (n > 1700 ? 1 : 0);
+    for (i = 0; i < shipN; i++) { t2 = pick(sea.length ? sea : unseen, 8); if (t2 >= 0) items.push({ kind: 'ship', tile: t2, sc: 0.9 + rnd() * 0.2, flip: rnd() < 0.5 }); }
+    var serpN = n > 1600 ? 1 : 0;
+    for (i = 0; i < serpN; i++) { t2 = pick(sea.length ? sea : unseen, 9); if (t2 >= 0) items.push({ kind: 'serpent', tile: t2, sc: 0.88 + rnd() * 0.2, flip: rnd() < 0.5 }); }
+    var mtnN = 1 + Math.round(n / 2400);
+    for (i = 0; i < mtnN; i++) { t2 = pick(land.length ? land : unseen, 7); if (t2 >= 0) items.push({ kind: 'mtn', tile: t2, sc: 0.9 + rnd() * 0.2 }); }
+    var treeN = 1 + Math.round(n / 2800);
+    for (i = 0; i < treeN; i++) { t2 = pick(land.length ? land : unseen, 6); if (t2 >= 0) items.push({ kind: 'trees', tile: t2, sc: 0.9 + rnd() * 0.2 }); }
+    var waveN = 2 + Math.round(n / 2000);
+    for (i = 0; i < waveN; i++) { t2 = pick(sea.length ? sea : unseen, 5); if (t2 >= 0) items.push({ kind: 'waves', tile: t2, sc: 0.85 + rnd() * 0.25 }); }
     FOG.deco = { key: key, flags: flags, items: items };
     return FOG.deco;
   }

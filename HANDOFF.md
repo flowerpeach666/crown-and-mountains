@@ -2,6 +2,17 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.12 3D 真迷雾 / 3D 操作反馈 / 左键旋转 / 2D 装饰留白（VERSION 0.7.12）
+- **3D 操作**（`tools/gen_map3d_demo.py` → `js/ui/map3d.js`）：左键拖 = 平移；**Shift（或 Alt）+ 左键拖 = 旋转/俯仰**；滚轮 = 缩放；**右键不参与镜头**（右键单击仍下令/取消）。做法：`controls.mouseButtons = { LEFT: PAN, MIDDLE: DOLLY, RIGHT: -1 }`，在 `window` 捕获阶段按 shiftKey/altKey 把 LEFT 临时切成 ROTATE（必须挂在 window；挂 canvas 上会晚于 OrbitControls 自己注册的监听）。
+- **3D 选棋/移动修复**：`__tileFromEvent` 在射线没打中棋子时按**屏幕 18px 吸附到兵棋真实格**（原来会落到棋子“错开显示”的那格 → 选不中军团）。实测：点棋 → `LC.UI.selArmy` 有值 → 点可达格 → 军团 tile 变了。
+- **3D 里的操作反馈**（对应 2D 的金边格/金框/虚线路径）：可达格高亮（金=可移动、红=可进攻六角填充+描边）、选中环、悬停路径线；每 120ms 检查 `LC.UI` 状态重建；`LC.Map3D._hlInfo()` 测试接口（reach 子对象数 / selVisible / pathVisible）。
+- **3D 真迷雾**（不再用“盖板”）：未探明格**不建**地形色/水色/河/岸壁/山/树/草/农田/改良/道路/资源/归属/国界/省界/河流边线与瀑布，只在地形主循环里生成**羊皮纸浮雕**（同高度、纸色明暗+淡格线）→ 没有悬空平板、不漏山；已探明无视野 = **贴地形的暖灰薄罩**（0.38，顶点 terrainY+0.12，不再悬空）；`_fogInfo = {on, unseen, seenOnly, top:0.12}`。跳过未探明的循环共 19 处（生成器里逐个注入 `if (!__tileSeen(t.i)) return;`）。
+- **2D HUD 不挡 3D 点击**：`css/style.css` 加 `body.mode3d #selHint, #mapLegend, #hoverTip { pointer-events:none }`（仍显示）、`body.mode3d #guideCard { display:none }`（步骤指向 2D 元素）；`body.mode3d` 由 Map3D 打开/关闭时加/去。
+- **2D 迷雾装饰减量放大留白**（`js/ui/render.js`）：尺寸 compass 10 / ship 11.5 / serpent 12 / mountains 9 / trees 5（×S），旗幡 box 8.4×S；数量：罗盘 1、帆船 1~2、海怪 0~1、山 1~2、树 1~2、波纹 2~3、旗 3~5（原来 2/4/2/2/3/3/7）；`pick` 加最小间距（distQR 4~9）避免堆在一起。
+- **测试**：`tests/e2e_3dctl_0711.py` 重写为 24 项（按钮进 3D、body.mode3d、引导卡隐藏、fog 信息、点棋选中+可达高亮+选中环、左键平移/右键不动/Shift+左键旋转/滚轮缩放、关 3D、2D 滚轮 ≥2.75 自动进 3D、关后不弹回、缩到 <2.1 再放大可再进、无 JS 错）；新增 `tests/play_3d_0712.py`：**只用 3D 地图真实鼠标玩 15 回合**（点棋→扫屏点可达格→点结束本年→点弹窗），成功移动 13 次，3D 全程开着、无 JS 错、截图 `shots/play3d_turn*.png`。这是 0.7.12 开发里**实玩发现并修掉的 4 个 bug**：① 底部图例/引导卡挡住 3D 点击 ② 点兵棋选中错开显示格（屏幕吸附修） ③ 右键旋转与浏览器右键冲突 ④ 3D 里选中军团看不到可达格。
+- 截图：`shots/fog4_start.png`（2D 装饰放大减密）、`shots/fog5_3d_reach.png`（3D 纸面浮雕+可达格高亮）、`shots/fog5_3d_path.png`（3D 悬停路径）、`shots/play3d_turn001..015.png`。
+- 已知限制：3D 镜头不自动跟随行军的军团（军团走出屏幕要左键拖地图过去）；3D 地图模式着色（关系/省份/资源/军团）仍未接。
+
 ## 2026-12-20 0.7.11 3D 操作/3D 雾 + 2D 迷雾图章升级（VERSION 0.7.11）
 - **3D 操作**（`tools/gen_map3d_demo.py`，生成到 `js/ui/map3d.js`）：OrbitControls 键位改成 **左键拖 = 平移地图（抓手）**、**右键拖 = 旋转/俯仰**、滚轮 = 缩放、单击（位移 ≤6px）= 选格、右键单击 = 下令（沿用原逻辑）；`touches: ONE=平移、TWO=旋转+缩放`；`screenSpacePanning=true`。
 - **主 2D 地图放大自动进 3D**（`js/ui/render.js`）：`auto3DCheck()` 在缓动缩放（`animateCam` 结束）与 `R.zoomAt` 后触发；条件 `LC.state` 存在、`LC.Map3D.open` 可用、`R.zoom >= 2.75`；进入前把当前视野中心格/缩放写进 `LC.Map3D._focusTile/_focusZoom`，生成器在场景就绪后 `tweenCamera` 对准该格；`R._noAuto3D` 防回弹（关掉 3D 后立刻再放大不重进，需先缩到 <2.2 才复位）。按钮写回「2D」。
