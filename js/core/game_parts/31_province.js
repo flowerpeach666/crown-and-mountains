@@ -1,11 +1,56 @@
-  // ---------- 0.6.3 省：数据结构与默认分组（省的玩法留到 0.7 内政篇，本版只做数据＋省界显示） ----------
+  // ---------- 0.6.3 省：数据结构与默认分组（0.7.1 起从数据升级为可玩系统） ----------
+  function newProvinceObject(st, pid, name, capitalCityId, cityIds, owner) {
+    return {
+      id: pid, name: name, capitalCityId: capitalCityId, cityIds: cityIds, owner: owner,
+      governorId: null, development: 0, adminLevel: 1, corruption: 0, unrest: 0,
+      taxRate: 1, grainRatio: null
+    };
+  }
+  function ensureProvinceState(st) {
+    if (!st.provinces) st.provinces = [];
+    st.provinces.forEach(function (p) {
+      if (p.governorId === undefined) p.governorId = null;
+      if (typeof p.development !== 'number' || !isFinite(p.development)) p.development = 0;
+      if (typeof p.adminLevel !== 'number' || !isFinite(p.adminLevel)) p.adminLevel = 1;
+      if (typeof p.corruption !== 'number' || !isFinite(p.corruption)) p.corruption = 0;
+      if (typeof p.unrest !== 'number' || !isFinite(p.unrest)) p.unrest = 0;
+      if (typeof p.taxRate !== 'number' || !isFinite(p.taxRate)) p.taxRate = 1;
+      if (p.grainRatio === undefined) p.grainRatio = null;
+    });
+    return st;
+  }
+  function getProvince(st, id) {
+    if (!st || !st.provinces || !id) return null;
+    for (var i = 0; i < st.provinces.length; i++) if (st.provinces[i].id === id) return st.provinces[i];
+    return null;
+  }
+  function provinceOfCity(st, city) {
+    return (city && city.provinceId) ? getProvince(st, city.provinceId) : null;
+  }
+  function provinceGovernor(st, prov) {
+    if (!prov || !prov.governorId) return null;
+    var g = getChar(st, prov.governorId);
+    if (!g || !g.alive || g.prisonerOf || g.civId !== prov.owner || g.governsProv !== prov.id) return null;
+    return g;
+  }
+  // 省修正：发展度 +（最高 +50%）、腐败 −（最高 −35%）、叛乱 −（最高 −40%）、税率；总督治国/智谋/魅力加成
+  function provinceEffective(st, prov) {
+    if (!prov) return null;
+    var gov = provinceGovernor(st, prov);
+    var gs = gov ? charStats(st, gov) : null;
+    var devMult = 1 + Math.min(0.50, (prov.development || 0) * 0.005);
+    var corpMult = 1 - Math.min(0.35, (prov.corruption || 0) * 0.0035);
+    var unrestMult = 1 - Math.min(0.40, (prov.unrest || 0) * 0.004);
+    var taxMult = prov.taxRate || 1;
+    return { gov: gov, gs: gs, devMult: devMult, corpMult: corpMult, unrestMult: unrestMult, taxMult: taxMult };
+  }
   function attachProvince(st, city) {
     if (!st.provinces) st.provinces = [];
     var civ = getCiv(st, city.owner); if (!civ) return;
     if (city.kind !== 'town') {
       st.provinceSeq = (st.provinceSeq || 0) + 1;
       var pid = 'prov' + st.provinceSeq;
-      var prov = { id: pid, name: city.name + '省', capitalCityId: city.id, cityIds: [city.id], owner: civ.id };
+      var prov = newProvinceObject(st, pid, city.name + '省', city.id, [city.id], civ.id);
       city.provinceId = pid; st.provinces.push(prov); return;
     }
     var best = null, bd = 999;
@@ -16,13 +61,154 @@
     var t = st.tiles[tileIdx]; if (!t || !t.cityId) return null;
     var c = getCity(st, t.cityId); return c && c.provinceId ? c.provinceId : null;
   }
-  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；城易主 / 镇升格 / 读旧档后调用。
+  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；按省城保留原有经营数据（发展/腐败/总督等）
   function rebuildProvinces(st) {
-    st.provinces = []; st.provinceSeq = 0;
+    var old = st.provinces || [];
+    st.provinces = []; st.provinceSeq = st.provinceSeq || 0;
     st.cities.forEach(function (c) { c.provinceId = null; });
     st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
     st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
-    return st.provinces;
+    var byCap = {};
+    old.forEach(function (p) { if (p && p.capitalCityId) byCap[p.capitalCityId] = p; });
+    st.provinces.forEach(function (p) {
+      var o = byCap[p.capitalCityId]; if (!o) return;
+      ['development', 'adminLevel', 'corruption', 'unrest', 'taxRate', 'grainRatio'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
+      if (o.governorId) { var g = getChar(st, o.governorId); if (g && g.alive && g.civId === p.owner && g.governsProv === o.id) { p.governorId = g.id; g.governsProv = p.id; } }
+      (o.cityIds || []).forEach(function (cid) {});
+    });
+    return ensureProvinceState(st).provinces;
+  }
+  // 省面板用的汇总
+  function provinceDetail(st, prov) {
+    var civ = prov ? getCiv(st, prov.owner) : null;
+    var cities = (prov.cityIds || []).map(function (cid) { return getCity(st, cid); }).filter(function (c) { return c && c.owner === prov.owner; });
+    var pop = 0; cities.forEach(function (c) { pop += c.pop; });
+    var pe = provinceEffective(st, prov);
+    return { id: prov.id, name: prov.name, owner: prov.owner, capitalCityId: prov.capitalCityId, cities: cities, pop: pop, development: Math.round(prov.development || 0), adminLevel: prov.adminLevel || 1, corruption: Math.round(prov.corruption || 0), unrest: Math.round(prov.unrest || 0), taxRate: prov.taxRate || 1, grainRatio: prov.grainRatio, governor: pe.gov, devMult: pe.devMult, corpMult: pe.corpMult, unrestMult: pe.unrestMult, taxMult: pe.taxMult };
+  }
+  // 岁末：发展度↑、行政等级、腐败↑、叛乱↑；叛乱爆表 → 民变（叛军出现在省城郊）
+  function processProvinces(st) {
+    ensureProvinceState(st);
+    st.provinces.forEach(function (p) {
+      var civ = getCiv(st, p.owner); if (!civ || !civ.alive) return;
+      var cities = (p.cityIds || []).map(function (cid) { return getCity(st, cid); }).filter(function (c) { return c && c.owner === p.owner; });
+      if (!cities.length) return;
+      var pop = 0; cities.forEach(function (c) { pop += c.pop; });
+      var gov = provinceGovernor(st, p);
+      var gs = gov ? charStats(st, gov) : null;
+      p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
+      p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
+      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25;
+      if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
+      p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
+      var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
+      p.unrest = R.clamp((p.unrest || 0) + unrestGrow, 0, 100);
+      if (p.unrest >= 100) {
+        var cap = getCity(st, p.capitalCityId) || cities[0];
+        var spot = -1;
+        if (cap) {
+          M.neighborsOfTile(st, cap.tile).forEach(function (nb) {
+            if (spot >= 0) return;
+            var nt = st.tiles[nb];
+            if (nt && C.TERRAIN[nt.terrain] && C.TERRAIN[nt.terrain].pass && !cityCenterAt(st, nb) && !armiesAt(st, nb).length) spot = nb;
+          });
+        }
+        if (spot >= 0) {
+          var tplId = null;
+          for (var tid in st.templates) { var tp = st.templates[tid]; if (tp && tp.ownerId === -1 && tp.name === '叛军') { tplId = tid; break; } }
+          if (!tplId) tplId = makeTemplate(st, -1, '叛军', { infantry: 2, archer: 1 });
+          var ra = newArmy(st, -1, spot, {});
+          ra.divisions.push({ tpl: tplId, strength: 85 });
+          ra.divisions.push({ tpl: tplId, strength: 75 });
+          ra.mp = maxArmyMP(st, ra); ra.rebel = true;
+          addLog(st, 'war', '【民变】' + p.name + '民变四起，叛军啸聚于' + (cap ? cap.name : '') + '近郊！', p.owner);
+          notify(st, p.owner, p.name + '民变！叛军已出现在' + (cap ? cap.name : '') + '附近。');
+          p.unrest = 45;
+        } else p.unrest = 80;
+      }
+    });
+  }
+  // ---------- 省的操作接口 ----------
+  function setProvinceGovernor(st, civId, provId, charId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!charId) {
+      var old = prov.governorId ? getChar(st, prov.governorId) : null;
+      if (old && old.governsProv === prov.id) old.governsProv = null;
+      prov.governorId = null;
+      return { ok: true, msg: '已解除总督' };
+    }
+    var res = assignChar(st, civ, charId, { type: 'province', id: prov.id });
+    if (res && res.ok) return { ok: true, msg: '已任命' + getChar(st, charId).name + '为' + prov.name + '总督' };
+    return res || { ok: false, msg: '任命失败' };
+  }
+  function setProvinceTax(st, civId, provId, rate) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    rate = Number(rate);
+    if (!isFinite(rate) || rate < 0.8 || rate > 1.2) return { ok: false, msg: '税率只能在 80%~120% 之间' };
+    prov.taxRate = Math.round(rate * 10) / 10;
+    return { ok: true, msg: prov.name + '税率设为 ' + Math.round(prov.taxRate * 100) + '%' };
+  }
+  function setProvinceGrain(st, civId, provId, ratio) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (ratio === '' || ratio === null || ratio === undefined) { prov.grainRatio = null; return { ok: true, msg: prov.name + '军粮比例改回随全国' }; }
+    ratio = Number(ratio);
+    if (!isFinite(ratio)) return { ok: false, msg: '比例无效' };
+    ratio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Math.round(ratio * 10) / 10));
+    prov.grainRatio = ratio;
+    return { ok: true, msg: prov.name + '军粮比例设为 ' + Math.round(ratio * 100) + '%' };
+  }
+  function cleanProvinceCorruption(st, civId, provId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (civ.gold < 25) return { ok: false, msg: '国库不足（肃贪需 25 金）' };
+    civ.gold -= 25;
+    prov.corruption = Math.max(0, (prov.corruption || 0) - 25);
+    addLog(st, 'econ', civ.name + '遣使巡查' + prov.name + '，肃清风纪。', civ.id);
+    return { ok: true, msg: prov.name + '肃贪完成：腐败 -25（花 25 金）' };
+  }
+  function queueProvinceDivision(st, civId, provId, tplId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    var tpl = getTemplate(st, tplId); if (!tpl) return { ok: false, msg: '无此编制' };
+    var cands = (prov.cityIds || []).map(function (cid) { return getCity(st, cid); })
+      .filter(function (c) { return c && c.owner === civ.id && c.kind !== 'town'; })
+      .sort(function (a, b) { return a.queue.length - b.queue.length; });
+    var lastMsg = '本省无可用之城';
+    for (var i = 0; i < cands.length; i++) {
+      var res = queueDivision(st, civ, cands[i].id, tplId);
+      if (res && res.ok) return { ok: true, msg: '已在' + cands[i].name + '征募 ' + tpl.name };
+      if (res && res.msg) lastMsg = res.msg;
+    }
+    return { ok: false, msg: lastMsg };
+  }
+  function mergeProvinces(st, civId, fromId, toId) {
+    var civ = getCiv(st, civId), from = getProvince(st, fromId), to = getProvince(st, toId);
+    if (!civ || !civ.alive || !from || !to || from.id === to.id || from.owner !== civ.id || to.owner !== civ.id) return { ok: false, msg: '并省对象无效' };
+    (from.cityIds || []).forEach(function (cid) {
+      var c = getCity(st, cid); if (!c) return;
+      c.provinceId = to.id; if (to.cityIds.indexOf(cid) < 0) to.cityIds.push(cid);
+    });
+    if (from.governorId) { var g = getChar(st, from.governorId); if (g && g.governsProv === from.id) g.governsProv = null; }
+    st.provinces = st.provinces.filter(function (p) { return p.id !== from.id; });
+    return { ok: true, msg: '「' + from.name + '」并入「' + to.name + '」' };
+  }
+  function splitProvince(st, civId, provId, cityId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId), city = getCity(st, cityId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!city || city.owner !== civ.id || (prov.cityIds || []).indexOf(city.id) < 0) return { ok: false, msg: '该城不在省内' };
+    if (city.id === prov.capitalCityId) return { ok: false, msg: '省城不可拆出（改拆其他城，或先把省城迁走）' };
+    prov.cityIds = prov.cityIds.filter(function (x) { return x !== city.id; });
+    st.provinceSeq = (st.provinceSeq || 0) + 1;
+    var pid = 'prov' + st.provinceSeq;
+    var np = newProvinceObject(st, pid, city.name + '省', city.id, [city.id], civ.id);
+    city.provinceId = pid; st.provinces.push(np);
+    return { ok: true, msg: '已从「' + prov.name + '」拆出「' + np.name + '」' };
+  }
+  function provinceListOfCiv(st, civId) {
+    return (st.provinces || []).filter(function (p) { return p.owner === civId; });
   }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
   function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }

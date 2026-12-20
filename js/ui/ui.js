@@ -62,7 +62,7 @@
   function compText(comp) {
     return C.UNIT_ORDER.filter(function (u) { return (comp[u] || 0) > 0; }).map(function (u) { return C.UNIT_TYPES[u].glyph + (comp[u] || 0); }).join(' ') || '—';
   }
-  function relLabel(v) { return v >= 40 ? '友善' : (v >= 10 ? '温和' : (v > -10 ? '中立' : (v > -40 ? '冷淡' : '敌对'))); }
+  function relLabel(v) { return v >= 60 ? '亲密' : (v >= 30 ? '友善' : (v >= 10 ? '温和' : (v > -10 ? '中立' : (v > -40 ? '冷淡' : '敌对')))); }
   function traitTags(ch) {
     if (!ch.traits.length) return '<span class="faint tiny">无</span>';
     return ch.traits.map(function (tid) {
@@ -264,7 +264,8 @@
     var g2 = '<span class="chip" title="稳定度越高，城市产出越高（0.75～1.25 倍）"><span class="lab">稳定</span><b class="' + stabCls + '">' + Math.round(civ.stability) + '</b></span>' +
       '<span class="chip" title="当前时代"><span class="lab">时代</span><b>' + esc(era.name) + '</b></span>' +
       '<span class="chip" title="下一目标"><span class="lab">下一目标</span><b>' + esc(era.goal) + '</b></span>' +
-      (wonderGoals.length ? '<span class="chip" title="被夺或被抢先建成的奇观：夺回，或再建成任意一座奇观以超越（' + esc(wonderGoalNames) + '）"><span class="lab">奇观目标</span><b>' + esc(wonderGoalNames) + '</b></span>' : '');
+      (wonderGoals.length ? '<span class="chip" title="被夺或被抢先建成的奇观：夺回，或再建成任意一座奇观以超越（' + esc(wonderGoalNames) + '）"><span class="lab">奇观目标</span><b>' + esc(wonderGoalNames) + '</b></span>' : '') +
+      ((s.worldWar && s.worldWar.active) ? '<span class="chip" title="世界大战进行中：五国尽入同一场多方大战，胜负未分"><span class="lab">大战</span><b class="red">进行中</b></span>' : '');
     var moreChips = '<span class="chip"><span class="lab">威望</span><b>' + Math.round(civ.prestige) + '</b></span>' +
       '<span class="chip" title="全军攻防均值，反映军事实力"><span class="lab">军力</span><b>' + mil + '</b></span>' +
       '<span class="chip" title="水师舰船总数（战船+运输船）：可渡浅海、近海作战与沿海攻城加成；每年维护 0.5 金/艘，战船主战、运输船载兵"><span class="lab">水师</span><b>' + (civ.navy || 0) + '</b></span>' +
@@ -548,6 +549,53 @@
       '<div class="small muted">' + (gov ? '治国 ' + govSt.stewardship + ' · 智谋 ' + govSt.intrigue + ' · 武略 ' + govSt.martial + ' · 魅力 ' + govSt.charisma + ' → ' : '') +
       '治国每点 +1.2% 生产与金收；智谋每点 +1% 科研与文化；武略每点 +1.2% 城防；魅力每点 +1.2% 人口增长。' +
       (gov ? '' : ' 让闲居朝臣出任令长，立刻见效。') + '</div></div>';
+    // ---------- 0.7.1 省面板（总督 / 税率 / 军粮比例 / 全省征募 / 肃贪 / 并省拆省） ----------
+    var provList = G.provinceListOfCiv ? G.provinceListOfCiv(s, civ.id) : [];
+    if (provList.length) {
+      var curProvId = U.provView;
+      if (!curProvId || !provList.some(function (p) { return p.id === curProvId; })) curProvId = city.provinceId || provList[0].id;
+      var pvSel = G.getProvince(s, curProvId);
+      var pd = pvSel ? G.provinceDetail(s, pvSel) : null;
+      if (pd) {
+        h += '<div class="card"><div class="card-title">省 · 地方大政</div>';
+        h += '<div class="flex between small" style="gap:6px;flex-wrap:wrap"><span>查看省：<select data-change="prov-view">' + provList.map(function (p) { return '<option value="' + p.id + '"' + (p.id === curProvId ? ' selected' : '') + '>' + esc(p.name) + '（' + p.cityIds.length + '城）</option>'; }).join('') + '</select></span>' +
+          '<span class="muted">发展 ' + pd.development + '/100 · 行政 ' + pd.adminLevel + ' 级</span></div>';
+        h += '<div class="small" style="margin-top:4px">城 ' + pd.cities.length + ' · 人口 ' + pd.pop + ' · <span class="' + (pd.corruption >= 50 ? 'red' : '') + '">腐败 ' + pd.corruption + '%</span> · <span class="' + (pd.unrest >= 60 ? 'red' : '') + '">民怨 ' + pd.unrest + '%</span> · 税率 ' + Math.round(pd.taxRate * 100) + '%' +
+          (pd.grainRatio !== null && pd.grainRatio !== undefined ? ' · 军粮 ' + Math.round(pd.grainRatio * 100) + '%（省定）' : ' · 军粮随全国') + '</div>';
+        h += '<div class="small muted">省产出修正 ×' + (pd.devMult * pd.corpMult * pd.unrestMult).toFixed(2) + '（发展↑、腐败↓、民怨↓）' + (pd.governor ? '；总督 ' + esc(pd.governor.name) + ' 给治国/智谋/魅力加成' : '；总督空缺') + '</div>';
+        var pvGov = '<option value="">— 空缺 —</option>';
+        G.getCourtiers(s, civ).forEach(function (ch2) {
+          if (ch2.age < 16) return;
+          var role2 = ch2.office ? '任官' : (ch2.armyId ? '领军中' : (ch2.governs ? '任令长' : (ch2.governsProv ? '任总督' : (ch2.task ? '差遣中' : '闲居'))));
+          pvGov += '<option value="' + ch2.id + '"' + (pd.governor && pd.governor.id === ch2.id ? ' selected' : '') + '>' + esc(ch2.name) + '（' + role2 + '）</option>';
+        });
+        h += '<div class="flex between small" style="margin-top:5px;gap:6px;flex-wrap:wrap"><span>总督：<select data-change="prov-governor" data-prov="' + pd.id + '">' + pvGov + '</select></span>' +
+          '<span>税率：<select data-change="prov-tax" data-prov="' + pd.id + '">' +
+            [[0.8, '轻税 80%'], [1, '常税 100%'], [1.2, '重税 120%']].map(function (t) { return '<option value="' + t[0] + '"' + (Math.abs(pd.taxRate - t[0]) < 0.01 ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></span></div>';
+        var ratioOpts2 = '<option value="">随全国</option>';
+        for (var gr2 = 0; gr2 <= (C.GRAIN_RATIO_MAX || 0.8) + 1e-9; gr2 += 0.1) {
+          var gr2v = Math.round(gr2 * 10) / 10;
+          ratioOpts2 += '<option value="' + gr2v + '"' + (pd.grainRatio !== null && pd.grainRatio !== undefined && Math.abs(pd.grainRatio - gr2v) < 0.01 ? ' selected' : '') + '>' + Math.round(gr2v * 100) + '%</option>';
+        }
+        h += '<div class="flex between small" style="margin-top:4px;gap:6px;flex-wrap:wrap"><span>本省军粮比例：<select data-change="prov-grain" data-prov="' + pd.id + '">' + ratioOpts2 + '</select></span>' +
+          '<button class="btn small ghost" data-action="prov-anti-corrupt" data-prov="' + pd.id + '">肃贪（25金）</button></div>';
+        var pvTpl = '<option value="">— 选择编制 —</option>';
+        civ.templates.forEach(function (tid2) { var tpl2 = s.templates[tid2]; if (tpl2) pvTpl += '<option value="' + tid2 + '">' + esc(tpl2.name) + '</option>'; });
+        h += '<div class="small" style="margin-top:4px">全省征募（入本省队列最短的城）：<select data-change="prov-recruit" data-prov="' + pd.id + '">' + pvTpl + '</select></div>';
+        var otherProv = provList.filter(function (p2) { return p2.id !== pd.id; });
+        if (otherProv.length) {
+          h += '<div class="small" style="margin-top:4px">并省：<select data-change="prov-merge" data-prov="' + pd.id + '"><option value="">— 并入… —</option>' +
+            otherProv.map(function (p2) { return '<option value="' + p2.id + '">并入 ' + esc(p2.name) + '</option>'; }).join('') + '</select></div>';
+        }
+        var splitCities = pd.cities.filter(function (c3) { return c3.id !== pd.capitalCityId; });
+        if (splitCities.length) {
+          h += '<div class="small" style="margin-top:4px">拆省（把一城拆成新省）：' + splitCities.map(function (c3) {
+            return '<button class="btn small ghost" data-action="prov-split" data-prov="' + pd.id + '" data-city="' + c3.id + '">拆出 ' + esc(c3.name) + '</button>';
+          }).join(' ') + '</div>';
+        }
+        h += '<div class="small faint" style="margin-top:4px">发展度与行政等级岁末增长；腐败、民怨过高拖累产出；民怨满 100 会激起民变（叛军出现在省城郊）。省城不可拆出。</div></div>';
+      }
+    }
     var y = G.cityYields(s, civ, city);
     var stabNote = Math.round((0.75 + civ.stability * 0.005) * 100);
     h += '<div class="cp-yields">' +
@@ -1218,14 +1266,23 @@
       if (o.id === civ.id || !o.alive) return;
       any = true;
       var rel = civ.rel[o.id] || 0; var war = G.isWar(s, civ.id, o.id);
+      var ally = G.areAllies ? G.areAllies(s, civ.id, o.id) : false;
+      var dActs;
+      if (war) dActs = '<span class="tag red">交战中</span><button class="btn small" data-action="peace" data-civ="' + o.id + '">议和</button>';
+      else {
+        dActs = '<span class="tag green">和平</span>';
+        if (!ally && !(civ.marriageTies && civ.marriageTies[o.id])) dActs += '<button class="btn small" data-action="marriage" data-civ="' + o.id + '"' + (civ.gold < 20 ? ' disabled' : '') + '>联姻（20金）</button>';
+        dActs += '<button class="btn small" data-action="gift" data-civ="' + o.id + '"' + (civ.gold < 25 ? ' disabled' : '') + '>赠礼</button>';
+        if (ally) dActs += '<button class="btn small ghost" data-action="break-alliance" data-civ="' + o.id + '">解除同盟</button>';
+        else dActs += '<button class="btn small" data-action="form-alliance" data-civ="' + o.id + '"' + (rel < (G.ALLIANCE_REL_MIN || 50) ? ' disabled title="需平均关系 ≥ 50"' : '') + '>结盟</button>';
+        dActs += '<button class="btn small danger" data-action="declare-war" data-civ="' + o.id + '"' + (ally ? ' disabled title="须先解除同盟"' : '') + '>宣战</button>';
+      }
       var ruler = G.getRuler(s, o);
       var power = Math.round(G.civMilitaryPower(s, o));
       h += '<div class="civ-row"><span class="dot" style="background:' + o.color + '"></span>' +
-        '<div><div class="cname">' + esc(o.name) + ' <span class="small muted" style="font-family:inherit;font-weight:400">' + esc(o.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) : '—') + '</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? ' <span class="tag gold">姻亲</span>' : '') + '</div>' +
+        '<div><div class="cname">' + esc(o.name) + ' <span class="small muted" style="font-family:inherit;font-weight:400">' + esc(o.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) : '—') + '</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? ' <span class="tag gold">姻亲</span>' : '') + (ally ? ' <span class="tag gold">同盟</span>' : '') + '</div>' +
         '<div class="cmeta">城 ' + o.cities.length + ' · 军力 ' + power + ' · 关系 <b class="' + (rel >= 10 ? 'green' : (rel <= -30 ? 'red' : '')) + '">' + (Math.round(rel * 10) / 10) + '</b>（' + relLabel(rel) + '）</div></div>' +
-        '<div class="cacts">' +
-          (war ? '<span class="tag red">交战中</span><button class="btn small" data-action="peace" data-civ="' + o.id + '">议和</button>' :
-            '<span class="tag green">和平</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? '' : '<button class="btn small" data-action="marriage" data-civ="' + o.id + '"' + (civ.gold < 20 ? ' disabled' : '') + '>联姻（20金）</button>') + '<button class="btn small" data-action="gift" data-civ="' + o.id + '"' + (civ.gold < 25 ? ' disabled' : '') + '>赠礼</button><button class="btn small danger" data-action="declare-war" data-civ="' + o.id + '">宣战</button>') +
+        '<div class="cacts">' + dActs +
         '</div></div>';
     });
     if (!any) h += '<div class="empty">四海之内，更无他国。</div>';
@@ -1414,6 +1471,31 @@
     } else if (kind === 'grain-ratio') {
       var gr = G.setGrainRatio(s, civ.id, el.value);
       if (gr.ok === false) U.toast(gr.msg, 'bad'); else { U.toast(gr.msg); LC.Main.autosave(); U.render(); U.showResourceLedger(); }
+    } else if (kind === 'prov-view') {
+      U.provView = el.value; U.render();
+    } else if (kind === 'prov-governor') {
+      var rg = G.setProvinceGovernor(s, civ.id, el.dataset.prov, el.value || null);
+      if (rg && rg.msg) U.toast(rg.msg, rg.ok === false ? 'bad' : 'good');
+      LC.Main.autosave(); U.render();
+    } else if (kind === 'prov-tax') {
+      var rt = G.setProvinceTax(s, civ.id, el.dataset.prov, el.value);
+      if (rt && rt.msg) U.toast(rt.msg, rt.ok === false ? 'bad' : 'good');
+      LC.Main.autosave(); U.render();
+    } else if (kind === 'prov-grain') {
+      var rg2 = G.setProvinceGrain(s, civ.id, el.dataset.prov, el.value === '' ? null : el.value);
+      if (rg2 && rg2.msg) U.toast(rg2.msg, rg2.ok === false ? 'bad' : 'good');
+      LC.Main.autosave(); U.render();
+    } else if (kind === 'prov-recruit') {
+      if (!el.value) return;
+      var rr2 = G.queueProvinceDivision(s, civ.id, el.dataset.prov, el.value);
+      if (rr2 && rr2.msg) U.toast(rr2.msg, rr2.ok === false ? 'bad' : 'good');
+      LC.Main.autosave(); U.render();
+    } else if (kind === 'prov-merge') {
+      if (!el.value) return;
+      var rm = G.mergeProvinces(s, civ.id, el.dataset.prov, el.value);
+      if (rm && rm.msg) U.toast(rm.msg, rm.ok === false ? 'bad' : 'good');
+      if (rm && rm.ok) U.provView = el.value;
+      LC.Main.autosave(); U.render();
     }
   };
 
@@ -1653,6 +1735,10 @@
       case 'prison-release': U.after(G.releasePrisoner(s, civ, el.dataset.id, {}), { good: true }); break;
       case 'prison-execute': U.after(G.releasePrisoner(s, civ, el.dataset.id, { execute: true }), { good: true }); break;
       case 'declare-war': if (el.dataset.civ !== undefined) U.after(G.declareWar(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
+      case 'form-alliance': U.after(G.formAlliance(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
+      case 'break-alliance': U.after(G.breakAlliance(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
+      case 'prov-anti-corrupt': U.after(G.cleanProvinceCorruption(s, civ.id, el.dataset.prov), { good: true }); break;
+      case 'prov-split': U.after(G.splitProvince(s, civ.id, el.dataset.prov, el.dataset.city), { good: true }); break;
       case 'gift': U.after(G.sendGift(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'marriage': U.after(G.marriageTie(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'train-char': { var trc = G.trainChar(s, civ, el.dataset.char); U.after(trc, { good: true }); break; }
@@ -1789,6 +1875,7 @@
     U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
     U._guideStepId = null; U._guideBase = null; U._guideHtml = ''; U._guideSaved = false;
     if (U._guideTarget) { U._guideTarget.classList.remove('guide-hl'); U._guideTarget = null; }
+    U.provView = null;
     U.pendingAttack = null; U.ceremonyShowing = false; U.orderMode = null;
     if (LC.Render) { LC.Render.hover = -1; LC.Render.zoom = 1; LC.Render.panX = 0; LC.Render.panY = 0; }
     var sc = $('tabContent'); if (sc) sc.scrollTop = 0;

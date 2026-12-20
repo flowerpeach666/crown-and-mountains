@@ -184,7 +184,8 @@
   // 生成三选一：2 个正面 + 1 个负面（君主特质与国家精神各自独立池）
   function rollEraChoice(st, era) {
     function pick3(pool) {
-      var pos = pool.filter(function (x) { return !x.neg; }), ng = pool.filter(function (x) { return x.neg; });
+      var free = pool.filter(function (x) { return !x.fixed; });
+      var pos = free.filter(function (x) { return !x.neg; }), ng = free.filter(function (x) { return x.neg; });
       var a = R.shuffle(st, pos).slice(0, 2), b = R.shuffle(st, ng).slice(0, 1);
       return a.concat(b).map(function (x) { return x.id; });
     }
@@ -281,6 +282,7 @@
     st._turnNotices = notices;
     var order = st.civs.slice().sort(function (a, b) { return (a.id === st.playerCiv ? -1 : 0) - (b.id === st.playerCiv ? -1 : 0); });
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
+    processProvinces(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }
     resetAllArmyMP(st);
@@ -326,6 +328,8 @@
     checkTutorial(st);
     var newVictories = checkVictory(st, atEnd);
     advanceEra(st);
+    processWorldWar(st);
+    checkWorldWar(st);
     updateFog(st);
     delete st._turnNotices;
     return { ok: true, notices: notices, event: ev ? { id: ev.id } : null, turn: st.turn, year: st.year, finished: finished, victories: newVictories };

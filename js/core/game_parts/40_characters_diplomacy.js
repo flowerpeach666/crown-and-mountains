@@ -13,6 +13,11 @@
       if (gc && gc.governorId === ch.id) gc.governorId = null;
       ch.governs = null;
     }
+    if (ch.governsProv) {
+      var pv = getProvince(st, ch.governsProv);
+      if (pv && pv.governorId === ch.id) pv.governorId = null;
+      ch.governsProv = null;
+    }
     if (ch.task) ch.task = null;
   }
   function assignChar(st, civ, charId, assignment) {
@@ -54,6 +59,18 @@
       }
       unassignChar(st, ch);
       ch.governs = gcity.id; gcity.governorId = ch.id;
+      return { ok: true };
+    }
+    if (assignment.type === 'province') {
+      var pv2 = getProvince(st, assignment.id);
+      if (!pv2 || pv2.owner !== civ.id) return { ok: false, msg: '该省不属于本国' };
+      if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任总督' };
+      if (pv2.governorId && pv2.governorId !== ch.id) {
+        var oldP = getChar(st, pv2.governorId);
+        if (oldP && oldP.governsProv === pv2.id) oldP.governsProv = null;
+      }
+      unassignChar(st, ch);
+      ch.governsProv = pv2.id; pv2.governorId = ch.id;
       return { ok: true };
     }
     if (assignment.type === 'task') {
@@ -287,6 +304,70 @@
   }
 
   // ---------- 外交 ----------
+  // ---------- 0.7.2 关系等级 / 同盟（自动共同防御） ----------
+  var REL_TIERS = [
+    { min: 60, id: 'close', name: '亲密' },
+    { min: 30, id: 'friendly', name: '友善' },
+    { min: 10, id: 'warm', name: '温和' },
+    { min: -10, id: 'neutral', name: '中立' },
+    { min: -40, id: 'cold', name: '冷淡' },
+    { min: -101, id: 'hostile', name: '敌对' }
+  ];
+  var ALLIANCE_REL_MIN = 50;
+  function relationTier(rel) {
+    rel = Number(rel) || 0;
+    for (var i = 0; i < REL_TIERS.length; i++) if (rel >= REL_TIERS[i].min) return REL_TIERS[i];
+    return REL_TIERS[REL_TIERS.length - 1];
+  }
+  function ensureAllianceState(civ) { if (!civ) return civ; if (!civ.allies) civ.allies = []; return civ; }
+  function areAllies(st, a, b) {
+    var ca = getCiv(st, a), cb = getCiv(st, b);
+    return !!(ca && cb && ca.allies && ca.allies.indexOf(b) >= 0 && cb.allies && cb.allies.indexOf(a) >= 0);
+  }
+  function allianceWillingness(st, civ, other) {
+    if (!civ || !other || !civ.alive || !other.alive) return 0;
+    if (isWar(st, civ.id, other.id)) return 0;
+    var rel = ((civ.rel[other.id] || 0) + (other.rel[civ.id] || 0)) / 2;
+    if (rel < ALLIANCE_REL_MIN) return 0;
+    return Math.max(0, Math.min(100, Math.round((rel - 30) * 2)));
+  }
+  function formAlliance(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (target === civId) return { ok: false, msg: '不可与本国结盟' };
+    if (isWar(st, civId, target)) return { ok: false, msg: '两国交战中，无法结盟' };
+    if (areAllies(st, civId, target)) return { ok: false, msg: '两国已是同盟' };
+    var rel = ((a.rel[target] || 0) + (b.rel[civId] || 0)) / 2;
+    if (rel < ALLIANCE_REL_MIN) return { ok: false, msg: '关系尚浅，对方不肯结盟（需平均关系 ≥ ' + ALLIANCE_REL_MIN + '，现为 ' + Math.round(rel) + '）' };
+    if (target !== st.playerCiv) {
+      if ((b.allies || []).length >= 2) return { ok: false, msg: b.name + '已无意再结新盟' };
+      var w = allianceWillingness(st, b, a);
+      if (w < 25 || !R.chance(st, Math.min(0.92, w / 100))) return { ok: false, msg: b.name + '婉拒了结盟之议' };
+    }
+    ensureAllianceState(a); ensureAllianceState(b);
+    if (a.allies.indexOf(target) < 0) a.allies.push(target);
+    if (b.allies.indexOf(civId) < 0) b.allies.push(civId);
+    a.rel[target] = R.clamp((a.rel[target] || 0) + 10, -100, 100);
+    b.rel[civId] = R.clamp((b.rel[civId] || 0) + 10, -100, 100);
+    addLog(st, 'diplo', '【同盟】' + a.name + '与' + b.name + '订立盟约：一方被攻，另一方将出兵相援。', civId);
+    notify(st, civId, '与' + b.name + '缔结同盟！');
+    notify(st, target, '与' + a.name + '缔结同盟！');
+    return { ok: true, msg: '与' + b.name + '缔结同盟' };
+  }
+  function breakAlliance(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b) return { ok: false, msg: '对象不存在' };
+    if (!areAllies(st, civId, target)) return { ok: false, msg: '两国并非同盟' };
+    a.allies = (a.allies || []).filter(function (x) { return x !== target; });
+    b.allies = (b.allies || []).filter(function (x) { return x !== civId; });
+    a.rel[target] = Math.max(-100, (a.rel[target] || 0) - 15);
+    b.rel[civId] = Math.max(-100, (b.rel[civId] || 0) - 15);
+    a.prestige = Math.max(0, (a.prestige || 0) - 3);
+    addLog(st, 'diplo', '【同盟】' + a.name + '宣布废除与' + b.name + '的盟约。', civId);
+    notify(st, civId, '已解除与' + b.name + '的同盟。');
+    notify(st, target, a.name + '废除了与我国的盟约。');
+    return { ok: true, msg: '已解除与' + b.name + '的同盟（威望 -3）' };
+  }
   function isWar(st, a, b) {
     if (a === b) return false;
     if (a === -1 || b === -1) return true;
@@ -298,6 +379,7 @@
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (target === civId) return { ok: false, msg: '不可自伐' };
     if (a.wars.indexOf(target) >= 0) return { ok: false, msg: '已处于战争状态' };
+    if (areAllies(st, civId, target)) return { ok: false, msg: '与' + b.name + '是同盟，须先解除同盟' };
     // 0.5.0：停战冷却（5 回合）内不得宣战
     a.truceUntil = a.truceUntil || {};
     if (a.truceUntil[target] && st.turn < a.truceUntil[target]) return { ok: false, msg: '与' + b.name + '的停战协议尚在（至第 ' + a.truceUntil[target] + ' 回合），不能宣战' };
@@ -315,6 +397,21 @@
     notify(st, target, a.name + '向我国宣战！');
     // 被宣战方是玩家：弹「宣战通报」
     if (target === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year }); }
+    // 0.7.2 共同防御：被宣战方的盟友自动对宣战方开战（只拉一级盟友，不递归）
+    (b.allies || []).slice().forEach(function (aid) {
+      var ally = getCiv(st, aid);
+      if (!ally || !ally.alive || aid === civId) return;
+      if (ally.wars.indexOf(civId) >= 0) return;
+      ally.wars.push(civId);
+      if (a.wars.indexOf(aid) < 0) a.wars.push(aid);
+      ally.rel[civId] = -70; a.rel[aid] = -70;
+      ally.warSince = ally.warSince || {}; a.warSince = a.warSince || {};
+      ally.warSince[civId] = st.turn; a.warSince[aid] = st.turn;
+      addLog(st, 'diplo', '【盟约】' + ally.name + '作为' + b.name + '的盟友，向' + a.name + '宣战！', civId);
+      notify(st, civId, ally.name + '因盟约向我国宣战！');
+      notify(st, aid, '盟友' + b.name + '遭' + a.name + '进攻，我国依约参战。');
+      if (aid === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year, ally: true }); }
+    });
     return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -2）' : '（威望 -5、稳定 -2）') };
   }
   function setPeace(st, aId, bId, quiet) {

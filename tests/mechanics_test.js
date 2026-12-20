@@ -1446,6 +1446,99 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(civF.spirits.indexOf('sp_famine_memory') < 0 && civF.spirits.indexOf('sp_agrarian') >= 0, 'a counter focus removes the negative spirit and flips it to a positive one');
 }
 
+// 37 0.7.1 省制
+{
+  const st = fresh('mech-prov071'); const civ = st.civs[st.playerCiv];
+  const provs = G.provinceListOfCiv(st, civ.id);
+  ok(provs.length >= 1 && provs.every(p => typeof p.development === 'number' && typeof p.corruption === 'number' && p.taxRate === 1), '0.7.1: provinces have playable fields');
+  const prov = provs[0]; const cap = G.getCity(st, prov.capitalCityId);
+  const c0 = G.getCourtiers(st, civ).filter(c => c.age >= 16 && !c.office && !c.armyId && !c.governs && !c.task)[0];
+  const rg = G.setProvinceGovernor(st, civ.id, prov.id, c0.id);
+  ok(rg.ok && G.provinceGovernor(st, prov) && G.provinceGovernor(st, prov).id === c0.id, '0.7.1: province governor can be appointed');
+  const y0 = G.cityYields(st, civ, cap).gold;
+  prov.development = 60; const y1 = G.cityYields(st, civ, cap).gold;
+  ok(y1 > y0, '0.7.1: province development raises city gold output');
+  prov.corruption = 80; const y2 = G.cityYields(st, civ, cap).gold;
+  ok(y2 < y1, '0.7.1: province corruption lowers city gold output');
+  prov.corruption = 0; prov.unrest = 80; const y3 = G.cityYields(st, civ, cap).gold;
+  ok(y3 < y1, '0.7.1: province unrest lowers city gold output');
+  prov.unrest = 0; prov.taxRate = 1.2; const y4 = G.cityYields(st, civ, cap).gold;
+  ok(y4 > y1, '0.7.1: province tax rate raises city gold output');
+  ok(G.setProvinceGrain(st, civ.id, prov.id, 0.5).ok && G.cityYields(st, civ, cap).grainRatio === 0.5, '0.7.1: province grain ratio overrides national ratio');
+  ok(G.setProvinceGrain(st, civ.id, prov.id, null).ok && G.cityYields(st, civ, cap).grainRatio === (Number(civ.grainRatio) || 0), '0.7.1: clearing province grain ratio falls back to national');
+  prov.corruption = 60; const g0 = civ.gold; G.cleanProvinceCorruption(st, civ.id, prov.id);
+  ok(prov.corruption === 35 && civ.gold === g0 - 25, '0.7.1: anti-corruption lowers corruption for 25 gold');
+  // 建第二城 → 第二省 → 并省/拆省
+  let site = -1;
+  for (let i = 0; i < st.tiles.length && site < 0; i++) if (G.canFoundCity(st, civ.id, i)) site = i;
+  const settler = G._internal.newArmy(st, civ.id, site, { settler: true });
+  ok(G.foundCity(st, civ, settler).ok, '0.7.1: found a second city for province tests');
+  const provs2 = G.provinceListOfCiv(st, civ.id);
+  const p2 = provs2.find(p => p.id !== prov.id);
+  ok(!!p2 && p2.cityIds.length >= 1, '0.7.1: new city forms its own province');
+  const newCapId = p2.capitalCityId;
+  const rm = G.mergeProvinces(st, civ.id, p2.id, prov.id);
+  ok(rm.ok && !G.getProvince(st, p2.id) && G.getCity(st, newCapId).provinceId === prov.id, '0.7.1: mergeProvinces merges a province into another');
+  const rsp = G.splitProvince(st, civ.id, prov.id, newCapId);
+  ok(rsp.ok && G.getCity(st, newCapId).provinceId !== prov.id && G.provinceListOfCiv(st, civ.id).length === 2, '0.7.1: splitProvince creates a new province');
+  civ.gold = 500; civ.manpower = 300;
+  const tplId = civ.templates.find(id => st.templates[id] && G.templateAvailable(st, civ, st.templates[id]) && G.deriveTemplate(st.templates[id].comp).gold + G.deriveTemplate(st.templates[id].comp).prod * 2 < 200);
+  const rq = tplId ? G.queueProvinceDivision(st, civ.id, prov.id, tplId) : { ok: false };
+  ok(rq.ok === true, '0.7.1: province-wide recruitment queues a division in the province');
+  const d0 = prov.development; G.processProvinces(st);
+  ok(prov.development > d0, '0.7.1: processProvinces grows development');
+  prov.unrest = 100; const beforeRebel = st.armies.filter(a => a.owner === -1).length;
+  G.processProvinces(st);
+  ok(st.armies.filter(a => a.owner === -1).length > beforeRebel && prov.unrest < 100, '0.7.1: full unrest spawns a rebel army and resets unrest');
+}
+
+// 38 0.7.2 外交等级/同盟/共同防御/世界大战/AI 固定补偿
+{
+  const st = fresh('mech-diplo072'); const p = st.civs[st.playerCiv];
+  const a = st.civs.find(c => c.id !== p.id), b = st.civs.find(c => c.id !== p.id && c.id !== a.id);
+  ok(G.relationTier(60).name === '亲密' && G.relationTier(-50).name === '敌对', '0.7.2: relationship tiers map values to labels');
+  p.rel[a.id] = 100; a.rel[p.id] = 100;
+  for (let i = 0; i < 30 && !G.areAllies(st, p.id, a.id); i++) G.formAlliance(st, p.id, a.id);
+  ok(G.areAllies(st, p.id, a.id), '0.7.2: alliance can be formed between friendly civs');
+  ok(G.declareWar(st, p.id, a.id).ok === false, '0.7.2: cannot declare war on an ally without breaking the alliance');
+  G.declareWar(st, b.id, p.id);
+  ok(G.isWar(st, b.id, p.id) && G.isWar(st, a.id, b.id), '0.7.2: ally joins the war under common-defense obligation');
+  ok(G.breakAlliance(st, p.id, a.id).ok && !G.areAllies(st, p.id, a.id), '0.7.2: alliance can be broken');
+  // 世界大战：100 年后 + 五国同一场连通多方大战
+  const sw = fresh('mech-ww072');
+  const mk = () => [[0, 1], [1, 2], [2, 3], [3, 4]].forEach(pr => {
+    if (sw.civs[pr[0]].wars.indexOf(pr[1]) < 0) sw.civs[pr[0]].wars.push(pr[1]);
+    if (sw.civs[pr[1]].wars.indexOf(pr[0]) < 0) sw.civs[pr[1]].wars.push(pr[0]);
+  });
+  mk();
+  ok(G.checkWorldWar(sw) === false, '0.7.2: world war does not trigger before year 101');
+  sw.year = 101; sw.turn = 101;
+  ok(G.checkWorldWar(sw) === true && sw.worldWar && sw.worldWar.active, '0.7.2: world war triggers after year 100 when all five civs are in one connected war');
+  // 不连通（两场局部战争）不触发
+  const sw2 = fresh('mech-ww072b'); sw2.year = 101; sw2.turn = 101;
+  [[0, 1], [2, 3]].forEach(pr => { sw2.civs[pr[0]].wars.push(pr[1]); sw2.civs[pr[1]].wars.push(pr[0]); });
+  ok(G.checkWorldWar(sw2) === false, '0.7.2: disconnected separate wars do not trigger world war');
+  sw.civs.forEach(c => { c.wars = []; });
+  const wwOut = G.processWorldWar(sw);
+  ok(!!wwOut && sw.worldWar.active === false && sw.worldWar.winners.length === 1, '0.7.2: world war ends when fighting stops and records a winner');
+  const win = G.getCiv(sw, sw.worldWar.winners[0]);
+  ok(win.spirits.indexOf('sp_ww_winner') >= 0, '0.7.2: winner receives the fixed negative spirit 世界大战的胜利者');
+  const loser = sw.civs.find(c => c.alive && c.id !== win.id);
+  ok(!!loser && loser.spirits.indexOf('sp_ww_loser') >= 0, '0.7.2: losers receive 世界大战的战败者');
+  // 随机评定池不含固定词条
+  const fixedTraitIds = C.ERA_MONARCH_TRAITS.filter(t => t.fixed).map(t => t.id);
+  const fixedSpiritIds = C.ERA_SPIRITS.filter(s => s.fixed).map(s => s.id);
+  ok(fixedTraitIds.every(id => C.TRAITS[id]) && fixedSpiritIds.every(id => C.ERA_SPIRIT_BY_ID[id]), '0.7.2: fixed world-war entries resolve in trait/spirit tables');
+  // AI 固定策略与基础数值补偿
+  const aiCiv = st.civs.find(c => c.id !== st.playerCiv);
+  const mAI = G.getMods(st, aiCiv);
+  const keep = st.playerCiv; st.playerCiv = aiCiv.id;
+  const mAsPlayer = G.getMods(st, aiCiv);
+  st.playerCiv = keep;
+  const expGain = (C.AI_BASE_MODS.goldPct || 0) + ((C.AI_FIXED_SPIRITS[aiCiv.id % C.AI_FIXED_SPIRITS.length].mods || {}).goldPct || 0);
+  ok(Math.abs((mAI.goldPct - mAsPlayer.goldPct) - expGain) < 1e-9 && C.AI_FIXED_SPIRITS.length === 5, '0.7.2: AI receives fixed doctrine spirit and base numeric bonus');
+}
+
 if (process.env.STRESS) {
   let fails = 0, totalCaptures = 0;
   for (let i = 1; i <= 30; i++) {

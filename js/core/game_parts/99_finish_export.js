@@ -55,6 +55,18 @@
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
     migrateState: migrateState,
     eraChoiceInfo: eraChoiceInfo, resolveEraChoice: resolveEraChoice,
+    // 0.7.1 省制
+    ensureProvinceState: ensureProvinceState, getProvince: getProvince, provinceOfCity: provinceOfCity,
+    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail,
+    provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
+    setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
+    queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,
+    processProvinces: processProvinces,
+    // 0.7.2 关系 / 同盟 / 世界大战
+    relationTier: relationTier, areAllies: areAllies, allianceWillingness: allianceWillingness,
+    formAlliance: formAlliance, breakAlliance: breakAlliance, ALLIANCE_REL_MIN: ALLIANCE_REL_MIN,
+    checkWorldWar: checkWorldWar, processWorldWar: processWorldWar, WORLD_WAR_YEAR: WORLD_WAR_YEAR,
+    pushCivSpirit: pushCivSpirit, giveRulerTrait: giveRulerTrait,
     addLog: addLog, notify: notify, addNotice: addNotice,
     // 供 AI 与调试使用
     _internal: {

@@ -172,6 +172,7 @@
       var targets = [];
       aliveCivs(st).forEach(function (o) {
         if (o.id === civ.id) return;
+        if (civ.allies && civ.allies.indexOf(o.id) >= 0) return; // 0.7.2 不向盟友宣战
         if (o.id === st.playerCiv && st.turn < 10) return; // 新手保护期：十年内不主动向玩家宣战
         if (civ.truceUntil && civ.truceUntil[o.id] && st.turn < civ.truceUntil[o.id]) return; // 停战冷却
         if (!civCities(st, o).some(function (c) { return G.hasSeen(st, civ.id, c.tile); })) return;
@@ -201,6 +202,18 @@
           }
         }
       }
+    }
+    // 0.7.2 AI 之间主动结盟（不与玩家自动结盟；玩家可在外交页提出）
+    if (G.formAlliance && st.turn > 12 && (civ.allies || []).length < 2) {
+      aliveCivs(st).forEach(function (o) {
+        if (o.id === civ.id || o.id === st.playerCiv) return;
+        if (civ.allies && civ.allies.indexOf(o.id) >= 0) return;
+        if (civ.wars.indexOf(o.id) >= 0) return;
+        if (o.allies && o.allies.length >= 2) return;
+        var rel = ((civ.rel[o.id] || 0) + (o.rel[civ.id] || 0)) / 2;
+        if (rel < 50) return;
+        if (R.chance(st, 0.03)) G.formAlliance(st, civ.id, o.id);
+      });
     }
     // 停战 / 求和（0.5.0：AI 对玩家的求和改为「求和提案」，由玩家决定；对 AI 仍直接议和）
     civ.wars.slice().forEach(function (enemyId) {
@@ -431,6 +444,18 @@
       G.assignChar(st, civ, cands[0].id, { type: 'post', id: c.id });
       used[cands[0].id] = 1;
     });
+    // 0.7.1 省总督：余下闲臣外放无总督的省
+    if (G.ensureProvinceState && G.setProvinceGovernor) {
+      G.ensureProvinceState(st);
+      st.provinces.forEach(function (p) {
+        if (p.owner !== civ.id || p.governorId) return;
+        var pc = court.filter(function (x) { return !used[x.id] && x.age >= 16 && !x.office && !x.armyId && !x.governs && !x.governsProv && !x.task; });
+        if (!pc.length) return;
+        pc.sort(function (x, y) { return G.charStats(st, y).stewardship - G.charStats(st, x).stewardship; });
+        var pr = G.setProvinceGovernor(st, civ.id, p.id, pc[0].id);
+        if (pr && pr.ok) used[pc[0].id] = 1;
+      });
+    }
     // 仍闲置的朝臣派朝臣任务（督造/通商/兴学/招抚）
     court.forEach(function (c) {
       if (used[c.id] || c.office || c.armyId || c.governs || c.task) return;
@@ -514,6 +539,15 @@
       if (G.aiTrade) G.aiTrade(st, civ);
       if (G.aiReligion) G.aiReligion(st, civ);
       aiManageStrategic(st, civ);
+      // 0.7.1 AI 省务：贪腐过高就肃贪、民怨过重就减税
+      if (G.ensureProvinceState && G.cleanProvinceCorruption) {
+        G.ensureProvinceState(st);
+        st.provinces.forEach(function (p) {
+          if (p.owner !== civ.id) return;
+          if ((p.corruption || 0) > 50 && civ.gold > 80) G.cleanProvinceCorruption(st, civ.id, p.id);
+          if ((p.unrest || 0) > 70 && (p.taxRate || 1) > 1) G.setProvinceTax(st, civ.id, p.id, 1);
+        });
+      }
     });
     // 行动：逐国
     aliveCivs(st).forEach(function (civ) {

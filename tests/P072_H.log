@@ -1,0 +1,14 @@
+START H072_culture_suite07 {"version": "0.7.2", "seed": "suite-07", "year": 1, "turn": 1, "civ": "琅琊", "dynasty": "芈", "ruler": "芈照", "age": 18, "capital": "琅琊", "gold": 80, "size": "66x43"}
+MILESTONE H072_culture_suite07 2 cities 1 score 62 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE H072_culture_suite07 20 cities 1 score 185 rank 3 alive True gold 25 techs 4 focus 3 wonders 1 wars 0
+MILESTONE H072_culture_suite07 40 cities 3 score 419 rank 3 alive True gold 553 techs 11 focus 7 wonders 2 wars 0
+MILESTONE H072_culture_suite07 60 cities 3 score 645 rank 4 alive True gold 1574 techs 16 focus 11 wonders 2 wars 0
+MILESTONE H072_culture_suite07 80 cities 3 score 880 rank 3 alive True gold 1542 techs 19 focus 16 wonders 2 wars 0
+MILESTONE H072_culture_suite07 100 cities 3 score 1156 rank 1 alive True gold 1549 techs 21 focus 21 wonders 2 wars 0
+MILESTONE H072_culture_suite07 120 cities 3 score 1349 rank 1 alive True gold 1606 techs 23 focus 24 wonders 2 wars 0
+MILESTONE H072_culture_suite07 140 cities 3 score 1569 rank 1 alive True gold 1566 techs 23 focus 29 wonders 2 wars 0
+MILESTONE H072_culture_suite07 160 cities 3 score 1774 rank 1 alive True gold 1572 techs 23 focus 31 wonders 2 wars 0
+MILESTONE H072_culture_suite07 180 cities 3 score 1943 rank 1 alive True gold 1523 techs 23 focus 31 wonders 2 wars 0
+MILESTONE H072_culture_suite07 201 cities 3 score 2103 rank 1 alive True gold 1525 techs 23 focus 31 wonders 2 wars 0
+FINAL H072_culture_suite07 year 201 alive True score 2103 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P072_H.json

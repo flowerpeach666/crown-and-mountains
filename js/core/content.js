@@ -1285,7 +1285,10 @@
     { id: 'mt_suspicious_era', name: '猜忌之主', desc: '魅力-1；科研-5%、陆军防御-3%。', stats: { charisma: -1 }, mods: { sciPct: -0.05, armyDefPct: -0.03 }, neg: true },
     { id: 'mt_frail', name: '体弱多病', desc: '武艺-1、武略-1；生产-4%。', stats: { prowess: -1, martial: -1 }, mods: { prodPct: -0.04 }, neg: true },
     { id: 'mt_stubborn', name: '刚愎自用', desc: '魅力-1；赠礼效果-20%、陆军防御-3%。', stats: { charisma: -1 }, mods: { giftBonus: -0.2, armyDefPct: -0.03 }, neg: true },
-    { id: 'mt_war_hungry', name: '穷兵黩武', desc: '武略+1；陆军攻击+5%、金收-6%。', stats: { martial: 1 }, mods: { armyAtkPct: 0.05, goldPct: -0.06 }, neg: true }
+    { id: 'mt_war_hungry', name: '穷兵黩武', desc: '武略+1；陆军攻击+5%、金收-6%。', stats: { martial: 1 }, mods: { armyAtkPct: 0.05, goldPct: -0.06 }, neg: true },
+    // 0.7.2 世界大战固定词条（fixed：不进随机池，只在大战结束时授予）
+    { id: 'mt_ww_winner', name: '世界大战的胜利者', desc: '武略+2、武艺+1；陆军攻击+5%、金收-5%。', stats: { martial: 2, prowess: 1 }, mods: { armyAtkPct: 0.05, goldPct: -0.05 }, fixed: true },
+    { id: 'mt_ww_loser', name: '世界大战的战败者', desc: '武略-2、武艺-1；陆军防御-6%、金收-6%。', stats: { martial: -2, prowess: -1 }, mods: { armyDefPct: -0.06, goldPct: -0.06 }, neg: true, fixed: true }
   ];
   ERA_MONARCH_TRAITS.forEach(function (t) { TRAITS[t.id] = t; });
   // 国家精神池（国家层面，计入 getMods；上限 4 个）
@@ -1309,10 +1312,22 @@
     { id: 'sp_faction', name: '朋党相争', desc: '科研-6%、文化-6%。', mods: { sciPct: -0.06, culturePct: -0.06 }, neg: true, counter: 'c3b', flip: 'sp_scholars' },
     { id: 'sp_paranoia', name: '君疑臣惧', desc: '陆军防御-6%、生产-5%。', mods: { armyDefPct: -0.06, prodPct: -0.05 }, neg: true, counter: 'm3b', flip: 'sp_unity' },
     { id: 'sp_drought_scar', name: '旱涝之患', desc: '粮食产出-10%。', mods: { foodPct: -0.10 }, neg: true, counter: 'g4', flip: 'sp_agrarian' },
-    { id: 'sp_arrogance', name: '骄兵', desc: '陆军防御-8%、城防-10%。', mods: { armyDefPct: -0.08, cityDefPct: -0.10 }, neg: true, counter: 'm4', flip: 'sp_veterans' }
+    { id: 'sp_arrogance', name: '骄兵', desc: '陆军防御-8%、城防-10%。', mods: { armyDefPct: -0.08, cityDefPct: -0.10 }, neg: true, counter: 'm4', flip: 'sp_veterans' },
+    // 0.7.2 世界大战固定精神（fixed：不进随机池，只在大战结束时授予）
+    { id: 'sp_ww_winner', name: '世界大战的胜利者', desc: '金收-8%、陆军防御-6%（胜利的代价：骄兵与倦怠）。', mods: { goldPct: -0.08, armyDefPct: -0.06 }, neg: true, fixed: true, counter: 'm6', flip: 'sp_veterans' },
+    { id: 'sp_ww_loser', name: '世界大战的战败者', desc: '陆军攻击-10%、防御-8%、金收-10%。', mods: { armyAtkPct: -0.10, armyDefPct: -0.08, goldPct: -0.10 }, neg: true, fixed: true, counter: 'g5', flip: 'sp_unity' }
   ];
   var ERA_SPIRIT_BY_ID = {};
   ERA_SPIRITS.forEach(function (s) { ERA_SPIRIT_BY_ID[s.id] = s; });
+  // 0.7.2 AI 固定国家精神（按 civ.id 分配，仅非玩家国生效）与 AI 基础数值补偿
+  var AI_FIXED_SPIRITS = [
+    { id: 'ai_martial', name: '军国传统', desc: '陆军攻击+8%、防御+5%。', mods: { armyAtkPct: 0.08, armyDefPct: 0.05 } },
+    { id: 'ai_mercantile', name: '重商传统', desc: '金收+12%。', mods: { goldPct: 0.12 } },
+    { id: 'ai_scholarly', name: '尚学传统', desc: '科研+10%、文化+5%。', mods: { sciPct: 0.10, culturePct: 0.05 } },
+    { id: 'ai_agrarian', name: '农本传统', desc: '粮食+10%、人口增长+5%。', mods: { foodPct: 0.10, growthPct: 0.05 } },
+    { id: 'ai_builder', name: '营造传统', desc: '生产+10%、城防+5%。', mods: { prodPct: 0.10, cityDefPct: 0.05 } }
+  ];
+  var AI_BASE_MODS = { goldPct: 0.06, prodPct: 0.06, sciPct: 0.06 };
 
   // 每时代两次危机（每 20 年一次；第 1 次在时代中段，第 2 次在时代末并与时代评定同一回合）
   var ERA_CRISES = [
@@ -1515,7 +1530,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.0',
+  VERSION: '0.7.2',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,
@@ -1562,6 +1577,7 @@
     ERA_STAGES: ERA_STAGES,
     ERA_LENGTH: ERA_LENGTH, ERA_COUNT: ERA_COUNT,
     ERA_MONARCH_TRAITS: ERA_MONARCH_TRAITS, ERA_SPIRITS: ERA_SPIRITS, ERA_SPIRIT_BY_ID: ERA_SPIRIT_BY_ID,
+    AI_FIXED_SPIRITS: AI_FIXED_SPIRITS, AI_BASE_MODS: AI_BASE_MODS,
     ERA_CRISES: ERA_CRISES,
     ECONOMIC_VICTORY: ECONOMIC_VICTORY,
     CULTURE_VICTORY: CULTURE_VICTORY,

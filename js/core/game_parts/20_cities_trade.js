@@ -65,6 +65,19 @@
     y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult;
     y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult;
     y2.growthMult = 1 + mods.growthPct + localGrowth + govCharm;
+    // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
+    var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
+    var pe = prov ? provinceEffective(st, prov) : null;
+    if (pe) {
+      var pm = pe.devMult * pe.corpMult * pe.unrestMult;
+      var gsP = pe.gs;
+      y2.foodGross *= pm; y2.netFood = y2.foodGross - y2.foodUse;
+      y2.prod *= pm * (gsP ? 1 + gsP.stewardship * 0.008 : 1);
+      y2.gold *= pm * pe.taxMult * (gsP ? 1 + gsP.stewardship * 0.008 : 1);
+      y2.sci *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
+      y2.culture *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
+      y2.growthMult += (gsP ? gsP.charisma * 0.006 : 0) - (pe.taxMult - 1) * 0.4;
+    }
     // 0.6.3 淡水：城旁有湖 / 河（河格或格边河）时人口增长 +8%
     var freshNear = false;
     if (st.tiles) {
@@ -82,6 +95,7 @@
     // 0.6A：每年粮产按玩家可调比例转军粮，余下留给人口增长
     ensureStrategic(civ);
     var grainRatio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Number(civ.grainRatio) || 0));
+    if (prov && prov.grainRatio !== null && prov.grainRatio !== undefined) grainRatio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Number(prov.grainRatio) || 0));
     y2.grainRatio = grainRatio;
     y2.grainMilitary = Math.max(0, y2.netFood) * grainRatio;
     y2.netFood = y2.netFood - y2.grainMilitary;
@@ -91,6 +105,7 @@
     y2.threshold = 8 + city.pop * 5;
     y2.worked = worked;
     y2.isTown = city.kind === 'town';
+    y2.provinceId = prov ? prov.id : null;
     return y2;
   }
   // ---------- 0.5.2 商贸与商战 ----------
@@ -462,4 +477,3 @@
     }
     return true;
   }
-

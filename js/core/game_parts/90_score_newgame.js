@@ -59,7 +59,7 @@
   function spawnCiv(st, id, siteIdx, siteName, surname) {
     var civ = {
       id: id, name: siteName, dynasty: surname, color: C.CIV_COLORS[id % C.CIV_COLORS.length],
-      rulerId: null, spouseId: null, capitalCityId: null, cities: [],
+      rulerId: null, spouseId: null, capitalCityId: null, cities: [], allies: [],
       gold: 80, manpower: 25, sciPool: 0, culture: 0, prestige: 5, stability: 55, alive: true, navy: 0, wonderBuilds: 0,
       techs: [], techProgress: {}, research: null, focusProgress: {}, focus: null, focusDone: [],
       templates: [], rel: {}, wars: [], warSince: {}, prisoners: [], marriageTies: {},
@@ -203,6 +203,7 @@
       civ.prisoners = civ.prisoners || []; civ.marriageTies = civ.marriageTies || {};
       civ.templates = civ.templates || []; civ.rulerHistory = civ.rulerHistory || [];
       civ.spirits = civ.spirits || [];
+      civ.allies = civ.allies || [];
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
     (st.cities || []).forEach(function (c) { if (!Array.isArray(c.queue)) c.queue = []; if (!Array.isArray(c.buildings)) c.buildings = []; });
@@ -211,6 +212,7 @@
     if (!st.provinces.length) {
       rebuildProvinces(st);
     }
+    ensureProvinceState(st);
     ensureOriginalCapitals(st);
     updateFog(st);
     return st;

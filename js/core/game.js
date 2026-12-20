@@ -659,6 +659,15 @@
     if (civ.spirits && C.ERA_SPIRIT_BY_ID) {
       civ.spirits.forEach(function (sid) { var sp = C.ERA_SPIRIT_BY_ID[sid]; if (sp) addMods(mods, sp.mods); });
     }
+    // 0.7.2 AI 固定国家精神（按 civ.id 分配）+ AI 基础数值补偿（仅非玩家国）
+    if (st && st.playerCiv !== undefined && civ.id !== st.playerCiv) {
+      var aiList = C.AI_FIXED_SPIRITS || [];
+      if (aiList.length) {
+        var aiSp = aiList[((civ.id % aiList.length) + aiList.length) % aiList.length];
+        if (aiSp && aiSp.mods) addMods(mods, aiSp.mods);
+      }
+      if (C.AI_BASE_MODS) addMods(mods, C.AI_BASE_MODS);
+    }
     return mods;
   }
 
@@ -948,6 +957,19 @@
     y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult;
     y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult;
     y2.growthMult = 1 + mods.growthPct + localGrowth + govCharm;
+    // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
+    var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
+    var pe = prov ? provinceEffective(st, prov) : null;
+    if (pe) {
+      var pm = pe.devMult * pe.corpMult * pe.unrestMult;
+      var gsP = pe.gs;
+      y2.foodGross *= pm; y2.netFood = y2.foodGross - y2.foodUse;
+      y2.prod *= pm * (gsP ? 1 + gsP.stewardship * 0.008 : 1);
+      y2.gold *= pm * pe.taxMult * (gsP ? 1 + gsP.stewardship * 0.008 : 1);
+      y2.sci *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
+      y2.culture *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
+      y2.growthMult += (gsP ? gsP.charisma * 0.006 : 0) - (pe.taxMult - 1) * 0.4;
+    }
     // 0.6.3 淡水：城旁有湖 / 河（河格或格边河）时人口增长 +8%
     var freshNear = false;
     if (st.tiles) {
@@ -965,6 +987,7 @@
     // 0.6A：每年粮产按玩家可调比例转军粮，余下留给人口增长
     ensureStrategic(civ);
     var grainRatio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Number(civ.grainRatio) || 0));
+    if (prov && prov.grainRatio !== null && prov.grainRatio !== undefined) grainRatio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Number(prov.grainRatio) || 0));
     y2.grainRatio = grainRatio;
     y2.grainMilitary = Math.max(0, y2.netFood) * grainRatio;
     y2.netFood = y2.netFood - y2.grainMilitary;
@@ -974,6 +997,7 @@
     y2.threshold = 8 + city.pop * 5;
     y2.worked = worked;
     y2.isTown = city.kind === 'town';
+    y2.provinceId = prov ? prov.id : null;
     return y2;
   }
   // ---------- 0.5.2 商贸与商战 ----------
@@ -1345,7 +1369,6 @@
     }
     return true;
   }
-
   // ---------- 军队 ----------
   function newArmy(st, owner, tileIdx, opts) {
     opts = opts || {};
@@ -1484,14 +1507,59 @@
   }
   function isFord(st, idx) { return !!(st.tiles[idx] && st.tiles[idx].feature === 'ford'); }
   function hasBridge(st, a, b) { return !!(st.bridgeEdges && st.bridgeEdges[M.edgeKey(a, b)]); }
-  // ---------- 0.6.3 省：数据结构与默认分组（省的玩法留到 0.7 内政篇，本版只做数据＋省界显示） ----------
+  // ---------- 0.6.3 省：数据结构与默认分组（0.7.1 起从数据升级为可玩系统） ----------
+  function newProvinceObject(st, pid, name, capitalCityId, cityIds, owner) {
+    return {
+      id: pid, name: name, capitalCityId: capitalCityId, cityIds: cityIds, owner: owner,
+      governorId: null, development: 0, adminLevel: 1, corruption: 0, unrest: 0,
+      taxRate: 1, grainRatio: null
+    };
+  }
+  function ensureProvinceState(st) {
+    if (!st.provinces) st.provinces = [];
+    st.provinces.forEach(function (p) {
+      if (p.governorId === undefined) p.governorId = null;
+      if (typeof p.development !== 'number' || !isFinite(p.development)) p.development = 0;
+      if (typeof p.adminLevel !== 'number' || !isFinite(p.adminLevel)) p.adminLevel = 1;
+      if (typeof p.corruption !== 'number' || !isFinite(p.corruption)) p.corruption = 0;
+      if (typeof p.unrest !== 'number' || !isFinite(p.unrest)) p.unrest = 0;
+      if (typeof p.taxRate !== 'number' || !isFinite(p.taxRate)) p.taxRate = 1;
+      if (p.grainRatio === undefined) p.grainRatio = null;
+    });
+    return st;
+  }
+  function getProvince(st, id) {
+    if (!st || !st.provinces || !id) return null;
+    for (var i = 0; i < st.provinces.length; i++) if (st.provinces[i].id === id) return st.provinces[i];
+    return null;
+  }
+  function provinceOfCity(st, city) {
+    return (city && city.provinceId) ? getProvince(st, city.provinceId) : null;
+  }
+  function provinceGovernor(st, prov) {
+    if (!prov || !prov.governorId) return null;
+    var g = getChar(st, prov.governorId);
+    if (!g || !g.alive || g.prisonerOf || g.civId !== prov.owner || g.governsProv !== prov.id) return null;
+    return g;
+  }
+  // 省修正：发展度 +（最高 +50%）、腐败 −（最高 −35%）、叛乱 −（最高 −40%）、税率；总督治国/智谋/魅力加成
+  function provinceEffective(st, prov) {
+    if (!prov) return null;
+    var gov = provinceGovernor(st, prov);
+    var gs = gov ? charStats(st, gov) : null;
+    var devMult = 1 + Math.min(0.50, (prov.development || 0) * 0.005);
+    var corpMult = 1 - Math.min(0.35, (prov.corruption || 0) * 0.0035);
+    var unrestMult = 1 - Math.min(0.40, (prov.unrest || 0) * 0.004);
+    var taxMult = prov.taxRate || 1;
+    return { gov: gov, gs: gs, devMult: devMult, corpMult: corpMult, unrestMult: unrestMult, taxMult: taxMult };
+  }
   function attachProvince(st, city) {
     if (!st.provinces) st.provinces = [];
     var civ = getCiv(st, city.owner); if (!civ) return;
     if (city.kind !== 'town') {
       st.provinceSeq = (st.provinceSeq || 0) + 1;
       var pid = 'prov' + st.provinceSeq;
-      var prov = { id: pid, name: city.name + '省', capitalCityId: city.id, cityIds: [city.id], owner: civ.id };
+      var prov = newProvinceObject(st, pid, city.name + '省', city.id, [city.id], civ.id);
       city.provinceId = pid; st.provinces.push(prov); return;
     }
     var best = null, bd = 999;
@@ -1502,13 +1570,154 @@
     var t = st.tiles[tileIdx]; if (!t || !t.cityId) return null;
     var c = getCity(st, t.cityId); return c && c.provinceId ? c.provinceId : null;
   }
-  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；城易主 / 镇升格 / 读旧档后调用。
+  // 重建全部省份：城（非镇）各自成省，镇并入同国最近的省；按省城保留原有经营数据（发展/腐败/总督等）
   function rebuildProvinces(st) {
-    st.provinces = []; st.provinceSeq = 0;
+    var old = st.provinces || [];
+    st.provinces = []; st.provinceSeq = st.provinceSeq || 0;
     st.cities.forEach(function (c) { c.provinceId = null; });
     st.cities.forEach(function (c) { if (c.kind !== 'town') attachProvince(st, c); });
     st.cities.forEach(function (c) { if (c.kind === 'town') attachProvince(st, c); });
-    return st.provinces;
+    var byCap = {};
+    old.forEach(function (p) { if (p && p.capitalCityId) byCap[p.capitalCityId] = p; });
+    st.provinces.forEach(function (p) {
+      var o = byCap[p.capitalCityId]; if (!o) return;
+      ['development', 'adminLevel', 'corruption', 'unrest', 'taxRate', 'grainRatio'].forEach(function (k) { if (o[k] !== undefined) p[k] = o[k]; });
+      if (o.governorId) { var g = getChar(st, o.governorId); if (g && g.alive && g.civId === p.owner && g.governsProv === o.id) { p.governorId = g.id; g.governsProv = p.id; } }
+      (o.cityIds || []).forEach(function (cid) {});
+    });
+    return ensureProvinceState(st).provinces;
+  }
+  // 省面板用的汇总
+  function provinceDetail(st, prov) {
+    var civ = prov ? getCiv(st, prov.owner) : null;
+    var cities = (prov.cityIds || []).map(function (cid) { return getCity(st, cid); }).filter(function (c) { return c && c.owner === prov.owner; });
+    var pop = 0; cities.forEach(function (c) { pop += c.pop; });
+    var pe = provinceEffective(st, prov);
+    return { id: prov.id, name: prov.name, owner: prov.owner, capitalCityId: prov.capitalCityId, cities: cities, pop: pop, development: Math.round(prov.development || 0), adminLevel: prov.adminLevel || 1, corruption: Math.round(prov.corruption || 0), unrest: Math.round(prov.unrest || 0), taxRate: prov.taxRate || 1, grainRatio: prov.grainRatio, governor: pe.gov, devMult: pe.devMult, corpMult: pe.corpMult, unrestMult: pe.unrestMult, taxMult: pe.taxMult };
+  }
+  // 岁末：发展度↑、行政等级、腐败↑、叛乱↑；叛乱爆表 → 民变（叛军出现在省城郊）
+  function processProvinces(st) {
+    ensureProvinceState(st);
+    st.provinces.forEach(function (p) {
+      var civ = getCiv(st, p.owner); if (!civ || !civ.alive) return;
+      var cities = (p.cityIds || []).map(function (cid) { return getCity(st, cid); }).filter(function (c) { return c && c.owner === p.owner; });
+      if (!cities.length) return;
+      var pop = 0; cities.forEach(function (c) { pop += c.pop; });
+      var gov = provinceGovernor(st, p);
+      var gs = gov ? charStats(st, gov) : null;
+      p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
+      p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
+      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25;
+      if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
+      p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
+      var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
+      p.unrest = R.clamp((p.unrest || 0) + unrestGrow, 0, 100);
+      if (p.unrest >= 100) {
+        var cap = getCity(st, p.capitalCityId) || cities[0];
+        var spot = -1;
+        if (cap) {
+          M.neighborsOfTile(st, cap.tile).forEach(function (nb) {
+            if (spot >= 0) return;
+            var nt = st.tiles[nb];
+            if (nt && C.TERRAIN[nt.terrain] && C.TERRAIN[nt.terrain].pass && !cityCenterAt(st, nb) && !armiesAt(st, nb).length) spot = nb;
+          });
+        }
+        if (spot >= 0) {
+          var tplId = null;
+          for (var tid in st.templates) { var tp = st.templates[tid]; if (tp && tp.ownerId === -1 && tp.name === '叛军') { tplId = tid; break; } }
+          if (!tplId) tplId = makeTemplate(st, -1, '叛军', { infantry: 2, archer: 1 });
+          var ra = newArmy(st, -1, spot, {});
+          ra.divisions.push({ tpl: tplId, strength: 85 });
+          ra.divisions.push({ tpl: tplId, strength: 75 });
+          ra.mp = maxArmyMP(st, ra); ra.rebel = true;
+          addLog(st, 'war', '【民变】' + p.name + '民变四起，叛军啸聚于' + (cap ? cap.name : '') + '近郊！', p.owner);
+          notify(st, p.owner, p.name + '民变！叛军已出现在' + (cap ? cap.name : '') + '附近。');
+          p.unrest = 45;
+        } else p.unrest = 80;
+      }
+    });
+  }
+  // ---------- 省的操作接口 ----------
+  function setProvinceGovernor(st, civId, provId, charId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!charId) {
+      var old = prov.governorId ? getChar(st, prov.governorId) : null;
+      if (old && old.governsProv === prov.id) old.governsProv = null;
+      prov.governorId = null;
+      return { ok: true, msg: '已解除总督' };
+    }
+    var res = assignChar(st, civ, charId, { type: 'province', id: prov.id });
+    if (res && res.ok) return { ok: true, msg: '已任命' + getChar(st, charId).name + '为' + prov.name + '总督' };
+    return res || { ok: false, msg: '任命失败' };
+  }
+  function setProvinceTax(st, civId, provId, rate) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    rate = Number(rate);
+    if (!isFinite(rate) || rate < 0.8 || rate > 1.2) return { ok: false, msg: '税率只能在 80%~120% 之间' };
+    prov.taxRate = Math.round(rate * 10) / 10;
+    return { ok: true, msg: prov.name + '税率设为 ' + Math.round(prov.taxRate * 100) + '%' };
+  }
+  function setProvinceGrain(st, civId, provId, ratio) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (ratio === '' || ratio === null || ratio === undefined) { prov.grainRatio = null; return { ok: true, msg: prov.name + '军粮比例改回随全国' }; }
+    ratio = Number(ratio);
+    if (!isFinite(ratio)) return { ok: false, msg: '比例无效' };
+    ratio = Math.max(0, Math.min(C.GRAIN_RATIO_MAX || 0.8, Math.round(ratio * 10) / 10));
+    prov.grainRatio = ratio;
+    return { ok: true, msg: prov.name + '军粮比例设为 ' + Math.round(ratio * 100) + '%' };
+  }
+  function cleanProvinceCorruption(st, civId, provId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (civ.gold < 25) return { ok: false, msg: '国库不足（肃贪需 25 金）' };
+    civ.gold -= 25;
+    prov.corruption = Math.max(0, (prov.corruption || 0) - 25);
+    addLog(st, 'econ', civ.name + '遣使巡查' + prov.name + '，肃清风纪。', civ.id);
+    return { ok: true, msg: prov.name + '肃贪完成：腐败 -25（花 25 金）' };
+  }
+  function queueProvinceDivision(st, civId, provId, tplId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    var tpl = getTemplate(st, tplId); if (!tpl) return { ok: false, msg: '无此编制' };
+    var cands = (prov.cityIds || []).map(function (cid) { return getCity(st, cid); })
+      .filter(function (c) { return c && c.owner === civ.id && c.kind !== 'town'; })
+      .sort(function (a, b) { return a.queue.length - b.queue.length; });
+    var lastMsg = '本省无可用之城';
+    for (var i = 0; i < cands.length; i++) {
+      var res = queueDivision(st, civ, cands[i].id, tplId);
+      if (res && res.ok) return { ok: true, msg: '已在' + cands[i].name + '征募 ' + tpl.name };
+      if (res && res.msg) lastMsg = res.msg;
+    }
+    return { ok: false, msg: lastMsg };
+  }
+  function mergeProvinces(st, civId, fromId, toId) {
+    var civ = getCiv(st, civId), from = getProvince(st, fromId), to = getProvince(st, toId);
+    if (!civ || !civ.alive || !from || !to || from.id === to.id || from.owner !== civ.id || to.owner !== civ.id) return { ok: false, msg: '并省对象无效' };
+    (from.cityIds || []).forEach(function (cid) {
+      var c = getCity(st, cid); if (!c) return;
+      c.provinceId = to.id; if (to.cityIds.indexOf(cid) < 0) to.cityIds.push(cid);
+    });
+    if (from.governorId) { var g = getChar(st, from.governorId); if (g && g.governsProv === from.id) g.governsProv = null; }
+    st.provinces = st.provinces.filter(function (p) { return p.id !== from.id; });
+    return { ok: true, msg: '「' + from.name + '」并入「' + to.name + '」' };
+  }
+  function splitProvince(st, civId, provId, cityId) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId), city = getCity(st, cityId);
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!city || city.owner !== civ.id || (prov.cityIds || []).indexOf(city.id) < 0) return { ok: false, msg: '该城不在省内' };
+    if (city.id === prov.capitalCityId) return { ok: false, msg: '省城不可拆出（改拆其他城，或先把省城迁走）' };
+    prov.cityIds = prov.cityIds.filter(function (x) { return x !== city.id; });
+    st.provinceSeq = (st.provinceSeq || 0) + 1;
+    var pid = 'prov' + st.provinceSeq;
+    var np = newProvinceObject(st, pid, city.name + '省', city.id, [city.id], civ.id);
+    city.provinceId = pid; st.provinces.push(np);
+    return { ok: true, msg: '已从「' + prov.name + '」拆出「' + np.name + '」' };
+  }
+  function provinceListOfCiv(st, civId) {
+    return (st.provinces || []).filter(function (p) { return p.owner === civId; });
   }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
   function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }
@@ -1718,6 +1927,11 @@
       if (gc && gc.governorId === ch.id) gc.governorId = null;
       ch.governs = null;
     }
+    if (ch.governsProv) {
+      var pv = getProvince(st, ch.governsProv);
+      if (pv && pv.governorId === ch.id) pv.governorId = null;
+      ch.governsProv = null;
+    }
     if (ch.task) ch.task = null;
   }
   function assignChar(st, civ, charId, assignment) {
@@ -1759,6 +1973,18 @@
       }
       unassignChar(st, ch);
       ch.governs = gcity.id; gcity.governorId = ch.id;
+      return { ok: true };
+    }
+    if (assignment.type === 'province') {
+      var pv2 = getProvince(st, assignment.id);
+      if (!pv2 || pv2.owner !== civ.id) return { ok: false, msg: '该省不属于本国' };
+      if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任总督' };
+      if (pv2.governorId && pv2.governorId !== ch.id) {
+        var oldP = getChar(st, pv2.governorId);
+        if (oldP && oldP.governsProv === pv2.id) oldP.governsProv = null;
+      }
+      unassignChar(st, ch);
+      ch.governsProv = pv2.id; pv2.governorId = ch.id;
       return { ok: true };
     }
     if (assignment.type === 'task') {
@@ -1992,6 +2218,70 @@
   }
 
   // ---------- 外交 ----------
+  // ---------- 0.7.2 关系等级 / 同盟（自动共同防御） ----------
+  var REL_TIERS = [
+    { min: 60, id: 'close', name: '亲密' },
+    { min: 30, id: 'friendly', name: '友善' },
+    { min: 10, id: 'warm', name: '温和' },
+    { min: -10, id: 'neutral', name: '中立' },
+    { min: -40, id: 'cold', name: '冷淡' },
+    { min: -101, id: 'hostile', name: '敌对' }
+  ];
+  var ALLIANCE_REL_MIN = 50;
+  function relationTier(rel) {
+    rel = Number(rel) || 0;
+    for (var i = 0; i < REL_TIERS.length; i++) if (rel >= REL_TIERS[i].min) return REL_TIERS[i];
+    return REL_TIERS[REL_TIERS.length - 1];
+  }
+  function ensureAllianceState(civ) { if (!civ) return civ; if (!civ.allies) civ.allies = []; return civ; }
+  function areAllies(st, a, b) {
+    var ca = getCiv(st, a), cb = getCiv(st, b);
+    return !!(ca && cb && ca.allies && ca.allies.indexOf(b) >= 0 && cb.allies && cb.allies.indexOf(a) >= 0);
+  }
+  function allianceWillingness(st, civ, other) {
+    if (!civ || !other || !civ.alive || !other.alive) return 0;
+    if (isWar(st, civ.id, other.id)) return 0;
+    var rel = ((civ.rel[other.id] || 0) + (other.rel[civ.id] || 0)) / 2;
+    if (rel < ALLIANCE_REL_MIN) return 0;
+    return Math.max(0, Math.min(100, Math.round((rel - 30) * 2)));
+  }
+  function formAlliance(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
+    if (target === civId) return { ok: false, msg: '不可与本国结盟' };
+    if (isWar(st, civId, target)) return { ok: false, msg: '两国交战中，无法结盟' };
+    if (areAllies(st, civId, target)) return { ok: false, msg: '两国已是同盟' };
+    var rel = ((a.rel[target] || 0) + (b.rel[civId] || 0)) / 2;
+    if (rel < ALLIANCE_REL_MIN) return { ok: false, msg: '关系尚浅，对方不肯结盟（需平均关系 ≥ ' + ALLIANCE_REL_MIN + '，现为 ' + Math.round(rel) + '）' };
+    if (target !== st.playerCiv) {
+      if ((b.allies || []).length >= 2) return { ok: false, msg: b.name + '已无意再结新盟' };
+      var w = allianceWillingness(st, b, a);
+      if (w < 25 || !R.chance(st, Math.min(0.92, w / 100))) return { ok: false, msg: b.name + '婉拒了结盟之议' };
+    }
+    ensureAllianceState(a); ensureAllianceState(b);
+    if (a.allies.indexOf(target) < 0) a.allies.push(target);
+    if (b.allies.indexOf(civId) < 0) b.allies.push(civId);
+    a.rel[target] = R.clamp((a.rel[target] || 0) + 10, -100, 100);
+    b.rel[civId] = R.clamp((b.rel[civId] || 0) + 10, -100, 100);
+    addLog(st, 'diplo', '【同盟】' + a.name + '与' + b.name + '订立盟约：一方被攻，另一方将出兵相援。', civId);
+    notify(st, civId, '与' + b.name + '缔结同盟！');
+    notify(st, target, '与' + a.name + '缔结同盟！');
+    return { ok: true, msg: '与' + b.name + '缔结同盟' };
+  }
+  function breakAlliance(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b) return { ok: false, msg: '对象不存在' };
+    if (!areAllies(st, civId, target)) return { ok: false, msg: '两国并非同盟' };
+    a.allies = (a.allies || []).filter(function (x) { return x !== target; });
+    b.allies = (b.allies || []).filter(function (x) { return x !== civId; });
+    a.rel[target] = Math.max(-100, (a.rel[target] || 0) - 15);
+    b.rel[civId] = Math.max(-100, (b.rel[civId] || 0) - 15);
+    a.prestige = Math.max(0, (a.prestige || 0) - 3);
+    addLog(st, 'diplo', '【同盟】' + a.name + '宣布废除与' + b.name + '的盟约。', civId);
+    notify(st, civId, '已解除与' + b.name + '的同盟。');
+    notify(st, target, a.name + '废除了与我国的盟约。');
+    return { ok: true, msg: '已解除与' + b.name + '的同盟（威望 -3）' };
+  }
   function isWar(st, a, b) {
     if (a === b) return false;
     if (a === -1 || b === -1) return true;
@@ -2003,6 +2293,7 @@
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (target === civId) return { ok: false, msg: '不可自伐' };
     if (a.wars.indexOf(target) >= 0) return { ok: false, msg: '已处于战争状态' };
+    if (areAllies(st, civId, target)) return { ok: false, msg: '与' + b.name + '是同盟，须先解除同盟' };
     // 0.5.0：停战冷却（5 回合）内不得宣战
     a.truceUntil = a.truceUntil || {};
     if (a.truceUntil[target] && st.turn < a.truceUntil[target]) return { ok: false, msg: '与' + b.name + '的停战协议尚在（至第 ' + a.truceUntil[target] + ' 回合），不能宣战' };
@@ -2020,6 +2311,21 @@
     notify(st, target, a.name + '向我国宣战！');
     // 被宣战方是玩家：弹「宣战通报」
     if (target === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year }); }
+    // 0.7.2 共同防御：被宣战方的盟友自动对宣战方开战（只拉一级盟友，不递归）
+    (b.allies || []).slice().forEach(function (aid) {
+      var ally = getCiv(st, aid);
+      if (!ally || !ally.alive || aid === civId) return;
+      if (ally.wars.indexOf(civId) >= 0) return;
+      ally.wars.push(civId);
+      if (a.wars.indexOf(aid) < 0) a.wars.push(aid);
+      ally.rel[civId] = -70; a.rel[aid] = -70;
+      ally.warSince = ally.warSince || {}; a.warSince = a.warSince || {};
+      ally.warSince[civId] = st.turn; a.warSince[aid] = st.turn;
+      addLog(st, 'diplo', '【盟约】' + ally.name + '作为' + b.name + '的盟友，向' + a.name + '宣战！', civId);
+      notify(st, civId, ally.name + '因盟约向我国宣战！');
+      notify(st, aid, '盟友' + b.name + '遭' + a.name + '进攻，我国依约参战。');
+      if (aid === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year, ally: true }); }
+    });
     return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -2）' : '（威望 -5、稳定 -2）') };
   }
   function setPeace(st, aId, bId, quiet) {
@@ -2175,6 +2481,106 @@
     addLog(st, 'army', civ.name + '紧急征召乡勇，在' + city.name + '编成一队新军（耗 ' + goldCost + ' 金、' + mpCost + ' 人力）。', civ.id);
     notify(st, civ.id, '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」（花费 ' + goldCost + ' 金、' + mpCost + ' 人力）');
     return { ok: true, msg: '紧急征召：' + city.name + ' 编成一队「' + st.templates[tplId].name + '」' };
+  }
+  // ---------- 0.7.2 世界大战（100 年后解锁；五国全部卷入同一场多方大战才触发） ----------
+  var WORLD_WAR_YEAR = 101;
+  function ensureWorldWarState(st) { if (st.worldWar === undefined) st.worldWar = null; return st; }
+  function pushCivSpirit(st, civ, sid) {
+    if (!civ || !sid || !C.ERA_SPIRIT_BY_ID[sid]) return false;
+    if (!civ.spirits) civ.spirits = [];
+    if (civ.spirits.indexOf(sid) >= 0) return false;
+    if (civ.spirits.length >= 4) civ.spirits.shift();
+    civ.spirits.push(sid);
+    return true;
+  }
+  function giveRulerTrait(civ, ruler, tid) {
+    if (!ruler || !tid || !C.TRAITS[tid]) return false;
+    if (!ruler.traits) ruler.traits = [];
+    if (ruler.traits.indexOf(tid) >= 0) return false;
+    ruler.traits.push(tid);
+    return true;
+  }
+  // 五个国家俱在、每国都与别国交战、且战争图连通（单一多方大战）才爆发
+  function checkWorldWar(st) {
+    ensureWorldWarState(st);
+    if (st.worldWar && st.worldWar.active) return false;
+    if (!st.year || st.year < WORLD_WAR_YEAR) return false;
+    var alive = st.civs.filter(function (c) { return c.alive; });
+    if (alive.length !== 5) return false;
+    for (var i = 0; i < alive.length; i++) {
+      var has = false;
+      for (var j = 0; j < alive.length; j++) if (i !== j && isWar(st, alive[i].id, alive[j].id)) { has = true; break; }
+      if (!has) return false;
+    }
+    var ids = alive.map(function (c) { return c.id; });
+    var seen = {}; var q = [ids[0]]; seen[ids[0]] = 1;
+    for (var qi = 0; qi < q.length; qi++) {
+      for (var k = 0; k < ids.length; k++) if (!seen[ids[k]] && isWar(st, q[qi], ids[k])) { seen[ids[k]] = 1; q.push(ids[k]); }
+    }
+    if (q.length !== ids.length) return false;
+    // 阵营划分：战争图二染色（不能二染则为五国混战）
+    var color = {}, okBip = true;
+    var bfs = [ids[0]]; color[ids[0]] = 0;
+    for (var bi = 0; bi < bfs.length; bi++) {
+      for (var m = 0; m < ids.length; m++) {
+        var v = ids[m]; if (v === bfs[bi] || !isWar(st, bfs[bi], v)) continue;
+        if (color[v] === undefined) { color[v] = 1 - color[bfs[bi]]; bfs.push(v); }
+        else if (color[v] === color[bfs[bi]]) okBip = false;
+      }
+    }
+    var sideA = [], sideB = [];
+    if (okBip) ids.forEach(function (id) { (color[id] === 1 ? sideB : sideA).push(id); });
+    else sideA = ids.slice();
+    st.worldWar = { active: true, startYear: st.year, participants: ids.slice(), sideA: sideA, sideB: sideB, winners: [], losers: [] };
+    st.eraEvents = st.eraEvents || [];
+    st.eraEvents.push({ stage: -2, title: '世界大战爆发', text: '百年已过，列国积怨已深，五国尽入战局，兵连祸结，天下再无旁观之国。此战将决定此后数十年的格局。', year: st.year, war: true });
+    addLog(st, 'war', '【世界大战】五国尽入战局，天下大乱！', null);
+    st.civs.forEach(function (c) { if (c.alive) notify(st, c.id, '【世界大战】五国尽入战局，天下大乱！'); });
+    return true;
+  }
+  function processWorldWar(st) {
+    ensureWorldWarState(st);
+    var ww = st.worldWar;
+    if (!ww || !ww.active) return null;
+    var alive = st.civs.filter(function (c) { return c.alive; });
+    var alivePart = alive.filter(function (c) { return (ww.participants || []).indexOf(c.id) >= 0; });
+    var anyWar = false;
+    for (var i = 0; i < alivePart.length && !anyWar; i++) for (var j = i + 1; j < alivePart.length; j++) if (isWar(st, alivePart[i].id, alivePart[j].id)) { anyWar = true; break; }
+    var end = alivePart.length <= 1 || !anyWar;
+    if (!end) return null;
+    // 胜负：一方阵营全灭 → 另一方胜；若全体停战或混战难分，按终局评分第一名定胜
+    var aAlive = (ww.sideA || []).filter(function (id) { var c = getCiv(st, id); return c && c.alive; });
+    var bAlive = (ww.sideB || []).filter(function (id) { var c = getCiv(st, id); return c && c.alive; });
+    var winners = [];
+    if (alivePart.length === 1) winners = [alivePart[0].id];
+    else if (ww.sideB && ww.sideB.length) {
+      if (aAlive.length && !bAlive.length) winners = aAlive.slice();
+      else if (bAlive.length && !aAlive.length) winners = bAlive.slice();
+    }
+    if (!winners.length) {
+      var ev = evaluate(st);
+      for (var r = 0; r < ev.rows.length; r++) if (alivePart.some(function (c) { return c.id === ev.rows[r].civId; })) { winners = [ev.rows[r].civId]; break; }
+    }
+    var aliveIds = alivePart.map(function (c) { return c.id; });
+    var losers = aliveIds.filter(function (id) { return winners.indexOf(id) < 0; });
+    // 固定词条：胜者「世界大战的胜利者」（负面精神），败者「世界大战的战败者」；特质给现任君主
+    alivePart.forEach(function (c) {
+      var ruler = getRuler(st, c);
+      if (winners.indexOf(c.id) >= 0) {
+        pushCivSpirit(st, c, 'sp_ww_winner'); giveRulerTrait(c, ruler, 'mt_ww_winner');
+        notify(st, c.id, '【世界大战】' + c.name + '赢得世界大战：国家精神「世界大战的胜利者」、君主特质「世界大战的胜利者」。');
+      } else {
+        pushCivSpirit(st, c, 'sp_ww_loser'); giveRulerTrait(c, ruler, 'mt_ww_loser');
+        notify(st, c.id, '【世界大战】' + c.name + '在世界大战中落败：国家精神「世界大战的战败者」、君主特质「世界大战的战败者」。');
+      }
+    });
+    ww.active = false; ww.endYear = st.year; ww.winners = winners; ww.losers = losers;
+    var winNames = winners.map(function (id) { var c = getCiv(st, id); return c ? c.name : ''; }).join('、');
+    var msg = '【世界大战】战事落幕：' + (winNames || '无人') + '胜出。胜者得「世界大战的胜利者」（负面精神），败者得「世界大战的战败者」。';
+    addLog(st, 'war', msg, null);
+    st.eraEvents = st.eraEvents || [];
+    st.eraEvents.push({ stage: -2, title: '世界大战落幕', text: msg, year: st.year, war: true });
+    return ww;
   }
   // ---------- 编制 / 征募 ----------
   function addTemplate(st, civ, name, comp) {
@@ -3802,7 +4208,8 @@
   // 生成三选一：2 个正面 + 1 个负面（君主特质与国家精神各自独立池）
   function rollEraChoice(st, era) {
     function pick3(pool) {
-      var pos = pool.filter(function (x) { return !x.neg; }), ng = pool.filter(function (x) { return x.neg; });
+      var free = pool.filter(function (x) { return !x.fixed; });
+      var pos = free.filter(function (x) { return !x.neg; }), ng = free.filter(function (x) { return x.neg; });
       var a = R.shuffle(st, pos).slice(0, 2), b = R.shuffle(st, ng).slice(0, 1);
       return a.concat(b).map(function (x) { return x.id; });
     }
@@ -3899,6 +4306,7 @@
     st._turnNotices = notices;
     var order = st.civs.slice().sort(function (a, b) { return (a.id === st.playerCiv ? -1 : 0) - (b.id === st.playerCiv ? -1 : 0); });
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
+    processProvinces(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }
     resetAllArmyMP(st);
@@ -3944,6 +4352,8 @@
     checkTutorial(st);
     var newVictories = checkVictory(st, atEnd);
     advanceEra(st);
+    processWorldWar(st);
+    checkWorldWar(st);
     updateFog(st);
     delete st._turnNotices;
     return { ok: true, notices: notices, event: ev ? { id: ev.id } : null, turn: st.turn, year: st.year, finished: finished, victories: newVictories };
@@ -4092,7 +4502,7 @@
   function spawnCiv(st, id, siteIdx, siteName, surname) {
     var civ = {
       id: id, name: siteName, dynasty: surname, color: C.CIV_COLORS[id % C.CIV_COLORS.length],
-      rulerId: null, spouseId: null, capitalCityId: null, cities: [],
+      rulerId: null, spouseId: null, capitalCityId: null, cities: [], allies: [],
       gold: 80, manpower: 25, sciPool: 0, culture: 0, prestige: 5, stability: 55, alive: true, navy: 0, wonderBuilds: 0,
       techs: [], techProgress: {}, research: null, focusProgress: {}, focus: null, focusDone: [],
       templates: [], rel: {}, wars: [], warSince: {}, prisoners: [], marriageTies: {},
@@ -4236,6 +4646,7 @@
       civ.prisoners = civ.prisoners || []; civ.marriageTies = civ.marriageTies || {};
       civ.templates = civ.templates || []; civ.rulerHistory = civ.rulerHistory || [];
       civ.spirits = civ.spirits || [];
+      civ.allies = civ.allies || [];
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
     (st.cities || []).forEach(function (c) { if (!Array.isArray(c.queue)) c.queue = []; if (!Array.isArray(c.buildings)) c.buildings = []; });
@@ -4244,6 +4655,7 @@
     if (!st.provinces.length) {
       rebuildProvinces(st);
     }
+    ensureProvinceState(st);
     ensureOriginalCapitals(st);
     updateFog(st);
     return st;
@@ -4305,6 +4717,18 @@
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
     migrateState: migrateState,
     eraChoiceInfo: eraChoiceInfo, resolveEraChoice: resolveEraChoice,
+    // 0.7.1 省制
+    ensureProvinceState: ensureProvinceState, getProvince: getProvince, provinceOfCity: provinceOfCity,
+    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail,
+    provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
+    setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
+    queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,
+    processProvinces: processProvinces,
+    // 0.7.2 关系 / 同盟 / 世界大战
+    relationTier: relationTier, areAllies: areAllies, allianceWillingness: allianceWillingness,
+    formAlliance: formAlliance, breakAlliance: breakAlliance, ALLIANCE_REL_MIN: ALLIANCE_REL_MIN,
+    checkWorldWar: checkWorldWar, processWorldWar: processWorldWar, WORLD_WAR_YEAR: WORLD_WAR_YEAR,
+    pushCivSpirit: pushCivSpirit, giveRulerTrait: giveRulerTrait,
     addLog: addLog, notify: notify, addNotice: addNotice,
     // 供 AI 与调试使用
     _internal: {

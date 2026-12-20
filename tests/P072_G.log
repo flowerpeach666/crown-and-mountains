@@ -1,0 +1,14 @@
+START G072_wide_suite06 {"version": "0.7.2", "seed": "suite-06", "year": 1, "turn": 1, "civ": "苍梧", "dynasty": "宋", "ruler": "宋照", "age": 18, "capital": "苍梧", "gold": 80, "size": "66x43"}
+MILESTONE G072_wide_suite06 2 cities 1 score 61 rank 1 alive True gold 96 techs 0 focus 0 wonders 0 wars 0
+MILESTONE G072_wide_suite06 20 cities 6 score 276 rank 1 alive True gold 523 techs 7 focus 4 wonders 0 wars 0
+MILESTONE G072_wide_suite06 40 cities 6 score 646 rank 1 alive True gold 1583 techs 13 focus 8 wonders 0 wars 0
+MILESTONE G072_wide_suite06 60 cities 6 score 973 rank 1 alive True gold 1546 techs 18 focus 12 wonders 0 wars 0
+MILESTONE G072_wide_suite06 80 cities 6 score 1264 rank 1 alive True gold 1522 techs 20 focus 16 wonders 0 wars 0
+MILESTONE G072_wide_suite06 100 cities 6 score 1604 rank 1 alive True gold 1530 techs 23 focus 21 wonders 0 wars 0
+MILESTONE G072_wide_suite06 120 cities 6 score 1909 rank 1 alive True gold 1546 techs 23 focus 26 wonders 0 wars 0
+MILESTONE G072_wide_suite06 140 cities 6 score 2188 rank 1 alive True gold 1592 techs 23 focus 30 wonders 0 wars 0
+MILESTONE G072_wide_suite06 160 cities 6 score 2442 rank 1 alive True gold 1542 techs 23 focus 31 wonders 0 wars 0
+MILESTONE G072_wide_suite06 180 cities 6 score 2663 rank 1 alive True gold 1613 techs 23 focus 31 wonders 0 wars 0
+MILESTONE G072_wide_suite06 201 cities 6 score 2900 rank 1 alive True gold 1510 techs 23 focus 31 wonders 0 wars 0
+FINAL G072_wide_suite06 year 201 alive True score 2900 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P072_G.json

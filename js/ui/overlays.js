@@ -343,8 +343,8 @@
     var s = LC.state;
     var body = '<div class="big-text">' + esc(ev.title) + '</div>' +
       '<div class="result-text" style="font-size:14px;line-height:1.9">' + esc(ev.text) + '</div>' +
-      '<div class="note" style="margin-top:10px">时代推进：请继续经营，完成「下一目标」。</div>';
-    U.showModal({ title: '时代推进', sub: '第 ' + ((s && s.year) || ev.year || 1) + ' 年', body: body, closable: false,
+      '<div class="note" style="margin-top:10px">' + (ev.war ? '世界大战：五国尽入战局，胜者与败者将获固定词条。' : '时代推进：请继续经营，完成「下一目标」。') + '</div>';
+    U.showModal({ title: ev.war ? '世界大战' : '时代推进', sub: '第 ' + ((s && s.year) || ev.year || 1) + ' 年', body: body, closable: false,
       actions: '<button class="btn gold" data-action="event-continue">继续</button>' });
   };
   // ---------- 0.6.3-fix 时代评定：君主特质 + 国家精神 各选一 ----------

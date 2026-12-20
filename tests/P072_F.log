@@ -1,0 +1,14 @@
+START F072_balanced_suite05 {"version": "0.7.2", "seed": "suite-05", "year": 1, "turn": 1, "civ": "江夏", "dynasty": "百里", "ruler": "百里照", "age": 18, "capital": "江夏", "gold": 80, "size": "66x43"}
+MILESTONE F072_balanced_suite05 2 cities 1 score 62 rank 1 alive True gold 89 techs 0 focus 0 wonders 0 wars 0
+MILESTONE F072_balanced_suite05 20 cities 4 score 180 rank 5 alive True gold 70 techs 4 focus 3 wonders 0 wars 1
+MILESTONE F072_balanced_suite05 40 cities 4 score 654 rank 1 alive True gold 920 techs 12 focus 7 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 60 cities 4 score 866 rank 1 alive True gold 1563 techs 16 focus 12 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 80 cities 4 score 1104 rank 1 alive True gold 1583 techs 20 focus 16 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 100 cities 4 score 1387 rank 1 alive True gold 1306 techs 22 focus 21 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 120 cities 4 score 1599 rank 1 alive True gold 1598 techs 23 focus 25 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 140 cities 4 score 1835 rank 1 alive True gold 1536 techs 23 focus 29 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 160 cities 4 score 2057 rank 1 alive True gold 1594 techs 23 focus 31 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 180 cities 4 score 2226 rank 1 alive True gold 1490 techs 23 focus 31 wonders 4 wars 0
+MILESTONE F072_balanced_suite05 201 cities 4 score 2407 rank 1 alive True gold 1544 techs 23 focus 31 wonders 4 wars 0
+FINAL F072_balanced_suite05 year 201 alive True score 2407 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P072_F.json

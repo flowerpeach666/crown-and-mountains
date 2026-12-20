@@ -2,6 +2,20 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.1 省制篇 + 0.7.2 外交与大战篇（VERSION 0.7.2，0.7 全三段完成）
+- **0.7.1 省制篇**：
+  - 数据：`prov` 增加 `governorId / development / adminLevel / corruption / unrest / taxRate(0.8/1.0/1.2) / grainRatio(null=随全国)`；`ensureProvinceState`；`rebuildProvinces` 按省城保留原有经营数据。
+  - 规则：`provinceEffective`（发展 +0~50%、腐败 −0~35%、民怨 −0~40%、税率）；`cityYields` 接入省修正与省军粮比例；`processProvinces` 岁末更新（发展度/行政等级 1~5/腐败/民怨；民怨满 100 在省城郊生成叛军并回落 45）；总督（`assignChar` 增 `type:'province'`、`ch.governsProv`）；`setProvinceGovernor / setProvinceTax / setProvinceGrain / cleanProvinceCorruption(25金-25) / queueProvinceDivision / mergeProvinces / splitProvince`。
+  - UI：城市页「省 · 地方大政」卡片（选省、总督、税率、省军粮、肃贪、全省征募、并省、拆省）；AI：`aiCourt` 余下朝臣外放省总督，`run` 里自主肃贪/减税。
+- **0.7.2 外交与大战篇**：
+  - 关系等级 `relationTier`：亲密(≥60)/友善(≥30)/温和(≥10)/中立/冷淡/敌对；UI `relLabel` 同步。
+  - 同盟 `civ.allies`：`formAlliance`（平均关系≥50、AI 同意率、AI 每国最多 2 盟）、`breakAlliance`、`areAllies`、`allianceWillingness`；`declareWar` 禁止直接宣盟友，**被宣战方盟友自动参战（共同防御，一级）**；AI 不向盟友宣战、AI 之间会主动结盟。
+  - 世界大战：`WORLD_WAR_YEAR=101`；`checkWorldWar`（5 国俱在、每国都与别国交战、战争图连通=同一场多方大战；二染色分阵营）；`processWorldWar`（仅剩 ≤1 个存活参战国 或 参战国间已无战争 → 结束；一方阵营全灭 → 另一方存活者胜，否则评分第一胜；**所有存活参战国**分胜负给固定词条：胜者 `sp_ww_winner`「世界大战的胜利者」负面精神（金收-8%、防御-6%，国策 m6 可消解转 sp_veterans）+ `mt_ww_winner`；败者 `sp_ww_loser`「世界大战的战败者」负面精神 + `mt_ww_loser`）。固定词条 `fixed:true` 不进随机时代评定池。顶栏 chip；爆发/结束走 `eraEvents` 弹窗。
+  - AI 固定：`AI_FIXED_SPIRITS`（军国/重商/尚学/农本/营造，按 `civ.id` 给，仅非玩家国）＋ `AI_BASE_MODS`（金收/生产/科研各 +6%）。
+- **测试**：mechanics 417（新增第 37 节省制、第 38 节外交/大战/AI）；STRESS 418 通过；UI 20/20（新增 `e2e_province_071.py`、`e2e_diplomacy_072.py`）；50 局 0.7.2 套件 **49/50 存活**（军事征服 suite-09 第 76 年亡，`tests/suite_50_v0.7.2.md`）；**真实 UI 10 局并行全过**（5 策略 × 2 种子，200 年全程，10/10 存活到 201 年，每局 5 次时代评定，0 JS 错误；`tests/play_0.7.2_ui_results.json`，日志 `tests/P072_*.log`）：均衡 2339 / 2407、爆铺 2724 / 2900、文化 2002 / 2103、征服 1718 / 1632、龟缩 906 / 919（#5）。
+- **备注**：自然自动对局未触发世界大战（条件严格：5 国俱在且连通交战），机制由 mechanics 第 38 节与 `e2e_diplomacy_072.py` 构造验证；省制总督深度操作自动试玩脚本未介入（10 局里玩家国未任命总督）。
+- 版本 VERSION 0.7.2；单文件 1599KB；发布包 `王冠与山河_0.7.2_可玩版.zip` / `王冠与山河_0.7.2_完整包.zip`。
+
 ## 2026-12-20 0.7.0 时代篇（五时代 / 危机 / 时代评定 / 国策消解反转 / 200 年曲线）
 - **200 年五时代**：`C.MAX_TURNS=200`、`C.ERA_LENGTH=40`、`C.ERA_STAGES` = 开篇/启蒙/发展/争霸/终章（纯时间制，`advanceEra`/`eraIndexForYear`）；高分胜利文案、`LATE_EVENTS`（+60 年，141–150 触发）、AI 宣战年代分层（≤50 / ≤120 / 之后）同步。
 - **危机**：`C.ERA_CRISES` 10 个（每时代 2 个：第 20 年时代中段、第 40 年时代末），由 `processEraTurn(st)` 岁末触发（覆盖当回合随机事件，设置 `st.pendingEvent` 走原事件弹窗）；普通事件池过滤 `crisis`。

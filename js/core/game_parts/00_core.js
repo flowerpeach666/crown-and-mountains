@@ -658,6 +658,15 @@
     if (civ.spirits && C.ERA_SPIRIT_BY_ID) {
       civ.spirits.forEach(function (sid) { var sp = C.ERA_SPIRIT_BY_ID[sid]; if (sp) addMods(mods, sp.mods); });
     }
+    // 0.7.2 AI 固定国家精神（按 civ.id 分配）+ AI 基础数值补偿（仅非玩家国）
+    if (st && st.playerCiv !== undefined && civ.id !== st.playerCiv) {
+      var aiList = C.AI_FIXED_SPIRITS || [];
+      if (aiList.length) {
+        var aiSp = aiList[((civ.id % aiList.length) + aiList.length) % aiList.length];
+        if (aiSp && aiSp.mods) addMods(mods, aiSp.mods);
+      }
+      if (C.AI_BASE_MODS) addMods(mods, C.AI_BASE_MODS);
+    }
     return mods;
   }
 

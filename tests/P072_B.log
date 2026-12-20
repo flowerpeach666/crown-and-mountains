@@ -1,0 +1,14 @@
+START B072_wide_suite01 {"version": "0.7.2", "seed": "suite-01", "year": 1, "turn": 1, "civ": "沧澜", "dynasty": "司马", "ruler": "司马照", "age": 18, "capital": "沧澜", "gold": 80, "size": "66x43"}
+MILESTONE B072_wide_suite01 2 cities 1 score 61 rank 1 alive True gold 97 techs 0 focus 0 wonders 0 wars 0
+MILESTONE B072_wide_suite01 20 cities 6 score 278 rank 1 alive True gold 543 techs 6 focus 4 wonders 0 wars 0
+MILESTONE B072_wide_suite01 40 cities 6 score 696 rank 1 alive True gold 1535 techs 13 focus 8 wonders 0 wars 0
+MILESTONE B072_wide_suite01 60 cities 6 score 1017 rank 1 alive True gold 1571 techs 18 focus 13 wonders 0 wars 0
+MILESTONE B072_wide_suite01 80 cities 6 score 1272 rank 1 alive True gold 1553 techs 20 focus 16 wonders 0 wars 0
+MILESTONE B072_wide_suite01 100 cities 6 score 1572 rank 1 alive True gold 1591 techs 23 focus 22 wonders 0 wars 0
+MILESTONE B072_wide_suite01 120 cities 6 score 1831 rank 1 alive True gold 1564 techs 23 focus 26 wonders 0 wars 0
+MILESTONE B072_wide_suite01 140 cities 6 score 2098 rank 1 alive True gold 1557 techs 23 focus 30 wonders 0 wars 0
+MILESTONE B072_wide_suite01 160 cities 6 score 2318 rank 1 alive True gold 1577 techs 23 focus 31 wonders 0 wars 0
+MILESTONE B072_wide_suite01 180 cities 6 score 2531 rank 1 alive True gold 1572 techs 23 focus 31 wonders 0 wars 0
+MILESTONE B072_wide_suite01 201 cities 6 score 2724 rank 1 alive True gold 1567 techs 23 focus 31 wonders 0 wars 0
+FINAL B072_wide_suite01 year 201 alive True score 2724 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P072_B.json
