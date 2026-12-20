@@ -2,6 +2,26 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.4 胜利结算修复 / 胜利门槛调整 / 五种胜利全力冲刺（VERSION 0.7.4）
+- **修复（结算）**：
+  - `checkVictory` 同回合达成多个胜利时原先只把优先级最高的一个推进 `victoryQueue` → 现按 `VICTORY_ORDER` 把每个新胜利都入队。
+  - `ui.js` 的 `continue-sandbox` 关弹窗后补调 `U.checkStates()`，让队列里下一个胜利弹窗接着弹（原来要等下一次操作）。
+- **数值（修“过早”）**：
+  - 经济胜利：`ECONOMIC_VICTORY = { sharePct: 45, holdYears: 5, minSurplus: 8, minRoutes: 4, minYear: 81 }`；`economicConditionsMet` 增「活跃商路 ≥4」「顺差 >8（默认，可调）」「第 81 年起（发展时代）才结算」；`setEconomicRule` 份额可调 40～60、顺差档位 `[0,2,5,8,10,20]`。
+  - 文化胜利：`CULTURE_VICTORY = { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2, minYear: 81 }`；须 60% 城市认可 + 文化影响力份额 ≥25% + 奇观 ≥2 + 保持 5 年，且第 81 年起才结算；`updateCultureState` 同步。
+  - 验证（Node 诊断）：balanced 文化胜利 27→93 年；wide 经济胜利 26→36 年（再被 81 年门槛推到第 81 年）；UI 全力局：经济 104 年、文化 85 年。
+  - UI 文案/帮助/教程同步（`ui.js`、`overlays.js`、`content.js`）。
+- **五种胜利全力冲刺实测**（新增 `tests/play_074_victory.py`，每局 200 年，真实 UI；结果 `tests/play_victory_074_results.json`）：
+  - V1 高分（vhigh, six-1）：201 年「盛世 · 列国第一」score 3566 #1；118 年另弹出「商路帝国」（economic）→ `victories {economic:118, highScore:201}`。
+  - V4 经济（veco, suite-01）：104 年「商路帝国」；201 年盛世 #1，score 3069 → `{economic:104, highScore:201}`。
+  - V5 文化（vcul, suite-02）：85 年「文明灯塔」；201 年盛世 #1，score 2714 → `{culture:85, highScore:201}`。
+  - V2 统治（vdom, suite-08）：201 年功业评定，score 1332 #5，无胜利；bot 200 年没占下任何原始首都（0 野战胜 / 0 陷城，有 64 兵、四面交战）。
+  - V3 一统（vuni, suite-03）：201 年功业评定，score 1674 #2，无胜利；0 陷城（第一轮 bot 107 年亡国，修征募/集结后存活但未攻城）。
+  - 5 局全部 0 JS 错误。
+  - **结论**：高分/经济/文化三条胜利路径已在真实 UI 中实机跑通并确认弹窗与最终结算；统治/一统仍只有构造式测试（`e2e_victory_051.py`）验证弹窗，实机全力冲尚未成功——卡在测试 bot 的军事指挥（ZoC、寻路、集结），不是结算报错，待后续重写军事 bot。
+- **测试**：mechanics 442（新增第 40 节：多胜利同回合入队 / 第 81 年门槛）；UI 21 套全过；STRESS 443 通过。
+- 附：`ai.js` `LC.AI` 增导出 `armyTurn`（供测试脚本复用行军逻辑）。
+
 ## 2026-12-20 0.7.3 后期内容 / 胜利可达 / 省制显性化（VERSION 0.7.3）
 - **科技树**：新增第五纪元 8 项后期科技（交子纸币、天文历法、火炮、常备新军、农书水利、成文法典、名窑工艺、医典本草），成本倍率 ×15（约 2400～2850）；`ERA_NAMES` 增「第五纪元 · 鼎盛」；科技页循环 1～5 纪元。
 - **国策树**：四主支线加第 8 层（g8 政通人和 / m8 天下强军 / c8 万世文教 / e8 四海一家，12 年），三条支线各加第 3 层（r3 令行禁止 / d3 纵横天下 / t3 百业俱兴，6 年）；`FOCUS_TIER_COSTS[8]=12`。

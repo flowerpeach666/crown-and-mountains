@@ -25,7 +25,7 @@ try:
     c1 = b.eval("Math.round(LC.state.civs[LC.state.playerCiv].culture)")
     p1 = b.eval("LC.state.civs[LC.state.playerCiv].focusProgress.g1 || 0")
     check(c1 == c0 - 25 and p1 == p0 + 1, 'focus-rush spends 25 culture for +1 progress')
-    b.eval("""(function(){var s=LC.Game.newGame('culture-victory-ui'); LC.Game.beginGame(s,0); LC.state=s; LC.UI.afterNewGame(true); var p=s.civs[s.playerCiv]; p.culture=500; p.cultureEarned=500; p.prestige=200; s.civs.forEach(function(o){if(o.id!==p.id){o.culture=0;o.cultureEarned=0;o.prestige=0;}}); LC.Game.getCity(s,p.cities[0]).wonders=[LC.C.WONDERS[0].id,LC.C.WONDERS[1].id]; for(var i=0;i<5;i++)LC.Game.updateCultureState(s); LC.Game.checkVictory(s,false); LC.UI.render(); LC.UI.checkStates(); return true;})()""")
+    b.eval("""(function(){var s=LC.Game.newGame('culture-victory-ui'); LC.Game.beginGame(s,0); LC.state=s; s.year=120; s.turn=120; LC.UI.afterNewGame(true); var p=s.civs[s.playerCiv]; p.culture=500; p.cultureEarned=500; p.prestige=200; s.civs.forEach(function(o){if(o.id!==p.id){o.culture=0;o.cultureEarned=0;o.prestige=0;}}); LC.Game.getCity(s,p.cities[0]).wonders=[LC.C.WONDERS[0].id,LC.C.WONDERS[1].id]; for(var i=0;i<5;i++)LC.Game.updateCultureState(s); LC.Game.checkVictory(s,false); LC.UI.render(); LC.UI.checkStates(); return true;})()""")
     check(b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent === '文明灯塔' : false") and b.eval("!!document.querySelector('[data-action=\"continue-sandbox\"]')"), 'culture victory popup appears')
     b.click('[data-action="continue-sandbox"]'); time.sleep(0.2)
     check(b.eval("document.getElementById('overlay').classList.contains('hidden') && !LC.state.finished"), 'culture victory can continue into sandbox')

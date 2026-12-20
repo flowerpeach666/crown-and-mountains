@@ -781,7 +781,7 @@
     h += '<div class="small muted" style="margin-top:4px">已完成 ' + civ.focusDone.length + ' 项 · 主支线已扩至 8 层，另有 3 条支线与更多互斥路线</div></div>';
     h += '<div class="card"><div class="card-title">文化 · 影响力</div>' +
       '<div class="small">文化积累 <b>' + fmt(civ.culture || 0) + '</b> · 文化影响力 <b>' + fmt(csum.influence) + '</b>（列国份额 <b>' + fmt(csum.share) + '%</b>，奇观 ' + csum.wonders + ' 座）</div>' +
-      '<div class="small">文化胜利：全图 <b>' + Math.round(csum.acceptPct || 0) + '%</b> 的城市认可我国文化（' + (csum.acceptCities || 0) + '/' + (csum.cultureCities || 0) + '，需 ≥ <b>' + cv.cityPct + '%</b>）、奇观 ≥ <b>' + cv.minWonders + '</b> 座、保持 <b>' + cv.holdYears + '</b> 年；当前已保持 <b>' + (civ.cultureVictoryHold || 0) + '</b> 年。</div>' +
+      '<div class="small">文化胜利：全图 <b>' + Math.round(csum.acceptPct || 0) + '%</b> 的城市认可我国文化（' + (csum.acceptCities || 0) + '/' + (csum.cultureCities || 0) + '，需 ≥ <b>' + cv.cityPct + '%</b>）、文化影响力份额 ≥ <b>' + (cv.sharePct || 0) + '%</b>、奇观 ≥ <b>' + cv.minWonders + '</b> 座、保持 <b>' + cv.holdYears + '</b> 年、须第 <b>' + (cv.minYear || 0) + '</b> 年起（发展时代）结算；当前已保持 <b>' + (civ.cultureVictoryHold || 0) + '</b> 年。</div>' +
       '<div class="small muted">文化传播：通商（+8）、同盟（+10）、姻亲（+6）、同教（+6）、邻近（+5）能让别国城市改认我国文化，交战则 −20；文化影响力份额、奇观与政策卡也计入。文化用途：① 推进国策；② 研习政策卡；③ 传播文化达成文化胜利。</div></div>';
     if (civ.openingTraits && civ.openingTraits.length) {
       var qn = C.QUALITY_NAMES || {};
@@ -1348,7 +1348,7 @@
       '<div class="small muted">商路按人口、城市、关系、港口与首都距离折算；战争/禁运立即断掉相关商路。倾销和垄断可抢份额，但会恶化关系。</div>' +
       '<div class="small" style="margin-top:4px">世界出口额 <b>' + fmt(tsum.worldExports) + '</b> · 我国出口 ' + fmt(tsum.exports) + ' / 进口 ' + fmt(tsum.imports) + ' · 顺差 <b>' + fmt(tsum.balance) + '</b> · 年贸易金 ' + fmt(tsum.gold) + ' · 份额 <b>' + fmt(tsum.share) + '%</b>（活跃商路 ' + tsum.activeRoutes + ' 条）</div>' +
       '<div class="small muted">列国出口份额：' + (function () { var arr = []; s.civs.forEach(function (c) { if (c.alive) arr.push(esc(c.name) + ' ' + fmt(wtr.rows[c.id].share) + '%'); }); return arr.join(' · '); })() + '</div>' +
-      '<div class="small" style="margin-top:4px">经济胜利：份额 ≥ <b>' + rule.sharePct + '%</b>、顺差 > <b>' + rule.minSurplus + '</b>、保持 <b>' + rule.holdYears + '</b> 年；当前已保持 <b>' + (civ.tradeVictoryHold || 0) + '</b> 年。 ' +
+      '<div class="small" style="margin-top:4px">经济胜利：份额 ≥ <b>' + rule.sharePct + '%</b>、顺差 > <b>' + rule.minSurplus + '</b>、活跃商路 ≥ <b>' + ((C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minRoutes) || 0) + '</b> 条、保持 <b>' + rule.holdYears + '</b> 年、须第 <b>' + ((C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minYear) || 0) + '</b> 年起结算；当前已保持 <b>' + (civ.tradeVictoryHold || 0) + '</b> 年。 ' +
         '<button class="btn small ghost" data-action="trade-rule" data-kind="share">改份额</button>' +
         '<button class="btn small ghost" data-action="trade-rule" data-kind="hold">改年限</button>' +
         '<button class="btn small ghost" data-action="trade-rule" data-kind="balance">改顺差</button>' +
@@ -1808,7 +1808,7 @@
         var kind = el.dataset.kind, rr = G.economicRule(s), pp = {};
         if (kind === 'share') pp.sharePct = rr.sharePct >= 60 ? 40 : rr.sharePct + 5;
         else if (kind === 'hold') pp.holdYears = rr.holdYears >= 10 ? 5 : rr.holdYears + 1;
-        else { var vals = [0, 1, 2, 5, 10, 20]; var idx = vals.indexOf(rr.minSurplus); pp.minSurplus = vals[(idx + 1) % vals.length]; }
+        else { var vals = [0, 2, 5, 8, 10, 20]; var idx = vals.indexOf(rr.minSurplus); pp.minSurplus = vals[(idx + 1) % vals.length]; }
         G.setEconomicRule(s, pp);
         U.after({ ok: true, msg: '经济胜利阈值已调整。' }, { good: true });
         break;
@@ -1817,7 +1817,7 @@
       case 'event-continue': U.onEventContinue(); break;
       case 'summary-continue': U.onSummaryContinue(); break;
       case 'finalize': { if (!s) break; G.finishNow(s); U.showFinal('功业评定'); break; }
-      case 'continue-sandbox': { if (s) G.continueSandbox(s); U.closeOverlay(); LC.Main.autosave(); U.render(); break; }
+      case 'continue-sandbox': { if (s) G.continueSandbox(s); U.closeOverlay(); LC.Main.autosave(); U.render(); if (U.checkStates) U.checkStates(); break; }
       case 'restart': { LC.Main.clearAuto(); LC.state = null; U.resetForNewGame(); U.showStart(undefined, true); break; }
       case 'defeat-continue-auto': break;
     }

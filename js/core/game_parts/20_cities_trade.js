@@ -341,7 +341,9 @@
   }
   function economicConditionsMet(st, civ) {
     var rule = economicRule(st), ts = tradeSummary(st, civ);
-    return ts.volume > 0 && ts.share >= rule.sharePct && ts.balance > (rule.minSurplus || 0);
+    var minRoutes = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minRoutes) || 0;
+    var minYear = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minYear) || 0;
+    return (st.year || 0) >= minYear && ts.volume > 0 && ts.activeRoutes >= minRoutes && ts.share >= rule.sharePct && ts.balance > (rule.minSurplus || 0);
   }
   function economicHoldReady(st, civ) {
     return economicConditionsMet(st, civ) && (civ.tradeVictoryHold || 0) >= economicRule(st).holdYears;

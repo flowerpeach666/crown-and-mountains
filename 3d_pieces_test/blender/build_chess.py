@@ -300,241 +300,165 @@ def build_pawn():
 #    KNIGHT_PROFILE: (z, y_front, y_back)  —— 逐行取自参考照片
 # =====================================================================
 
+# v9\uff1a\u4e09\u89c6\u56fe\u91cd\u505a\u9a91\u58eb\u2014\u2014\u4f53\u5757\u653e\u6837\uff08\u4fa7\u9762\u8f6e\u5ed3 + \u6b63\u89c6\u5bbd\u5ea6\uff09+ \u53f6\u5f62\u8033 + \u523b\u90a3\u773c/\u9f3b/\u5634
 KNIGHT_PROFILE = [
-    (0.240, -0.318, 0.255),
-    (0.250, -0.320, 0.258),
-    (0.269, -0.336, 0.271),
-    (0.289, -0.362, 0.290),
-    (0.308, -0.379, 0.303),
-    (0.328, -0.390, 0.311),
-    (0.347, -0.399, 0.319),
-    (0.367, -0.405, 0.326),
-    (0.386, -0.405, 0.332),
-    (0.406, -0.399, 0.338),
-    (0.425, -0.385, 0.343),
-    (0.444, -0.370, 0.347),
-    (0.464, -0.354, 0.350),
-    (0.483, -0.340, 0.353),
-    (0.503, -0.325, 0.356),
-    (0.522, -0.309, 0.359),
-    (0.542, -0.293, 0.362),
-    (0.561, -0.278, 0.365),
-    (0.581, -0.264, 0.367),
-    (0.600, -0.248, 0.369),
-    (0.620, -0.233, 0.370),
-    (0.639, -0.218, 0.372),
-    (0.659, -0.203, 0.373),
-    (0.678, -0.187, 0.373),
-    (0.698, -0.172, 0.373),
-    (0.717, -0.157, 0.373),
-    (0.737, -0.142, 0.373),
-    (0.756, -0.136, 0.373),   # 喉部最凹
-    (0.775, -0.266, 0.373),   # 下颌底
-    (0.795, -0.380, 0.373),
-    (0.814, -0.392, 0.373),
-    (0.834, -0.398, 0.373),
-    (0.853, -0.399, 0.373),
-    (0.873, -0.399, 0.373),
-    (0.892, -0.397, 0.371),
-    (0.912, -0.396, 0.368),
-    (0.931, -0.392, 0.365),
-    (0.951, -0.370, 0.362),
-    (0.970, -0.335, 0.359),
-    (0.990, -0.307, 0.355),
-    (1.009, -0.283, 0.352),
-    (1.029, -0.264, 0.348),
-    (1.048, -0.246, 0.340),
-    (1.068, -0.231, 0.333),
-    (1.087, -0.219, 0.325),
-    (1.106, -0.210, 0.313),
-    (1.126, -0.201, 0.302),
-    (1.145, -0.193, 0.290),
-    (1.165, -0.188, 0.276),
-    (1.184, -0.184, 0.260),
-    (1.204, -0.180, 0.243),
-    (1.223, -0.178, 0.224),
-    (1.243, -0.178, 0.202),
-    (1.262, -0.142, 0.179),
+    (0.240, -0.252, 0.247), (0.270, -0.253, 0.249), (0.300, -0.249, 0.250),
+    (0.330, -0.243, 0.247), (0.360, -0.243, 0.249), (0.390, -0.249, 0.251),
+    (0.420, -0.259, 0.249), (0.450, -0.265, 0.241), (0.480, -0.266, 0.225),
+    (0.510, -0.266, 0.214), (0.540, -0.266, 0.209), (0.570, -0.264, 0.205),
+    (0.600, -0.255, 0.203), (0.630, -0.239, 0.204), (0.660, -0.220, 0.207),
+    (0.690, -0.200, 0.210), (0.720, -0.181, 0.215), (0.750, -0.163, 0.221),
+    (0.780, -0.146, 0.226), (0.810, -0.131, 0.232), (0.840, -0.116, 0.237),
+    (0.870, -0.116, 0.243), (0.900, -0.190, 0.247), (0.930, -0.235, 0.252),
+    (0.960, -0.242, 0.257), (0.990, -0.250, 0.260), (1.020, -0.252, 0.260),
+    (1.050, -0.252, 0.258), (1.080, -0.248, 0.252), (1.110, -0.239, 0.247),
+    (1.140, -0.224, 0.240), (1.170, -0.201, 0.231), (1.200, -0.177, 0.218),
+    (1.230, -0.154, 0.205), (1.260, -0.135, 0.189), (1.290, -0.106, 0.168),
+    (1.320, -0.083, 0.145), (1.348, -0.055, 0.105),
 ]
-EAR_ROWS = [  # (z, y_front, y_back, half_thickness_x)
-    (1.282, -0.048, 0.158, 0.042),
-    (1.301, -0.032, 0.138, 0.040),
-    (1.321, -0.035, 0.116, 0.037),
-    (1.340, -0.039, 0.093, 0.033),
-    (1.360, -0.044, 0.068, 0.028),
-    (1.379, -0.048, 0.044, 0.022),
-    (1.399, -0.054, 0.020, 0.016),
-    (1.418, -0.055, 0.002, 0.010),
-    (1.438, -0.057, -0.006, 0.003),
+K_WIDTHS = [
+    (0.240, 0.185, 0.185), (0.450, 0.172, 0.172), (0.600, 0.145, 0.148),
+    (0.750, 0.122, 0.134), (0.900, 0.102, 0.128), (1.020, 0.100, 0.126),
+    (1.150, 0.112, 0.122), (1.250, 0.100, 0.106), (1.300, 0.082, 0.090),
+    (1.348, 0.040, 0.055),
 ]
-# 截面半宽（前、后）：前薄（吻 / 额）后厚（颊 / 颈）
-KNIGHT_W = [
-    (0.240, 0.150, 0.160),
-    (0.300, 0.150, 0.158),
-    (0.380, 0.150, 0.152),
-    (0.500, 0.142, 0.140),
-    (0.620, 0.130, 0.124),
-    (0.700, 0.118, 0.118),
-    (0.780, 0.100, 0.120),
-    (0.860, 0.080, 0.128),
-    (0.950, 0.082, 0.128),
-    (1.030, 0.080, 0.122),
-    (1.120, 0.076, 0.110),
-    (1.200, 0.066, 0.088),
-    (1.262, 0.050, 0.062),
-]
-K_ET, K_EX = 0.72, 0.80
+K_ET, K_EX = 0.88, 0.88
 
 
 def _sp(v, e):
     return (1.0 if v >= 0 else -1.0) * (abs(v) ** e)
 
 
-def _sp_inv(v, e):
-    return (1.0 if v >= 0 else -1.0) * (abs(v) ** (1.0 / e))
-
-
-def _smooth01(t):
-    t = max(0.0, min(1.0, t))
-    return t * t * (3 - 2 * t)
-
-
-def _interp_table(tab, z, ncols):
+def _interp3(tab, z):
     if z <= tab[0][0]:
-        return tab[0][1:1 + ncols]
+        return tab[0][1], tab[0][2]
     for i in range(len(tab) - 1):
-        z0 = tab[i][0]
-        z1 = tab[i + 1][0]
+        z0, a0, b0 = tab[i]
+        z1, a1, b1 = tab[i + 1]
         if z <= z1:
             t = (z - z0) / (z1 - z0)
-            return tuple(tab[i][1 + k] + (tab[i + 1][1 + k] - tab[i][1 + k]) * t for k in range(ncols))
-    return tab[-1][1:1 + ncols]
+            return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
+    return tab[-1][1], tab[-1][2]
 
 
-def kprof(z):
-    return _interp_table(KNIGHT_PROFILE, z, 2)
-
-
-def kw(z):
-    return _interp_table(KNIGHT_W, z, 2)
-
-
-def _kwidth(t, wf, wb):
-    return wf + (wb - wf) * _smooth01((t - 0.15) / 0.40)
-
-
-def kbody_pt(z, t, side=1, inset=1.0):
-    yf, yb = kprof(z)
-    wf, wb = kw(z)
+def _k_surface(z, t, side=1):
+    yf, yb = _interp3([(p[0], p[1], p[2]) for p in KNIGHT_PROFILE], z)
+    wf, wb = _interp3(K_WIDTHS, z)
     y = yf + (yb - yf) * t
-    s = _sp_inv(2.0 * t - 1.0, K_ET)
-    s = max(-0.9999, min(0.9999, s))
-    c = math.sqrt(max(0.0, 1.0 - s * s))
-    x = _kwidth(t, wf, wb) * _sp(c, K_EX) * inset
-    return Vector((side * x, y, z))
+    s = max(-0.999, min(0.999, _sp(2.0 * t - 1.0, 1.0 / K_ET)))
+    c = (1.0 - s * s) ** 0.5
+    w = wf + (wb - wf) * (t * t * (3 - 2 * t))
+    return Vector((side * w * _sp(c, K_EX), y, z))
+
+
+def _k_ear(sx):
+    # \u53f6\u5f62\u8033\uff1a\u6cbf\u9ad8\u5ea6\u4e00\u7cfb\u5217\u692d\u5706\uff0c\u5411\u4e0a\u6536\u5c16\u3001\u7565\u5411\u524d\u503e
+    secs = [
+        (1.285, 0.050, 0.066, 0.052, 0.036),
+        (1.330, 0.047, 0.060, 0.056, 0.034),
+        (1.380, 0.038, 0.048, 0.060, 0.024),
+        (1.430, 0.026, 0.032, 0.062, 0.010),
+        (1.470, 0.010, 0.014, 0.064, -0.002),
+        (1.488, 0.003, 0.004, 0.0645, -0.008),
+    ]
+    seg = 24
+    verts = []
+    for (z, rx, ry, cx, cy) in secs:
+        for j in range(seg):
+            a = TAU * j / seg
+            verts.append((sx * (cx + rx * math.cos(a)), cy + ry * math.sin(a), z))
+    faces = []
+    for i in range(len(secs) - 1):
+        for j in range(seg):
+            j2 = (j + 1) % seg
+            faces.append((i * seg + j, i * seg + j2, (i + 1) * seg + j2, (i + 1) * seg + j))
+    # caps
+    c0 = len(verts); verts.append((sx * secs[0][3], secs[0][4], secs[0][0]))
+    for j in range(seg):
+        faces.append((c0, (j + 1) % seg, j))
+    off = (len(secs) - 1) * seg
+    c1 = len(verts); verts.append((sx * secs[-1][3], secs[-1][4], secs[-1][0]))
+    for j in range(seg):
+        faces.append((c1, off + j, off + (j + 1) % seg))
+    return make_obj("knight_ear_%d" % sx, verts, faces, "Ivory")
 
 
 def build_knight():
     base(tier=1)
-    seg = 48
-    # ---------- 主体放样
+    seg = 56
     verts = []
     for (z, yf, yb) in KNIGHT_PROFILE:
-        wf, wb = kw(z)
+        wf, wb = _interp3(K_WIDTHS, z)
         for j in range(seg):
             ph = TAU * j / seg
             t = 0.5 + 0.5 * _sp(math.sin(ph), K_ET)
-            x = _kwidth(t, wf, wb) * _sp(math.cos(ph), K_EX)
-            y = yf + (yb - yf) * t
-            verts.append((x, y, z))
+            w = wf + (wb - wf) * (t * t * (3 - 2 * t))
+            verts.append((w * _sp(math.cos(ph), K_EX), yf + (yb - yf) * t, z))
     faces = []
     ns = len(KNIGHT_PROFILE)
     for i in range(ns - 1):
         for j in range(seg):
             j2 = (j + 1) % seg
             faces.append((i * seg + j, i * seg + j2, (i + 1) * seg + j2, (i + 1) * seg + j))
-    c0 = len(verts)
-    verts.append((0, (KNIGHT_PROFILE[0][1] + KNIGHT_PROFILE[0][2]) / 2.0, KNIGHT_PROFILE[0][0]))
+    c0 = len(verts); verts.append((0, (KNIGHT_PROFILE[0][1] + KNIGHT_PROFILE[0][2]) / 2.0, KNIGHT_PROFILE[0][0]))
     for j in range(seg):
         faces.append((c0, (j + 1) % seg, j))
-    c1 = len(verts)
-    verts.append((0, (KNIGHT_PROFILE[-1][1] + KNIGHT_PROFILE[-1][2]) / 2.0, KNIGHT_PROFILE[-1][0]))
+    c1 = len(verts); verts.append((0, (KNIGHT_PROFILE[-1][1] + KNIGHT_PROFILE[-1][2]) / 2.0, KNIGHT_PROFILE[-1][0]))
     off = (ns - 1) * seg
     for j in range(seg):
         faces.append((c1, off + j, off + (j + 1) % seg))
-    body = make_obj("knight_body", verts, faces, "Ivory")
-    add_subsurf(body, 1)
-
-    # ---------- 双耳（后掠尖耳，取自照片顶部轮廓）
+    parts = [make_obj("knight_body", verts, faces, "Ivory")]
+    parts.append(_k_ear(1))
+    parts.append(_k_ear(-1))
+    # 颊/下颌体块（避免“管子头”）、眉骨（只做体量，不加刻线）
     for sx in (-1, 1):
-        ev, ef = [], []
-        eseg = 20
-        for (z, yf, yb, th) in EAR_ROWS:
-            yc = (yf + yb) / 2.0
-            d = (yb - yf) / 2.0
-            for j in range(eseg):
-                ph = TAU * j / eseg
-                ev.append((sx * 0.040 + th * _sp(math.cos(ph), 0.85), yc + d * _sp(math.sin(ph), 0.85), z))
-        for i in range(len(EAR_ROWS) - 1):
-            for j in range(eseg):
-                j2 = (j + 1) % eseg
-                ef.append((i * eseg + j, i * eseg + j2, (i + 1) * eseg + j2, (i + 1) * eseg + j))
-        # 底 / 顶封口
-        c0 = len(ev)
-        ev.append((sx * 0.040, (EAR_ROWS[0][1] + EAR_ROWS[0][2]) / 2.0, EAR_ROWS[0][0]))
-        for j in range(eseg):
-            ef.append((c0, (j + 1) % eseg, j))
-        c1 = len(ev)
-        ev.append((sx * 0.040, (EAR_ROWS[-1][1] + EAR_ROWS[-1][2]) / 2.0, EAR_ROWS[-1][0]))
-        off = (len(EAR_ROWS) - 1) * eseg
-        for j in range(eseg):
-            ef.append((c1, off + j, off + (j + 1) % eseg))
-        ear = make_obj("ear_%d" % sx, ev, ef, "Ivory")
-        add_subsurf(ear, 1)
+        parts.append(ellipsoid("cheek_%d" % sx, (sx * 0.075, -0.045, 1.045), (0.040, 0.095, 0.080), "Ivory", seg=24, rings=14))
+        parts.append(ellipsoid("brow_%d" % sx, (sx * 0.084, -0.105, 1.195), (0.022, 0.055, 0.028), "Ivory", seg=20, rings=12))
+    parts.append(ellipsoid("chin", (0.0, -0.225, 0.955), (0.052, 0.045, 0.030), "Ivory", seg=24, rings=12))
 
-    # ---------- 眼（眼圈 + 深色眼珠）
+    # \u5408\u5e76 -> \u4f53\u7d20\u91cd\u6784\uff08\u4e00\u4f53\u6210\u5f62\uff09
+    bpy.context.view_layer.update()
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    body = bpy.context.object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    rm = body.modifiers.new("remesh", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = 0.0055
+    rm.use_smooth_shade = True
+    sm = body.modifiers.new("smooth", "SMOOTH")
+    sm.factor = 0.5
+    sm.iterations = 1
+    for o in parts:
+        if o in OBJS:
+            OBJS.remove(o)
+    if body not in OBJS:
+        OBJS.append(body)
+
+    # ---------- \u773c\uff1a\u94ed\u9274\u5f62\u7684\u6d45\u77b3\u5b54\uff08IvoryD\uff09+ \u77b3\u4ec1\u5c0f\u9ed1\u70b9 + \u4e0a\u773c\u7751\u6893
     for sx in (-1, 1):
-        ep = kbody_pt(0.995, 0.40, sx, 1.0)
-        ellipsoid("eye_ring_%d" % sx, (ep.x * 0.975, ep.y, ep.z), (0.014, 0.031, 0.029), "Ivory", seg=20, rings=10)
-        ellipsoid("eye_%d" % sx, (ep.x * 0.975 + sx * 0.011, ep.y, ep.z), (0.010, 0.019, 0.019), "Dark",
-                  seg=18, rings=9)
-        # 眉骨脊
-        brow = [kbody_pt(1.060, 0.225, sx, 0.995), kbody_pt(1.035, 0.300, sx, 0.995),
-                kbody_pt(1.010, 0.375, sx, 0.995)]
-        tube("brow_%d" % sx, brow, [0.009, 0.015, 0.013, 0.008, 0.004], "Ivory", seg=8, up=(0, 0, 1))
+        ep = _k_surface(1.172, 0.33, sx)
+        cx, cy, cz = ep.x, ep.y, ep.z
+        ellipsoid("eye_socket_%d" % sx, (cx * 0.995, cy, cz), (0.007, 0.034, 0.023), "IvoryD", seg=16, rings=8)
+        ellipsoid("eye_pupil_%d" % sx, (cx * 1.003, cy - 0.004, cz - 0.001), (0.005, 0.011, 0.013), "Dark", seg=12, rings=8)
+        lid = [Vector((cx - 0.004, cy - 0.036, cz + 0.014)), Vector((cx + sx * 0.006, cy - 0.004, cz + 0.028)),
+               Vector((cx - 0.004, cy + 0.030, cz + 0.020))]
+        tube("eye_lid_%d" % sx, lid, [0.005, 0.010, 0.008, 0.004], "Ivory", seg=8, up=(0, 0, 1))
 
-    # ---------- 鼻梁脊（沿前缘中线）
-    nr = []
-    for z in (0.880, 0.910, 0.945, 0.985, 1.025, 1.065, 1.105, 1.145, 1.185, 1.220):
-        yf, yb = kprof(z)
-        nr.append(Vector((0, yf + 0.002, z)))
-    tube("nasal_ridge", nr, [0.008, 0.012, 0.014, 0.014, 0.013, 0.012, 0.011, 0.010, 0.008, 0.006],
-         "Ivory", seg=10, up=(0, -1, 0))
-
-    # ---------- 腮盘
+    # ---------- \u9f3b\u5b54
     for sx in (-1, 1):
-        cp = kbody_pt(0.900, 0.335, sx, 0.985)
-        ellipsoid("cheek_%d" % sx, (cp.x * 0.985, cp.y, cp.z), (0.013, 0.068, 0.078), "Ivory", seg=24, rings=12)
+        np_ = _k_surface(1.026, 0.055, sx)
+        ellipsoid("nostril_rim_%d" % sx, (np_.x * 0.92, np_.y - 0.002, np_.z), (0.010, 0.026, 0.018), "Ivory", seg=16, rings=8)
+        ellipsoid("nostril_%d" % sx, (np_.x * 1.0, np_.y - 0.004, np_.z), (0.008, 0.022, 0.014), "Dark", seg=14, rings=8)
 
-    # ---------- 鼻孔 + 嘴缝
+    # ---------- \u5634\u7f1d
     for sx in (-1, 1):
-        np_ = kbody_pt(0.862, 0.050, sx, 0.98)
-        ellipsoid("nostril_rim_%d" % sx, (np_.x * 0.94, np_.y, np_.z), (0.010, 0.026, 0.020), "Ivory", seg=16, rings=8)
-        ellipsoid("nostril_%d" % sx, (np_.x * 0.99, np_.y - 0.002, np_.z), (0.007, 0.018, 0.012), "Dark",
-                  seg=14, rings=7)
-        mp = [kbody_pt(0.806, 0.030, sx, 0.995), kbody_pt(0.796, 0.090, sx, 0.995),
-              kbody_pt(0.786, 0.185, sx, 0.995), kbody_pt(0.779, 0.300, sx, 0.995)]
-        tube("mouth_%d" % sx, mp, 0.0065, "Dark", seg=8, up=(0, 0, 1))
-
-    # ---------- 鬃毛刻线：每侧 8 道弧形刻线（沿颈背到耳后）
-    zs = [0.540, 0.620, 0.700, 0.780, 0.860, 0.940, 1.020, 1.100, 1.180, 1.250]
-    for sx in (-1, 1):
-        for k in range(8):
-            pts = []
-            for z in zs:
-                t = 0.600 + 0.040 * k + 0.024 * math.sin(math.pi * (z - 0.540) / 0.710)
-                pts.append(kbody_pt(z, min(t, 0.965), sx, 0.988))
-            tube("mane_%d_%d" % (sx, k), pts, 0.0072, "IvoryD", seg=6, up=(0, 0, 1))
+        mp = [_k_surface(0.960, 0.012, sx), _k_surface(0.952, 0.048, sx), _k_surface(0.944, 0.085, sx)]
+        tube("mouth_%d" % sx, mp, [0.004, 0.005, 0.003], "Dark", seg=8, up=(0, 0, 1))
 
 
 # =====================================================================

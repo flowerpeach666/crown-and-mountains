@@ -678,5 +678,5 @@
     });
   }
 
-  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt };
+  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt, armyTurn: aiArmyTurn };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1090,7 +1090,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   G.aiTrade(st2, a0);
   ok(a0.tradeEmbargo[b0.id] === true, 'AI imposes an embargo on a country it is at war with');
 
-  const st3 = fresh('mech-052-economy'); const pc = st3.civs[st3.playerCiv];
+  const st3 = fresh('mech-052-economy'); const pc = st3.civs[st3.playerCiv]; st3.year = 120; st3.turn = 120;
   pc.cities.forEach(cid => { const c = G.getCity(st3, cid); c.pop = 20; c.buildings.push('port'); });
   while (pc.techs.length < 30) pc.techs.push('probe-tech-' + pc.techs.length);
   pc.gold = 2000;
@@ -1149,7 +1149,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   const rr = G.rushFocus(st3, c3.id);
   ok(rr.ok && c3.culture === 100 - C.FOCUS_RUSH_COST && c3.focusProgress.g1 === p0 + 1, 'culture accelerates the active focus');
 
-  const st4 = fresh('mech-053-victory'); const p = st4.civs[st4.playerCiv];
+  const st4 = fresh('mech-053-victory'); const p = st4.civs[st4.playerCiv]; st4.year = 120; st4.turn = 120;
   p.culture = 500; p.cultureEarned = 500; p.prestige = 200;
   st4.civs.forEach(o => { if (o.id !== p.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
   const wcity = G.getCity(st4, p.cities[0]);
@@ -1567,7 +1567,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   const tiT = G.tradeInfo(stT, pT, oT);
   ok(prT.ok && tiT.active && Math.abs(tiT.goldA - (tiT.volume * 0.24 + (tiT.exportsA - tiT.exportsB) * 0.18 + tiT.exportsB * tiT.tariffA * 0.005)) < 1e-6, '0.7.3: trade gold coefficient is strengthened to 0.24');
   // 文化传播与胜利
-  const stC = fresh('mech-073-culture'); const pC = stC.civs[stC.playerCiv];
+  const stC = fresh('mech-073-culture'); const pC = stC.civs[stC.playerCiv]; stC.year = 120; stC.turn = 120;
   pC.culture = 800; pC.cultureEarned = 800; pC.prestige = 250;
   stC.civs.forEach(o => { if (o.id !== pC.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
   const sp1 = G.cultureSummary(stC, pC);
@@ -1582,7 +1582,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   wc2.wonders = []; G.updateCultureState(stC);
   ok(pC.cultureVictoryHold === 0, '0.7.3: losing wonders resets culture hold');
   // 文化传播渠道：强弱悬殊 + 通商让弱国城市改认强国文化
-  const stC2 = fresh('mech-073-channel'); const strong = stC2.civs[stC2.playerCiv];
+  const stC2 = fresh('mech-073-channel'); const strong = stC2.civs[stC2.playerCiv]; stC2.year = 120; stC2.turn = 120;
   const weak = stC2.civs.find(c => c.id !== strong.id);
   stC2.civs.forEach(o => { if (o.id !== strong.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
   strong.culture = 500; strong.cultureEarned = 500; strong.prestige = 150;
@@ -1590,6 +1590,43 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   strong.tradeAgreements[weak.id] = true; weak.tradeAgreements[strong.id] = true;
   const sp2 = G.cultureSummary(stC2, strong);
   ok(sp2.acceptPct >= 60, '0.7.3: trade culture channel helps spread accepted culture');
+}
+
+// 40 0.7.3-fix 胜利结算修复（多胜利同回合入队 / 经济文化第 81 年门槛）
+{
+  const st = fresh('mech-victory-queue'); const p = st.civs[st.playerCiv];
+  st.civs.forEach(o => { if (o.id !== p.id) o.alive = false; });
+  if (!st.originalCapitals || !st.originalCapitals.length) st.originalCapitals = st.civs.map(c => { const cc = G.getCity(st, c.capitalCityId); return { cityId: c.capitalCityId, civId: c.id, name: cc ? cc.name : '' }; }).filter(o => o.cityId !== null && o.cityId !== undefined);
+  (st.originalCapitals || []).forEach(o => { const cc = G.getCity(st, o.cityId); if (cc) cc.owner = p.id; });
+  const nv = G.checkVictory(st, false);
+  ok(nv.indexOf('unification') >= 0 && nv.indexOf('domination') >= 0, '0.7.3-fix: simultaneous unification + domination are both recorded');
+  const qtypes = st.victoryQueue.map(v => v.type);
+  ok(qtypes.filter(t => t === 'unification').length === 1 && qtypes.filter(t => t === 'domination').length === 1 && qtypes.indexOf('unification') < qtypes.indexOf('domination'), '0.7.3-fix: every newly achieved victory is queued (in VICTORY_ORDER)');
+  ok(C.ECONOMIC_VICTORY.minYear === 81 && C.CULTURE_VICTORY.minYear === 81, '0.7.3-fix: economic/culture victories are gated to year 81+');
+  // 文化：第 80 年不结算，保持条件到第 81 年才累计
+  const stG = fresh('mech-victory-gate'); const pG = stG.civs[stG.playerCiv];
+  pG.culture = 800; pG.cultureEarned = 800; pG.prestige = 250;
+  stG.civs.forEach(o => { if (o.id !== pG.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
+  G.getCity(stG, pG.cities[0]).wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
+  stG.year = 80; stG.turn = 80;
+  for (let i = 0; i < 5; i++) G.updateCultureState(stG);
+  ok(pG.cultureVictoryHold === 0 && G.checkVictory(stG, false).indexOf('culture') < 0, '0.7.3-fix: culture victory does not settle before year 81');
+  stG.year = 81; stG.turn = 81;
+  for (let i = 0; i < 5; i++) G.updateCultureState(stG);
+  ok(pG.cultureVictoryHold >= 5 && G.checkVictory(stG, false).indexOf('culture') >= 0, '0.7.3-fix: culture victory settles from year 81 when conditions are kept');
+  // 经济：份额/顺差/商路满足但第 80 年不结算
+  const stE = fresh('mech-victory-gate-econ'); const pE = stE.civs[stE.playerCiv];
+  pE.cities.forEach(cid => { const c = G.getCity(stE, cid); c.pop = 20; c.buildings.push('port'); });
+  while (pE.techs.length < 30) pE.techs.push('probe-tech-' + pE.techs.length);
+  pE.gold = 2000;
+  stE.civs.forEach(x => { if (x.id === pE.id) return; pE.tradeAgreements[x.id] = true; x.tradeAgreements[pE.id] = true; pE.rel[x.id] = 30; x.rel[pE.id] = 30; });
+  G.setEconomicRule(stE, { sharePct: 50, holdYears: 5, minSurplus: 0 });
+  stE.year = 80; stE.turn = 80;
+  for (let i = 0; i < 5; i++) G.updateTradeState(stE);
+  ok(pE.tradeVictoryHold === 0 && G.checkVictory(stE, false).indexOf('economic') < 0, '0.7.3-fix: economic victory does not settle before year 81');
+  stE.year = 81; stE.turn = 81;
+  for (let i = 0; i < 5; i++) G.updateTradeState(stE);
+  ok(pE.tradeVictoryHold >= 5 && G.checkVictory(stE, false).indexOf('economic') >= 0, '0.7.3-fix: economic victory settles from year 81 when conditions are kept');
 }
 
 if (process.env.STRESS) {

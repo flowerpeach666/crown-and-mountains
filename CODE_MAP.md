@@ -44,6 +44,12 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.4 胜利结算修复 / 门槛调整（2026-12-20）
+- 结算：`80_events_victory_turn.js` `checkVictory` 按 `C.VICTORY_ORDER` 把 `newly` 全部 push 进 `victoryQueue`；`ui.js` `continue-sandbox` 后 `U.checkStates()`。
+- 门槛：`content.js` `ECONOMIC_VICTORY = { sharePct:45, holdYears:5, minSurplus:8, minRoutes:4, minYear:81 }`、`CULTURE_VICTORY = { cityPct:60, sharePct:25, holdYears:5, minWonders:2, minYear:81 }` 及 VICTORY_TYPES 描述；`20_cities_trade.js` `economicConditionsMet` 增 routes/minYear；`00_core.js` `cultureConditionsMet / updateCultureState` 增 share/minYear；`ui.js` 文化卡/商贸卡文案、顺差档位 `[0,2,5,8,10,20]`；`overlays.js` 帮助文案。
+- 附：`ai.js` `LC.AI.armyTurn = aiArmyTurn`（测试脚本复用的 AI 行军接口）。
+- 测试：`mechanics_test.js` 第 40 节 + 第 27/28/39 节年份调整；`e2e_culture_053.py`/`e2e_trade_052.py` 构造年份改 120；新 `tests/play_074_victory.py`（5 种胜利全力冲刺，结果 `tests/play_victory_074_results.json`）。
+
 ## 0.7.3 后期内容 / 胜利可达 / 省制显性化（2026-12-20）
 - 科技：`content.js` `TECHS` 增 8 项 `era:5`（`papermoney/astronomy/cannon/standing_army/agronomy/code_law/porcelain/medicine`）；成本倍率 `t.era===5 ? 15.0`；`ERA_NAMES[5]`；`ui.js` `techHTML` 纪元循环 1..5。
 - 国策：`content.js` `FOCUS_BRANCHES` 增 `g8/m8/c8/e8`（tier 8，12 年）与 `r3/d3/t3`（tier 3，6 年）；`FOCUS_TIER_COSTS[8] = 12`。

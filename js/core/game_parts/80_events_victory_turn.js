@@ -126,11 +126,13 @@
       if (extraVictoryChecks[type](st, civ)) achieve(type);
     });
     if (newly.length) {
-      var pick = newly[0];
+      // 0.7.3-fix 同一回合达成多个胜利时，按全局优先级把每一个都排队弹窗（原先只 push 一个）
+      var ordered = [];
       for (var i = 0; i < C.VICTORY_ORDER.length; i++) {
-        if (newly.indexOf(C.VICTORY_ORDER[i]) >= 0) { pick = C.VICTORY_ORDER[i]; break; }
+        if (newly.indexOf(C.VICTORY_ORDER[i]) >= 0) ordered.push(C.VICTORY_ORDER[i]);
       }
-      st.victoryQueue.push({ type: pick, year: st.year });
+      newly.forEach(function (t) { if (ordered.indexOf(t) < 0) ordered.push(t); });
+      ordered.forEach(function (t) { st.victoryQueue.push({ type: t, year: st.year }); });
     }
     return newly;
   }

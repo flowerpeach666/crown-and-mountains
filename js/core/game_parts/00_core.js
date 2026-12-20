@@ -428,25 +428,29 @@
     return r;
   }
   function cultureConditionsMet(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2 };
     var cs = cultureSummary(st, civ);
     var pct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
-    return cs.acceptPct >= pct && cs.wonders >= cfg.minWonders && cs.influence > 0;
+    var needShare = cfg.sharePct !== undefined ? cfg.sharePct : 0;
+    return (st.year || 0) >= (cfg.minYear || 0) && cs.acceptPct >= pct && cs.share >= needShare && cs.wonders >= cfg.minWonders && cs.influence > 0;
   }
   function cultureHoldReady(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2 };
     return cultureConditionsMet(st, civ) && (civ.cultureVictoryHold || 0) >= cfg.holdYears;
   }
   function updateCultureState(st) {
     if (!st) return;
     var sp = cultureSpreadTable(st);
-    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
+    var w = worldCulture(st);
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2 };
     var needPct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
+    var needShare = cfg.sharePct !== undefined ? cfg.sharePct : 0;
     st.civs.forEach(function (c) {
       if (!c.alive) return;
       ensureCultureState(c);
       var cs = sp.rows[c.id];
-      var ok = cs && cs.pct >= needPct && civWonderCount(st, c) >= cfg.minWonders;
+      var share = (w.rows[c.id] && w.rows[c.id].share) || 0;
+      var ok = cs && (st.year || 0) >= (cfg.minYear || 0) && cs.pct >= needPct && share >= needShare && civWonderCount(st, c) >= cfg.minWonders;
       if (ok) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
       else c.cultureVictoryHold = 0;
     });
