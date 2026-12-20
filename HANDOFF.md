@@ -2,6 +2,19 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.6 手感包：选格容错/悬停预览/平滑镜头/快捷键/浮字/摘要跳过/音效（VERSION 0.7.6）
+- 纯呈现层改动（不改规则/数值/存档结构）：
+  - **选格容错**（`js/ui/render.js`）：`tileFromPixel` 容差 1.02S→1.28S；新增 `R.pickTile`（优先可操作格：可达格/城市/己方军队；否则 15 CSS px 内吸附最近可操作格），2D 点击改走 `pickTile`；3D 射线未命中地形时按屏幕距离 22px 内吸附最近格（`map3d.js` 末段 + `gen_map3d_demo.py` 同步）。
+  - **悬停预览**：选中军团悬停可达格 → 提示「➜ 可进军 · 耗行军力 N」并在地图上画虚线路径；悬停可攻击格 → 「⚔ 可进攻 · 预计胜率 XX%（攻城/野战）· 点击后选战术」（对 steady/assault/flank 取最高胜率）。`computeHoverPreview`/`clearHoverPreview`，绘制在道路层之前。
+  - **平滑镜头**：滚轮以鼠标为锚点缓动缩放（140ms easeOutCubic，`zoomAtSmooth`），缩放按钮走 `zoomBySmooth`，全图走 `resetViewSmooth`；拖拽惯性（95% 衰减/帧，速度 >0.12px/ms 启动）；小地图点击/城市列表/军团列表选中平滑居中（`centerOnBaseSmooth`/`centerOnTileSmooth`，220ms）。同步版 `zoomAt/zoomBy/resetView/centerOnTile` 保留给测试。
+  - **快捷键**（`ui.js` keydown）：空格=结束本年（走 `endTurnChecks` 同点击按钮）；Enter=点弹窗主按钮（`.modal-actions .btn.gold`）；Esc 保持（关弹窗/取消选中）；1~9=切页签；输入框/标题页/过场/暂停层的弹窗自动忽略。
+  - **顶栏浮字**：`endTurn` 前后快照算金/人力/研点/文化/信仰/威望/稳定/分数差值；岁末摘要点「进入下一年」或自动跳过时在对应 chip 上飘 `+N`（`floatSpan`，CSS 1.2s，`_floatOnce` 渲染后清空）。`endTurn` 按钮加 `feel-pulse` 空闲呼吸与「(空格)」提示。
+  - **岁末摘要可跳过**：摘要弹窗 actions 左侧加「不再提示岁末摘要」复选框（`data-change="skip-summary"` → `U.skipSummary` + localStorage `wgs_skip_summary`）；勾选后 `U.afterYearSummary` 跳过摘要（完成的年份仍弹）。新增 `U.sfxForLog` 按当年纪事关键词给战斗/陷城/外交/奇观音效。
+  - **音效**（`indie.js` CrownAudio 扩充）：新增合成音 `move/battle/capture/war/event/victory/error/coin`；顶栏新增「音效 开/关」按钮（`toggle-sfx`，0↔70 并持久化到 `crown_settings`）；升级为「音效」开关，设置面板原有音量/动效滑杆不变。
+  - **主动效**（新文件 `css/feel.css`，index.html 引入）：按钮/页签/地图按钮按压态与过渡、弹窗入场（160ms）、页签切换淡入（`_tabFadePending`）、悬停提示过渡、浮字动画、`.skip-sum` 样式；`body.no-motion`（设置：减弱动效）与 `prefers-reduced-motion` 下全部关闭。
+  - **测试**：新增 `tests/e2e_feel_076.py`（17 项：API 导出、偏 7px 点选、悬停可进军/路径、悬停可进攻/胜率、滚轮平滑缩放、数字键切页签、空格结束本年、回车确认、摘要开关、浮字、音效开关、8 个音效注册、无 JS 错误），加入 `run_ui_suite_060.py` → **22 套全过**；`e2e_map063.py` 3D 开关/拾取仍过（3D 近景里含用户同时在做的国际象棋兵棋 GLB，重新生成 map3d.js 后保留）；mechanics **448** 通过。
+  - 注意：工作区有并行的 3D 兵棋改动（未跟踪 `map_demos/chess_models.js`、`map_demos/vendor/GLTFLoader.js`、`tools/gen_chess_models_js.py`、`assets/`、`3d_pieces_test/blender/build_props.py`，以及 `map_demos/map3d_full.html`、`README_MAP_DEMOS.md`、`index.html` 中新增的脚本引用）；单文件因此变大到 ~3.5MB。
+
 ## 2026-12-20 0.7.5 AI 强化（难度）/ 经济胜利 40% / 军事 bot v3（VERSION 0.7.5）
 - **平衡（AI 强化，打破“200 年玩家稳赢”）**：
   - `AI_BASE_MODS = { goldPct: 0.14, prodPct: 0.14, sciPct: 0.14, foodPct: 0.06, growthPct: 0.04, manpowerPct: 0.08, armyAtkPct: 0.03, armyDefPct: 0.04 }`；

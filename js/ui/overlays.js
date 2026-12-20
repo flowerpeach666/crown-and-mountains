@@ -242,6 +242,7 @@
   U.showEvent = function (id, cb) {
     var s = LC.state; var ev = C.EVENT_BY_ID[id];
     if (!s) return;
+    if (U.sfx) U.sfx('event');
     if (!ev) { s.pendingEvent = null; if (cb) cb(); return; }
     U.afterEvent = cb || null;
     var civ = s.civs[s.playerCiv]; var ruler = G.getRuler(s, civ);
@@ -308,11 +309,13 @@
     U.summaryFinished = !!finished;
     U.showModal({
       title: '岁末结算', sub: '第 ' + ((res && res.year) || s.year) + ' 年', body: body, closable: false,
-      actions: '<button class="btn gold" data-action="summary-continue">' + (finished ? '评定功业' : '进入下一年') + '</button>'
+      actions: '<label class="skip-sum" title="勾选后岁末不再弹出摘要，要事仍写入纪事页"><input type="checkbox" data-change="skip-summary"' + (U.skipSummary ? ' checked' : '') + '> 不再提示岁末摘要</label>' +
+        '<button class="btn gold" data-action="summary-continue">' + (finished ? '评定功业' : '进入下一年') + '</button>'
     });
   };
   U.onSummaryContinue = function () {
-    U.closeOverlay();
+    U.closeOverlay(); U.sfx('confirm');
+    if (U._lastTurnDeltas) U._floatOnce = U._lastTurnDeltas;
     if (LC.state) { U.render(); U.checkStates(); }
   };
 
@@ -351,6 +354,7 @@
   U.eraPick = null;
   U.showEraChoice = function () {
     var s = LC.state; if (!s || !s.pendingEraChoice) return;
+    if (U.sfx) U.sfx('event');
     var pc = s.pendingEraChoice, opts = pc.options;
     if (!U.eraPick || U.eraPick.era !== pc.era) U.eraPick = { era: pc.era, trait: null, spirit: null };
     function cards(list, kind, pickedId, lookup) {
@@ -416,6 +420,7 @@
   };
   U.showFinal = function (title, victoryType) {
     var s = LC.state; if (!s) return;
+    if (U.sfx) U.sfx('victory');
     var ev = G.evaluate(s);
     var civ = s.civs[s.playerCiv];
     var vt = victoryType && C.VICTORY_TYPES ? C.VICTORY_TYPES[victoryType] : null;
@@ -544,6 +549,7 @@
   };
   U.onAttackConfirm = function (tactic) {
     var s = LC.state, pa = U.pendingAttack; if (!s || !pa) return;
+    if (U.sfx) U.sfx('battle');
     var civ = s.civs[s.playerCiv];
     var pv = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, tactic);
     if (pv && pv.ok && pv.kind === 'field') {
@@ -566,6 +572,7 @@
     }
     if (!G.getArmy(s, U.selArmy)) U.selArmy = null;
     U.selTile = pa.targetIdx;
+    if (U.sfx && /陷城|破城|攻陷|占领/.test((res && res.msg) || '')) U.sfx('capture');
     U.refreshReach(); U.validateSelection(); LC.Main.autosave(); U.render();
     U.showBattleResult(res);
   };

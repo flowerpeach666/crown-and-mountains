@@ -37,13 +37,15 @@
       if (R.justDragged) { R.justDragged = false; return; }
       var st = LC.state; if (!st) return;
       var rect = R.canvas.getBoundingClientRect();
-      var idx = R.tileFromPixel(ev.clientX - rect.left, ev.clientY - rect.top);
+      var idx = R.pickTile(ev.clientX - rect.left, ev.clientY - rect.top);
       if (idx >= 0) LC.UI.handleMapClick(idx);
     });
     R.canvas.addEventListener('mousedown', function (ev) {
       if (ev.button !== 0) return;
       if (ev.shiftKey) { ev.preventDefault(); R.box = { sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY }; return; }
-      R.dragging = { sx: ev.clientX, sy: ev.clientY, px: R.panX, py: R.panY, moved: false };
+      if (R._camRaf) { cancelAnimationFrame(R._camRaf); R._camRaf = 0; }
+      if (R._inertiaRaf) { cancelAnimationFrame(R._inertiaRaf); R._inertiaRaf = 0; }
+      R.dragging = { sx: ev.clientX, sy: ev.clientY, px: R.panX, py: R.panY, moved: false, lx: ev.clientX, ly: ev.clientY, lt: nowMs(), vx: 0, vy: 0 };
     });
     window.addEventListener('mousemove', function (ev) {
       if (R.box) { R.box.x = ev.clientX; R.box.y = ev.clientY; R.schedule(); return; }
@@ -51,6 +53,9 @@
         var dx = ev.clientX - R.dragging.sx, dy = ev.clientY - R.dragging.sy;
         if (!R.dragging.moved && Math.abs(dx) + Math.abs(dy) > 4) R.dragging.moved = true;
         if (R.dragging.moved) {
+          var mvNow = nowMs(), mvDt = Math.max(4, mvNow - (R.dragging.lt || mvNow));
+          R.dragging.vx = (ev.clientX - R.dragging.lx) / mvDt; R.dragging.vy = (ev.clientY - R.dragging.ly) / mvDt;
+          R.dragging.lx = ev.clientX; R.dragging.ly = ev.clientY; R.dragging.lt = mvNow;
           R.panX = R.dragging.px + dx; R.panY = R.dragging.py + dy; R.clampView(); R.schedule();
           var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
         }
@@ -80,17 +85,17 @@
         R.schedule();
         return;
       }
-      if (R.dragging && R.dragging.moved) R.justDragged = true;
+      if (R.dragging && R.dragging.moved) { R.justDragged = true; startInertia(R.dragging.vx || 0, R.dragging.vy || 0); }
       R.dragging = null;
     });
     R.canvas.addEventListener('mouseleave', function () {
-      R.hover = -1; if (LC.UI) LC.UI.hoverTile = -1; var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
+      R.hover = -1; if (LC.UI) LC.UI.hoverTile = -1; clearHoverPreview(); var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
       if (R.canvas) R.canvas.classList.remove('pointer'); R.schedule();
     });
     R.canvas.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var rect = R.canvas.getBoundingClientRect();
-      R.zoomAt(ev.clientX - rect.left, ev.clientY - rect.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+      R.zoomAtSmooth(ev.clientX - rect.left, ev.clientY - rect.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
     }, { passive: false });
     R.canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); if (LC.UI && LC.UI.orderMode) { LC.UI.orderMode = null; LC.UI.render(); } else if (LC.UI && LC.UI.deselectArmy) LC.UI.deselectArmy(); });
     if (R.mini) R.mini.addEventListener('click', function (ev) {
@@ -101,7 +106,7 @@
       var bounds = R.mapBounds(st);
       var bx = bounds.minX + (mx / R.mini.width) * (bounds.maxX - bounds.minX);
       var by = bounds.minY + (my / R.mini.height) * (bounds.maxY - bounds.minY);
-      R.centerOnBase(bx, by);
+      R.centerOnBaseSmooth(bx, by);
     });
   };
 
@@ -109,7 +114,7 @@
     var st = LC.state; if (!st) return;
     var px = ev.clientX - rect.left, py = ev.clientY - rect.top;
     var idx = R.tileFromPixel(px, py);
-    if (R.hover !== idx) { R.hover = idx; if (LC.UI) LC.UI.hoverTile = idx; R.schedule(); }
+    if (R.hover !== idx) { R.hover = idx; if (LC.UI) LC.UI.hoverTile = idx; computeHoverPreview(st, idx); R.schedule(); }
     var tip = $('hoverTip');
     if (idx < 0 || !st.tiles[idx]) { tip.classList.add('hidden'); R.canvas.classList.remove('pointer'); return; }
     var clickable = false;
@@ -117,7 +122,7 @@
     if (G.armiesAt(st, idx).some(function (a) { return a.owner === st.playerCiv; })) clickable = true;
     if (G.cityCenterAt(st, idx)) clickable = true;
     R.canvas.classList.toggle('pointer', clickable);
-    tip.innerHTML = R.tileTip(st, idx);
+    tip.innerHTML = R.tileTip(st, idx) + (R._hovExtra || '');
     tip.classList.remove('hidden');
     var wrapRect = $('mapWrap').getBoundingClientRect();
     var tx = ev.clientX - wrapRect.left + 16, ty = ev.clientY - wrapRect.top + 16;
@@ -127,6 +132,31 @@
     tip.style.left = Math.max(4, Math.min(tx, Math.max(4, R.W - tw - 4))) + 'px';
     tip.style.top = Math.max(4, ty) + 'px';
   };
+
+  // 0.7.6 悬停预览：选中军团时给出该格的行军/进攻预估，并在图上画出路径
+  function clearHoverPreview() { R._hovPath = null; R._hovPathKey = ''; R._hovExtra = ''; }
+  function computeHoverPreview(st, idx) {
+    clearHoverPreview();
+    if (idx < 0 || !st.tiles[idx]) return;
+    var UI = LC.UI || {};
+    if (!UI.selArmy || !UI.reach || !UI.reach[idx]) return;
+    var a = G.getArmy(st, UI.selArmy), civ = st.civs[st.playerCiv];
+    if (!a || !civ || a.owner !== civ.id) return;
+    var rt = UI.reach[idx];
+    if (rt.attack) {
+      var best = null;
+      ['steady', 'assault', 'flank'].forEach(function (tac) {
+        var pv = G.previewAttack(st, civ.id, a.id, idx, tac);
+        if (pv && pv.ok && (!best || (pv.winProb || 0) > best.winProb)) best = { winProb: pv.winProb || 0, kind: pv.kind, tactic: tac };
+      });
+      R._hovExtra = best ? '<span class="tip-pv atk">⚔ 可进攻 · 预计胜率 ' + Math.round(best.winProb * 100) + '%' + (best.kind === 'city' ? '（攻城）' : '（野战）') + ' · 点击后选战术</span>'
+        : '<span class="tip-pv atk">⚔ 可进攻 · 点击后选战术</span>';
+    } else {
+      R._hovExtra = '<span class="tip-pv">➜ 可进军 · 耗行军力 ' + (rt.cost !== undefined && rt.cost !== null ? Math.round(rt.cost) : '?') + '</span>';
+      var fp = G.findPath(st, civ.id, a.tile, idx, {});
+      if (fp && fp.path && fp.path.length > 1) { R._hovPath = fp.path; R._hovPathKey = fp.path.join(','); }
+    }
+  }
 
   R.resize = function () {
     var wrap = $('mapWrap'); if (!wrap || !R.canvas) return;
@@ -175,7 +205,32 @@
       var dx = bx - c.x, dy = by - c.y, d = dx * dx + dy * dy;
       if (d < bd) { bd = d; best = i; }
     }
-    return bd <= (R.S * 1.02) * (R.S * 1.02) ? best : -1;
+    return bd <= (R.S * 1.28) * (R.S * 1.28) ? best : -1;
+  };
+  // 0.7.6 选格容错：优先落在“可操作”的格（己方军队/城市/可达格），否则 15px 内吸附到最近可操作格
+  R.isActionableTile = function (st, idx) {
+    if (!st || idx < 0 || !st.tiles[idx]) return false;
+    var ui = LC.UI || {};
+    if (ui.reach && ui.reach[idx]) return true;
+    if (G.cityCenterAt(st, idx)) return true;
+    var as = G.armiesAt(st, idx);
+    for (var i = 0; i < as.length; i++) if (as[i].owner === st.playerCiv) return true;
+    return false;
+  };
+  R.pickTile = function (px, py) {
+    var st = LC.state; if (!st) return -1;
+    var idx = R.tileFromPixel(px, py);
+    if (idx >= 0 && R.isActionableTile(st, idx)) return idx;
+    var best = -1, bd = 15 * 15;
+    if (!R.S) R.computeLayout();
+    for (var i = 0; i < st.tiles.length; i++) {
+      if (!R.isActionableTile(st, i)) continue;
+      var c = centerOf(st.tiles[i]);
+      var sx = R.panX + c.x * R.zoom, sy = R.panY + c.y * R.zoom;
+      var dx = px - sx, dy = py - sy, d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best >= 0 ? best : idx;
   };
   // 某格中心在画布上的 CSS 像素坐标（供命中与测试使用）
   R.tileScreenPos = function (idx) {
@@ -205,6 +260,57 @@
   R.centerOnTile = function (idx) {
     var st = LC.state; if (!st || !st.tiles[idx]) return;
     var c = centerOf(st.tiles[idx]); R.centerOnBase(c.x, c.y);
+  };
+
+  // 0.7.6 相机平滑：滚轮以鼠标为锚点缓动缩放、拖拽惯性、选中单位平滑跟随
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function startInertia(vx, vy) {
+    if (!isFinite(vx) || !isFinite(vy) || Math.abs(vx) + Math.abs(vy) < 0.12) return;
+    var last = 0;
+    function frame(ts) {
+      if (!last) last = ts;
+      var dt = Math.min(40, ts - last); last = ts;
+      R.panX += vx * dt; R.panY += vy * dt;
+      var fr = Math.pow(0.93, dt / 16.67); vx *= fr; vy *= fr;
+      R.clampView(); R.schedule();
+      if (Math.abs(vx) + Math.abs(vy) > 0.02) R._inertiaRaf = requestAnimationFrame(frame); else R._inertiaRaf = 0;
+    }
+    R._inertiaRaf = requestAnimationFrame(frame);
+  }
+  function animateCam(dur, step) {
+    if (R._camRaf) { cancelAnimationFrame(R._camRaf); R._camRaf = 0; }
+    var t0 = nowMs();
+    function frame() {
+      var t = dur <= 0 ? 1 : Math.min(1, (nowMs() - t0) / dur);
+      step(easeOutCubic(t));
+      R.clampView(); R.schedule();
+      if (t < 1) R._camRaf = requestAnimationFrame(frame); else R._camRaf = 0;
+    }
+    R._camRaf = requestAnimationFrame(frame);
+  }
+  R.zoomAtSmooth = function (cx, cy, factor) {
+    var z0 = R.zoom, z1 = clamp(z0 * factor, 0.85, 3.8);
+    if (z1 === z0) return;
+    var bx = (cx - R.panX) / z0, by = (cy - R.panY) / z0;
+    animateCam(140, function (e) { var z = z0 + (z1 - z0) * e; R.zoom = z; R.panX = cx - bx * z; R.panY = cy - by * z; });
+  };
+  R.zoomBySmooth = function (factor) { R.zoomAtSmooth(R.W / 2, R.H / 2, factor); };
+  R.resetViewSmooth = function () {
+    var z0 = R.zoom, x0 = R.panX, y0 = R.panY;
+    R.zoom = 1; R.panX = 0; R.panY = 0; R.clampView();
+    var tx = R.panX, ty = R.panY;
+    R.zoom = z0; R.panX = x0; R.panY = y0;
+    animateCam(220, function (e) { R.zoom = z0 + (1 - z0) * e; R.panX = x0 + (tx - x0) * e; R.panY = y0 + (ty - y0) * e; });
+  };
+  R.centerOnBaseSmooth = function (bx, by) {
+    var x0 = R.panX, y0 = R.panY, z = R.zoom;
+    var tx = R.W / 2 - z * bx, ty = R.H / 2 - z * by;
+    animateCam(220, function (e) { R.panX = x0 + (tx - x0) * e; R.panY = y0 + (ty - y0) * e; });
+  };
+  R.centerOnTileSmooth = function (idx) {
+    var st = LC.state; if (!st || !st.tiles[idx]) return;
+    var c = centerOf(st.tiles[idx]); R.centerOnBaseSmooth(c.x, c.y);
   };
 
   // ---------- 提示框 ----------
@@ -698,6 +804,17 @@
           ctx.fillStyle = 'rgba(245, 235, 200, 0.09)'; ctx.fill();
           ctx.lineWidth = 1.5 / R.zoom; ctx.strokeStyle = 'rgba(240, 211, 140, 0.55)'; ctx.stroke();
         }
+      }
+    }
+    // 0.7.6 悬停预览路径：选中军团悬停在可达格上时画出路线
+    if (R._hovPath && R._hovPath.length > 1 && UI.selArmy) {
+      var saH = G.getArmy(st, UI.selArmy);
+      if (saH && R._hovPath[0] === saH.tile) {
+        ctx.save(); ctx.setLineDash([5 / R.zoom, 5 / R.zoom]); ctx.lineWidth = Math.max(2 / R.zoom, S * 0.055);
+        ctx.strokeStyle = 'rgba(255, 226, 150, 0.85)'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        for (var hp = 0; hp < R._hovPath.length; hp++) { var hc = centerOf(st.tiles[R._hovPath[hp]]); if (!hc) continue; if (hp === 0) ctx.moveTo(hc.x, hc.y); else ctx.lineTo(hc.x, hc.y); }
+        ctx.stroke(); ctx.restore();
       }
     }
     // 道路在可达格高亮之上绘制，避免选中工程队时被绿色/金色高亮盖住

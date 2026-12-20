@@ -8,6 +8,17 @@
   U.tplEdit = null; U.preview = null; U.previewSeed = ''; U.afterEvent = null;
   U.previewSize = U.previewSize || 'standard'; U.pendingAttack = null; U.pendingFormation = null; U.battleSession = null;
   U.guideShown = false; U.flags = {}; U.summaryFinished = false; U.stateKey = '';
+  U.TAB_LIST = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
+  U.skipSummary = false; U._floatOnce = null; U._lastTurnDeltas = null; U._tabFadePending = false;
+  try { U.skipSummary = localStorage.getItem('wgs_skip_summary') === '1'; } catch (e) { /* 忽略 */ }
+  U.sfx = function (name) {
+    try { var a = LC.Indie && LC.Indie.audio; if (a && a.sfx && typeof a.sfx[name] === 'function') a.sfx[name](); } catch (e) { /* 忽略 */ }
+  };
+  function floatSpan(key) {
+    var f = U._floatOnce; if (!f || !f[key]) return '';
+    var v = f[key];
+    return '<span class="float-num ' + (v > 0 ? 'pos' : 'neg') + '">' + (v > 0 ? '+' : '') + fmt(v) + '</span>';
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -185,12 +196,13 @@
             U.selTile = idx;
             U.refreshReach(); U.validateSelection();
             if (res.msg) U.toast(res.msg, res.ok === false ? 'bad' : 'good');
+            U.sfx('move');
             LC.Main.autosave();
             U.render();
             if (U.checkStates()) return;
             return;
           } else {
-            U.toast(res.msg || '无法前往', 'bad');
+            U.toast(res.msg || '无法前往', 'bad'); U.sfx('error');
             U.refreshReach(); U.render(); return;
           }
         }
@@ -228,7 +240,10 @@
     var scroll = U._tabScroll || 0;
     // 局部刷新：HTML 串没变就不重写 DOM，避免每次点击都重建整块面板（保焦点/滚动）
     var tabHtml = U.renderTabBody();
-    if (tabHtml !== U._tabHtmlCache) { tc.innerHTML = tabHtml; tc.scrollTop = scroll; U._tabHtmlCache = tabHtml; }
+    if (tabHtml !== U._tabHtmlCache) {
+      tc.innerHTML = tabHtml; tc.scrollTop = scroll; U._tabHtmlCache = tabHtml;
+      if (U._tabFadePending) { U._tabFadePending = false; tc.classList.remove('tab-fade'); void tc.offsetWidth; tc.classList.add('tab-fade'); }
+    }
     U.renderHint();
     U.guideTick();
     if (LC.Render) { LC.Render.computeLayout(); LC.Render.schedule(); }
@@ -256,17 +271,17 @@
     }
     function delta(v) { return '<span class="delta ' + (v >= 0 ? 'pos' : 'neg') + '">' + (v >= 0 ? '+' : '') + fmt(v) + '</span>'; }
     var stabCls = civ.stability >= 55 ? 'green' : (civ.stability >= 30 ? 'gold' : 'red');
-    var g1 = '<span class="chip gold" title="国库；括号为每回合净收入"><span class="lab">金</span><b>' + Math.round(civ.gold) + '</b>' + delta(inc.gold) + '</span>' +
-      '<span class="chip" title="可征募的丁壮"><span class="lab">人力</span><b>' + Math.round(civ.manpower) + '</b>' + delta(inc.manpower) + '</span>' + resHtml +
-      '<span class="chip" title="科研点库存"><span class="lab">研点</span><b>' + Math.round(civ.sciPool || 0) + '</b>' + delta(inc.sci) + '</span>' +
-      '<span class="chip" title="文化：可加速国策、研习政策卡，并计入文化胜利影响力"><span class="lab">文化</span><b>' + fmt(civ.culture) + '</b>' + delta(inc.culture) + '</span>' +
-      '<span class="chip" title="每座神庙每年 +2 信仰；可用信仰换取 5 年神眷"><span class="lab">信仰</span><b>' + fmt(civ.faith || 0) + '</b>' + (inc.faith ? delta(inc.faith) : '') + '</span>';
-    var g2 = '<span class="chip" title="稳定度越高，城市产出越高（0.75～1.25 倍）"><span class="lab">稳定</span><b class="' + stabCls + '">' + Math.round(civ.stability) + '</b></span>' +
+    var g1 = '<span class="chip gold" title="国库；括号为每回合净收入"><span class="lab">金</span><b>' + Math.round(civ.gold) + '</b>' + floatSpan('gold') + delta(inc.gold) + '</span>' +
+      '<span class="chip" title="可征募的丁壮"><span class="lab">人力</span><b>' + Math.round(civ.manpower) + '</b>' + floatSpan('manpower') + delta(inc.manpower) + '</span>' + resHtml +
+      '<span class="chip" title="科研点库存"><span class="lab">研点</span><b>' + Math.round(civ.sciPool || 0) + '</b>' + floatSpan('sciPool') + delta(inc.sci) + '</span>' +
+      '<span class="chip" title="文化：可加速国策、研习政策卡，并计入文化胜利影响力"><span class="lab">文化</span><b>' + fmt(civ.culture) + '</b>' + floatSpan('culture') + delta(inc.culture) + '</span>' +
+      '<span class="chip" title="每座神庙每年 +2 信仰；可用信仰换取 5 年神眷"><span class="lab">信仰</span><b>' + fmt(civ.faith || 0) + '</b>' + floatSpan('faith') + (inc.faith ? delta(inc.faith) : '') + '</span>';
+    var g2 = '<span class="chip" title="稳定度越高，城市产出越高（0.75～1.25 倍）"><span class="lab">稳定</span><b class="' + stabCls + '">' + Math.round(civ.stability) + '</b>' + floatSpan('stability') + '</span>' +
       '<span class="chip" title="当前时代"><span class="lab">时代</span><b>' + esc(era.name) + '</b></span>' +
       '<span class="chip" title="下一目标"><span class="lab">下一目标</span><b>' + esc(era.goal) + '</b></span>' +
       (wonderGoals.length ? '<span class="chip" title="被夺或被抢先建成的奇观：夺回，或再建成任意一座奇观以超越（' + esc(wonderGoalNames) + '）"><span class="lab">奇观目标</span><b>' + esc(wonderGoalNames) + '</b></span>' : '') +
       ((s.worldWar && s.worldWar.active) ? '<span class="chip" title="世界大战进行中：五国尽入同一场多方大战，胜负未分"><span class="lab">大战</span><b class="red">进行中</b></span>' : '');
-    var moreChips = '<span class="chip"><span class="lab">威望</span><b>' + Math.round(civ.prestige) + '</b></span>' +
+    var moreChips = '<span class="chip"><span class="lab">威望</span><b>' + Math.round(civ.prestige) + '</b>' + floatSpan('prestige') + '</span>' +
       '<span class="chip" title="全军攻防均值，反映军事实力"><span class="lab">军力</span><b>' + mil + '</b></span>' +
       '<span class="chip" title="水师舰船总数（战船+运输船）：可渡浅海、近海作战与沿海攻城加成；每年维护 0.5 金/艘，战船主战、运输船载兵"><span class="lab">水师</span><b>' + (civ.navy || 0) + '</b></span>' +
       (function () {
@@ -278,7 +293,7 @@
         return '<span class="chip" title="天时（都城所在带）：' + esc(ww.desc) + zoneTxt + '"><span class="lab">天时</span><b style="color:' + ww.color + '">' + ww.glyph + ' ' + ww.name + '</b></span>';
       })() +
       (function () { var nw = C.WEATHER_BY_ID[s.nextWeather || ''] || C.WEATHER_BY_ID.clear; return '<span class="chip" title="明年天时预告（都城所在带，已在岁末预骰）"><span class="lab">明年</span><b style="color:' + nw.color + '">' + nw.glyph + ' ' + nw.name + '</b></span>'; })() +
-      '<span class="chip" title="城市、人口、科技、国策、威望综合"><span class="lab">分数</span><b>' + score + '</b></span>';
+      '<span class="chip" title="城市、人口、科技、国策、威望综合"><span class="lab">分数</span><b>' + score + '</b>' + floatSpan('score') + '</span>';
     var moreOpen = !!U.topMore;
     // 0.6A 战略物资行（库存＋年净；资源账弹窗里看明细、调军粮比例、卖库存/预售产出）
     var stratRow = '';
@@ -305,6 +320,7 @@
           '<span class="muted small">' + esc(civ.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) + '（' + ruler.age + '岁）' : '—') + '</span></div>' +
         '<div class="tb-menu">' +
           '<button class="btn ghost small" data-action="open-menu" title="暂停菜单与设置">菜单</button>' +
+          '<button class="btn ghost small' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? ' sound-on' : '') + '" data-action="toggle-sfx" title="音效开关（设置里可调音量）">音效 ' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? '开' : '关') + '</button>' +
           '<button class="btn ghost small" data-action="tutorial-open" title="新手教程：每个系统是什么、有什么用">教程</button>' +
           '<button class="btn ghost small" data-action="show-guide">指引</button>' +
           '<button class="btn ghost small" data-action="help">帮助</button>' +
@@ -325,13 +341,14 @@
             '<span class="tb-more" style="display:' + (moreOpen ? 'inline-flex' : 'none') + '">' + moreChips + '</span>' +
           '</div>' +
         '</div>' +
-        '<button id="endTurn" data-action="end-turn" title="结束本年，结算生产、科研、朝政与列国行动">结束本年 ▸</button>' +
+        '<button id="endTurn" class="feel-pulse" data-action="end-turn" title="结束本年（空格），结算生产、科研、朝政与列国行动">结束本年 ▸</button>' +
         '</div>' + stratRow;
     if (topHtml !== U._topHtmlCache) { tb.innerHTML = topHtml; U._topHtmlCache = topHtml; }
+    U._floatOnce = null;
   };
 
   U.renderTabs = function () {
-    var tabs = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
+    var tabs = U.TAB_LIST;
     var s = st();
     var html = tabs.map(function (t) {
       var alert = '';
@@ -1569,7 +1586,12 @@
       case 'res-ledger': U.showResourceLedger(); break;
       case 'res-sell': U.after(G.sellStrategic(s, civ.id, el.dataset.res, Number(el.dataset.qty)), { good: true }); U.showResourceLedger(); break;
       case 'res-sell-output': U.after(G.sellStrategicOutput(s, civ.id, el.dataset.res, Number(el.dataset.qty)), { good: true }); U.showResourceLedger(); break;
-      case 'tab': U.tab = el.dataset.tab; U._tabScroll = 0; U.tplEdit = null; U.render(); break;
+      case 'tab': U.tab = el.dataset.tab; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); break;
+      case 'toggle-sfx': {
+        var ia = LC.Indie && LC.Indie.audio;
+        if (ia) { var on0 = ia.settings.sfx > 0; ia.settings.sfx = on0 ? 0 : 70; ia.applyGains(); ia.save(); U.toast('音效：' + (on0 ? '关' : '开')); U.render(); }
+        break;
+      }
       case 'end-turn': {
         var etcks = U.endTurnChecks ? U.endTurnChecks() : [];
         if (etcks.length) U.showEndTurnConfirm(etcks); else U.endTurn();
@@ -1582,9 +1604,9 @@
         if (cks.length) U.jumpToCheck(cks[0]); else U.render();
         break;
       }
-      case 'zoom-in': if (LC.Render) LC.Render.zoomBy(1.18); break;
-      case 'zoom-out': if (LC.Render) LC.Render.zoomBy(1 / 1.18); break;
-      case 'zoom-reset': if (LC.Render) LC.Render.resetView(); break;
+      case 'zoom-in': if (LC.Render) { if (LC.Render.zoomBySmooth) LC.Render.zoomBySmooth(1.18); else LC.Render.zoomBy(1.18); } break;
+      case 'zoom-out': if (LC.Render) { if (LC.Render.zoomBySmooth) LC.Render.zoomBySmooth(1 / 1.18); else LC.Render.zoomBy(1 / 1.18); } break;
+      case 'zoom-reset': if (LC.Render) { if (LC.Render.resetViewSmooth) LC.Render.resetViewSmooth(); else LC.Render.resetView(); } break;
       case 'toggle-res': if (LC.Render) { LC.Render.showRes = (LC.Render.showRes === false); U.toast(LC.Render.showRes ? '资源与地貌标记：显示' : '资源与地貌标记：隐藏'); if (LC.Render.schedule) LC.Render.schedule(); } break;
       case 'attack-confirm': if (U.onAttackConfirm) U.onAttackConfirm(el.dataset.tactic); break;
       case 'attack-form': U.pendingFormation = el.dataset.form || ''; if (U.showAttackPreview) U.showAttackPreview(); break;
@@ -1700,7 +1722,7 @@
         }
         U.render(); break;
       }
-      case 'pick-city': U.selCity = el.dataset.id; var pc = G.getCity(s, U.selCity); if (pc) U.selTile = pc.tile; U.selArmy = null; U.tab = 'city'; U.refreshReach(); U.render(); break;
+      case 'pick-city': U.selCity = el.dataset.id; var pc = G.getCity(s, U.selCity); if (pc) { U.selTile = pc.tile; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(pc.tile); } U.selArmy = null; U.tab = 'city'; U.refreshReach(); U.render(); break;
       case 'city-list': U.selCity = null; U.render(); break;
       case 'queue-building': U.after(G.queueBuilding(s, civ, U.selCity, el.dataset.id), { good: true }); break;
       case 'queue-division': U.after(G.queueDivision(s, civ, U.selCity, el.dataset.tpl), { good: true }); break;
@@ -1717,7 +1739,7 @@
       case 'build-improvement': { var eng3 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildImprovement(s, civ, eng3, el.dataset.imp), { good: true }); break; }
       case 'town-spec': U.after(G.specializeTown(s, civ, U.selCity, el.dataset.spec), { good: true }); break;
       case 'upgrade-town': U.after(G.upgradeTown(s, civ, U.selCity), { good: true }); break;
-      case 'army-select': var as = G.getArmy(s, el.dataset.id); if (as) { U.selArmy = as.id; U.selTile = as.tile; U.selCity = null; } U.tab = 'army'; U.refreshReach(); U.render(); break;
+      case 'army-select': var as = G.getArmy(s, el.dataset.id); if (as) { U.selArmy = as.id; U.selTile = as.tile; U.selCity = null; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(as.tile); } U.tab = 'army'; U.refreshReach(); U.render(); break;
       case 'select-army': {
         var sas = G.getArmy(s, el.dataset.id);
         if (sas && sas.owner === civ.id) { U.selArmy = sas.id; U.selTile = sas.tile; U.selCity = null; U.tab = 'army'; U.refreshReach(); U.render(); }
@@ -1906,16 +1928,52 @@
     if (s.pendingEvent) { U.showEvent(s.pendingEvent, null); return; }
     if (s.finished) { U.toast('推演已终结——可重开新局或继续沙盒', 'bad'); return; }
     if (!civ.alive) { U.showDefeat(); return; }
+    var pcB = s.civs[s.playerCiv];
+    var snap0 = pcB ? { gold: pcB.gold, manpower: pcB.manpower, sciPool: pcB.sciPool || 0, culture: pcB.culture || 0, faith: pcB.faith || 0, prestige: pcB.prestige || 0, stability: pcB.stability || 0, score: G.score(s, pcB) } : null;
+    var turn0 = s.turn;
     var res = G.endTurn(s);
-    if (!res.ok) { U.toast(res.msg || '无法结束本年', 'bad'); return; }
+    if (!res.ok) { U.toast(res.msg || '无法结束本年', 'bad'); U.sfx('error'); return; }
+    var pcA = s.civs[s.playerCiv];
+    if (snap0 && pcA) {
+      var rd1 = function (v) { return Math.round(v * 10) / 10; };
+      U._lastTurnDeltas = {
+        gold: rd1(pcA.gold - snap0.gold), manpower: rd1(pcA.manpower - snap0.manpower),
+        sciPool: rd1((pcA.sciPool || 0) - snap0.sciPool), culture: rd1((pcA.culture || 0) - snap0.culture),
+        faith: rd1((pcA.faith || 0) - snap0.faith), prestige: rd1((pcA.prestige || 0) - snap0.prestige),
+        stability: rd1((pcA.stability || 0) - snap0.stability), score: Math.round(G.score(s, pcA) - snap0.score)
+      };
+    }
+    U.sfxForLog(turn0);
     U.validateSelection(); U.refreshReach(); LC.Main.autosave();
     var pc0 = s.civs[s.playerCiv];
     if (pc0 && pc0.alive && !pc0.research && C.TECHS.some(function (t) { return G.techAvailable(pc0, t); })) {
       U.toast('本年度未再选研究课题：科研点 ' + Math.round(pc0.sciPool || 0) + ' 暂存库中，记得去科技页选择下一项', 'bad');
     }
     U.render();
-    if (res.event) U.showEvent(res.event.id, function () { U.showSummary(res); });
-    else U.showSummary(res);
+    if (res.event) U.showEvent(res.event.id, function () { U.afterYearSummary(res); });
+    else U.afterYearSummary(res);
+  };
+  // 0.7.6 岁末结算可跳过（勾选后只写入纪事）；浮字在摘要关闭时飘出
+  U.afterYearSummary = function (res) {
+    var finished = res && res.finished;
+    if (U.skipSummary && !finished) {
+      U.closeOverlay();
+      U._floatOnce = U._lastTurnDeltas || null;
+      U.render();
+      if (U.checkStates) U.checkStates();
+      return;
+    }
+    U.showSummary(res);
+  };
+  U.sfxForLog = function (fromTurn) {
+    var s = st(); if (!s || !s.log) return;
+    var seg = s.log.filter(function (l) { return l.t >= fromTurn; });
+    if (!seg.length) return;
+    var joined = seg.map(function (l) { return l.x || ''; }).join('|');
+    if (/陷城|破城|攻陷|占领/.test(joined)) U.sfx('capture');
+    else if (/攻城|野战|开战|战败|击退|交战/.test(joined)) U.sfx('battle');
+    else if (/宣战|议和|求和|割让|灭亡/.test(joined)) U.sfx('war');
+    else if (/奇观|科技完成|国策/.test(joined)) U.sfx('coin');
   };
 
   // ---------- 生命周期 ----------
@@ -1959,13 +2017,51 @@
     });
     document.addEventListener('input', function (e) {
       if (e.target && e.target.classList && e.target.classList.contains('cr-stat')) U.updateCustomSum();
+      if (e.target && e.target.dataset && e.target.dataset.change === 'skip-summary') {
+        U.skipSummary = !!e.target.checked;
+        try { localStorage.setItem('wgs_skip_summary', U.skipSummary ? '1' : '0'); } catch (err) { /* 忽略 */ }
+        U.toast(U.skipSummary ? '已开启：岁末结算不再弹出摘要（要事仍见纪事页）' : '已关闭：恢复岁末结算摘要');
+      }
       if (e.target && e.target.dataset && e.target.dataset.input === 'tpl-name' && U.tplEdit) U.tplEdit.name = e.target.value;
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      if (U.closeTopModal && U.closeTopModal()) return;
-      if (U.orderMode) { U.orderMode = null; U.render(); return; }
-      U.deselectArmy();
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var tg = e.target || {};
+      var inField = tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable;
+      var ov0 = $('overlay');
+      var modalOpen = !!(ov0 && !ov0.classList.contains('hidden') && ov0.querySelector('.modal'));
+      if (e.key === 'Escape') {
+        if (U.closeTopModal && U.closeTopModal()) return;
+        if (U.orderMode) { U.orderMode = null; U.render(); return; }
+        U.deselectArmy();
+        return;
+      }
+      if (inField) return;
+      // 回车：确认当前弹窗的主操作（继续 / 进入下一年 / 评定功业）
+      if (e.key === 'Enter' && modalOpen && ov0) {
+        var primary = ov0.querySelector('.modal-actions .btn.gold') || ov0.querySelector('.modal-actions .btn:not([disabled])');
+        if (primary) { e.preventDefault(); primary.click(); }
+        return;
+      }
+      if (modalOpen) return;
+      var cr0 = document.getElementById('crownLayer');
+      if (cr0) {
+        var ts0 = document.getElementById('titleScreen'), is0 = document.getElementById('introScreen');
+        if (cr0.querySelector('.modal') || (ts0 && !ts0.classList.contains('hidden')) || (is0 && !is0.classList.contains('hidden'))) return;
+      }
+      var s0 = st(); if (!s0) return;
+      // 空格：结束本年（与点“结束本年”按钮一致）
+      if (e.key === ' ' || e.key === 'Spacebar' || e.code === 'Space') {
+        e.preventDefault();
+        var etcks = U.endTurnChecks ? U.endTurnChecks() : [];
+        if (etcks.length) U.showEndTurnConfirm(etcks); else U.endTurn();
+        return;
+      }
+      // 1~9：切换页签
+      if (/^[1-9]$/.test(e.key) && U.TAB_LIST) {
+        var tt = U.TAB_LIST[Number(e.key) - 1];
+        if (tt) { e.preventDefault(); U.tab = tt[0]; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); U.sfx('page'); }
+      }
     });
     var fi = $('fileImport');
     if (fi) fi.addEventListener('change', function () {

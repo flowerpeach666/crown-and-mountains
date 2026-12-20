@@ -122,8 +122,20 @@ pick = r"""
     __ndc.y = -((ev.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
     __ray.setFromCamera(__ndc, camera);
     var hits = __ray.intersectObject(terrainMesh, false);
-    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); return t ? t.i : -1; }
-    return -1;
+    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) return t.i; }
+    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近格子（22px 内）
+    try {
+      var v = new THREE.Vector3(), mx = ev.clientX - r.left, my = ev.clientY - r.top, best = -1, bd = 22 * 22;
+      for (var i = 0; i < st.tiles.length; i++) {
+        var c = centerOf(st.tiles[i]);
+        v.set(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + 0.1, c.z).project(camera);
+        if (v.z > 1) continue;
+        var sx = (v.x * 0.5 + 0.5) * r.width, sy = (-v.y * 0.5 + 0.5) * r.height;
+        var dx = sx - mx, dy = sy - my, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    } catch (e) { return -1; }
   }
   function __placeRing(idx) {
     if (idx < 0 || !st.tiles[idx]) { __ring.visible = false; return; }
@@ -215,7 +227,7 @@ css = css.replace(':root{', ':host{').replace('html,body{', ':host{')
 css += "\n.topbar,.note,.stats,#legend,.dock,.frame,#loading{display:none!important}\n#map2d{display:none!important}\n#app{position:absolute!important;inset:0!important}\ncanvas{display:block}\n"
 
 head = """/* 0.6.3 3D 近景：map_demos/map3d_full.html 原样搬入（由 tools/gen_map3d_demo.py 生成；引擎部分不要手改）
- * 同一套 DEMO 渲染管线（连续高度场、山脊/雪线、密林、湖/河、城墙/农田、四级兵棋、LCProps 改良/资源模型、LOD）。
+ * 同一套 DEMO 渲染管线（连续高度场、山脊/雪线、密林、湖/河、城墙/农田、五级兵棋（GLB）、LCProps 改良/资源模型、LOD）。
  * 挂载：Shadow DOM #map3dHost（#mapWrap 内）；左键选择、右键下令，走主游戏同一套 LC.UI.handleMapClick 选中/指令逻辑。 */
 (function () {
   'use strict';

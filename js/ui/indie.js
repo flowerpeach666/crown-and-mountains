@@ -73,6 +73,36 @@
         [196, 293.66, 392, 523.25].forEach(function (f, i) {
           tone({ freq: f, dur: 2.2 - i * 0.2, gain: 0.045 - i * 0.008, type: 'sine' });
         });
+      },
+      // 0.7.6 玩法反馈音：行军/战斗/陷城/宣战/事件/胜利/错误/钱币
+      move: function () { tone({ freq: 420, to: 540, dur: 0.06, gain: 0.028, type: 'triangle' }); noise(0.05, 0.012, 1500); },
+      battle: function () {
+        noise(0.16, 0.05, 520);
+        tone({ freq: 150, to: 82, dur: 0.24, gain: 0.06, type: 'sawtooth' });
+        setTimeout(function () { noise(0.1, 0.03, 900); }, 90);
+      },
+      capture: function () {
+        tone({ freq: 293.66, to: 392, dur: 0.18, gain: 0.05, type: 'triangle' });
+        setTimeout(function () { tone({ freq: 587.33, to: 783.99, dur: 0.34, gain: 0.05, type: 'triangle' }); }, 110);
+        noise(0.3, 0.03, 420);
+      },
+      war: function () {
+        tone({ freq: 196, dur: 0.34, gain: 0.045, type: 'sawtooth' });
+        setTimeout(function () { tone({ freq: 146.83, dur: 0.36, gain: 0.045, type: 'sawtooth' }); }, 150);
+      },
+      event: function () {
+        tone({ freq: 659.25, dur: 0.16, gain: 0.035, type: 'sine' });
+        setTimeout(function () { tone({ freq: 880, dur: 0.28, gain: 0.035, type: 'sine' }); }, 100);
+      },
+      victory: function () {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          setTimeout(function () { tone({ freq: f, dur: 0.42, gain: 0.05, type: 'triangle' }); }, i * 120);
+        });
+      },
+      error: function () { tone({ freq: 165, to: 120, dur: 0.13, gain: 0.05, type: 'square' }); },
+      coin: function () {
+        tone({ freq: 987.77, dur: 0.07, gain: 0.03, type: 'triangle' });
+        setTimeout(function () { tone({ freq: 1318.5, dur: 0.12, gain: 0.028, type: 'triangle' }); }, 60);
       }
     };
     function startBgm() {

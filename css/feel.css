@@ -1,0 +1,70 @@
+/* 王冠与山河 · 0.7.6 手感包：过渡/浮字/弹窗动效/按键提示
+   纯呈现层；不改布局尺寸，全部为可被“减弱动效”关闭的过渡。 */
+
+/* ---- 按钮与标签的按压/悬停反馈 ---- */
+.btn { transition: background .12s ease, border-color .12s ease, color .12s ease, filter .12s ease, transform .08s ease; }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.tab { transition: color .12s ease, background .12s ease; }
+.tab:active { transform: translateY(1px); }
+.mapbtn { transition: transform .08s ease, filter .12s ease, background .12s ease; }
+.mapbtn:active { transform: translateY(1px) scale(.95); }
+#endTurn { transition: transform .08s ease, filter .15s ease; }
+#endTurn:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+#endTurn:focus-visible { outline: 2px solid #fff3cf; outline-offset: 2px; }
+/* 空闲时“结束本年”轻微呼吸，提醒主操作；减弱动效时自动关闭 */
+body:not(.no-motion) #endTurn.feel-pulse { animation: feelTurnPulse 3.4s ease-in-out infinite; }
+@keyframes feelTurnPulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.1) drop-shadow(0 0 5px rgba(240, 212, 146, .55)); }
+}
+
+/* ---- 弹窗 / 页签 入场动效 ---- */
+.modal { animation: feelModalIn .16s cubic-bezier(.2, .8, .3, 1); }
+@keyframes feelModalIn {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+#overlay { transition: background .12s ease; }
+#tabContent.tab-fade { animation: feelTabIn .16s ease-out; }
+@keyframes feelTabIn {
+  from { opacity: .35; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- 顶栏数值浮字（岁末结算关闭后飘出 +N） ---- */
+.chip { position: relative; }
+.float-num {
+  position: absolute; left: 50%; top: -3px; transform: translate(-50%, 0);
+  font-size: 12px; font-weight: 700; pointer-events: none; opacity: 0; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .85); z-index: 6;
+  animation: feelFloat 1.2s ease-out forwards;
+}
+.float-num.pos { color: #a8ee9a; }
+.float-num.neg { color: #ff917a; }
+@keyframes feelFloat {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(.9); }
+  16% { opacity: 1; transform: translate(-50%, -2px) scale(1.05); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(1); }
+}
+
+/* ---- 悬停预览提示 ---- */
+#hoverTip { transition: opacity .1s ease; }
+#hoverTip .tip-pv { display: block; margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(240, 212, 146, .35); color: #f0d492; font-size: 12px; }
+#hoverTip .tip-pv.atk { color: #ffb27a; }
+#hoverTip .tip-key { display: block; margin-top: 3px; color: rgba(200, 210, 220, .6); font-size: 11px; }
+
+/* ---- 岁末摘要跳过开关 ---- */
+.skip-sum { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 12px; color: var(--dk-text-3, #9fb0bd); cursor: pointer; user-select: none; white-space: nowrap; }
+.skip-sum input { accent-color: #d6b06a; cursor: pointer; }
+.sound-on { color: var(--dk-gold-200, #ecd39a); }
+
+/* ---- 减弱动效（设置里的“动效：减弱”或系统偏好） ---- */
+body.no-motion *, body.no-motion *::before, body.no-motion *::after {
+  animation-duration: .001s !important; animation-iteration-count: 1 !important;
+  transition-duration: .001s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal, #tabContent.tab-fade, .float-num, body:not(.no-motion) #endTurn.feel-pulse { animation: none !important; }
+  .btn, .tab, .mapbtn, #endTurn { transition: none !important; }
+}

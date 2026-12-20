@@ -1,5 +1,5 @@
 /* 0.6.3 3D 近景：map_demos/map3d_full.html 原样搬入（由 tools/gen_map3d_demo.py 生成；引擎部分不要手改）
- * 同一套 DEMO 渲染管线（连续高度场、山脊/雪线、密林、湖/河、城墙/农田、四级兵棋、LCProps 改良/资源模型、LOD）。
+ * 同一套 DEMO 渲染管线（连续高度场、山脊/雪线、密林、湖/河、城墙/农田、五级兵棋（GLB）、LCProps 改良/资源模型、LOD）。
  * 挂载：Shadow DOM #map3dHost（#mapWrap 内）；左键选择、右键下令，走主游戏同一套 LC.UI.handleMapClick 选中/指令逻辑。 */
 (function () {
   'use strict';
@@ -407,6 +407,88 @@
       var ap = [hx, y0 + hgt + 0.14 * sc, hz];
       for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(rb[i], rb[j], ap, tint(s % 2 ? civCol : hexLin('#b3583f'), 0.93 + rng() * 0.08)); }
     }
+  }
+  // ============ 新兵棋：国际象棋五级（GLB base64 内嵌；GLTFLoader.parse 后按国色实例化） ============
+  var CHESS_KEYS = ['pawn', 'knight', 'bishop', 'rook', 'king'];
+  var CHESS_SCALE = 0.58;
+  var chessSpots = [], chessGroup = null, chessMatCache = {};
+  function chessTier(count) { var c = count || 1; return c <= 3 ? 0 : (c <= 6 ? 1 : (c <= 9 ? 2 : (c <= 12 ? 3 : 4))); }
+  function b64ToArrayBuffer(b64) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return u8.buffer;
+  }
+  function chessPrepHook(tpl) {
+    tpl.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i]; if (!m) continue;
+        if (m.name === 'Gold') { m.metalness = 0.45; m.roughness = 0.34; }
+        else if (m.name === 'Ivory' || m.name === 'IvoryD') { m.roughness = 0.5; }
+      }
+    });
+  }
+  function loadChessModels(cb) {
+    var W = window;
+    if (W.__LCChessTpl) { cb(); return; }
+    if (cb) (W.__LCChessCbs = W.__LCChessCbs || []).push(cb);
+    if (W.__LCChessLoading || W.__LCChessFail) return;
+    if (!THREE.GLTFLoader || !W.LCChessModels) { W.__LCChessFail = true; return; }
+    W.__LCChessLoading = true;
+    var loader = new THREE.GLTFLoader(), left = CHESS_KEYS.length, tpl = {}, failed = false;
+    function done() {
+      W.__LCChessLoading = false;
+      if (failed) { W.__LCChessFail = true; return; }
+      W.__LCChessTpl = tpl;
+      var cbs = W.__LCChessCbs || []; W.__LCChessCbs = [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](); } catch (e) { console.error(e); } }
+    }
+    CHESS_KEYS.forEach(function (k) {
+      try {
+        loader.parse(b64ToArrayBuffer(W.LCChessModels[k]), '', function (gltf) {
+          tpl[k] = gltf.scene; chessPrepHook(gltf.scene);
+          if (--left === 0) done();
+        }, function (e) { failed = true; console.warn('[chess] parse fail', k, e); if (--left === 0) done(); });
+      } catch (e) { failed = true; console.warn('[chess] load fail', k, e); if (--left === 0) done(); }
+    });
+  }
+  function chessMatFor(src, hex, mult) {
+    var key = src.name + '|' + hex + '|' + mult;
+    if (chessMatCache[key]) return chessMatCache[key];
+    var m = src.clone(), c = hexLin(hex);
+    m.color.setRGB(c[0] * mult, c[1] * mult, c[2] * mult);
+    m.metalness = 0; m.roughness = 0.62;
+    chessMatCache[key] = m; return m;
+  }
+  function buildChessGroup() {
+    var tpl = window.__LCChessTpl || {};
+    if (!tpl.pawn) return;
+    if (chessGroup) { group.remove(chessGroup); chessGroup = null; }
+    chessGroup = new THREE.Group(); chessGroup.name = 'armyChess';
+    for (var si = 0; si < chessSpots.length; si++) {
+      var sp = chessSpots[si], src = tpl[CHESS_KEYS[sp.tier]]; if (!src) continue;
+      var inst = src.clone(true);
+      inst.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true;
+        if (o.material && o.material.name === 'Faction') o.material = chessMatFor(o.material, sp.color, 1.0);
+        else if (o.material && o.material.name === 'FactionBase') o.material = chessMatFor(o.material, sp.color, 0.62);
+      });
+      inst.position.set(sp.x, sp.y, sp.z);
+      inst.scale.setScalar(CHESS_SCALE);
+      chessGroup.add(inst);
+    }
+    group.add(chessGroup);
+  }
+  function attachChessModels() {
+    if (!window.LCChessModels) return;
+    if (window.__LCChessTpl) { buildChessGroup(); return; }
+    loadChessModels(function () {
+      if (typeof __dead !== 'undefined' && __dead) return;
+      buildChessGroup();
+    });
   }
   function addArmyPiece(bm, cx, cz, baseY, sc, civCol, count) {
     var ivory = hexLin('#efe6cf'), ivoryD = hexLin('#c7b89d'), dark = hexLin('#292621'), gold = hexLin('#d8b35f');
@@ -1390,7 +1472,8 @@
     var t = st.tiles[a.dispTile || a.tile]; if (!t) return;
     var c = centerOf(t), y0 = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z));
     var civ = st.civs[a.owner] || { color: '#c9a25a' };
-    addArmyPiece(bmArmies, c.x, c.z, y0, 1.10, hexLin(civ.color), a.count || 1);
+    if (window.LCChessModels) chessSpots.push({ tier: chessTier(a.count || 1), x: c.x, y: y0, z: c.z, color: civ.color });
+    else addArmyPiece(bmArmies, c.x, c.z, y0, 1.10, hexLin(civ.color), a.count || 1);
     addFarSprite(armyTex(civ.color), c.x, y0 + 2.0, c.z, 2.20 * S, 1.55 * S);
   });
 
@@ -1526,6 +1609,7 @@
   base.position.set(cx0, -0.72, cz0); base.receiveShadow = true;
   group.add(base);
   scene.add(group);
+  attachChessModels();
 
   // sun fit
   sun.position.set(cx0 - 20, 16, cz0 - 15);
@@ -1847,7 +1931,7 @@
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(im.glyph || '?', xi, yi + 1);
       }
     });
-    // armies (screen space): 国色底 + 旗/编制数字 + 档位点(1~4)，悬停才显示完整信息
+    // armies (screen space): 国色底 + 旗/编制数字 + 档位点(1~5)，悬停才显示完整信息
     armyScreen = [];
     var byTile = {};
     st.armies.forEach(function (a, idx) { (byTile[a.tile] = byTile[a.tile] || []).push({ a: a, idx: idx }); });
@@ -1858,7 +1942,7 @@
       if (sx < -90 || sx > W + 90 || sy < -90 || sy > H + 90) return;
       for (var k = 0; k < arr.length; k++) {
         var it = arr[k], a = it.a, cnt = a.divisions ? a.divisions.length : 0;
-        var tier = cnt <= 2 ? 1 : (cnt <= 5 ? 2 : (cnt <= 8 ? 3 : 4));
+        var tier = cnt <= 3 ? 1 : (cnt <= 6 ? 2 : (cnt <= 9 ? 3 : (cnt <= 12 ? 4 : 5)));
         var w = Math.max(24, Math.min(44, S * z * 1.28)), h = w * 0.68;
         var cx0 = sx + (k - (arr.length - 1) / 2) * w * 1.16;
         var ax = cx0 - w / 2, ay = sy - (hasCity ? S * z * 0.95 : S * z * 0.48) - h / 2;
@@ -2135,6 +2219,7 @@
     setLodMesh(fieldsMesh, k3D, false);
     setLodMesh(propsMesh, k3D, true);
     setLodMesh(armiesMesh, k3D, true);
+    if (chessGroup) chessGroup.visible = k3D > 0.015;
     setLodMesh(cityDetailMesh, kCity, true);
     setLodMesh(coastMesh, k3D, false);
     setLodMesh(fallMesh, k3D, false);
@@ -2160,8 +2245,20 @@
     __ndc.y = -((ev.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
     __ray.setFromCamera(__ndc, camera);
     var hits = __ray.intersectObject(terrainMesh, false);
-    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); return t ? t.i : -1; }
-    return -1;
+    if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) return t.i; }
+    // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近格子（22px 内）
+    try {
+      var v = new THREE.Vector3(), mx = ev.clientX - r.left, my = ev.clientY - r.top, best = -1, bd = 22 * 22;
+      for (var i = 0; i < st.tiles.length; i++) {
+        var c = centerOf(st.tiles[i]);
+        v.set(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + 0.1, c.z).project(camera);
+        if (v.z > 1) continue;
+        var sx = (v.x * 0.5 + 0.5) * r.width, sy = (-v.y * 0.5 + 0.5) * r.height;
+        var dx = sx - mx, dy = sy - my, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    } catch (e) { return -1; }
   }
   function __placeRing(idx) {
     if (idx < 0 || !st.tiles[idx]) { __ring.visible = false; return; }

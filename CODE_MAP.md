@@ -44,6 +44,15 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.6 手感包（2026-12-20）
+- `css/feel.css`（新增，index.html 引入）：按压态、弹窗/页签动效、`.float-num` 浮字、`.tip-pv` 悬停预览、`.skip-sum`、减弱动效。
+- `js/ui/render.js`：`R.tileFromPixel`（容差 1.28S）、`R.isActionableTile`、`R.pickTile`（点击/15px 吸附）、`computeHoverPreview`/`clearHoverPreview`（提示+路径），`R.zoomAtSmooth/zoomBySmooth/resetViewSmooth/centerOnBaseSmooth/centerOnTileSmooth`、`startInertia`/`animateCam`/`nowMs`（相机平滑与拖拽惯性），`R.draw` 增加悬停路径段。
+- `js/ui/ui.js`：`U.TAB_LIST`/`U.skipSummary`/`U.sfx`/`floatSpan`；`renderTop` 浮字与音效开关按钮、`feel-pulse` endTurn；`render` 页签淡入；`handleAction` 增 `toggle-sfx`、平滑缩放、`pick-city`/`army-select` 居中、`tab` 淡入标记；`handleMapClick` 音效；`endTurn` 快照差值 + `afterYearSummary` + `sfxForLog`；`init` keydown（Space/Enter/1-9/Esc）；`handleChange` skip-summary。
+- `js/ui/overlays.js`：`showSummary` 加「不再提示岁末摘要」、`onSummaryContinue` 设浮字并播确认音、`showEvent/showEraChoice/showFinal/onAttackConfirm` 音效。
+- `js/ui/indie.js`：`CrownAudio.sfx` 增 `move/battle/capture/war/event/victory/error/coin`。
+- `js/ui/map3d.js`（就地补丁）& `tools/gen_map3d_demo.py`：`__tileFromEvent` 落空时 22px 屏幕吸附。**勿直接 `git checkout` map3d.js**：含用户并行的国际象棋兵棋 GLB 代码（由 map3d_full.html + gen_map3d_demo.py 生成）。
+- 测试：`tests/e2e_feel_076.py`（17 项，端口 9433，profile `tests/edge-feel-076`），`tests/run_ui_suite_060.py` 增至 22 套。
+
 ## 0.7.5 AI 强化 / 经济胜利 40% / 军事 bot v3（2026-12-20）
 - 平衡：`content.js` `AI_BASE_MODS`（14% 金/产/科研 + 粮/增长/人力/军工）、新增 `AI_ERA_SCALE` 并导出；`00_core.js` `getMods` 对非玩家国按 `st.year` 叠时代档；`80_events_victory_turn.js` `processEraTurn` 增 AI 时代评定（`civ.eraDone`，只取正面）；`50_admin.js` `processEconomy` 增 AI 威望漂移 `(0.25+0.10*era)*max(1,城数)`；`ai.js` 扩城 5→6、概率系数 0.36→0.40、奇观概率 0.16→0.24、`LC.AI.armyTurn` 导出。
 - 经济胜利：`content.js` `ECONOMIC_VICTORY.sharePct = 40`；`content.js`/`overlays.js` 文案同步（≥40%）。
