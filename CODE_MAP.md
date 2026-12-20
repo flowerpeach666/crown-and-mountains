@@ -44,6 +44,12 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.11 3D 操作/3D 雾 + 2D 迷雾图章（2026-12-20）
+- `tools/gen_map3d_demo.py`：注入 OrbitControls 键位（LEFT=PAN/RIGHT=ROTATE/MIDDLE=DOLLY、touches、screenSpacePanning）；重写 fog 注入（`__fTri/__fMeshFrom`，未探明羊皮纸贴图 0.98 @`__fMaxY+2.4`、已探明无视野暖灰 0.42、`_fogInfo.top`）；`_focusTile/_focusZoom` 聚焦块；生成 `js/ui/map3d.js`。
+- `js/ui/render.js`：`auto3DCheck()`（在 `animateCam` 收尾与 `R.zoomAt` 调用；`R._noAuto3D` 2.2 复位；写 `LC.Map3D._focusTile/_focusZoom`）；迷雾装饰换图章（`fogStampImg/fogStamp/fogFlag`，`FOG.stamps` 缓存，`FOG_STAMP_SIZE`，`FOG_BANNERS`）；未探明边缘 blur 墨晕（halo Path2D）。
+- `tools/make_fog_stamps.py`（AI 源图 → `assets/fog/stamps/*.jpg` + meta.json，含旗面文字区 tc/tf）、`tools/gen_fog_assets.py`（嵌入 stamps/meta，380KB）。
+- `tests/e2e_3dctl_0711.py`（14 项）入 `run_ui_suite_060.py`（26 套）。
+
 ## 0.7.10 引导卡/地图按钮层级（2026-12-20）
 - `css/ui-v02.css`、`css/style.css`：`#mapCtrls` z-index 4→65（高于 `#guideCard` z60）。
 - `css/guide.css`：`#guideCard` max-height `calc(100vh - 24px)`、`.guide-card` `max-height:100%; overflow-y:auto`、`@media (max-height:640px)` 引导卡 `left:78px` 限宽。

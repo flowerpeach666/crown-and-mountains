@@ -88,6 +88,14 @@ body = body.replace(old_r, """  function __onResize() {
   window.addEventListener('resize', __onResize);""")
 body = body.replace('window.innerWidth', 'host.clientWidth').replace('window.innerHeight', 'host.clientHeight')
 
+# 7a. 0.7.11 3D 键位：左键拖=平移地图（抓手），右键拖=旋转/俯仰，滚轮=缩放；单击（位移≤6px）仍走选格/下令
+rep("var controls = new THREE.OrbitControls(camera, renderer.domElement);",
+    """var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  controls.screenSpacePanning = true;
+  controls.enablePan = true; controls.enableRotate = true; controls.enableZoom = true;""")
+
 # 7b. 0.6.3-fix 浅迷雾（与 2D 同规则）：未探明近黑、已探明无视野压暗；敌军/敌城只在视野内显示
 rep("  var region = st.tiles.slice();", """  var region = st.tiles.slice();
   var __pv = st.civs && st.civs[st.playerCiv];
@@ -217,42 +225,65 @@ pick = r"""
   }
   LC.Map3D.active = true;
   LC.Map3D._sigNow = LC.Map3D._sig ? LC.Map3D._sig(st) : '';
+  // 0.7.11 从主 2D 地图放大自动进 3D：_focusTile / _focusZoom 由 LC.Render 传入，镜头对准当时视野中心
+  if (LC.Map3D._focusTile !== undefined && LC.Map3D._focusTile !== null) {
+    var __fti = LC.Map3D._focusTile; LC.Map3D._focusTile = null;
+    var __fz = LC.Map3D._focusZoom || 2.6; LC.Map3D._focusZoom = null;
+    try {
+      var __ft = st.tiles[__fti];
+      if (__ft) {
+        var __fc = centerOf(__ft);
+        var __z3 = Math.max(1.6, Math.min(3.2, __fz * 0.75));
+        tweenCamera(__fc.x, Math.max(0.5, terrainY(__fc.x, __fc.z) + 0.4), __fc.z, 0.30, 0.95, 1, fitDist / __z3);
+      }
+    } catch (e) { }
+  }
 """
 anchor = "  $('loading').style.display = 'none';\n  animate();"
 assert anchor in body
 fog = r"""
-  // 0.6.3-fix 浅迷雾覆盖层：未探明盖 0.94 黑，已探明无视野盖 0.28 黑（与 2D LC.Render 一致）
+  // 0.7.11 迷雾（与 2D 一致）：未探明=羊皮纸整块盖住（抬到所有地物之上，彻底解决“漏山”）；已探明无视野=暖灰褪色罩
   if (LC.Map3D) LC.Map3D._fogInfo = { on: false, unseen: 0, seenOnly: 0 };
   if (__fog) {
-    var __fUnseenPos = [], __fSeenPos = [];
+    var __fUnseenXZ = [], __fSeenXZ = [];
     var __fUnseenN = 0, __fSeenN = 0;
-    function __fPush(arr, a, b, c) { arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); }
-    function __fMid(a, b) { var mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2; return [mx, Math.max(SEA_Y + 0.012, terrainY(mx, mz)) + 0.10, mz]; }
-    function __fSub(arr, a, b, c, depth) {
-      if (depth <= 0) { __fPush(arr, a, b, c); return; }
-      var mab = __fMid(a, b), mbc = __fMid(b, c), mca = __fMid(c, a);
-      __fSub(arr, a, mab, mca, depth - 1); __fSub(arr, mab, b, mbc, depth - 1);
-      __fSub(arr, mca, mbc, c, depth - 1); __fSub(arr, mab, mbc, mca, depth - 1);
-    }
+    var __fMaxY = SEA_Y + 0.2;
+    function __fTri(arr, ax, az, bx, bz, cx2, cz2) { arr.push(ax, az, bx, bz, cx2, cz2); }
     st.tiles.forEach(function (t) {
       if (__tileVisible(t.i)) return;
-      var arr = __tileSeen(t.i) ? __fSeenPos : __fUnseenPos;
+      var arr = __tileSeen(t.i) ? __fSeenXZ : __fUnseenXZ;
       if (__tileSeen(t.i)) __fSeenN++; else __fUnseenN++;
-      var c = centerOf(t), cs = [];
-      for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], Math.max(SEA_Y + 0.012, terrainY(cc[0], cc[1])) + 0.10, cc[1]]); }
-      var ctr = [c.x, Math.max(SEA_Y + 0.012, terrainY(c.x, c.z)) + 0.10, c.z];
-      for (k = 0; k < 6; k++) __fSub(arr, ctr, cs[k], cs[(k + 1) % 6], 1);
+      var c = centerOf(t);
+      __fMaxY = Math.max(__fMaxY, terrainY(c.x, c.z));
+      var cs = [];
+      for (var k = 0; k < 6; k++) { var cc = cornerOf(c.x, c.z, k); cs.push([cc[0], cc[1]]); __fMaxY = Math.max(__fMaxY, terrainY(cc[0], cc[1])); }
+      for (k = 0; k < 6; k++) __fTri(arr, c.x, c.z, cs[k][0], cs[k][1], cs[(k + 1) % 6][0], cs[(k + 1) % 6][1]);
     });
-    function __fMesh(pos, opacity) {
-      if (!pos.length) return null;
+    var __fTop = __fMaxY + 2.4;
+    function __fMeshFrom(xz, opacity, colorHex, tex, lift) {
+      if (!xz.length) return null;
+      var pos = [], uv = [];
+      var yy = __fTop - (lift || 0);
+      for (var i = 0; i < xz.length; i += 2) { pos.push(xz[i], yy, xz[i + 1]); uv.push(xz[i] * 0.06, xz[i + 1] * 0.06); }
       var geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      var mat = new THREE.MeshBasicMaterial({ color: 0x070b0f, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      var mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+      if (tex) { mat.map = tex; mat.color.setHex(0xffffff); mat.needsUpdate = true; }
       var mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 6; return mesh;
     }
-    var __fm1 = __fMesh(__fUnseenPos, 0.94); if (__fm1) group.add(__fm1);
-    var __fm2 = __fMesh(__fSeenPos, 0.28); if (__fm2) group.add(__fm2);
-    if (LC.Map3D) LC.Map3D._fogInfo = { on: true, unseen: __fUnseenN, seenOnly: __fSeenN };
+    var __fTex = null;
+    try {
+      if (window.LCFogAssets && LCFogAssets.parchment) {
+        __fTex = new THREE.TextureLoader().load(LCFogAssets.parchment);
+        __fTex.wrapS = __fTex.wrapT = THREE.RepeatWrapping;
+        if ('colorSpace' in __fTex) { try { __fTex.colorSpace = THREE.SRGBColorSpace; } catch (e) { } }
+        else if ('encoding' in __fTex && THREE.sRGBEncoding !== undefined) { try { __fTex.encoding = THREE.sRGBEncoding; } catch (e) { } }
+      }
+    } catch (e) { __fTex = null; }
+    var __fm1 = __fMeshFrom(__fUnseenXZ, 0.98, 0xe8dcc0, __fTex, 0); if (__fm1) group.add(__fm1);
+    var __fm2 = __fMeshFrom(__fSeenXZ, 0.42, 0x9a9180, null, 0.05); if (__fm2) group.add(__fm2);
+    if (LC.Map3D) LC.Map3D._fogInfo = { on: true, unseen: __fUnseenN, seenOnly: __fSeenN, top: __fTop };
   }
 """
 body = body.replace(anchor, pick + "\n" + fog + "\n" + anchor)
@@ -291,7 +322,7 @@ tail = """
     // 只纳入 3D 场景真正用到的字段（城/军团位置与归属、领地改良道路、影响迷雾的 pop>=7）
     var s = st.playerCiv + '';
     for (var i = 0; i < st.armies.length; i++) s += '|a' + st.armies[i].id + ':' + st.armies[i].owner + ':' + st.armies[i].tile + ':' + st.armies[i].divisions.length + ':' + (st.armies[i].fleet ? 1 : 0) + (st.armies[i].settler ? 1 : 0) + (st.armies[i].engineer ? 1 : 0);
-    for (var j = 0; j < st.cities.length; j++) { var c = st.cities[j]; s += '|c' + c.id + ':' + c.owner + ':' + c.tile + ':' + (c.capital ? 1 : 0) + ':' + (c.kind === 'town' ? 1 : 0) + ':' + (c.pop >= 7 ? 1 : 0); }
+    for (var j = 0; j < st.cities.length; j++) { var c = st.cities[j]; s += '|c' + c.id + ':' + c.owner + ':' + c.tile + ':' + (c.capital ? 1 : 0) + ':' + (c.kind === 'town' ? 1 : 0) + ':' + (c.pop || 0) + ':' + (c.spec || '') + ':' + ((c.buildings || []).join(',')); }
     for (var k = 0; k < st.tiles.length; k++) {
       var t = st.tiles[k];
       if (t.owner !== null && t.owner !== undefined) s += '|t' + k + ':' + (t.improvement || '') + ':' + (t.road ? 1 : 0) + ':' + (t.owner === undefined ? '' : t.owner) + ':' + (t.cityId || '');

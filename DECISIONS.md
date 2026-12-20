@@ -2,6 +2,13 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-20 0.7.11 3D 操作/3D 雾 + 2D 迷雾图章（VERSION 0.7.11）
+- 用户选 A：3D 左键拖=平移、右键拖=旋转/俯仰、滚轮=缩放、单击=选格；恢复主 2D 地图滚轮放大 ≥2.75× 自动进 3D（`auto3DCheck` + `_noAuto3D` 防回弹 + `_focusTile/_focusZoom` 聚焦）。
+- 3D 雾：未探明=羊皮纸色/贴图 0.98 抬到 maxY+2.4（不漏山）；已探明无视野=暖灰 0.42；`_fogInfo.top`。
+- 2D 迷雾装饰：用户选 A——AI 生成古地图手绘插画图章（compass/ship/serpent/mountains/trees/banner_red/blue/gold）白底 multiply 叠在羊皮纸上，旗面国名 canvas 文字；未探明边缘加 blur 墨晕；不再用代码几何简笔图形。
+- 测试：`tests/e2e_3dctl_0711.py`（14 项）入套件（26 套）。
+- 提交策略：`js/ui/map3d.js` 由 HEAD 的 `map3d_full.html` + 新生成器生成后单独入提交；working-tree 的 3D 道具模型 WIP 留另一会话。
+
 ## 2026-12-20 0.7.10 修 3D 按钮被引导卡遮挡（VERSION 0.7.10）
 - 视口高度 <~530 CSS px 时 `#guideCard`（fixed 左下 z60）长到盖住 `#mapCtrls`（z4，3D 按钮在列底）→ 点击 3D 实际命中引导卡，进不了 3D。修法：`#mapCtrls` z-index 4→65；`#guideCard` 限高 `calc(100vh - 24px)` + 卡片内滚动；`@media (max-height:640px)` 引导卡 `left:78px` 右移限宽避开按钮列。
 - 回归：`tests/e2e_3dbtn_0710.py`（1024×600/1280×720/1600×1000 × 7 项）入套件（25 套）。

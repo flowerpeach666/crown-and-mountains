@@ -247,12 +247,31 @@
     if (mapH <= R.H - 8) R.panY = R.H / 2 - R.zoom * (b.minY + b.maxY) / 2;
     else R.panY = Math.min(80 - R.zoom * b.minY, Math.max(R.H - 80 - R.zoom * b.maxY, R.panY));
   };
+  // 0.7.11 主 2D 地图放大到阈值自动进 3D（滚轮/按钮缩放走这里；3D 关闭后放大不会再立刻弹回，需先缩到 2.2 以下）
+  function auto3DCheck() {
+    if (!LC.state || !LC.Map3D || !LC.Map3D.open || LC.Map3D.active) return;
+    if (R._noAuto3D) { if (R.zoom < 2.2) R._noAuto3D = false; return; }
+    if (R.zoom < 2.75) return;
+    R._noAuto3D = true;
+    try {
+      var st = LC.state, idx = -1;
+      try { if (R.tileFromPixel) idx = R.tileFromPixel(R.W / 2, R.H / 2); } catch (e) { idx = -1; }
+      if (idx < 0 || idx === undefined) {
+        var bc = (R.W / 2 - R.panX) / R.zoom, cc = (R.H / 2 - R.panY) / R.zoom, best = Infinity;
+        for (var i = 0; i < st.tiles.length; i++) { var c = centerOf(st.tiles[i]); var dx = c.x - bc, dy = c.y - cc, d = dx * dx + dy * dy; if (d < best) { best = d; idx = i; } }
+      }
+      LC.Map3D._focusTile = idx; LC.Map3D._focusZoom = R.zoom;
+      LC.Map3D.open();
+      var b3 = document.querySelector('[data-action="toggle-3d"]'); if (b3) b3.textContent = '2D';
+    } catch (e) { }
+  }
   R.zoomAt = function (cx, cy, factor) {
     var nz = clamp(R.zoom * factor, 0.85, 3.8);
     if (nz === R.zoom) return;
     var bx = (cx - R.panX) / R.zoom, by = (cy - R.panY) / R.zoom;
     R.zoom = nz; R.panX = cx - bx * nz; R.panY = cy - by * nz;
     R.clampView(); R.schedule();
+    auto3DCheck();
   };
   R.zoomBy = function (factor) { R.zoomAt(R.W / 2, R.H / 2, factor); };
   R.resetView = function () { R.zoom = 1; R.panX = 0; R.panY = 0; R.clampView(); R.schedule(); };
@@ -285,7 +304,7 @@
       var t = dur <= 0 ? 1 : Math.min(1, (nowMs() - t0) / dur);
       step(easeOutCubic(t));
       R.clampView(); R.schedule();
-      if (t < 1) R._camRaf = requestAnimationFrame(frame); else R._camRaf = 0;
+      if (t < 1) R._camRaf = requestAnimationFrame(frame); else { R._camRaf = 0; auto3DCheck(); }
     }
     R._camRaf = requestAnimationFrame(frame);
   }
@@ -674,7 +693,7 @@
 
 
   // ---------- 0.7.9 迷雾：未探明 = 羊皮纸 + 手绘国旗与古地图装饰；已探明无视野 = 褪色氧化；视野内 = 原色 ----------
-  var FOG = { img: null, pattern: null, deco: null, failed: false };
+  var FOG = { img: null, pattern: null, deco: null, failed: false, stamps: {} };
   var FOG_INK = '#4e3d28';
   var FOG_FLAG_COLS = ['#a85f48', '#54788f', '#b89246', '#73895a', '#8a6b93', '#9a5f6a'];
   var FOG_TEX_SCALE = 0.62;   // 底纹 768px → 世界坐标约 476px（约 30 格宽），随地图一起平移缩放
@@ -723,109 +742,36 @@
     p.closePath();
   }
 
-  // ----- 平涂手绘小旗：旗面写国名 -----
-  function fogFlag(ctx, S, x, y, name, ci, tilt, sc) {
-    var col = FOG_FLAG_COLS[ci % FOG_FLAG_COLS.length];
-    var poleH = 5.6 * S * sc, bh = 1.95 * S * sc;
-    var lw = Math.max(1.1, S * 0.10 * sc);
+  // ----- 古地图手绘插图（AI 生成图章，白底以 multiply 叠到羊皮纸上） -----
+  var FOG_STAMP_SIZE = { compass: 6.2, ship: 6.6, serpent: 7.6, mountains: 6.4, trees: 4.0 };
+  function fogStampImg(key) {
+    var A = window.LCFogAssets;
+    if (!A || !A.stamps || !A.stamps[key]) return null;
+    var rec = FOG.stamps[key];
+    if (!rec) {
+      var img = new Image();
+      img.onload = function () { if (R.schedule) R.schedule(); };
+      img.src = A.stamps[key];
+      FOG.stamps[key] = { img: img };
+      return null;
+    }
+    if (!rec.img || !rec.img.complete || !rec.img.naturalWidth) return null;
+    return rec.img;
+  }
+  function fogStamp(ctx, S, key, x, y, size, rot, flip) {
+    var img = fogStampImg(key); if (!img) return false;
+    var A = window.LCFogAssets, meta = (A && A.meta && A.meta[key]) || { w: img.naturalWidth, h: img.naturalHeight };
+    var w = meta.w || img.naturalWidth, h = meta.h || img.naturalHeight;
+    var sc = size / Math.max(w, h), dw = w * sc, dh = h * sc;
     ctx.save();
     ctx.translate(x, y);
-    var tx = tilt * 0.14 * poleH;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = FOG_INK; ctx.lineWidth = Math.max(1.2, S * 0.16 * sc);
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(tx, -poleH); ctx.stroke();
-    ctx.fillStyle = FOG_INK;
-    ctx.beginPath(); ctx.arc(tx, -poleH, Math.max(1.1, S * 0.13 * sc), 0, Math.PI * 2); ctx.fill();
-    // 旗面：宽度随字数（国名多为 2 字）
-    var n = Math.max(1, name.length);
-    var bw = (n * 1.45 + 1.1) * S * sc;
-    var bx = tx + S * 0.10, by = -poleH + S * 0.30;
-    var wave = S * 0.26 * sc;
-    ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(bx + bw * 0.58, by + wave * 0.45);
-    ctx.quadraticCurveTo(bx + bw * 0.84, by - wave, bx + bw, by + wave * 0.1);
-    ctx.lineTo(bx + bw, by + bh + wave * 0.1);
-    ctx.lineTo(bx + bw * 0.58, by + bh + wave * 0.45);
-    ctx.quadraticCurveTo(bx + bw * 0.30, by + bh - wave, bx, by + bh);
-    ctx.closePath();
-    ctx.fillStyle = col; ctx.fill();
-    ctx.lineWidth = lw; ctx.strokeStyle = FOG_INK; ctx.stroke();
-    ctx.fillStyle = '#2f2416';
-    ctx.font = '700 ' + (bh * 0.62) + 'px "Noto Serif SC","Songti SC","STSong","SimSun",serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(name, bx + bw * 0.5, by + bh * 0.54 + wave * 0.22);
+    if (rot) ctx.rotate(rot);
+    if (flip) ctx.scale(-1, 1);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
     ctx.restore();
-  }
-
-  // ----- 古地图装饰：罗盘、帆船、山峦、树林、水波 -----
-  function fogCompass(ctx, S, x, y, sc, rot) {
-    var r = 3.0 * S * sc, lw = Math.max(1, S * 0.10 * sc);
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
-    ctx.lineCap = 'butt';
-    ctx.strokeStyle = FOG_INK; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.70, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-    for (var i = 0; i < 16; i++) {
-      var a = i * Math.PI / 8;
-      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.86, Math.sin(a) * r * 0.86); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke();
-    }
-    for (var k = 0; k < 8; k++) {
-      var a1 = k * Math.PI / 4, long = (k % 2 === 0) ? r * 0.80 : r * 0.42;
-      var px = Math.cos(a1), py = Math.sin(a1), qx = -py, qy = px, w = r * 0.13;
-      ctx.beginPath(); ctx.moveTo(px * long, py * long); ctx.lineTo(qx * w, qy * w); ctx.lineTo(0, 0); ctx.closePath(); ctx.fillStyle = (k % 4 === 0) ? FOG_INK : 'rgba(168,95,72,0.85)'; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(px * long, py * long); ctx.lineTo(-qx * w, -qy * w); ctx.lineTo(0, 0); ctx.closePath(); ctx.fillStyle = 'rgba(244,236,214,0.9)'; ctx.fill();
-    }
-    ctx.beginPath(); ctx.arc(0, 0, r * 0.10, 0, Math.PI * 2); ctx.fillStyle = FOG_INK; ctx.fill();
-    ctx.fillStyle = FOG_INK; ctx.font = '700 ' + (S * 0.95 * sc) + 'px "Noto Serif SC","Songti SC","SimSun",serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('北', 0, -r * 1.24);
-    ctx.restore();
-  }
-  function fogShip(ctx, S, x, y, sc, flip) {
-    ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.scale(sc, sc);
-    var lw = Math.max(1, S * 0.12);
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-S * 1.95, 0); ctx.quadraticCurveTo(-S * 1.35, S * 0.72, 0, S * 0.72);
-    ctx.quadraticCurveTo(S * 1.35, S * 0.72, S * 2.05, 0); ctx.closePath();
-    ctx.fillStyle = '#9a6a45'; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = FOG_INK; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -S * 2.85); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(S * 0.12, -S * 2.66); ctx.quadraticCurveTo(S * 1.42, -S * 1.72, S * 0.12, -S * 0.55); ctx.closePath();
-    ctx.fillStyle = '#efe3c4'; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-S * 0.12, -S * 2.40); ctx.quadraticCurveTo(-S * 1.02, -S * 1.60, -S * 0.12, -S * 0.60); ctx.closePath();
-    ctx.fillStyle = '#e7d9b8'; ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, -S * 2.80); ctx.lineTo(S * 0.72, -S * 2.56); ctx.lineTo(0, -S * 2.36); ctx.closePath(); ctx.fillStyle = '#a85f48'; ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-  function fogMtn(ctx, S, x, y, sc) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-    var peaks = [[-2.0, 0.25, 0.78, 1.45], [-0.75, 0, 0.85, 2.05], [0.65, 0.1, 0.78, 1.75], [1.85, 0.25, 0.62, 1.25]];
-    for (var i = 0; i < peaks.length; i++) {
-      var p = peaks[i], px = p[0] * S, pb = p[1] * S + S * 0.55, hw = p[2] * S * 0.62, hh = p[3] * S;
-      ctx.beginPath(); ctx.moveTo(px - hw, pb); ctx.lineTo(px, pb - hh); ctx.lineTo(px + hw, pb); ctx.closePath();
-      ctx.fillStyle = '#e9dcbb'; ctx.fill();
-      ctx.lineWidth = Math.max(1, S * 0.11); ctx.strokeStyle = FOG_INK; ctx.stroke();
-      ctx.save(); ctx.beginPath(); ctx.moveTo(px, pb - hh); ctx.lineTo(px + hw, pb); ctx.lineTo(px + hw * 0.1, pb); ctx.closePath(); ctx.clip();
-      ctx.strokeStyle = 'rgba(78,61,40,0.42)'; ctx.lineWidth = Math.max(0.8, S * 0.07);
-      for (var k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(px - hw * 0.3, pb - hh * (k / 4)); ctx.lineTo(px + hw * 1.1, pb - hh * (k / 4) + hw * 0.7); ctx.stroke(); }
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  function fogTrees(ctx, S, x, y, sc) {
-    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
-    ctx.lineCap = 'round';
-    var spots = [[-0.95, 0.18], [0.02, -0.16], [0.98, 0.15]];
-    for (var i = 0; i < spots.length; i++) {
-      var tx = spots[i][0] * S, ty = spots[i][1] * S;
-      ctx.strokeStyle = FOG_INK; ctx.lineWidth = Math.max(1, S * 0.12);
-      ctx.beginPath(); ctx.moveTo(tx, ty + S * 0.95); ctx.lineTo(tx, ty + S * 0.32); ctx.stroke();
-      ctx.beginPath(); ctx.arc(tx, ty - S * 0.08, S * 0.52, 0, Math.PI * 2); ctx.fillStyle = '#7f9460'; ctx.fill();
-      ctx.lineWidth = Math.max(0.9, S * 0.09); ctx.stroke();
-      ctx.beginPath(); ctx.arc(tx - S * 0.3, ty + S * 0.22, S * 0.30, 0, Math.PI * 2); ctx.fillStyle = '#738a56'; ctx.fill(); ctx.stroke();
-    }
-    ctx.restore();
+    return true;
   }
   function fogWaves(ctx, S, x, y, sc) {
     ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
@@ -836,6 +782,31 @@
       for (var k = 0; k < 3; k++) { var bx = (k - 1) * S * 0.95; ctx.moveTo(bx - S * 0.38, yy); ctx.quadraticCurveTo(bx, yy - S * 0.24, bx + S * 0.38, yy); }
       ctx.stroke();
     }
+    ctx.restore();
+  }
+  var FOG_BANNERS = ['banner_red', 'banner_blue', 'banner_gold'];
+  // 手绘旗幡（AI 图章）+ 旗面写国名（文字用 canvas 画，保证国名不会画错字）
+  function fogFlag(ctx, S, x, y, name, variant, tilt, sc) {
+    var key = FOG_BANNERS[variant % FOG_BANNERS.length];
+    var img = fogStampImg(key);
+    var A = window.LCFogAssets, meta = (A && A.meta && A.meta[key]) || { w: 320, h: 340, tc: [0.55, 0.33], tf: 0.17 };
+    var w = meta.w, h = meta.h;
+    var box = 5.6 * S * sc;                     // 图章长边
+    var sc2 = box / Math.max(w, h), dw = w * sc2, dh = h * sc2;
+    if (!img) return;
+    var dx = -dw / 2, dy = -dh + S * 0.55;      // 旗杆底端落在目标格中心略下
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+    var tc = meta.tc || [0.55, 0.33];
+    ctx.save();
+    ctx.fillStyle = '#2b2013';
+    ctx.font = '700 ' + Math.max(6, box * (meta.tf || 0.17)) + 'px "Noto Serif SC","Songti SC","STSong","SimSun",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(name, x + dx + tc[0] * dw, y + dy + tc[1] * dh);
     ctx.restore();
   }
 
@@ -865,17 +836,19 @@
     var flags = [];
     for (var fi = 0; fi < names.length; fi++) {
       var ft = pick(land.length ? land : unseen); if (ft < 0) continue;
-      flags.push({ tile: ft, name: names[fi], ci: Math.floor(rnd() * FOG_FLAG_COLS.length), tilt: (rnd() * 2 - 1), sc: 0.92 + rnd() * 0.32 });
+      flags.push({ tile: ft, name: names[fi], variant: Math.floor(rnd() * FOG_BANNERS.length), tilt: (rnd() * 2 - 1), sc: 0.9 + rnd() * 0.3 });
     }
     var items = [], n = unseen.length, t2;
-    var cmpN = 1 + Math.round(n / 2200);
-    for (i = 0; i < cmpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'compass', tile: t2, sc: 0.92 + rnd() * 0.22, rot: (rnd() * 2 - 1) * 0.28 }); }
-    var shipN = 2 + Math.round(n / 1100);
+    var cmpN = 1 + Math.round(n / 2400);
+    for (i = 0; i < cmpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'compass', tile: t2, sc: 0.9 + rnd() * 0.25 }); }
+    var shipN = 2 + Math.round(n / 1300);
     for (i = 0; i < shipN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'ship', tile: t2, sc: 0.85 + rnd() * 0.35, flip: rnd() < 0.5 }); }
-    var mtnN = 2 + Math.round(n / 800);
-    for (i = 0; i < mtnN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'mtn', tile: t2, sc: 0.88 + rnd() * 0.3 }); }
-    var treeN = 3 + Math.round(n / 520);
-    for (i = 0; i < treeN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'trees', tile: t2, sc: 0.82 + rnd() * 0.3 }); }
+    var serpN = 1 + Math.round(n / 2800);
+    for (i = 0; i < serpN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'serpent', tile: t2, sc: 0.85 + rnd() * 0.3, flip: rnd() < 0.5 }); }
+    var mtnN = 2 + Math.round(n / 900);
+    for (i = 0; i < mtnN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'mtn', tile: t2, sc: 0.85 + rnd() * 0.35 }); }
+    var treeN = 2 + Math.round(n / 800);
+    for (i = 0; i < treeN; i++) { t2 = pick(land.length ? land : unseen); if (t2 >= 0) items.push({ kind: 'trees', tile: t2, sc: 0.85 + rnd() * 0.3 }); }
     var waveN = 3 + Math.round(n / 700);
     for (i = 0; i < waveN; i++) { t2 = pick(sea.length ? sea : unseen); if (t2 >= 0) items.push({ kind: 'waves', tile: t2, sc: 0.85 + rnd() * 0.3 }); }
     FOG.deco = { key: key, flags: flags, items: items };
@@ -923,6 +896,17 @@
       ctx.beginPath(); fogHexPath(ctx, c.x, c.y, S + 0.7); ctx.fill();
       ctx.restore();
     }
+    // C0) 未探明边缘的墨晕（模糊外扩，打散硬六边形边）
+    var haloP = new Path2D(), anyH = false;
+    for (i = 0; i < st.tiles.length; i++) { if (seen[i]) continue; c = centerOf(st.tiles[i]); fogHexInto(haloP, c.x, c.y, S * 2.0); anyH = true; }
+    if (anyH) {
+      ctx.save();
+      try { ctx.filter = 'blur(' + Math.max(2.5, S * 0.55) + 'px)'; } catch (e) { }
+      ctx.globalAlpha = 0.30;
+      ctx.fillStyle = pat || '#e6dac0';
+      ctx.fill(haloP);
+      ctx.restore();
+    }
     // C) 未探明：整块羊皮纸（略外扩盖住格缝）+ 淡格线 + 手绘装饰（裁剪在未探明区域内）
     var up = new Path2D(), any = false;
     for (i = 0; i < st.tiles.length; i++) { if (seen[i]) continue; c = centerOf(st.tiles[i]); fogHexInto(up, c.x, c.y, S + 0.8); any = true; }
@@ -941,15 +925,16 @@
     var deco = fogDecoEnsure(st, pcivF);
     for (var di = 0; di < deco.items.length; di++) {
       var it = deco.items[di], ic = centerOf(st.tiles[it.tile]); if (!ic) continue;
-      if (it.kind === 'compass') fogCompass(ctx, S, ic.x, ic.y, it.sc, it.rot);
-      else if (it.kind === 'ship') fogShip(ctx, S, ic.x, ic.y + S * 0.8, it.sc, it.flip);
-      else if (it.kind === 'mtn') fogMtn(ctx, S, ic.x, ic.y, it.sc);
-      else if (it.kind === 'trees') fogTrees(ctx, S, ic.x, ic.y, it.sc);
+      if (it.kind === 'compass') fogStamp(ctx, S, 'compass', ic.x, ic.y, FOG_STAMP_SIZE.compass * S * it.sc, 0, false);
+      else if (it.kind === 'ship') fogStamp(ctx, S, 'ship', ic.x, ic.y, FOG_STAMP_SIZE.ship * S * it.sc, 0, it.flip);
+      else if (it.kind === 'serpent') fogStamp(ctx, S, 'serpent', ic.x, ic.y, FOG_STAMP_SIZE.serpent * S * it.sc, 0, it.flip);
+      else if (it.kind === 'mtn') fogStamp(ctx, S, 'mountains', ic.x, ic.y, FOG_STAMP_SIZE.mountains * S * it.sc, 0, false);
+      else if (it.kind === 'trees') fogStamp(ctx, S, 'trees', ic.x, ic.y, FOG_STAMP_SIZE.trees * S * it.sc, 0, false);
       else if (it.kind === 'waves') fogWaves(ctx, S, ic.x, ic.y, it.sc);
     }
     for (var fj = 0; fj < deco.flags.length; fj++) {
       var fl = deco.flags[fj], fc = centerOf(st.tiles[fl.tile]); if (!fc) continue;
-      fogFlag(ctx, S, fc.x, fc.y + S * 0.5, fl.name, fl.ci, fl.tilt, fl.sc);
+      fogFlag(ctx, S, fc.x, fc.y, fl.name, fl.variant, fl.tilt, fl.sc);
     }
     ctx.restore();
     ctx.restore();

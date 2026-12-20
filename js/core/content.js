@@ -1552,7 +1552,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.10',
+  VERSION: '0.7.11',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,

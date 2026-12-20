@@ -2,6 +2,15 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-20 0.7.11 3D 操作/3D 雾 + 2D 迷雾图章升级（VERSION 0.7.11）
+- **3D 操作**（`tools/gen_map3d_demo.py`，生成到 `js/ui/map3d.js`）：OrbitControls 键位改成 **左键拖 = 平移地图（抓手）**、**右键拖 = 旋转/俯仰**、滚轮 = 缩放、单击（位移 ≤6px）= 选格、右键单击 = 下令（沿用原逻辑）；`touches: ONE=平移、TWO=旋转+缩放`；`screenSpacePanning=true`。
+- **主 2D 地图放大自动进 3D**（`js/ui/render.js`）：`auto3DCheck()` 在缓动缩放（`animateCam` 结束）与 `R.zoomAt` 后触发；条件 `LC.state` 存在、`LC.Map3D.open` 可用、`R.zoom >= 2.75`；进入前把当前视野中心格/缩放写进 `LC.Map3D._focusTile/_focusZoom`，生成器在场景就绪后 `tweenCamera` 对准该格；`R._noAuto3D` 防回弹（关掉 3D 后立刻再放大不重进，需先缩到 <2.2 才复位）。按钮写回「2D」。
+- **3D 雾**（生成器注入的 `__fMesh` 重写）：旧版是贴着地形 +0.10 的黑色薄片（0.94/0.28）→ 山从黑雾里冒出来。现在：未探明 = 羊皮纸色/羊皮纸贴图（`LCFogAssets.parchment` → `THREE.TextureLoader`，UV 世界重复）0.98 不透明的**整块平面**，统一抬高到 `__fMaxY + 2.4`（全场最高地形 + 2.4，彻底不漏山）；已探明无视野 = 暖灰 `0x9a9180` 0.42 半透明平面；`LC.Map3D._fogInfo` 增加 `top`。
+- **2D 迷雾升级**（`js/ui/render.js`）：装饰换成 AI 生成古地图手绘插画（白底 JPEG 图章，`globalCompositeOperation='multiply'` 叠到羊皮纸上）：罗盘、三桅帆船、海怪（龙形海蛇）、山峦、树林、三色空白旗幡（红/蓝/金）；旗面国名仍用 canvas 文字画（图章 meta 里带旗面文字区 `tc`/`tf`，工具 `tools/make_fog_stamps.py` 量出）。国名继续从 `C.NAMES.stateNames` 随机挑（4~8 面）。未探明边缘加 `ctx.filter='blur(...)'` 的墨晕外扩，打散硬六边形边。素材：`assets/fog/stamps/*.jpg`（8 张，约 284KB）+ `fog_assets.js`（380KB，含 `stamps`/`meta`，由 `tools/gen_fog_assets.py` 嵌入）；AI 源图在 `generated/images/`（compass 22ab7276 / ship 804bf2e4 / serpent e7fc4404 / mountains 984bdfca / trees 76dcfdbb / banner_red 427a9656 / banner_blue 36051c82 / banner_gold 174aa020）。
+- **测试**：新增 `tests/e2e_3dctl_0711.py`（14 项：主 2D 滚轮 ≥2.75× 自动进 3D、按钮变 2D、`_fogInfo` 开启且 `top>2`、左键拖只平移不缩放、右键拖旋转不缩放、滚轮缩放、关 3D 后放大不立刻弹回、缩到 <2.1 再放大重新自动进 3D、无 JS 错）；套件 26 套。`tests/e2e_fog_079.py` 仍过（未探明亮度/褪色色度断言）。
+- 截图：`shots/fog2_start.png` / `fog2_explored.png` / `fog2_zoom.png`（2D 图章版）、`shots/fog3_3d.png`（3D 羊皮纸雾）。
+- 提交注意：工作区 `map_demos/map3d_full.html` 有另一会话未提交的道具模型 WIP；本版提交的 `js/ui/map3d.js` 是用 **HEAD 的 map3d_full.html + 新生成器**生成的干净版本（用 `git hash-object` + `update-index --cacheinfo` 单独暂存），工作区那份 WIP 不动。
+
 ## 2026-12-20 0.7.10 修矮窗口下 3D 按钮被引导卡盖住（VERSION 0.7.10）
 - 现象（用户反馈"进入不了 3D 地图"）：视口高度约 ≲530 CSS px（如 1366×768 笔记本 125% 缩放、1080p 150% 再加浏览器边框）时，左下角「开局引导」卡向上长到盖住地图左侧按钮列（`#mapCtrls`：+ - 全图 资源 **3D**），点 3D 实际点到引导卡（`elementFromPoint` = `SPAN.guide-step`）→ `LC.Map3D.active` 仍 false。复现：1024×600 窗口；1366×768 / 1280×720 / 1600×1000 修复前正常。
 - 修：`css/ui-v02.css` + `css/style.css` 的 `#mapCtrls` z-index 4→65（抬到引导卡 z60 之上兜底）；`css/guide.css` `#guideCard` 加 `max-height: calc(100vh - 24px)`、`.guide-card` 加 `max-height:100%; overflow-y:auto`；新增 `@media (max-height: 640px) { #guideCard { left: 78px; max-width: min(420px, calc(100vw - 110px)); } }` 让引导卡右移避开按钮列。修复后 1024×600 elementFromPoint = `BUTTON.mapbtn[toggle-3d]`，点击进入 3D、按钮变 2D。
