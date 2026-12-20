@@ -718,6 +718,13 @@
         if (aiSp && aiSp.mods) addMods(mods, aiSp.mods);
       }
       if (C.AI_BASE_MODS) addMods(mods, C.AI_BASE_MODS);
+      // 0.7.5 AI 时代成长修正（每 40 年一档，最多 4 档）
+      var aiEra = st && st.year ? Math.min(4, Math.max(0, Math.floor((st.year - 1) / 40))) : 0;
+      if (aiEra > 0 && C.AI_ERA_SCALE) {
+        var aiEraMods = {};
+        Object.keys(C.AI_ERA_SCALE).forEach(function (k) { aiEraMods[k] = C.AI_ERA_SCALE[k] * aiEra; });
+        addMods(mods, aiEraMods);
+      }
     }
     return mods;
   }
@@ -3123,6 +3130,12 @@
       }
     }
     civ.manpower = Math.min(3000, civ.manpower + inc.manpower);
+    // 0.7.5 列国（AI）国运：模拟玩家才有的随机事件威望收益，随时代与城池数增长
+    if (st.playerCiv !== undefined && civ.id !== st.playerCiv) {
+      var aiYr = st.year || 1;
+      var aiEraIdx = Math.min(4, Math.max(0, Math.floor((aiYr - 1) / 40)));
+      civ.prestige += (0.25 + 0.10 * aiEraIdx) * Math.max(1, (civ.cities || []).length);
+    }
     civ.culture += inc.culture;
     civ.cultureEarned = (civ.cultureEarned || 0) + inc.culture;
     civ.faith = (civ.faith || 0) + (inc.faith || 0);
@@ -4265,6 +4278,19 @@
     if (phase === 1 && !st.eraChoices[era] && !st.pendingEraChoice) {
       st.pendingEraChoice = { era: era, options: rollEraChoice(st, era) };
       out.choice = true;
+    }
+    // 0.7.5 AI 列国也做时代评定（只选正面的特质/精神，补上被动的国家精神与特质加成，保持与玩家同频）
+    if (phase === 1) {
+      st.civs.forEach(function (c2) {
+        if (!c2.alive || c2.id === st.playerCiv || (c2.eraDone && c2.eraDone[era])) return;
+        c2.eraDone = c2.eraDone || {}; c2.eraDone[era] = true;
+        var aiOpts = rollEraChoice(st, era);
+        var posT = aiOpts.traits.filter(function (id) { var tr = C.TRAITS[id]; return tr && !tr.neg; })[0] || aiOpts.traits[0];
+        var posS = aiOpts.spirits.filter(function (id) { var sp = C.ERA_SPIRIT_BY_ID[id]; return sp && !sp.neg; })[0] || aiOpts.spirits[0];
+        var rl = getRuler(st, c2);
+        if (rl && rl.traits && rl.traits.indexOf(posT) < 0) rl.traits.push(posT);
+        if (posS) { if (c2.spirits.indexOf(posS) < 0) { if (c2.spirits.length >= 4) c2.spirits.shift(); c2.spirits.push(posS); } }
+      });
     }
     return out;
   }

@@ -717,6 +717,13 @@
         if (aiSp && aiSp.mods) addMods(mods, aiSp.mods);
       }
       if (C.AI_BASE_MODS) addMods(mods, C.AI_BASE_MODS);
+      // 0.7.5 AI 时代成长修正（每 40 年一档，最多 4 档）
+      var aiEra = st && st.year ? Math.min(4, Math.max(0, Math.floor((st.year - 1) / 40))) : 0;
+      if (aiEra > 0 && C.AI_ERA_SCALE) {
+        var aiEraMods = {};
+        Object.keys(C.AI_ERA_SCALE).forEach(function (k) { aiEraMods[k] = C.AI_ERA_SCALE[k] * aiEra; });
+        addMods(mods, aiEraMods);
+      }
     }
     return mods;
   }

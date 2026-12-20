@@ -1,0 +1,6 @@
+﻿KhronosGroup/glTF-Sample-Assets — Models/ABeautifulGame
+License: CC-BY-4.0 (see https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/Models/ABeautifulGame/LICENSE.md)
+Attribution: "A Beautiful Game" chess set — original model by Moeen Sayed and Mujtaba Sayed (SideFX Karma tutorial,
+released via Academy Software Foundation / ASWF Open Source Days 2022); glTF conversion and PBR materials by Ed Mackey.
+Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame
+Used here: Knight_White mesh only (geometry), rescaled, recolored and combined with our own base trims.

@@ -1347,7 +1347,9 @@
     { id: 'ai_agrarian', name: '农本传统', desc: '粮食+10%、人口增长+5%。', mods: { foodPct: 0.10, growthPct: 0.05 } },
     { id: 'ai_builder', name: '营造传统', desc: '生产+10%、城防+5%。', mods: { prodPct: 0.10, cityDefPct: 0.05 } }
   ];
-  var AI_BASE_MODS = { goldPct: 0.06, prodPct: 0.06, sciPct: 0.06 };
+  var AI_BASE_MODS = { goldPct: 0.14, prodPct: 0.14, sciPct: 0.14, foodPct: 0.06, growthPct: 0.04, manpowerPct: 0.08, armyAtkPct: 0.03, armyDefPct: 0.04 };
+  // 0.7.5 AI 时代成长修正：每进一个时代（40 年）再加一档，让中后期 AI 有竞争力
+  var AI_ERA_SCALE = { goldPct: 0.03, prodPct: 0.03, sciPct: 0.03, foodPct: 0.02, growthPct: 0.015, manpowerPct: 0.03, armyAtkPct: 0.015, armyDefPct: 0.015 };
 
   // 每时代两次危机（每 20 年一次；第 1 次在时代中段，第 2 次在时代末并与时代评定同一回合）
   var ERA_CRISES = [
@@ -1433,7 +1435,7 @@
     unification: { id: 'unification', name: '一统胜利', title: '四海宾服', enabled: true, desc: '灭尽列国，天下混一。', narr: '史官曰：自起兵以来，削平群雄，混一天下，功盖当世。' },
     domination: { id: 'domination', name: '统治胜利', title: '天下共主', enabled: true, desc: '控制所有国家的原始首都。', narr: '史官曰：列国旧都尽入版图，诸侯虽在，已无宗庙可依。君上可谓天下共主。' },
     highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 200 年结算时分数列国第一。', narr: '史官曰：立国二百年，内修法度，外定疆场，终以列国第一之绩比肩前代盛世。' },
-    economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '第 81 年起（发展时代）才结算：贸易份额 ≥45%、顺差 > 8、活跃商路 ≥4 条并保持 5 年（份额/年限/顺差阈值可在商贸面板调整）。', narr: '史官曰：商路四通，府库充盈。列国货殖之利，半入我朝；不烦一兵而富强甲于天下。' },
+    economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '第 81 年起（发展时代）才结算：贸易份额 ≥40%、顺差 > 8、活跃商路 ≥4 条并保持 5 年（份额/年限/顺差阈值可在商贸面板调整）。', narr: '史官曰：商路四通，府库充盈。列国货殖之利，半入我朝；不烦一兵而富强甲于天下。' },
     culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '第 81 年起（发展时代）才结算：全图 60% 以上的城市认可我国文化、文化影响力份额 ≥25%、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官曰：礼乐既兴，文教四播。列国士民仰望风教，如众星之拱北辰；不必以兵车相加，而天下自化。' }
   };
   // 0.6.3-fix 五时代（各 40 年，总 200 年）：开篇 / 启蒙 / 发展 / 争霸 / 终章；每 40 年末做「时代评定」。
@@ -1449,7 +1451,7 @@
     { id: 'zhongzhang', name: '终章', goal: '第 161–200 年：终局之战，第 200 年结算列国最高分', event: {
       title: '时代 · 终章', text: '百年经营，终章开启。最后四十年，是收官、定鼎，还是被后来者超越，全看君上。' } }
   ];
-  var ECONOMIC_VICTORY = { sharePct: 45, holdYears: 5, minSurplus: 8, minRoutes: 4, minYear: 81 };
+  var ECONOMIC_VICTORY = { sharePct: 40, holdYears: 5, minSurplus: 8, minRoutes: 4, minYear: 81 };
   var CULTURE_VICTORY = { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2, minYear: 81 };
   var FOCUS_RUSH_COST = 25;
 
@@ -1497,7 +1499,7 @@
   var TUTORIAL = [
     { id: 'intro', title: '开局与目标',
       what: '你执掌列国之一，在 <b>200 年</b>里经营城邑、朝堂与军队。每年是一个回合，年底会结算生产、科研、国策、贸易与列国行动；全史分五时代（开篇/启蒙/发展/争霸/终章，各 40 年）。',
-      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 200 年列国第一）、<b>经济</b>（贸易份额 45%＋顺差 >8＋活跃商路 ≥4＋保持 5 年，阈值可调）、<b>文化</b>（全图 60% 城市认可我国文化＋影响力份额 ≥25%＋2 座奇观＋保持 5 年）。',
+      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 200 年列国第一）、<b>经济</b>（贸易份额 40%＋顺差 >8＋活跃商路 ≥4＋保持 5 年，阈值可调）、<b>文化</b>（全图 60% 城市认可我国文化＋影响力份额 ≥25%＋2 座奇观＋保持 5 年）。',
       how: '开局先在主界面选国或自捏君主；进入后点地图选军队、点城市管内政；每回合准备好后点右上角<b>结束本年</b>。右侧页签（城市/国策/军团/朝堂/科技/外交/国史/纪事）是八大面板，顶栏可展开「更多」与「战略物资」。' },
     { id: 'map', title: '地图与行军',
       what: '地图是六角格：草原/平原/森林/丘陵/山地/荒漠/冻土/沼泽/高原等各有产出与通行消耗；山地不可通行，只能走山间<b>关隘</b>。河流沿格边或格心流动，<b>小河</b>可涉渡（多耗行军力、渡河进攻减益），<b>大河</b>只有渡口或桥才能过。',
@@ -1550,7 +1552,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.4',
+  VERSION: '0.7.5',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,
@@ -1597,7 +1599,7 @@
     ERA_STAGES: ERA_STAGES,
     ERA_LENGTH: ERA_LENGTH, ERA_COUNT: ERA_COUNT,
     ERA_MONARCH_TRAITS: ERA_MONARCH_TRAITS, ERA_SPIRITS: ERA_SPIRITS, ERA_SPIRIT_BY_ID: ERA_SPIRIT_BY_ID,
-    AI_FIXED_SPIRITS: AI_FIXED_SPIRITS, AI_BASE_MODS: AI_BASE_MODS,
+    AI_FIXED_SPIRITS: AI_FIXED_SPIRITS, AI_BASE_MODS: AI_BASE_MODS, AI_ERA_SCALE: AI_ERA_SCALE,
     ERA_CRISES: ERA_CRISES,
     ECONOMIC_VICTORY: ECONOMIC_VICTORY,
     CULTURE_VICTORY: CULTURE_VICTORY,

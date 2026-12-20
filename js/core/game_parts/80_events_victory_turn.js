@@ -181,6 +181,19 @@
       st.pendingEraChoice = { era: era, options: rollEraChoice(st, era) };
       out.choice = true;
     }
+    // 0.7.5 AI 列国也做时代评定（只选正面的特质/精神，补上被动的国家精神与特质加成，保持与玩家同频）
+    if (phase === 1) {
+      st.civs.forEach(function (c2) {
+        if (!c2.alive || c2.id === st.playerCiv || (c2.eraDone && c2.eraDone[era])) return;
+        c2.eraDone = c2.eraDone || {}; c2.eraDone[era] = true;
+        var aiOpts = rollEraChoice(st, era);
+        var posT = aiOpts.traits.filter(function (id) { var tr = C.TRAITS[id]; return tr && !tr.neg; })[0] || aiOpts.traits[0];
+        var posS = aiOpts.spirits.filter(function (id) { var sp = C.ERA_SPIRIT_BY_ID[id]; return sp && !sp.neg; })[0] || aiOpts.spirits[0];
+        var rl = getRuler(st, c2);
+        if (rl && rl.traits && rl.traits.indexOf(posT) < 0) rl.traits.push(posT);
+        if (posS) { if (c2.spirits.indexOf(posS) < 0) { if (c2.spirits.length >= 4) c2.spirits.shift(); c2.spirits.push(posS); } }
+      });
+    }
     return out;
   }
   // 生成三选一：2 个正面 + 1 个负面（君主特质与国家精神各自独立池）

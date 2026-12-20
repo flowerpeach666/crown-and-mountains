@@ -1629,6 +1629,34 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(pE.tradeVictoryHold >= 5 && G.checkVictory(stE, false).indexOf('economic') >= 0, '0.7.3-fix: economic victory settles from year 81 when conditions are kept');
 }
 
+// 41 0.7.5 AI 强化（时代成长修正 / AI 时代评定 / AI 威望漂移）
+{
+  ok(C.AI_ERA_SCALE && C.AI_ERA_SCALE.sciPct > 0 && C.AI_BASE_MODS.sciPct >= 0.14 && C.AI_BASE_MODS.goldPct >= 0.14, '0.7.5: AI base and per-era scaling mods exist');
+  const st = fresh('mech-075-ai'); const p = st.civs[st.playerCiv]; const a = st.civs.find(c => c.id !== p.id);
+  st.year = 201; st.turn = 201;
+  const ma = G.getMods(st, a);
+  const keep = st.playerCiv; st.playerCiv = a.id; const mAsPlayer = G.getMods(st, a); st.playerCiv = keep;
+  const exp = C.AI_BASE_MODS.sciPct + C.AI_ERA_SCALE.sciPct * 4;
+  ok(Math.abs((ma.sciPct - mAsPlayer.sciPct) - exp) < 1e-6, '0.7.5: AI mods scale with era (4 eras => base + 4x era scale)');
+  // AI 时代评定：岁末到第 41 年边界时，AI 国家获得特质/精神，玩家仍有评定弹窗
+  const st2 = fresh('mech-075-era'); st2.year = 40; st2.turn = 40;
+  const ai0 = st2.civs.find(c => c.id !== st2.playerCiv);
+  const r0 = G.getRuler(st2, ai0);
+  const nT = (r0.traits || []).length, nS = (ai0.spirits || []).length;
+  const res2 = G.endTurn(st2);
+  ok(res2 && res2.ok !== false, '0.7.5: endTurn runs into the era boundary');
+  const ai1 = st2.civs.find(c => c.id !== st2.playerCiv);
+  const r1 = G.getRuler(st2, ai1);
+  ok((r1.traits || []).length > nT && (ai1.spirits || []).length > nS, '0.7.5: AI civs gain era traits and spirits at era boundaries');
+  ok(!!st2.pendingEraChoice, '0.7.5: player still gets the era choice dialog');
+  // AI 威望漂移（补玩家独有的事件收益）
+  const st3 = fresh('mech-075-prestige'); st3.year = 150; st3.turn = 150;
+  const a3 = st3.civs.find(c => c.id !== st3.playerCiv);
+  const pr0 = a3.prestige;
+  G.endTurn(st3);
+  ok(a3.prestige > pr0, '0.7.5: AI prestige grows through the event-equivalent drift');
+}
+
 if (process.env.STRESS) {
   let fails = 0, totalCaptures = 0;
   for (let i = 1; i <= 30; i++) {

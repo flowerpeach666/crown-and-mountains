@@ -16,7 +16,7 @@ import bpy
 import math
 import os
 
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -28,9 +28,9 @@ OBJS = []
 MAT_CACHE = {}
 
 MATS = {
-    "Ivory":       ("#f1e8d2", 0.00, 0.36),
+    "Ivory":       ("#f1e8d2", 0.00, 0.30),
     "IvoryD":      ("#bfae90", 0.00, 0.50),
-    "Gold":        ("#d6ad55", 0.88, 0.28),
+    "Gold":        ("#d6ad55", 0.90, 0.26),
     "Dark":        ("#2a2620", 0.00, 0.60),
     "Faction":     ("#9e2b25", 0.00, 0.72),
     "FactionBase": ("#5a1713", 0.00, 0.80),
@@ -57,6 +57,12 @@ def get_mat(name):
     bsdf.inputs["Base Color"].default_value = (*hex_lin(hexc), 1.0)
     bsdf.inputs["Metallic"].default_value = metal
     bsdf.inputs["Roughness"].default_value = rough
+    if name in ("Ivory", "IvoryD"):
+        bsdf.inputs["Coat Weight"].default_value = 0.28
+        bsdf.inputs["Coat Roughness"].default_value = 0.06
+    elif name == "Gold":
+        bsdf.inputs["Coat Weight"].default_value = 0.20
+        bsdf.inputs["Coat Roughness"].default_value = 0.05
     MAT_CACHE[name] = m
     return m
 
@@ -236,14 +242,30 @@ def box(name, center, size, mat, rot=(0, 0, 0)):
 
 
 def flag(name, pts, mat="Faction", thick=0.012):
-    verts = [(x, -thick / 2, z) for (x, z) in pts]
+    # 正反两面都封上（旧版把两块面都放在正面，背面是敞开的 → 看起来不完整）
     n = len(pts)
-    faces = [tuple(range(n)), tuple(reversed(range(n)))]
+    verts = [(x, -thick / 2, z) for (x, z) in pts] + [(x, thick / 2, z) for (x, z) in pts]
+    faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
     for i in range(n):
         j = (i + 1) % n
         faces.append((i, j, n + j, n + i))
-    verts += [(x, thick / 2, z) for (x, z) in pts]
     return make_obj(name, verts, faces, mat, smooth=False)
+
+
+# 标准燕尾旗：上下两条斜边 + 尾部一个干净的 V 形缺口（去掉旧版尾巴下方那道多余折角）
+ROOK_FLAG = [(0.0, 1.550), (0.415, 1.470), (0.300, 1.405), (0.415, 1.335), (0.0, 1.290)]
+
+
+def add_flag(name, cx, cy, z_base, z_top, scale=1.0, pole_r=(0.013, 0.009)):
+    """小旗：旗杆（暗木）+ 金顶球 + 燕尾旗（Faction），旗面在 XZ 平面、朝 +X 展开。"""
+    tube(name + "_pole", [(cx, cy, z_base), (cx, cy, (z_base + z_top) / 2.0), (cx, cy, z_top)],
+         [pole_r[0], (pole_r[0] + pole_r[1]) / 2.0, pole_r[1]], "Dark", seg=10, up=(0, -1, 0))
+    ellipsoid(name + "_finial", (cx, cy, z_top + 0.014 * scale),
+              (0.022 * scale, 0.022 * scale, 0.022 * scale), "Gold", seg=16, rings=8)
+    pts = [(cx + x * scale, z_top - (1.550 - z) * scale) for (x, z) in ROOK_FLAG]
+    fo = flag(name + "_flag", pts, "Faction")
+    for v in fo.data.vertices:
+        v.co.y += cy
 
 
 # =====================================================================
@@ -293,6 +315,7 @@ def build_pawn():
     torus("pawn_ring_dark", (0, 0, 0.818), 0.144, 0.015, "IvoryD", seg=36, mseg=8)
     torus("pawn_neck", (0, 0, 0.916), 0.070, 0.022, "IvoryD", seg=36, mseg=8)
     ellipsoid("pawn_head", (0, 0, 1.045), (0.128, 0.128, 0.137), "Ivory", seg=36, rings=18)
+    add_flag("pawn", 0.0, 0.0, 1.060, 1.400, 0.55, pole_r=(0.012, 0.008))
 
 
 # =====================================================================
@@ -300,169 +323,144 @@ def build_pawn():
 #    KNIGHT_PROFILE: (z, y_front, y_back)  —— 逐行取自参考照片
 # =====================================================================
 
-# v9\uff1a\u4e09\u89c6\u56fe\u91cd\u505a\u9a91\u58eb\u2014\u2014\u4f53\u5757\u653e\u6837\uff08\u4fa7\u9762\u8f6e\u5ed3 + \u6b63\u89c6\u5bbd\u5ea6\uff09+ \u53f6\u5f62\u8033 + \u523b\u90a3\u773c/\u9f3b/\u5634
-KNIGHT_PROFILE = [
-    (0.240, -0.252, 0.247), (0.270, -0.253, 0.249), (0.300, -0.249, 0.250),
-    (0.330, -0.243, 0.247), (0.360, -0.243, 0.249), (0.390, -0.249, 0.251),
-    (0.420, -0.259, 0.249), (0.450, -0.265, 0.241), (0.480, -0.266, 0.225),
-    (0.510, -0.266, 0.214), (0.540, -0.266, 0.209), (0.570, -0.264, 0.205),
-    (0.600, -0.255, 0.203), (0.630, -0.239, 0.204), (0.660, -0.220, 0.207),
-    (0.690, -0.200, 0.210), (0.720, -0.181, 0.215), (0.750, -0.163, 0.221),
-    (0.780, -0.146, 0.226), (0.810, -0.131, 0.232), (0.840, -0.116, 0.237),
-    (0.870, -0.116, 0.243), (0.900, -0.190, 0.247), (0.930, -0.235, 0.252),
-    (0.960, -0.242, 0.257), (0.990, -0.250, 0.260), (1.020, -0.252, 0.260),
-    (1.050, -0.252, 0.258), (1.080, -0.248, 0.252), (1.110, -0.239, 0.247),
-    (1.140, -0.224, 0.240), (1.170, -0.201, 0.231), (1.200, -0.177, 0.218),
-    (1.230, -0.154, 0.205), (1.260, -0.135, 0.189), (1.290, -0.106, 0.168),
-    (1.320, -0.083, 0.145), (1.348, -0.055, 0.105),
-]
-K_WIDTHS = [
-    (0.240, 0.185, 0.185), (0.450, 0.172, 0.172), (0.600, 0.145, 0.148),
-    (0.750, 0.122, 0.134), (0.900, 0.102, 0.128), (1.020, 0.100, 0.126),
-    (1.150, 0.112, 0.122), (1.250, 0.100, 0.106), (1.300, 0.082, 0.090),
-    (1.348, 0.040, 0.055),
-]
-K_ET, K_EX = 0.88, 0.88
+# v10：骑士改用 ABeautifulGame 的马头（Khronos glTF-Sample-Assets，CC-BY-4.0）
+# 原模型：Moeen Sayed / Mujtaba Sayed（SideFX 教程），ASWF 公开，Ed Mackey 转 glTF。
+# 处理：只保留白骑士，统一到总高 1.47，底座直径扩到 0.86，象牙/底脚国色/金环重着色。
+KNIGHT_ASSET = os.path.join(os.path.dirname(HERE), "refs", "downloads", "ABeautifulGame.glb")
 
 
-def _sp(v, e):
-    return (1.0 if v >= 0 else -1.0) * (abs(v) ** e)
+def _ring_radius(me, z, dz=0.02):
+    r = 0.0
+    for v in me.vertices:
+        if abs(v.co.z - z) < dz:
+            r = max(r, math.hypot(v.co.x, v.co.y))
+    return r
 
 
-def _interp3(tab, z):
-    if z <= tab[0][0]:
-        return tab[0][1], tab[0][2]
-    for i in range(len(tab) - 1):
-        z0, a0, b0 = tab[i]
-        z1, a1, b1 = tab[i + 1]
-        if z <= z1:
-            t = (z - z0) / (z1 - z0)
-            return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
-    return tab[-1][1], tab[-1][2]
+KNIGHT_VARIANTS = {
+    "A": dict(scale=0.92, kmul=1.21),   # 整体 0.92：高约 1.35、底座约 0.79
+    "B": dict(scale=0.88, kmul=1.21),   # 整体 0.88：高约 1.29、底座约 0.76
+    "C": dict(scale=1.00, kmul=1.08),   # 高 1.47、底座约 0.77（只收底座）
+    "B2": dict(scale=0.88, kmul=1.10, neck=0.14),  # B + 颈段拉长 14%（高约 1.36）+ 底座系数降到 1.10（直径约 0.69）
+}
 
 
-def _k_surface(z, t, side=1):
-    yf, yb = _interp3([(p[0], p[1], p[2]) for p in KNIGHT_PROFILE], z)
-    wf, wb = _interp3(K_WIDTHS, z)
-    y = yf + (yb - yf) * t
-    s = max(-0.999, min(0.999, _sp(2.0 * t - 1.0, 1.0 / K_ET)))
-    c = (1.0 - s * s) ** 0.5
-    w = wf + (wb - wf) * (t * t * (3 - 2 * t))
-    return Vector((side * w * _sp(c, K_EX), y, z))
-
-
-def _k_ear(sx):
-    # \u53f6\u5f62\u8033\uff1a\u6cbf\u9ad8\u5ea6\u4e00\u7cfb\u5217\u692d\u5706\uff0c\u5411\u4e0a\u6536\u5c16\u3001\u7565\u5411\u524d\u503e
-    secs = [
-        (1.285, 0.050, 0.066, 0.052, 0.036),
-        (1.330, 0.047, 0.060, 0.056, 0.034),
-        (1.380, 0.038, 0.048, 0.060, 0.024),
-        (1.430, 0.026, 0.032, 0.062, 0.010),
-        (1.470, 0.010, 0.014, 0.064, -0.002),
-        (1.488, 0.003, 0.004, 0.0645, -0.008),
-    ]
-    seg = 24
-    verts = []
-    for (z, rx, ry, cx, cy) in secs:
-        for j in range(seg):
-            a = TAU * j / seg
-            verts.append((sx * (cx + rx * math.cos(a)), cy + ry * math.sin(a), z))
-    faces = []
-    for i in range(len(secs) - 1):
-        for j in range(seg):
-            j2 = (j + 1) % seg
-            faces.append((i * seg + j, i * seg + j2, (i + 1) * seg + j2, (i + 1) * seg + j))
-    # caps
-    c0 = len(verts); verts.append((sx * secs[0][3], secs[0][4], secs[0][0]))
-    for j in range(seg):
-        faces.append((c0, (j + 1) % seg, j))
-    off = (len(secs) - 1) * seg
-    c1 = len(verts); verts.append((sx * secs[-1][3], secs[-1][4], secs[-1][0]))
-    for j in range(seg):
-        faces.append((c1, off + j, off + (j + 1) % seg))
-    return make_obj("knight_ear_%d" % sx, verts, faces, "Ivory")
+def _ering(name, z, cyy, rx, ry, tr, seg=72):
+    pts = []
+    for j in range(seg + 1):
+        a = TAU * j / seg
+        pts.append((rx * math.cos(a), cyy + ry * math.sin(a), z))
+    return tube(name, pts, tr, "Gold", seg=8, up=(0, 0, 1), caps=True)
 
 
 def build_knight():
-    base(tier=1)
-    seg = 56
-    verts = []
-    for (z, yf, yb) in KNIGHT_PROFILE:
-        wf, wb = _interp3(K_WIDTHS, z)
-        for j in range(seg):
-            ph = TAU * j / seg
-            t = 0.5 + 0.5 * _sp(math.sin(ph), K_ET)
-            w = wf + (wb - wf) * (t * t * (3 - 2 * t))
-            verts.append((w * _sp(math.cos(ph), K_EX), yf + (yb - yf) * t, z))
-    faces = []
-    ns = len(KNIGHT_PROFILE)
-    for i in range(ns - 1):
-        for j in range(seg):
-            j2 = (j + 1) % seg
-            faces.append((i * seg + j, i * seg + j2, (i + 1) * seg + j2, (i + 1) * seg + j))
-    c0 = len(verts); verts.append((0, (KNIGHT_PROFILE[0][1] + KNIGHT_PROFILE[0][2]) / 2.0, KNIGHT_PROFILE[0][0]))
-    for j in range(seg):
-        faces.append((c0, (j + 1) % seg, j))
-    c1 = len(verts); verts.append((0, (KNIGHT_PROFILE[-1][1] + KNIGHT_PROFILE[-1][2]) / 2.0, KNIGHT_PROFILE[-1][0]))
-    off = (ns - 1) * seg
-    for j in range(seg):
-        faces.append((c1, off + j, off + (j + 1) % seg))
-    parts = [make_obj("knight_body", verts, faces, "Ivory")]
-    parts.append(_k_ear(1))
-    parts.append(_k_ear(-1))
-    # 颊/下颌体块（避免“管子头”）、眉骨（只做体量，不加刻线）
+    variant = os.environ.get("CHESS_KNIGHT_VARIANT", "").strip().upper()
+    cfg = KNIGHT_VARIANTS.get(variant, KNIGHT_VARIANTS["B2"])
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=KNIGHT_ASSET)
+    new_objs = [o for o in bpy.data.objects if o not in before]
+    ob = None
+    for o in new_objs:
+        if o.type == "MESH" and o.name.startswith("Knight_W1"):
+            ob = o
+            break
+    for o in new_objs:
+        if o is not ob:
+            bpy.data.objects.remove(o, do_unlink=True)
+    if ob is None:
+        raise RuntimeError("Knight_W1 not found in asset")
+    mw = ob.matrix_world.copy()
+    ob.parent = None
+    ob.matrix_world = Matrix.Identity(4)
+    me = ob.data
+    co = [mw @ v.co for v in me.vertices]
+    zmin = min(p.z for p in co); zmax = max(p.z for p in co)
+    bot = [p for p in co if p.z < zmin + 0.002]
+    cx = (min(p.x for p in bot) + max(p.x for p in bot)) / 2
+    cy = (min(p.y for p in bot) + max(p.y for p in bot)) / 2
+    H = 1.47 * cfg["scale"]
+    s = H / (zmax - zmin)
+    k = cfg["kmul"]
+    z_lo = (0.033 - zmin) * s
+    z_hi = (0.051 - zmin) * s
+    for v, w in zip(me.vertices, co):
+        zz = w.z - zmin
+        tt = min(1.0, max(0.0, (zz - z_lo) / (z_hi - z_lo)))
+        tt = tt * tt * (3 - 2 * tt)
+        f = k + (1.0 - k) * tt
+        v.co = ((w.x - cx) * s * f, (w.y - cy) * s * f, zz * s)
+    me.update()
+    ivory = get_mat("Ivory"); fb = get_mat("FactionBase"); gold = get_mat("Gold")
+    me.materials.clear()
+    me.materials.append(ivory); me.materials.append(fb); me.materials.append(gold)
+    foot_top = (0.0215 - zmin) * s
+    for p in me.polygons:
+        zc = sum(me.vertices[i].co.z for i in p.vertices) / len(p.vertices)
+        p.material_index = 1 if zc < foot_top else 0
+        p.use_smooth = True
+    ob.select_set(False)
+    sub = ob.modifiers.new("subsurf", "SUBSURF")
+    sub.levels = 2
+    sub.render_levels = 2
+    sub.quality = 3
+
+    q = H / 1.47
+
+    def slice_r(z, dz=0.010):
+        rs = [math.hypot(v.co.x, v.co.y) for v in me.vertices if abs(v.co.z - z) < dz]
+        return max(rs) if rs else 0.0
+
+    # ---- 底座：底脚金线 + 国色细环 + 领圈金环
+    zf = 0.086 * q
+    torus("knight_foot_goldline", (0, 0, zf), slice_r(zf, 0.014) + 0.003, 0.014 * q, "Gold", seg=64, mseg=8)
+    zfr = 0.352 * q
+    torus("knight_base_faction_ring", (0, 0, zfr), slice_r(zfr, 0.012) + 0.003, 0.011 * q, "Faction", seg=64, mseg=8)
+    zcol = 0.440 * q
+    torus("knight_collar_ring", (0, 0, zcol), slice_r(zcol, 0.010) + 0.001, 0.013 * q, "Gold", seg=64, mseg=8)
+
+    # ---- 金笼头：鼻带 + 额带 + 双颊带
+    _ering("knight_noseband", 1.030 * q, -0.420 * q, 0.086 * q, 0.106 * q, 0.011 * q)
+
+    path_yz = [(-0.405, 1.050), (-0.330, 1.100), (-0.255, 1.160), (-0.185, 1.225), (-0.120, 1.285), (-0.062, 1.335)]
+
+    def side_x(yq, zq):
+        best = 0.0
+        for v in me.vertices:
+            if abs(v.co.y - yq) < 0.035 and abs(v.co.z - zq) < 0.030 and v.co.y < 0.05:
+                if abs(v.co.x) > best:
+                    best = abs(v.co.x)
+        return best
+
     for sx in (-1, 1):
-        parts.append(ellipsoid("cheek_%d" % sx, (sx * 0.075, -0.045, 1.045), (0.040, 0.095, 0.080), "Ivory", seg=24, rings=14))
-        parts.append(ellipsoid("brow_%d" % sx, (sx * 0.084, -0.105, 1.195), (0.022, 0.055, 0.028), "Ivory", seg=20, rings=12))
-    parts.append(ellipsoid("chin", (0.0, -0.225, 0.955), (0.052, 0.045, 0.030), "Ivory", seg=24, rings=12))
-
-    # \u5408\u5e76 -> \u4f53\u7d20\u91cd\u6784\uff08\u4e00\u4f53\u6210\u5f62\uff09
-    bpy.context.view_layer.update()
-    for o in bpy.context.selected_objects:
-        o.select_set(False)
-    for o in parts:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
-    body = bpy.context.object
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    rm = body.modifiers.new("remesh", "REMESH")
-    rm.mode = "VOXEL"
-    rm.voxel_size = 0.0055
-    rm.use_smooth_shade = True
-    sm = body.modifiers.new("smooth", "SMOOTH")
-    sm.factor = 0.5
-    sm.iterations = 1
-    for o in parts:
-        if o in OBJS:
-            OBJS.remove(o)
-    if body not in OBJS:
-        OBJS.append(body)
-
-    # ---------- \u773c\uff1a\u94ed\u9274\u5f62\u7684\u6d45\u77b3\u5b54\uff08IvoryD\uff09+ \u77b3\u4ec1\u5c0f\u9ed1\u70b9 + \u4e0a\u773c\u7751\u6893
-    for sx in (-1, 1):
-        ep = _k_surface(1.172, 0.33, sx)
-        cx, cy, cz = ep.x, ep.y, ep.z
-        ellipsoid("eye_socket_%d" % sx, (cx * 0.995, cy, cz), (0.007, 0.034, 0.023), "IvoryD", seg=16, rings=8)
-        ellipsoid("eye_pupil_%d" % sx, (cx * 1.003, cy - 0.004, cz - 0.001), (0.005, 0.011, 0.013), "Dark", seg=12, rings=8)
-        lid = [Vector((cx - 0.004, cy - 0.036, cz + 0.014)), Vector((cx + sx * 0.006, cy - 0.004, cz + 0.028)),
-               Vector((cx - 0.004, cy + 0.030, cz + 0.020))]
-        tube("eye_lid_%d" % sx, lid, [0.005, 0.010, 0.008, 0.004], "Ivory", seg=8, up=(0, 0, 1))
-
-    # ---------- \u9f3b\u5b54
-    for sx in (-1, 1):
-        np_ = _k_surface(1.026, 0.055, sx)
-        ellipsoid("nostril_rim_%d" % sx, (np_.x * 0.92, np_.y - 0.002, np_.z), (0.010, 0.026, 0.018), "Ivory", seg=16, rings=8)
-        ellipsoid("nostril_%d" % sx, (np_.x * 1.0, np_.y - 0.004, np_.z), (0.008, 0.022, 0.014), "Dark", seg=14, rings=8)
-
-    # ---------- \u5634\u7f1d
-    for sx in (-1, 1):
-        mp = [_k_surface(0.960, 0.012, sx), _k_surface(0.952, 0.048, sx), _k_surface(0.944, 0.085, sx)]
-        tube("mouth_%d" % sx, mp, [0.004, 0.005, 0.003], "Dark", seg=8, up=(0, 0, 1))
+        pts = []
+        for (yy, zz) in path_yz:
+            xs = side_x(yy * q, zz * q)
+            if xs < 0.02:
+                xs = 0.11 * q
+            pts.append((sx * (xs + 0.005 * q), yy * q, zz * q))
+        tube("knight_cheekband_%d" % sx, pts, 0.0095 * q, "Gold", seg=10, up=(0, 0, 1), caps=True)
+        ex, ey, ez = pts[-1]
+        ellipsoid("knight_cheekstud_%d" % sx, (ex, ey, ez), (0.016 * q, 0.016 * q, 0.016 * q), "Gold", seg=16, rings=8)
+    # ---- 背部中间插旗（杆从马背最高处后方立起）
+    add_flag("knight", 0.0, 0.386, 0.720, 1.430, 0.78, pole_r=(0.015, 0.010))
+    OBJS.append(ob)
+    # ---- 颈段纵向拉长（只动底座以上、头以下的脖子；头型不变）
+    nt = cfg.get("neck", 0.0)
+    if nt:
+        z0 = 0.46 * q
+        z1 = 1.00 * q
+        for o in OBJS:
+            if o.type != "MESH":
+                continue
+            for v in o.data.vertices:
+                z = v.co.z
+                if z > z0:
+                    if z < z1:
+                        v.co.z = z0 + (z - z0) * (1.0 + nt)
+                    else:
+                        v.co.z = z0 + (z1 - z0) * (1.0 + nt) + (z - z1)
 
 
-# =====================================================================
-#  Ⅲ 主教（1.73）：细高棋身 + 瘦长法冠
 # =====================================================================
 
 def build_bishop():
@@ -481,6 +479,7 @@ def build_bishop():
     box("mitre_slit", (0.0, -0.158, 1.300), (0.022, 0.040, 0.200), "Dark", rot=(0, 0.60, 0))
     torus("mitre_ball_ring", (0, 0, 1.632), 0.040, 0.011, "Gold", seg=24, mseg=6)
     ellipsoid("mitre_ball", (0, 0, 1.682), (0.052, 0.052, 0.052), "Gold", seg=28, rings=14)
+    add_flag("bishop", 0.0, 0.0, 1.690, 1.970, 0.72, pole_r=(0.014, 0.009))
 
 
 # =====================================================================
@@ -599,15 +598,25 @@ def finalize(name):
 
 def main():
     total = []
+    only = os.environ.get("CHESS_ONLY", "").strip()
+    variant = os.environ.get("CHESS_KNIGHT_VARIANT", "").strip().upper()
     for name, fn in BUILDERS:
+        if only and name != only:
+            continue
+        out_name = name + ("_" + variant if (name == "knight" and variant) else "")
         OBJS.clear()
         MAT_CACHE.clear()
         bpy.ops.wm.read_factory_settings(use_empty=True)
         fn()
-        ob, tris = finalize(name)
-        blend_path = os.path.join(HERE, "chess_%s.blend" % name)
+        ob, tris = finalize(out_name)
+        blend_path = os.path.join(HERE, "chess_%s.blend" % out_name)
         bpy.ops.wm.save_as_mainfile(filepath=blend_path)
-        glb_path = os.path.join(OUT, name + ".glb")
+        if name == "knight" and variant:
+            vdir = os.path.join(OUT, "variants")
+            os.makedirs(vdir, exist_ok=True)
+            glb_path = os.path.join(vdir, "knight_%s.glb" % variant)
+        else:
+            glb_path = os.path.join(OUT, name + ".glb")
         for o in bpy.context.selected_objects:
             o.select_set(False)
         ob.select_set(True)
@@ -626,8 +635,8 @@ def main():
             export_lights=False,
         )
         kb = os.path.getsize(glb_path) / 1024.0
-        print("[CHESS] %s glb=%.1f KB" % (name, kb))
-        total.append((name, tris, round(kb, 1)))
+        print("[CHESS] %s glb=%.1f KB" % (out_name, kb))
+        total.append((out_name, tris, round(kb, 1)))
     print("[CHESS] SUMMARY", total, "total_tris=", sum(t[1] for t in total))
 
 

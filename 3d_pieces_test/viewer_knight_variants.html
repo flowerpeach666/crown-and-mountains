@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>骑士 Ⅱ · 三个尺寸方案（金笼头 + 国色环）</title>
+<style>
+  html,body{margin:0;height:100%;background:#14181d;color:#e8e2d4;font-family:"Microsoft YaHei","PingFang SC",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  .hd{position:fixed;left:2.2vw;top:2.2vh;z-index:5;pointer-events:none}
+  .hd h1{margin:0;font-size:26px;letter-spacing:.12em;color:#f3e6c8;font-weight:600;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  .hd h1 small{font-size:13px;letter-spacing:.18em;color:#c9a25a;margin-left:10px;font-weight:400}
+  .hd p{margin:6px 0 0;font-size:13px;color:#bdb49f;letter-spacing:.04em}
+  #labels{position:fixed;left:0;right:0;bottom:3vh;z-index:5;display:flex;justify-content:center;gap:6vw;pointer-events:none}
+  #labels div{text-align:center;min-width:180px;padding:10px 16px;border-radius:10px;background:rgba(12,15,18,.62);border:1px solid rgba(201,162,90,.28);backdrop-filter:blur(4px)}
+  #labels b{display:block;font-size:22px;color:#f3e6c8;letter-spacing:.1em}
+  #labels small{display:block;margin-top:4px;font-size:12px;line-height:1.6;color:#c8bfa9}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:40px;font-size:15px;line-height:1.8;color:#f0d9b0;z-index:9}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="hd">
+  <h1>骑士 Ⅱ · B′ 修长版<small>B → B′ · Blender 4.5 LTS</small></h1>
+  <p>对比：原 B · B′（颈段拉长 14% + 底座收小）· C</p>
+</div>
+<div id="labels">
+  <div><b>B（原）</b><small>整体 0.88×　高 1.29 · 底座 0.76</small></div>
+  <div><b>B′（修长）</b><small>颈段 +14%（头型不变）　高 1.36 · 底座 0.69<br>底座放大系数 1.21 → 1.10</small></div>
+  <div><b>C（对比）</b><small>高 1.47 · 底座 0.77</small></div>
+</div>
+<div id="err"></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+(function(){
+  function fail(msg){ var e=document.getElementById('err'); e.style.display='flex'; e.innerHTML=msg; }
+  if (location.protocol === 'file:') {
+    fail('浏览器不允许 file:// 页面读取 GLB 模型文件。<br>在该目录运行 <code>python -m http.server 8787</code>，然后访问 <code>http://127.0.0.1:8787/viewer_knight_variants.html</code>');
+    return;
+  }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (err) { fail('WebGL 初始化失败<br>' + err); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  document.getElementById('app').appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x14181d);
+  scene.fog = new THREE.Fog(0x14181d, 20, 40);
+
+  // studio environment
+  (function(){
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    var g = c.getContext('2d');
+    var grd = g.createLinearGradient(0, 0, 0, 512);
+    grd.addColorStop(0.0, '#8d99a6'); grd.addColorStop(0.42, '#5f6a75');
+    grd.addColorStop(0.5, '#3a4047'); grd.addColorStop(1.0, '#191c1f');
+    g.fillStyle = grd; g.fillRect(0, 0, 1024, 512);
+    var w = g.createRadialGradient(300, 140, 10, 300, 140, 250);
+    w.addColorStop(0, 'rgba(255,246,228,1)'); w.addColorStop(0.25, 'rgba(255,238,210,0.8)'); w.addColorStop(1, 'rgba(255,238,210,0)');
+    g.fillStyle = w; g.fillRect(0, 0, 1024, 512);
+    var w2 = g.createRadialGradient(780, 200, 10, 780, 200, 220);
+    w2.addColorStop(0, 'rgba(190,212,245,0.85)'); w2.addColorStop(1, 'rgba(190,212,245,0)');
+    g.fillStyle = w2; g.fillRect(0, 0, 1024, 512);
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.encoding = THREE.sRGBEncoding;
+    var pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromEquirectangular(tex).texture;
+    pm.dispose();
+  })();
+
+  var camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(2.1, 2.15, 6.9);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 2.2;
+  controls.maxDistance = 20;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.target.set(0, 0.78, 0);
+
+  scene.add(new THREE.HemisphereLight(0xe3ebf7, 0x2b2318, 0.30));
+  var key = new THREE.DirectionalLight(0xfff0d8, 0.95);
+  key.position.set(6, 11, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -10; key.shadow.camera.right = 10;
+  key.shadow.camera.top = 8; key.shadow.camera.bottom = -4;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 40;
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0x9fb6d8, 0.28);
+  fill.position.set(-7, 5, 4); scene.add(fill);
+  var rim = new THREE.DirectionalLight(0xffd9a0, 0.38);
+  rim.position.set(-4, 7, -8); scene.add(rim);
+
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(30, 72),
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(0x232b28).convertSRGBToLinear(), roughness: 0.98, metalness: 0.0 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  var VARIANTS = [
+    { file: 'models/chess/variants/knight_B.glb', x: -1.5 },
+    { file: 'models/chess/variants/knight_B2.glb', x: 0 },
+    { file: 'models/chess/variants/knight_C.glb', x: 1.5 }
+  ];
+  var loader = new THREE.GLTFLoader();
+  var loaded = 0;
+  VARIANTS.forEach(function (p) {
+    var group = new THREE.Group(); group.position.x = p.x; scene.add(group);
+    loader.load(p.file, function (gltf) {
+      gltf.scene.traverse(function (o) {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+      });
+      group.add(gltf.scene);
+      loaded += 1;
+    }, undefined, function (e) { console.error('load fail', p.file, e); });
+  });
+
+  window.__VAR_READY__ = function () { return loaded === VARIANTS.length; };
+
+  window.addEventListener('resize', function () {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  (function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
+</body>
+</html>

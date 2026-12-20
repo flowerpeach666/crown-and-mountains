@@ -478,6 +478,12 @@
       }
     }
     civ.manpower = Math.min(3000, civ.manpower + inc.manpower);
+    // 0.7.5 列国（AI）国运：模拟玩家才有的随机事件威望收益，随时代与城池数增长
+    if (st.playerCiv !== undefined && civ.id !== st.playerCiv) {
+      var aiYr = st.year || 1;
+      var aiEraIdx = Math.min(4, Math.max(0, Math.floor((aiYr - 1) / 40)));
+      civ.prestige += (0.25 + 0.10 * aiEraIdx) * Math.max(1, (civ.cities || []).length);
+    }
     civ.culture += inc.culture;
     civ.cultureEarned = (civ.cultureEarned || 0) + inc.culture;
     civ.faith = (civ.faith || 0) + (inc.faith || 0);

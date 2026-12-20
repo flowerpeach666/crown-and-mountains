@@ -89,7 +89,7 @@
     }
     // 拓荒：和平时期的首要事务
     if (!atWar && city.pop >= 3 && civ.gold >= 30 && queuedSettlers + settlers < 2 &&
-        civ.cities.length + queuedSettlers + settlers < 5 && R.chance(st, 0.36 + civ.ai.expansion * 0.3)) {
+        civ.cities.length + queuedSettlers + settlers < 6 && R.chance(st, 0.40 + civ.ai.expansion * 0.3)) {
       if (G.queueSettler(st, civ, city.id).ok) return;
     }
     // 0.6.3-fix 工程队：有未开发的资源点时，偶尔征募一队去修专属改良（冶铁场/军马场/盐井/官仓/书院）
@@ -105,7 +105,7 @@
       if (!hasEng && !queuedEng && hasResTarget) { if (G.queueEngineer(st, civ, city.id).ok) return; }
     }
     // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
-    if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.16)) {
+    if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.24)) {
       var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
       if (aw.length) { var ww = R.pick(st, aw); if (G.queueWonder(st, civ, city.id, ww.id).ok) return; }
     }

@@ -44,6 +44,11 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.5 AI 强化 / 经济胜利 40% / 军事 bot v3（2026-12-20）
+- 平衡：`content.js` `AI_BASE_MODS`（14% 金/产/科研 + 粮/增长/人力/军工）、新增 `AI_ERA_SCALE` 并导出；`00_core.js` `getMods` 对非玩家国按 `st.year` 叠时代档；`80_events_victory_turn.js` `processEraTurn` 增 AI 时代评定（`civ.eraDone`，只取正面）；`50_admin.js` `processEconomy` 增 AI 威望漂移 `(0.25+0.10*era)*max(1,城数)`；`ai.js` 扩城 5→6、概率系数 0.36→0.40、奇观概率 0.16→0.24、`LC.AI.armyTurn` 导出。
+- 经济胜利：`content.js` `ECONOMIC_VICTORY.sharePct = 40`；`content.js`/`overlays.js` 文案同步（≥40%）。
+- 测试：`mechanics_test.js` 第 41 节（AI 强化 5 项）；`tests/play_074_victory.py` 军事 bot v3（`botStepToward/botAttackBest/botPickTarget/allInMilitary`；`maxDiv 26`、`minDivToWar 12`、`attackThreshold 0.62`；DBG074 调试）；结果 `tests/play_victory_075_results.json`（强 AI 档 5 局）、`tests/play_victory_075b_results.json`（中等 AI 档 V4/V5）、`_tmp_v4.json`。
+
 ## 0.7.4 胜利结算修复 / 门槛调整（2026-12-20）
 - 结算：`80_events_victory_turn.js` `checkVictory` 按 `C.VICTORY_ORDER` 把 `newly` 全部 push 进 `victoryQueue`；`ui.js` `continue-sandbox` 后 `U.checkStates()`。
 - 门槛：`content.js` `ECONOMIC_VICTORY = { sharePct:45, holdYears:5, minSurplus:8, minRoutes:4, minYear:81 }`、`CULTURE_VICTORY = { cityPct:60, sharePct:25, holdYears:5, minWonders:2, minYear:81 }` 及 VICTORY_TYPES 描述；`20_cities_trade.js` `economicConditionsMet` 增 routes/minYear；`00_core.js` `cultureConditionsMet / updateCultureState` 增 share/minYear；`ui.js` 文化卡/商贸卡文案、顺差档位 `[0,2,5,8,10,20]`；`overlays.js` 帮助文案。

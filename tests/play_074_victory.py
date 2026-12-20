@@ -30,8 +30,8 @@ PROFILES = {
     "vhigh": {"id": "vhigh", "base": "wide", "name": "全力高分", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 5},
     "veco": {"id": "veco", "base": "wide", "name": "全力商贸", "focusOrder": ["governance", "expansion", "culture", "military"], "techPref": "economy", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 0, "tradePolicy": "war", "allInTrade": True},
     "vcul": {"id": "vcul", "base": "culture", "name": "全力文教", "focusOrder": ["culture", "governance", "expansion", "military"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 0, "hardCapPerCity": 6, "alliance": True},
-    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 5, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": True, "allInArmy": True, "maxDiv": 18},
-    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 5, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": False, "allInArmy": True, "maxDiv": 18},
+    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": True, "allInArmy": True, "maxDiv": 26},
+    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": False, "allInArmy": True, "maxDiv": 26},
 }
 
 # 五局：每种胜利方式各一局，全力冲刺。
@@ -505,15 +505,108 @@ PLAY_JS = r"""
       }
       if (dest !== army.tile) G.moveArmy(st, civ.id, army.id, dest, {});
     }
-    function allInMilitary(st, civ, p) {
-      // 全力军事：借游戏自带 AI 行军/攻城逻辑（armyPath/pathStep 处理 ZoC 与一步走不动），玩家国逐军行动
-      var all = standing(st, civ);
-      var totalDiv = 0; all.forEach(function (a) { totalDiv += a.divisions.length; });
-      window.__armyReady = totalDiv >= (p.minDivToWar || 5);
-      all.slice().forEach(function (a) {
-        var ar = G.getArmy(st, a.id); if (!ar || ar.mp <= 0) return;
-        if (LC.AI && LC.AI.armyTurn) LC.AI.armyTurn(st, civ, ar);
+    function botCityList(st) { return (st.cities || []).filter(function (c) { return c && c.owner !== null && c.owner !== undefined; }); }
+    function botStepToward(st, civ, army, goalTile, isGather) {
+      if (!army || army.mp <= 0) return false;
+      var path = G.findPath(st, civ.id, army.tile, goalTile, {});
+      var curCost = path ? path.cost : Infinity;
+      if (path && path.path.length > 1) {
+        var acc = 0, dest = army.tile, prev = army.tile;
+        for (var i = 1; i < path.path.length; i++) {
+          var idx = path.path[i];
+          if (idx === goalTile) break;
+          var c = G.stepMoveCost(st, prev, idx, civ.id, !!army.fleet);
+          if (!isFinite(c) || acc + c > army.mp) break;
+          var cc = G.cityCenterAt(st, idx);
+          if (cc && cc.owner !== civ.id) break;
+          if (st.armies.some(function (x) { return x.tile === idx && x.id !== army.id && x.owner !== civ.id; })) break;
+          acc += c; dest = idx; prev = idx;
+        }
+        if (dest !== army.tile) { var r1 = G.moveArmy(st, civ.id, army.id, dest, {}); window.__botLast = { kind: isGather ? 'gather' : 'step', ok: !!(r1 && r1.ok), msg: r1 && r1.msg, dest: dest }; return !!(r1 && r1.ok); }
+      }
+      // 沿路径走不动（ZoC/地形）→ 在可达格里选「到目标真实路径代价最小」的格，绕开阻塞
+      var reach = G.reachableTiles(st, civ.id, army);
+      var bestT = -1, bestC = curCost - 0.01;
+      Object.keys(reach).forEach(function (k) {
+        var tt = Number(k);
+        if (tt === army.tile || reach[k].attack) return;
+        if (st.armies.some(function (x) { return x.tile === tt && x.id !== army.id; })) return;
+        var cc2 = G.cityCenterAt(st, tt); if (cc2 && cc2.owner !== civ.id) return;
+        var pp = G.findPath(st, civ.id, tt, goalTile, {});
+        if (!pp) return;
+        if (pp.cost < bestC) { bestC = pp.cost; bestT = tt; }
       });
+      if (bestT >= 0) { var r2 = G.moveArmy(st, civ.id, army.id, bestT, {}); window.__botLast = { kind: isGather ? 'gather2' : 'step2', ok: !!(r2 && r2.ok), msg: r2 && r2.msg, dest: bestT }; return !!(r2 && r2.ok); }
+      window.__botLast = { kind: isGather ? 'gather0' : 'step0', ok: false, msg: 'no move', curCost: curCost };
+      return false;
+    }
+    function botAttackBest(st, civ, army, p) {
+      var reach = G.reachableTiles(st, civ.id, army);
+      var best = null, bestSc = -1, bestTac = 'steady';
+      Object.keys(reach).forEach(function (k) {
+        if (!reach[k].attack) return;
+        var tt = Number(k);
+        ['steady', 'assault', 'flank'].forEach(function (tac) {
+          var pv = G.previewAttack(st, civ.id, army.id, tt, tac);
+          if (!pv || !pv.ok) return;
+          var sc = pv.winProb * 100 + (pv.kind === 'city' ? 30 : 0);
+          var need = pv.kind === 'city' ? p.attackThreshold : Math.min(p.attackThreshold, 0.55);
+          if (pv.winProb >= need && sc > bestSc) { bestSc = sc; best = tt; bestTac = tac; }
+        });
+      });
+      if (best !== null) { var r3 = G.moveArmy(st, civ.id, army.id, best, { tactic: bestTac }); window.__botLast = { kind: 'attack', ok: !!(r3 && r3.ok), msg: r3 && r3.msg, dest: best, tac: bestTac }; return !!(r3 && r3.ok); }
+      return false;
+    }
+    function botPickTarget(st, civ, p, main) {
+      var bot = (window.__bot = window.__bot || {});
+      var wset = {}; (civ.wars || []).forEach(function (id) { wset[id] = 1; });
+      function validTarget(c) { return c && c.owner !== null && c.owner !== undefined && c.owner !== civ.id && wset[c.owner] && (G.getCiv(st, c.owner) || {}).alive; }
+      bot.skip = bot.skip || {};
+      if (bot.targetId) {
+        var cur = G.getCity(st, bot.targetId);
+        if (validTarget(cur) && !(bot.skip[bot.targetId] && st.turn < bot.skip[bot.targetId]) && G.findPath(st, civ.id, main.tile, cur.tile, {})) return cur;
+        bot.targetId = null;
+      }
+      var caps = st.originalCapitals || [];
+      var cands = botCityList(st).filter(validTarget).filter(function (c) { return !(bot.skip[c.id] && st.turn < bot.skip[c.id]); });
+      cands.sort(function (a, b) {
+        if (p.targetCapitals) {
+          var ca = caps.some(function (o) { return o.cityId === a.id; }) ? 0 : 1;
+          var cb = caps.some(function (o) { return o.cityId === b.id; }) ? 0 : 1;
+          if (ca !== cb) return ca - cb;
+        }
+        return M.tileDist(st, main.tile, a.tile) - M.tileDist(st, main.tile, b.tile);
+      });
+      for (var i = 0; i < cands.length; i++) {
+        if (G.findPath(st, civ.id, main.tile, cands[i].tile, {})) { bot.targetId = cands[i].id; return cands[i]; }
+      }
+      return null;
+    }
+    function allInMilitary(st, civ, p) {
+      var all = standing(st, civ);
+      if (!all.length) { window.__armyReady = false; return; }
+      var totalDiv = 0; all.forEach(function (a) { totalDiv += a.divisions.length; });
+      var main = all.slice().sort(function (a, b) { return b.divisions.length - a.divisions.length; })[0];
+      window.__armyReady = main.divisions.length >= (p.minDivToWar || 5) && main.divisions.length >= totalDiv * 0.75;
+      // 集结：其余部队向主力靠拢
+      all.forEach(function (a) {
+        if (a.id === main.id) return;
+        var ar = G.getArmy(st, a.id); if (!ar || ar.mp <= 0) return;
+        var pp = G.findPath(st, civ.id, ar.tile, main.tile, {});
+        if (pp && pp.cost <= ar.mp) { G.moveArmy(st, civ.id, a.id, main.tile, { merge: true }); return; }
+        botStepToward(st, civ, ar, main.tile, true);
+      });
+      main = G.getArmy(st, main.id) || main;
+      if (!main || main.mp <= 0) return;
+      if (botAttackBest(st, civ, main, p)) return;
+      if (!main.mp || main.mp <= 0 || !window.__armyReady) return;
+      if (!(civ.wars || []).length) return;
+      var tg = botPickTarget(st, civ, p, main);
+      if (!tg) return;
+      var moved = botStepToward(st, civ, main, tg.tile, false);
+      var bot = (window.__bot = window.__bot || {});
+      if (moved) bot.stuck = 0;
+      else { bot.stuck = (bot.stuck || 0) + 1; if (bot.stuck >= 3) { bot.skip = bot.skip || {}; bot.skip[tg.id] = st.turn + 20; bot.targetId = null; bot.stuck = 0; } }
     }
     window.__playTurn = function () {
       var st = LC.state; if (!st) return;
@@ -749,6 +842,8 @@ def run_session(b, sess):
         b.click("#endTurn"); time.sleep(0.18)
         handle_modals(b, ctx, prof)
         st2 = state_small(b)
+        if os.environ.get('DBG074') and base in ('V2_domination', 'V3_unification') and st2 and st2["turn"] % 5 == 0:
+            print("DBG", base, st2["turn"], b.eval("""(function(){var s=LC.state,c=s.civs[s.playerCiv],G=LC.Game; var armies=s.armies.filter(function(a){return a.owner===c.id&&!a.settler&&a.divisions.length>0;}).sort(function(a,b){return b.divisions.length-a.divisions.length;}); var main=armies[0]; var b=window.__bot||{}; var tg=b.targetId?G.getCity(s,b.targetId):null; var caps=(s.originalCapitals||[]).filter(function(o){var cc=G.getCity(s,o.cityId); return cc&&cc.owner===c.id;}).length; return {cities:(c.cities||[]).length, capsMine:caps, total:armies.reduce(function(n,a){return n+a.divisions.length;},0), armiesN:armies.length, mainDiv:main?main.divisions.length:0, mainMp:main?main.mp:null, mainTile:main?main.tile:null, target:tg?tg.name:null, tdist:(main&&tg)?Math.round(LC.Map.tileDist(s,main.tile,tg.tile)):null, wars:(c.wars||[]).slice(), ready:!!window.__armyReady, last:(window.__botLast||null)};})()"""))
         if st2 and st2["turn"] == st["turn"]:
             stuck += 1
             if stuck >= 5:
