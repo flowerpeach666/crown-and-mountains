@@ -376,31 +376,78 @@
     st.civs.forEach(function (c) { rows[c.id].share = total > 0 ? rows[c.id].influence / total * 100 : 0; });
     return { rows: rows, total: total };
   }
+  // 0.7.3 文化传播：每个城市有一个「认可的文化」(city.cultureAccept)，每年重算。
+  // 本土文化有主场加成；外来文化靠全球文化影响力（份额/奇观/政策卡）+ 传播渠道（通商、同盟、姻亲、同教、邻近）压过主场才能让城市改认；交战 −20。
+  function cultureSpreadTable(st) {
+    var w = worldCulture(st);
+    var aliveCity = (st.cities || []).filter(function (c) { var cv = c && c.owner !== null && c.owner !== undefined ? getCiv(st, c.owner) : null; return !!(cv && cv.alive); });
+    var spread = {};
+    st.civs.forEach(function (c) { if (c.alive) spread[c.id] = { civId: c.id, cities: 0, pct: 0 }; });
+    function globalCulture(civ) {
+      var row = w.rows[civ.id] || { share: 0 };
+      return row.share * 0.45 + civWonderCount(st, civ) * 2.5 + ((civ.policies || []).length) * 0.5;
+    }
+    aliveCity.forEach(function (c) {
+      var owner = getCiv(st, c.owner); if (!owner) return;
+      var ownScore = 15 + globalCulture(owner);
+      var bestFid = null, bestForeign = -1e9;
+      st.civs.forEach(function (civ) {
+        if (!civ.alive || civ.id === owner.id) return;
+        var s = globalCulture(civ);
+        var atWar = isWar(st, owner.id, civ.id);
+        if (atWar) s -= 20;
+        else {
+          var ta = !!(owner.tradeAgreements && civ.tradeAgreements && owner.tradeAgreements[civ.id] && civ.tradeAgreements[owner.id]);
+          if (ta && !(owner.tradeEmbargo && owner.tradeEmbargo[civ.id]) && !(civ.tradeEmbargo && civ.tradeEmbargo[owner.id])) s += 10;
+          if (areAllies(st, owner.id, civ.id)) s += 12;
+          if (owner.marriageTies && owner.marriageTies[civ.id]) s += 8;
+          if (owner.religion && civ.religion && owner.religion === civ.religion) s += 8;
+          var near = false;
+          (civ.cities || []).forEach(function (cid) { var cc = getCity(st, cid); if (cc && !near && M.tileDist(st, cc.tile, c.tile) <= 8) near = true; });
+          if (near) s += 6;
+        }
+        if (s > bestForeign) { bestForeign = s; bestFid = civ.id; }
+      });
+      var accept = owner.id;
+      if (bestFid !== null && bestForeign > ownScore + 4) accept = bestFid;
+      c.cultureAccept = accept;
+      spread[accept].cities++;
+    });
+    st.civs.forEach(function (c) { var r = spread[c.id]; if (r) r.pct = aliveCity.length ? r.cities / aliveCity.length * 100 : 0; });
+    st.cultureSpread = spread; st.cultureCityTotal = aliveCity.length;
+    return { rows: spread, cities: aliveCity.length };
+  }
   function cultureSummary(st, civ) {
     var w = worldCulture(st);
     var r = w.rows[civ.id] || { civId: civ.id, influence: 0, wonders: 0, share: 0 };
     r.worldTotal = w.total;
     r.earned = civ.cultureEarned || 0;
     r.hold = civ.cultureVictoryHold || 0;
+    var sp = cultureSpreadTable(st);
+    var mine = sp.rows[civ.id] || { cities: 0, pct: 0 };
+    r.acceptCities = mine.cities; r.acceptPct = mine.pct; r.cultureCities = sp.cities;
     return r;
   }
   function cultureConditionsMet(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { sharePct: 40, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
     var cs = cultureSummary(st, civ);
-    return cs.share >= cfg.sharePct && cs.wonders >= cfg.minWonders && cs.influence > 0;
+    var pct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
+    return cs.acceptPct >= pct && cs.wonders >= cfg.minWonders && cs.influence > 0;
   }
   function cultureHoldReady(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { sharePct: 40, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
     return cultureConditionsMet(st, civ) && (civ.cultureVictoryHold || 0) >= cfg.holdYears;
   }
   function updateCultureState(st) {
     if (!st) return;
-    var w = worldCulture(st);
+    var sp = cultureSpreadTable(st);
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
+    var needPct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
     st.civs.forEach(function (c) {
       if (!c.alive) return;
       ensureCultureState(c);
-      var cs = w.rows[c.id];
-      var ok = cs && cs.share >= (C.CULTURE_VICTORY || {}).sharePct && cs.wonders >= (C.CULTURE_VICTORY || {}).minWonders;
+      var cs = sp.rows[c.id];
+      var ok = cs && cs.pct >= needPct && civWonderCount(st, c) >= cfg.minWonders;
       if (ok) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
       else c.cultureVictoryHold = 0;
     });
@@ -725,6 +772,7 @@
     ensureStrategic(civ);
     var out = { iron: 0, horse: 0, salt: 0, grain: 0 };
     var sources = { iron: [], horse: [], salt: [], grain: [] };
+    C.RESOURCE_ORDER.forEach(function (rid) { if (out[rid] === undefined) out[rid] = 0; if (!sources[rid]) sources[rid] = []; });
     (st.strategic || []).forEach(function (idx) {
       var t = st.tiles[idx];
       if (!t || t.owner !== civ.id || !t.feature) return;
@@ -745,18 +793,23 @@
       if (c) { var y = cityYields(st, civ, c); grainMil += (y.grainMilitary || 0); cityWeight += (c.kind === 'town' ? 0.5 : 1); }
     });
     out.grain += grainMil;
-    // 城市基础产出（保底，不靠资源点也能玩）：每座城 铁 0.5、马 0.3、盐 0.3
+    // 城市基础产出（保底，不靠资源点也能玩）：每座城 铁 0.5、马 0.3、盐 0.3；0.7.3 奢侈品每城 丝/茶/酒 各 0.2
     if (cityWeight > 0) {
       out.iron += cityWeight * 0.5; out.horse += cityWeight * 0.3; out.salt += cityWeight * 0.3;
       sources.iron.push({ tile: -1, base: cityWeight * 0.5, bonus: 0, grade: '基础', name: '城市基础' });
       sources.horse.push({ tile: -1, base: cityWeight * 0.3, bonus: 0, grade: '基础', name: '城市基础' });
       sources.salt.push({ tile: -1, base: cityWeight * 0.3, bonus: 0, grade: '基础', name: '城市基础' });
+      ['silk', 'tea', 'wine'].forEach(function (rid) {
+        out[rid] += cityWeight * 0.2;
+        sources[rid].push({ tile: -1, base: cityWeight * 0.2, bonus: 0, grade: '基础', name: '城市物产' });
+      });
     }
     return { out: out, sources: sources, grainMilitary: grainMil };
   }
   function strategicUpkeep(st, civ) {
     ensureStrategic(civ);
-    var use = { iron: 0, horse: 0, salt: 0, grain: 0 };
+    var use = {};
+    C.RESOURCE_ORDER.forEach(function (rid) { use[rid] = 0; });
     var divisions = 0;
     st.armies.forEach(function (a) {
       if (a.owner !== civ.id) return;
@@ -849,7 +902,8 @@
     var up = strategicUpkeep(st, civ);
     var stock = civ.strategic;
     var ledger = { prod: {}, use: {}, net: {}, sold: {}, shortage: {} };
-    var short = { iron: false, horse: false, salt: false, grain: false };
+    var short = {};
+    C.RESOURCE_ORDER.forEach(function (rid) { short[rid] = false; });
     C.RESOURCE_ORDER.forEach(function (rid) {
       var def = C.RESOURCES[rid], cap = def.cap;
       var raw = prod.out[rid], available = raw;
@@ -886,10 +940,9 @@
     }
     if (short.iron) notify(st, civ.id, '缺铁：重甲攻防 -10%（次年）。');
     if (short.horse) notify(st, civ.id, '缺马：骑兵攻击 -10%（次年）。');
-    addLog(st, 'econ', civ.name + '岁末物资：铁 ' + round1(stock.iron) + '、马 ' + round1(stock.horse) + '、盐 ' + round1(stock.salt) + '、粮 ' + round1(stock.grain) + '。', civ.id);
+    addLog(st, 'econ', civ.name + '岁末物资：铁 ' + round1(stock.iron) + '、马 ' + round1(stock.horse) + '、盐 ' + round1(stock.salt) + '、粮 ' + round1(stock.grain) + '、丝 ' + round1(stock.silk || 0) + '、茶 ' + round1(stock.tea || 0) + '、酒 ' + round1(stock.wine || 0) + '。', civ.id);
     return ledger;
   }
-
   // ---------- 城市与产出 ----------
   function cityYields(st, civ, city, modsOverride) {
     var list = [];
@@ -1033,8 +1086,9 @@
   }
   function tradePower(st, civ) {
     ensureTrade(civ);
-    return Math.sqrt(Math.max(1, civPopTotal(st, civ))) * 1.2 + (civ.cities || []).length * 1.5 +
-      ((civ.techs || []).length) * 0.2 + civPortCount(st, civ) * 1.5 + Math.min(5, (civ.gold || 0) / 250);
+    // 0.7.3 加强商贸：商贸力更看财富、城池与科技（0.7.3 让经济胜利更可达）
+    return Math.sqrt(Math.max(1, civPopTotal(st, civ))) * 1.2 + (civ.cities || []).length * 1.8 +
+      ((civ.techs || []).length) * 0.25 + civPortCount(st, civ) * 1.8 + Math.min(10, (civ.gold || 0) / 150);
   }
   function tariffRate(civ, otherId) {
     ensureTrade(civ);
@@ -1073,8 +1127,9 @@
     if (monoB) shareA -= 0.25;
     shareA = Math.max(0.08, Math.min(0.92, shareA));
     var exportsA = volume * shareA, exportsB = volume * (1 - shareA);
-    var goldA = active ? (volume * 0.14 + (exportsA - exportsB) * 0.18 + exportsB * rateA * 0.005) : 0;
-    var goldB = active ? (volume * 0.14 + (exportsB - exportsA) * 0.18 + exportsA * rateB * 0.005) : 0;
+    // 0.7.3 加强商贸：贸易金系数 0.14 → 0.24（让经济胜利可达）
+    var goldA = active ? (volume * 0.24 + (exportsA - exportsB) * 0.18 + exportsB * rateA * 0.005) : 0;
+    var goldB = active ? (volume * 0.24 + (exportsB - exportsA) * 0.18 + exportsA * rateB * 0.005) : 0;
     return {
       aId: a.id, bId: b.id, signed: signed, active: active, atWar: atWar, embargo: embargo,
       potential: potential, volume: volume, exportsA: exportsA, exportsB: exportsB,
@@ -1122,7 +1177,7 @@
     if (rel < -20) return 0;
     var info = tradeInfo(st, a, b); if (!info) return 0;
     var estVol = info.potential * Math.max(0.35, 1 - (info.tariffA + info.tariffB) / 200);
-    var estIncome = estVol * 0.14 + estVol * (2 * info.shareA - 1) * 0.18 + estVol * (1 - info.shareA) * info.tariffA * 0.005;
+    var estIncome = estVol * 0.24 + estVol * (2 * info.shareA - 1) * 0.18 + estVol * (1 - info.shareA) * info.tariffA * 0.005;
     var base = 50 + rel * 0.8 + Math.min(20, Math.max(0, estIncome) * 4);
     if ((a.wars || []).length) base -= 8;
     if ((a.gold || 0) < 30) base -= 8;
@@ -1224,7 +1279,7 @@
   }
   function setEconomicRule(st, patch) {
     var r = economicRule(st); patch = patch || {};
-    if (patch.sharePct !== undefined) r.sharePct = R.clamp(Number(patch.sharePct) || 0, 50, 60);
+    if (patch.sharePct !== undefined) r.sharePct = R.clamp(Number(patch.sharePct) || 0, 40, 60);
     if (patch.holdYears !== undefined) r.holdYears = Math.round(R.clamp(Number(patch.holdYears) || 0, 5, 10));
     if (patch.minSurplus !== undefined) r.minSurplus = Math.max(0, Number(patch.minSurplus) || 0);
     return r;
@@ -4704,6 +4759,7 @@
     updateTradeState: updateTradeState, aiTrade: aiTrade,
     rushFocus: rushFocus, policySlots: policySlots, buyPolicy: buyPolicy, togglePolicy: togglePolicy,
     cultureInfluence: cultureInfluence, worldCulture: worldCulture, cultureSummary: cultureSummary,
+    cultureSpreadTable: cultureSpreadTable, cultureConditionsMet: cultureConditionsMet, cultureHoldReady: cultureHoldReady,
     updateCultureState: updateCultureState, rollOpeningTraits: rollOpeningTraits,
     awardGreatPerson: awardGreatPerson, checkGreatPeople: checkGreatPeople, useGreatAbility: useGreatAbility,
     chooseReligion: chooseReligion, buyFavor: buyFavor, sendMission: sendMission, aiReligion: aiReligion,

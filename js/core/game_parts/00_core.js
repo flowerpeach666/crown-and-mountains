@@ -375,31 +375,78 @@
     st.civs.forEach(function (c) { rows[c.id].share = total > 0 ? rows[c.id].influence / total * 100 : 0; });
     return { rows: rows, total: total };
   }
+  // 0.7.3 文化传播：每个城市有一个「认可的文化」(city.cultureAccept)，每年重算。
+  // 本土文化有主场加成；外来文化靠全球文化影响力（份额/奇观/政策卡）+ 传播渠道（通商、同盟、姻亲、同教、邻近）压过主场才能让城市改认；交战 −20。
+  function cultureSpreadTable(st) {
+    var w = worldCulture(st);
+    var aliveCity = (st.cities || []).filter(function (c) { var cv = c && c.owner !== null && c.owner !== undefined ? getCiv(st, c.owner) : null; return !!(cv && cv.alive); });
+    var spread = {};
+    st.civs.forEach(function (c) { if (c.alive) spread[c.id] = { civId: c.id, cities: 0, pct: 0 }; });
+    function globalCulture(civ) {
+      var row = w.rows[civ.id] || { share: 0 };
+      return row.share * 0.45 + civWonderCount(st, civ) * 2.5 + ((civ.policies || []).length) * 0.5;
+    }
+    aliveCity.forEach(function (c) {
+      var owner = getCiv(st, c.owner); if (!owner) return;
+      var ownScore = 15 + globalCulture(owner);
+      var bestFid = null, bestForeign = -1e9;
+      st.civs.forEach(function (civ) {
+        if (!civ.alive || civ.id === owner.id) return;
+        var s = globalCulture(civ);
+        var atWar = isWar(st, owner.id, civ.id);
+        if (atWar) s -= 20;
+        else {
+          var ta = !!(owner.tradeAgreements && civ.tradeAgreements && owner.tradeAgreements[civ.id] && civ.tradeAgreements[owner.id]);
+          if (ta && !(owner.tradeEmbargo && owner.tradeEmbargo[civ.id]) && !(civ.tradeEmbargo && civ.tradeEmbargo[owner.id])) s += 10;
+          if (areAllies(st, owner.id, civ.id)) s += 12;
+          if (owner.marriageTies && owner.marriageTies[civ.id]) s += 8;
+          if (owner.religion && civ.religion && owner.religion === civ.religion) s += 8;
+          var near = false;
+          (civ.cities || []).forEach(function (cid) { var cc = getCity(st, cid); if (cc && !near && M.tileDist(st, cc.tile, c.tile) <= 8) near = true; });
+          if (near) s += 6;
+        }
+        if (s > bestForeign) { bestForeign = s; bestFid = civ.id; }
+      });
+      var accept = owner.id;
+      if (bestFid !== null && bestForeign > ownScore + 4) accept = bestFid;
+      c.cultureAccept = accept;
+      spread[accept].cities++;
+    });
+    st.civs.forEach(function (c) { var r = spread[c.id]; if (r) r.pct = aliveCity.length ? r.cities / aliveCity.length * 100 : 0; });
+    st.cultureSpread = spread; st.cultureCityTotal = aliveCity.length;
+    return { rows: spread, cities: aliveCity.length };
+  }
   function cultureSummary(st, civ) {
     var w = worldCulture(st);
     var r = w.rows[civ.id] || { civId: civ.id, influence: 0, wonders: 0, share: 0 };
     r.worldTotal = w.total;
     r.earned = civ.cultureEarned || 0;
     r.hold = civ.cultureVictoryHold || 0;
+    var sp = cultureSpreadTable(st);
+    var mine = sp.rows[civ.id] || { cities: 0, pct: 0 };
+    r.acceptCities = mine.cities; r.acceptPct = mine.pct; r.cultureCities = sp.cities;
     return r;
   }
   function cultureConditionsMet(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { sharePct: 40, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
     var cs = cultureSummary(st, civ);
-    return cs.share >= cfg.sharePct && cs.wonders >= cfg.minWonders && cs.influence > 0;
+    var pct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
+    return cs.acceptPct >= pct && cs.wonders >= cfg.minWonders && cs.influence > 0;
   }
   function cultureHoldReady(st, civ) {
-    var cfg = C.CULTURE_VICTORY || { sharePct: 40, holdYears: 5, minWonders: 2 };
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
     return cultureConditionsMet(st, civ) && (civ.cultureVictoryHold || 0) >= cfg.holdYears;
   }
   function updateCultureState(st) {
     if (!st) return;
-    var w = worldCulture(st);
+    var sp = cultureSpreadTable(st);
+    var cfg = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
+    var needPct = cfg.cityPct !== undefined ? cfg.cityPct : 60;
     st.civs.forEach(function (c) {
       if (!c.alive) return;
       ensureCultureState(c);
-      var cs = w.rows[c.id];
-      var ok = cs && cs.share >= (C.CULTURE_VICTORY || {}).sharePct && cs.wonders >= (C.CULTURE_VICTORY || {}).minWonders;
+      var cs = sp.rows[c.id];
+      var ok = cs && cs.pct >= needPct && civWonderCount(st, c) >= cfg.minWonders;
       if (ok) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
       else c.cultureVictoryHold = 0;
     });

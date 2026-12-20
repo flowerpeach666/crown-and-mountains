@@ -1,0 +1,14 @@
+START C072_culture_suite02 {"version": "0.7.3", "seed": "suite-02", "year": 1, "turn": 1, "civ": "北朔", "dynasty": "顾", "ruler": "顾照", "age": 18, "capital": "北朔", "gold": 80, "size": "66x43"}
+MILESTONE C072_culture_suite02 2 cities 1 score 61 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE C072_culture_suite02 20 cities 2 score 157 rank 4 alive True gold 48 techs 3 focus 3 wonders 0 wars 0
+MILESTONE C072_culture_suite02 40 cities 3 score 482 rank 2 alive True gold 521 techs 12 focus 7 wonders 3 wars 0
+MILESTONE C072_culture_suite02 60 cities 3 score 725 rank 2 alive True gold 1547 techs 16 focus 10 wonders 3 wars 0
+MILESTONE C072_culture_suite02 80 cities 3 score 973 rank 1 alive True gold 1519 techs 19 focus 16 wonders 3 wars 0
+MILESTONE C072_culture_suite02 100 cities 3 score 1208 rank 1 alive True gold 1531 techs 21 focus 19 wonders 3 wars 0
+MILESTONE C072_culture_suite02 120 cities 3 score 1423 rank 1 alive True gold 1513 techs 23 focus 24 wonders 3 wars 0
+MILESTONE C072_culture_suite02 140 cities 3 score 1651 rank 1 alive True gold 1535 techs 25 focus 29 wonders 3 wars 0
+MILESTONE C072_culture_suite02 160 cities 3 score 1876 rank 1 alive True gold 1542 techs 27 focus 33 wonders 3 wars 0
+MILESTONE C072_culture_suite02 180 cities 3 score 2090 rank 1 alive True gold 1535 techs 29 focus 35 wonders 3 wars 0
+MILESTONE C072_culture_suite02 201 cities 3 score 2288 rank 1 alive True gold 1513 techs 31 focus 35 wonders 3 wars 0
+FINAL C072_culture_suite02 year 201 alive True score 2288 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P073_C.json

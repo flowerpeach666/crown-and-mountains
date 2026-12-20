@@ -331,7 +331,7 @@
   };
 
   U.renderTabs = function () {
-    var tabs = [['city', '城市'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
+    var tabs = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
     var s = st();
     var html = tabs.map(function (t) {
       var alert = '';
@@ -365,6 +365,7 @@
   U.renderTabBody = function () {
     switch (U.tab) {
       case 'city': return U.cityHTML();
+      case 'prov': return U.provHTML();
       case 'focus': return U.focusHTML();
       case 'army': return U.armyHTML();
       case 'court': return U.courtHTML();
@@ -378,6 +379,55 @@
   document.addEventListener('scroll', function (e) {
     if (e.target && e.target.id === 'tabContent') U._tabScroll = e.target.scrollTop;
   }, true);
+
+  // ---------- 0.7.3 省份页签（省制显性化：一屏看全国各省 + 总督/税率/肃贪/拆并省） ----------
+  U.provHTML = function () {
+    var s = st(), civ = player();
+    var h = '';
+    var provs = G.provinceListOfCiv(s, civ.id);
+    h += '<div class="card"><div class="card-title">省份 · 地方大政</div>' +
+      '<div class="small muted">每省 = 1 座省城 + 若干城镇。发展度、行政等级、腐败、民怨岁末自动变化；总督由朝臣出任：治国→产出、智谋→压腐败、武略→平民怨、魅力→增长。省军粮比例可覆盖全国。</div></div>';
+    if (!provs.length) { h += '<div class="empty">国中无省。</div>'; return h; }
+    var totalPop = 0, totalCities = 0, avgCorr = 0, avgUnrest = 0;
+    provs.forEach(function (p) {
+      var pd = G.provinceDetail(s, p);
+      totalPop += pd.pop; totalCities += pd.cities.length; avgCorr += pd.corruption; avgUnrest += pd.unrest;
+      var cap = G.getCity(s, pd.capitalCityId);
+      h += '<div class="card"><div class="flex between"><span><b class="gold">' + esc(pd.name) + '</b> <span class="small muted">省城 ' + esc(cap ? cap.name : '—') + ' · ' + pd.cities.length + ' 城 · 人口 ' + pd.pop + '</span></span>' +
+        '<button class="btn small ghost" data-action="pick-city" data-id="' + pd.capitalCityId + '">查看省城</button></div>';
+      h += '<div class="small" style="margin-top:4px">发展 <b>' + pd.development + '</b>/100 · 行政 <b>' + pd.adminLevel + '</b> 级 · <span class="' + (pd.corruption >= 50 ? 'red' : '') + '">腐败 ' + pd.corruption + '%</span> · <span class="' + (pd.unrest >= 60 ? 'red' : '') + '">民怨 ' + pd.unrest + '%</span> · 税率 ' + Math.round(pd.taxRate * 100) + '% · ' +
+        (pd.grainRatio !== null && pd.grainRatio !== undefined ? '军粮 ' + Math.round(pd.grainRatio * 100) + '%（省定）' : '军粮随全国') + ' · 产出修正 ×' + (pd.devMult * pd.corpMult * pd.unrestMult).toFixed(2) + '</div>';
+      var pvGov = '<option value="">— 总督空缺 —</option>';
+      G.getCourtiers(s, civ).forEach(function (ch2) {
+        if (ch2.age < 16) return;
+        var role2 = ch2.office ? '任官' : (ch2.armyId ? '领军中' : (ch2.governs ? '任令长' : (ch2.governsProv ? '任总督' : (ch2.task ? '差遣中' : '闲居'))));
+        pvGov += '<option value="' + ch2.id + '"' + (pd.governor && pd.governor.id === ch2.id ? ' selected' : '') + '>' + esc(ch2.name) + '（' + role2 + '）</option>';
+      });
+      h += '<div class="flex between small" style="margin-top:5px;gap:6px;flex-wrap:wrap"><span>总督：<select data-change="prov-governor" data-prov="' + pd.id + '">' + pvGov + '</select></span>' +
+        '<span>税率：<select data-change="prov-tax" data-prov="' + pd.id + '">' +
+          [[0.8, '轻税 80%'], [1, '常税 100%'], [1.2, '重税 120%']].map(function (t) { return '<option value="' + t[0] + '"' + (Math.abs(pd.taxRate - t[0]) < 0.01 ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></span>' +
+        '<button class="btn small ghost" data-action="prov-anti-corrupt" data-prov="' + pd.id + '">肃贪（25金）</button></div>';
+      h += '<div class="small" style="margin-top:4px">省军粮比例：<select data-change="prov-grain" data-prov="' + pd.id + '">' + (function () {
+        var o = '<option value="">随全国</option>';
+        for (var g = 0; g <= (C.GRAIN_RATIO_MAX || 0.8) + 1e-9; g += 0.1) { var gv = Math.round(g * 10) / 10; o += '<option value="' + gv + '"' + (pd.grainRatio !== null && pd.grainRatio !== undefined && Math.abs(pd.grainRatio - gv) < 0.01 ? ' selected' : '') + '>' + Math.round(gv * 100) + '%</option>'; }
+        return o;
+      })() + '</select></div>';
+      var otherProv = provs.filter(function (p2) { return p2.id !== pd.id; });
+      if (otherProv.length) {
+        h += '<div class="small" style="margin-top:4px">并省：<select data-change="prov-merge" data-prov="' + pd.id + '"><option value="">— 并入… —</option>' +
+          otherProv.map(function (p2) { return '<option value="' + p2.id + '">并入 ' + esc(p2.name) + '</option>'; }).join('') + '</select></div>';
+      }
+      var splitCities = pd.cities.filter(function (c3) { return c3.id !== pd.capitalCityId; });
+      if (splitCities.length) {
+        h += '<div class="small" style="margin-top:4px">拆省：' + splitCities.map(function (c3) {
+          return '<button class="btn small ghost" data-action="prov-split" data-prov="' + pd.id + '" data-city="' + c3.id + '">拆出 ' + esc(c3.name) + '</button>';
+        }).join(' ') + '</div>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="note">全国 ' + provs.length + ' 省 · ' + totalCities + ' 城 · 人口 ' + totalPop + ' · 平均腐败 ' + Math.round(avgCorr / provs.length) + '% · 平均民怨 ' + Math.round(avgUnrest / provs.length) + '%。民怨满 100 会在省城郊激起叛军。</div>';
+    return h;
+  };
 
   // ---------- 新手开局步进引导（0.6.3-fix，数据在 content.js 的 C.ONBOARD） ----------
   U._guideStepId = null; U._guideBase = null; U._guideTarget = null; U._guideHtml = ''; U._guideSaved = false;
@@ -720,7 +770,7 @@
     var h = '';
     var active = civ.focus ? C.FOCUS_BY_ID[civ.focus] : null;
     var csum = G.cultureSummary(s, civ);
-    var cv = C.CULTURE_VICTORY || { sharePct: 40, holdYears: 5, minWonders: 2 };
+    var cv = C.CULTURE_VICTORY || { cityPct: 60, holdYears: 5, minWonders: 2 };
     var rushCost = C.FOCUS_RUSH_COST || 25;
     h += '<div class="card"><div class="card-title">国策 · 国家航向</div>';
     if (active) {
@@ -728,11 +778,11 @@
       h += '<div class="flex between small"><span>正在进行：<b class="gold">' + esc(active.name) + '</b></span><span>' + Math.min(p, active.cost) + ' / ' + active.cost + ' 年</span></div>' + bar(p / active.cost) +
         '<div class="small" style="margin-top:4px"><button class="btn small gold" data-action="focus-rush">文化加速（' + rushCost + ' 文化）</button> 以文化推进当前国策 1 年。</div>';
     } else h += '<div class="small muted">尚未选定国策。点击亮起的节点开始推进，每年 +1 进度；同层互斥节点选定其一后另一项永远关闭。</div>';
-    h += '<div class="small muted" style="margin-top:4px">已完成 ' + civ.focusDone.length + ' 项 · 主支线已扩至 7 层，另有 3 条支线与更多互斥路线</div></div>';
+    h += '<div class="small muted" style="margin-top:4px">已完成 ' + civ.focusDone.length + ' 项 · 主支线已扩至 8 层，另有 3 条支线与更多互斥路线</div></div>';
     h += '<div class="card"><div class="card-title">文化 · 影响力</div>' +
       '<div class="small">文化积累 <b>' + fmt(civ.culture || 0) + '</b> · 文化影响力 <b>' + fmt(csum.influence) + '</b>（列国份额 <b>' + fmt(csum.share) + '%</b>，奇观 ' + csum.wonders + ' 座）</div>' +
-      '<div class="small">文化胜利：影响力份额 ≥ <b>' + cv.sharePct + '%</b>、奇观 ≥ <b>' + cv.minWonders + '</b> 座、保持 <b>' + cv.holdYears + '</b> 年；当前已保持 <b>' + (civ.cultureVictoryHold || 0) + '</b> 年。</div>' +
-      '<div class="small muted">文化用途：① 推进当前国策（' + rushCost + ' 文化/年）；② 研习并启用下方政策卡；③ 累积文化影响力达成文化胜利。</div></div>';
+      '<div class="small">文化胜利：全图 <b>' + Math.round(csum.acceptPct || 0) + '%</b> 的城市认可我国文化（' + (csum.acceptCities || 0) + '/' + (csum.cultureCities || 0) + '，需 ≥ <b>' + cv.cityPct + '%</b>）、奇观 ≥ <b>' + cv.minWonders + '</b> 座、保持 <b>' + cv.holdYears + '</b> 年；当前已保持 <b>' + (civ.cultureVictoryHold || 0) + '</b> 年。</div>' +
+      '<div class="small muted">文化传播：通商（+8）、同盟（+10）、姻亲（+6）、同教（+6）、邻近（+5）能让别国城市改认我国文化，交战则 −20；文化影响力份额、奇观与政策卡也计入。文化用途：① 推进国策；② 研习政策卡；③ 传播文化达成文化胜利。</div></div>';
     if (civ.openingTraits && civ.openingTraits.length) {
       var qn = C.QUALITY_NAMES || {};
       var applied = civ.openingTraits.map(function (id) { var t = C.OPENING_BY_ID[id]; return t ? '<span class="tag ' + (t.polarity === 'neg' ? 'red' : (t.quality === 'gold' ? 'gold' : '')) + '">' + esc(t.name) + '（' + esc(qn[t.quality] || t.quality) + '）</span>' : ''; }).join(' ');
@@ -1233,7 +1283,7 @@
     } else if (C.TECHS.some(function (t) { return G.techAvailable(civ, t); })) h += '<div class="small muted">尚未选定研究课题。科研点每回合入账，点击下方可用科技开始研究（进度保留，可随时切换）。</div>';
     else h += '<div class="small muted">已研成全部科技。</div>';
     h += '<div class="small muted" style="margin-top:4px">科研点库存 ' + Math.round(civ.sciPool || 0) + ' · 已完成 ' + civ.techs.length + ' / ' + C.TECHS.length + '</div></div>';
-    for (var era = 1; era <= 4; era++) {
+    for (var era = 1; era <= 5; era++) {
       var list = C.TECHS.filter(function (t) { return t.era === era; });
       h += '<div class="era-head">' + C.ERA_NAMES[era] + '</div>';
       list.forEach(function (t) {
@@ -1756,7 +1806,7 @@
       case 'trade-monopoly': U.after(G.tradeMonopoly(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'trade-rule': {
         var kind = el.dataset.kind, rr = G.economicRule(s), pp = {};
-        if (kind === 'share') pp.sharePct = rr.sharePct >= 60 ? 50 : rr.sharePct + 5;
+        if (kind === 'share') pp.sharePct = rr.sharePct >= 60 ? 40 : rr.sharePct + 5;
         else if (kind === 'hold') pp.holdYears = rr.holdYears >= 10 ? 5 : rr.holdYears + 1;
         else { var vals = [0, 1, 2, 5, 10, 20]; var idx = vals.indexOf(rr.minSurplus); pp.minSurplus = vals[(idx + 1) % vals.length]; }
         G.setEconomicRule(s, pp);

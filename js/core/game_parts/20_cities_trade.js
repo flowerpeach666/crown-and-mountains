@@ -141,8 +141,9 @@
   }
   function tradePower(st, civ) {
     ensureTrade(civ);
-    return Math.sqrt(Math.max(1, civPopTotal(st, civ))) * 1.2 + (civ.cities || []).length * 1.5 +
-      ((civ.techs || []).length) * 0.2 + civPortCount(st, civ) * 1.5 + Math.min(5, (civ.gold || 0) / 250);
+    // 0.7.3 加强商贸：商贸力更看财富、城池与科技（0.7.3 让经济胜利更可达）
+    return Math.sqrt(Math.max(1, civPopTotal(st, civ))) * 1.2 + (civ.cities || []).length * 1.8 +
+      ((civ.techs || []).length) * 0.25 + civPortCount(st, civ) * 1.8 + Math.min(10, (civ.gold || 0) / 150);
   }
   function tariffRate(civ, otherId) {
     ensureTrade(civ);
@@ -181,8 +182,9 @@
     if (monoB) shareA -= 0.25;
     shareA = Math.max(0.08, Math.min(0.92, shareA));
     var exportsA = volume * shareA, exportsB = volume * (1 - shareA);
-    var goldA = active ? (volume * 0.14 + (exportsA - exportsB) * 0.18 + exportsB * rateA * 0.005) : 0;
-    var goldB = active ? (volume * 0.14 + (exportsB - exportsA) * 0.18 + exportsA * rateB * 0.005) : 0;
+    // 0.7.3 加强商贸：贸易金系数 0.14 → 0.24（让经济胜利可达）
+    var goldA = active ? (volume * 0.24 + (exportsA - exportsB) * 0.18 + exportsB * rateA * 0.005) : 0;
+    var goldB = active ? (volume * 0.24 + (exportsB - exportsA) * 0.18 + exportsA * rateB * 0.005) : 0;
     return {
       aId: a.id, bId: b.id, signed: signed, active: active, atWar: atWar, embargo: embargo,
       potential: potential, volume: volume, exportsA: exportsA, exportsB: exportsB,
@@ -230,7 +232,7 @@
     if (rel < -20) return 0;
     var info = tradeInfo(st, a, b); if (!info) return 0;
     var estVol = info.potential * Math.max(0.35, 1 - (info.tariffA + info.tariffB) / 200);
-    var estIncome = estVol * 0.14 + estVol * (2 * info.shareA - 1) * 0.18 + estVol * (1 - info.shareA) * info.tariffA * 0.005;
+    var estIncome = estVol * 0.24 + estVol * (2 * info.shareA - 1) * 0.18 + estVol * (1 - info.shareA) * info.tariffA * 0.005;
     var base = 50 + rel * 0.8 + Math.min(20, Math.max(0, estIncome) * 4);
     if ((a.wars || []).length) base -= 8;
     if ((a.gold || 0) < 30) base -= 8;
@@ -332,7 +334,7 @@
   }
   function setEconomicRule(st, patch) {
     var r = economicRule(st); patch = patch || {};
-    if (patch.sharePct !== undefined) r.sharePct = R.clamp(Number(patch.sharePct) || 0, 50, 60);
+    if (patch.sharePct !== undefined) r.sharePct = R.clamp(Number(patch.sharePct) || 0, 40, 60);
     if (patch.holdYears !== undefined) r.holdYears = Math.round(R.clamp(Number(patch.holdYears) || 0, 5, 10));
     if (patch.minSurplus !== undefined) r.minSurplus = Math.max(0, Number(patch.minSurplus) || 0);
     return r;

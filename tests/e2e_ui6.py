@@ -38,7 +38,7 @@ try:
         b.click('[data-action="guide-close"]'); time.sleep(0.3)
     check(b.eval("document.getElementById('overlay').classList.contains('hidden')"), "第二局开局后遮罩隐藏、可直接操作",
           b.eval("document.querySelector('#overlay .modal-title') ? document.querySelector('#overlay .modal-title').textContent : 'start-screen still visible?'"))
-    check(b.eval("document.querySelectorAll('#tabs .tab').length === 8 && document.querySelectorAll('.nation-card').length === 0"), "第二局主界面可用")
+    check(b.eval("document.querySelectorAll('#tabs .tab').length === 9 && document.querySelectorAll('.nation-card').length === 0"), "第二局主界面可用")
 
     # 再循环一次：无指引情况下重开
     b.eval("(function(){ LC.Game.finishNow(LC.state); LC.UI.showFinal('功业评定'); })()"); time.sleep(0.25)

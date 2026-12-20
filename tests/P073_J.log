@@ -1,0 +1,14 @@
+START J072_turtle_suite09 {"version": "0.7.3", "seed": "suite-09", "year": 1, "turn": 1, "civ": "汝阴", "dynasty": "苏", "ruler": "苏照", "age": 18, "capital": "汝阴", "gold": 80, "size": "66x43"}
+MILESTONE J072_turtle_suite09 2 cities 1 score 61 rank 1 alive True gold 91 techs 0 focus 0 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 20 cities 1 score 122 rank 5 alive True gold 16 techs 1 focus 3 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 40 cities 1 score 194 rank 5 alive True gold 29 techs 4 focus 5 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 60 cities 1 score 270 rank 5 alive True gold 0 techs 9 focus 9 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 80 cities 1 score 282 rank 5 alive True gold 33 techs 11 focus 10 wonders 0 wars 2
+MILESTONE J072_turtle_suite09 100 cities 1 score 341 rank 5 alive True gold 64 techs 12 focus 15 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 120 cities 1 score 389 rank 5 alive True gold 71 techs 13 focus 17 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 140 cities 1 score 482 rank 5 alive True gold 442 techs 15 focus 22 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 160 cities 1 score 552 rank 5 alive True gold 736 techs 17 focus 25 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 180 cities 1 score 733 rank 5 alive True gold 1594 techs 19 focus 30 wonders 0 wars 0
+MILESTONE J072_turtle_suite09 201 cities 1 score 884 rank 5 alive True gold 1591 techs 20 focus 33 wonders 0 wars 0
+FINAL J072_turtle_suite09 year 201 alive True score 884 rank 5 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\P073_J.json

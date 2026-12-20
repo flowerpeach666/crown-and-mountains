@@ -1,0 +1,14 @@
+START A072_balanced_six1 {"version": "0.7.3", "seed": "six-1", "year": 1, "turn": 1, "civ": "山阳", "dynasty": "东郭", "ruler": "东郭照", "age": 18, "capital": "山阳", "gold": 80, "size": "66x43"}
+MILESTONE A072_balanced_six1 2 cities 1 score 62 rank 1 alive True gold 90 techs 0 focus 0 wonders 0 wars 0
+MILESTONE A072_balanced_six1 20 cities 3 score 241 rank 1 alive True gold 132 techs 6 focus 3 wonders 1 wars 0
+MILESTONE A072_balanced_six1 40 cities 4 score 519 rank 2 alive True gold 1314 techs 12 focus 7 wonders 2 wars 0
+MILESTONE A072_balanced_six1 60 cities 4 score 736 rank 2 alive True gold 1548 techs 16 focus 10 wonders 2 wars 0
+MILESTONE A072_balanced_six1 80 cities 4 score 1013 rank 1 alive True gold 1516 techs 20 focus 16 wonders 2 wars 0
+MILESTONE A072_balanced_six1 100 cities 4 score 1299 rank 1 alive True gold 1540 techs 22 focus 19 wonders 2 wars 0
+MILESTONE A072_balanced_six1 120 cities 4 score 1582 rank 1 alive True gold 1582 techs 25 focus 24 wonders 2 wars 0
+MILESTONE A072_balanced_six1 140 cities 4 score 1838 rank 1 alive True gold 1562 techs 28 focus 29 wonders 2 wars 0
+MILESTONE A072_balanced_six1 160 cities 4 score 2091 rank 1 alive True gold 1552 techs 31 focus 33 wonders 2 wars 0
+MILESTONE A072_balanced_six1 180 cities 4 score 2343 rank 1 alive True gold 1522 techs 31 focus 35 wonders 2 wars 0
+MILESTONE A072_balanced_six1 201 cities 4 score 2569 rank 1 alive True gold 1582 techs 31 focus 35 wonders 2 wars 0
+FINAL A072_balanced_six1 year 201 alive True score 2569 rank 1 modal 盛世 · 列国第一 finalModal 盛世 · 列国第一 defeatModal  err 
+results written: D:\game\tests\P073_A.json

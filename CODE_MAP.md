@@ -44,6 +44,16 @@
 - UI 局部刷新：`U.render` 顶栏/页签/面板分别缓存 HTML 串，未变不重写 DOM（`U._topHtmlCache/_tabsHtmlCache/_tabHtmlCache`）；`resetForNewGame` 清缓存。
 - 渲染内缓存：`civIncome` 先算一次 `getMods` 传给各城 `cityYields(…, modsOverride)`；`armySupplyInfo` 单遍扫 `st.cities` 按归属过滤。
 
+## 0.7.3 后期内容 / 胜利可达 / 省制显性化（2026-12-20）
+- 科技：`content.js` `TECHS` 增 8 项 `era:5`（`papermoney/astronomy/cannon/standing_army/agronomy/code_law/porcelain/medicine`）；成本倍率 `t.era===5 ? 15.0`；`ERA_NAMES[5]`；`ui.js` `techHTML` 纪元循环 1..5。
+- 国策：`content.js` `FOCUS_BRANCHES` 增 `g8/m8/c8/e8`（tier 8，12 年）与 `r3/d3/t3`（tier 3，6 年）；`FOCUS_TIER_COSTS[8] = 12`。
+- 奢侈品：`content.js` `RESOURCES` 增 `silk/tea/wine`（`kind:'luxury'`）、`RESOURCE_ORDER` 7 项、`RESOURCE_INIT` 初始 4；`10_strategic.js` `strategicProduction` 城市基础产出各 0.2、`sources/out/use/short` 动态按 `RESOURCE_ORDER` 初始化、`settleStrategic` 日志加三项。
+- 商贸加强：`20_cities_trade.js` `tradeInfo` 金系数 0.24、`tradeWillingness` 同步；`tradePower` 公式上调；`setEconomicRule` 份额下限 40；`content.js` `ECONOMIC_VICTORY.sharePct = 45`；`ui.js` 份额循环 40→60。
+- 文化传播：`00_core.js` `cultureSpreadTable / cultureSummary(acceptCities/acceptPct/cultureCities) / cultureConditionsMet / cultureHoldReady / updateCultureState`；`CULTURE_VICTORY = { cityPct:60, holdYears:5, minWonders:2 }`；`99_finish_export.js` 导出 `cultureSpreadTable/cultureConditionsMet/cultureHoldReady`；`ui.js` 国策页文化卡显示认可率与传播规则；`overlays.js`、`content.js` 帮助/教程文案更新。
+- 省制页签：`ui.js` `tabs` 增 `['prov','省份']`、`renderTabBody` `case 'prov'`、新增 `U.provHTML`（总督/税率/军粮/肃贪/并省/拆省/查看省城）；`e2e_late_073.py` 覆盖；e2e_ui2/3/6/7 页签/节点数断言改为 9。
+- AI 开战：`ai.js` 年代权重 0.85/1.4/2.0、距离 10、军力门槛 0.92×+2、概率 0.11。
+- 测试：`mechanics_test.js` 第 39 节 + 调整旧断言；`tests/play_0.7.3_ui_results.json`。
+
 ## 0.7.1 省制 / 0.7.2 外交与大战（2026-12-20）
 - 省制：`game_parts/31_province.js`（`ensureProvinceState / getProvince / provinceOfCity / provinceGovernor / provinceEffective / provinceDetail / processProvinces / setProvinceGovernor / setProvinceTax / setProvinceGrain / cleanProvinceCorruption / queueProvinceDivision / mergeProvinces / splitProvince / provinceListOfCiv`；`newProvinceObject` 字段 `governorId/development/adminLevel/corruption/unrest/taxRate/grainRatio`）；`20_cities_trade.js` 的 `cityYields` 乘省修正、省军粮覆盖；`80_events_victory_turn.js` `endTurn` 调 `processProvinces`；`40_characters_diplomacy.js` `assignChar` 支持 `type:'province'`、`unassignChar` 清 `ch.governsProv`；`ai.js` `aiCourt` 外放闲臣为省总督、`run` 内肃贪与减税；`ui.js` `cityHTML` 的「省 · 地方大政」卡 + `data-change`（`prov-view/prov-governor/prov-tax/prov-grain/prov-recruit/prov-merge`）与 `data-action`（`prov-anti-corrupt/prov-split`）；`99_finish_export.js` 导出全部省接口。
 - 外交/大战：`40_characters_diplomacy.js` 的 `relationTier / ensureAllianceState / areAllies / allianceWillingness / formAlliance / breakAlliance`（在 `isWar` 前）、`declareWar` 的共同防御与盟友限制；`game_parts/42_worldwar.js`（`WORLD_WAR_YEAR / ensureWorldWarState / pushCivSpirit / giveRulerTrait / checkWorldWar / processWorldWar`）；`80_events_victory_turn.js` `endTurn` 调 `processWorldWar` + `checkWorldWar`；`content.js` 固定词条 `sp_ww_winner / sp_ww_loser / mt_ww_winner / mt_ww_loser`、`AI_FIXED_SPIRITS`、`AI_BASE_MODS`，`rollEraChoice` 过滤 `fixed`；`00_core.js` `getMods` 对非玩家国加 AI 固定精神与基础修正；`ui.js` 顶栏大战 chip、外交页「结盟/解除同盟」按钮与 `relLabel` 新等级、`form-alliance/break-alliance` action；`overlays.js` 世界大战弹窗文案；`game_parts/90_score_newgame.js` `civ.allies`、migrateState 补 `allies`。

@@ -1,0 +1,14 @@
+START E072_turtle_suite04 {"version": "0.7.3", "seed": "suite-04", "year": 1, "turn": 1, "civ": "东垣", "dynasty": "慕容", "ruler": "慕容照", "age": 18, "capital": "东垣", "gold": 80, "size": "66x43"}
+MILESTONE E072_turtle_suite04 2 cities 1 score 62 rank 1 alive True gold 92 techs 0 focus 0 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 20 cities 1 score 112 rank 5 alive True gold 9 techs 1 focus 3 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 40 cities 1 score 213 rank 5 alive True gold 49 techs 6 focus 5 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 60 cities 1 score 287 rank 5 alive True gold 54 techs 10 focus 9 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 80 cities 1 score 349 rank 5 alive True gold 101 techs 12 focus 11 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 100 cities 1 score 398 rank 5 alive True gold 231 techs 13 focus 16 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 120 cities 1 score 447 rank 5 alive True gold 387 techs 15 focus 18 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 140 cities 1 score 544 rank 5 alive True gold 1417 techs 17 focus 24 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 160 cities 1 score 660 rank 5 alive True gold 1517 techs 19 focus 26 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 180 cities 1 score 854 rank 5 alive True gold 1506 techs 19 focus 32 wonders 0 wars 0
+MILESTONE E072_turtle_suite04 201 cities 1 score 1018 rank 5 alive True gold 1514 techs 20 focus 35 wonders 0 wars 0
+FINAL E072_turtle_suite04 year 201 alive True score 1018 rank 5 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\P073_E.json

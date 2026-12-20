@@ -168,7 +168,8 @@
     });
     // 宣战机会（0.5.0：年份分层；宣战前 1~2 年下边报，不立即开战；军力悬殊时改为索贡）
     if (civ.wars.length === 0 && Object.keys(civ.warPlan).length === 0) {
-      var era = st.year <= 50 ? 0.55 : (st.year <= 120 ? 1.0 : 1.35);
+      // 0.7.3 提高 AI 开战倾向：年代权重上调、距离放宽、军力门槛降低、宣战概率基数上调
+      var era = st.year <= 50 ? 0.85 : (st.year <= 120 ? 1.4 : 2.0);
       var targets = [];
       aliveCivs(st).forEach(function (o) {
         if (o.id === civ.id) return;
@@ -177,11 +178,11 @@
         if (civ.truceUntil && civ.truceUntil[o.id] && st.turn < civ.truceUntil[o.id]) return; // 停战冷却
         if (!civCities(st, o).some(function (c) { return G.hasSeen(st, civ.id, c.tile); })) return;
         var d = minCityDist(st, civ, o);
-        if (d > 7) return;
+        if (d > 10) return;
         var rel = (civ.rel[o.id] || 0);
         if (rel > 12) return;
         var theirs = G.civMilitaryPower(st, o);
-        if (myP > theirs * 1.08 + 4 && warReachable(st, civ, o)) targets.push({ o: o, rel: rel, theirs: theirs });
+        if (myP > theirs * 0.92 + 2 && warReachable(st, civ, o)) targets.push({ o: o, rel: rel, theirs: theirs });
       });
       if (targets.length) {
         var pick = targets[Math.min(targets.length - 1, R.randInt(st, targets.length))];
@@ -191,7 +192,7 @@
             if (R.chance(st, 0.35)) { civ.lastTributeTurn = st.turn; G.demandTribute(st, civ.id, pick.o.id); }
           }
         } else {
-          var p = 0.065 * (0.4 + civ.ai.aggression) * (1 + Math.max(0, -pick.rel) / 60) * era;
+          var p = 0.11 * (0.4 + civ.ai.aggression) * (1 + Math.max(0, -pick.rel) / 60) * era;
           if (R.chance(st, p)) {
             civ.warPlan[pick.o.id] = st.turn + 1 + (st.turn % 2);
             if (pick.o.id === st.playerCiv) {

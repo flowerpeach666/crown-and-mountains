@@ -141,9 +141,9 @@
   ];
 
   var VIEWS = {
-    all:  { target: [0, 0.58, 0], dir: [0.00, 0.34, 0.94], dist: 8.2 },
-    low:  { target: [-2.25, 0.42, 0], dir: [0.12, 0.26, 0.96], dist: 4.6 },
-    high: { target: [1.50, 0.58, 0], dir: [-0.12, 0.24, 0.96], dist: 5.8 }
+    all:  { target: [0, 1.02, 0], dir: [0.42, 0.30, 0.86], dist: 10.2 },
+    low:  { target: [-2.25, 0.70, 0], dir: [0.40, 0.24, 0.88], dist: 5.4 },
+    high: { target: [1.60, 1.05, 0], dir: [0.34, 0.22, 0.91], dist: 8.6 }
   };
 
   var errorEl = document.getElementById('error');
@@ -333,7 +333,7 @@
       (totalKB ? ' · ' + Math.round(totalKB / 1024) + ' KB' : '') +
       '（每枚 ' + Math.min.apply(null, PIECES.map(function (p) { return p.tris; })).toLocaleString() +
       '–' + Math.max.apply(null, PIECES.map(function (p) { return p.tris; })).toLocaleString() + ' 面）' +
-      '<br>象牙棋身 · 国色底座 / 旗帜 · 高级单位金环金饰 · 纯色 PBR 无贴图';
+      '<br>写实瘦长 · 象牙棋身 · 国色底座 / 环带 / 旗帜 · 金饰逐级递增 · 纯色 PBR 无贴图';
   }
 
   // ---------------- faction color

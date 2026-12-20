@@ -31,6 +31,7 @@
     ensureStrategic(civ);
     var out = { iron: 0, horse: 0, salt: 0, grain: 0 };
     var sources = { iron: [], horse: [], salt: [], grain: [] };
+    C.RESOURCE_ORDER.forEach(function (rid) { if (out[rid] === undefined) out[rid] = 0; if (!sources[rid]) sources[rid] = []; });
     (st.strategic || []).forEach(function (idx) {
       var t = st.tiles[idx];
       if (!t || t.owner !== civ.id || !t.feature) return;
@@ -51,18 +52,23 @@
       if (c) { var y = cityYields(st, civ, c); grainMil += (y.grainMilitary || 0); cityWeight += (c.kind === 'town' ? 0.5 : 1); }
     });
     out.grain += grainMil;
-    // 城市基础产出（保底，不靠资源点也能玩）：每座城 铁 0.5、马 0.3、盐 0.3
+    // 城市基础产出（保底，不靠资源点也能玩）：每座城 铁 0.5、马 0.3、盐 0.3；0.7.3 奢侈品每城 丝/茶/酒 各 0.2
     if (cityWeight > 0) {
       out.iron += cityWeight * 0.5; out.horse += cityWeight * 0.3; out.salt += cityWeight * 0.3;
       sources.iron.push({ tile: -1, base: cityWeight * 0.5, bonus: 0, grade: '基础', name: '城市基础' });
       sources.horse.push({ tile: -1, base: cityWeight * 0.3, bonus: 0, grade: '基础', name: '城市基础' });
       sources.salt.push({ tile: -1, base: cityWeight * 0.3, bonus: 0, grade: '基础', name: '城市基础' });
+      ['silk', 'tea', 'wine'].forEach(function (rid) {
+        out[rid] += cityWeight * 0.2;
+        sources[rid].push({ tile: -1, base: cityWeight * 0.2, bonus: 0, grade: '基础', name: '城市物产' });
+      });
     }
     return { out: out, sources: sources, grainMilitary: grainMil };
   }
   function strategicUpkeep(st, civ) {
     ensureStrategic(civ);
-    var use = { iron: 0, horse: 0, salt: 0, grain: 0 };
+    var use = {};
+    C.RESOURCE_ORDER.forEach(function (rid) { use[rid] = 0; });
     var divisions = 0;
     st.armies.forEach(function (a) {
       if (a.owner !== civ.id) return;
@@ -155,7 +161,8 @@
     var up = strategicUpkeep(st, civ);
     var stock = civ.strategic;
     var ledger = { prod: {}, use: {}, net: {}, sold: {}, shortage: {} };
-    var short = { iron: false, horse: false, salt: false, grain: false };
+    var short = {};
+    C.RESOURCE_ORDER.forEach(function (rid) { short[rid] = false; });
     C.RESOURCE_ORDER.forEach(function (rid) {
       var def = C.RESOURCES[rid], cap = def.cap;
       var raw = prod.out[rid], available = raw;
@@ -192,7 +199,6 @@
     }
     if (short.iron) notify(st, civ.id, '缺铁：重甲攻防 -10%（次年）。');
     if (short.horse) notify(st, civ.id, '缺马：骑兵攻击 -10%（次年）。');
-    addLog(st, 'econ', civ.name + '岁末物资：铁 ' + round1(stock.iron) + '、马 ' + round1(stock.horse) + '、盐 ' + round1(stock.salt) + '、粮 ' + round1(stock.grain) + '。', civ.id);
+    addLog(st, 'econ', civ.name + '岁末物资：铁 ' + round1(stock.iron) + '、马 ' + round1(stock.horse) + '、盐 ' + round1(stock.salt) + '、粮 ' + round1(stock.grain) + '、丝 ' + round1(stock.silk || 0) + '、茶 ' + round1(stock.tea || 0) + '、酒 ' + round1(stock.wine || 0) + '。', civ.id);
     return ledger;
   }
-

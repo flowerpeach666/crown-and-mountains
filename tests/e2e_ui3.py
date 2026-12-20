@@ -80,7 +80,7 @@ try:
     for br in ("governance", "military", "culture", "expansion", "reform", "diplomacy", "commerce"):
         b.click('[data-action="tab"][data-tab="focus"]'); time.sleep(0.2)
         b.click('[data-action="focus-branch"][data-branch="%s"]' % br); time.sleep(0.25)
-        expected = 8 if br in ("governance", "military", "culture", "expansion") else 2
+        expected = 9 if br in ("governance", "military", "culture", "expansion") else 3
         check(b.eval("document.querySelectorAll('.focustree .fnode').length") == expected, "支线 %s 渲染 %d 节点" % (br, expected))
     b.screenshot(os.path.join(SHOTS, "ui_late_focus.png"))
 

@@ -172,10 +172,14 @@
   var RESOURCES = {
     iron:  { id: 'iron',  name: '铁', seal: '铁', kind: 'strategic', cap: 80,  revealTech: 'iron',        price: 8,  color: '#c1795a', unit: '锭', desc: '战略资源：征募、维护重甲步卒；可出售或预售产出。' },
     horse: { id: 'horse', name: '马', seal: '马', kind: 'strategic', cap: 60,  revealTech: 'riding',      price: 10, color: '#d2a35f', unit: '匹', desc: '战略资源：征募、维护骑兵；可出售或预售产出。' },
-    salt:  { id: 'salt',  name: '盐', seal: '盐', kind: 'economic',  cap: 60,  revealTech: 'currency',    price: 18, color: '#ddd8c9', unit: '石', desc: '经济资源（更值钱）：每城每年配给 1；缺盐伤稳定与人口增长；可出售或预售产出。' },
-    grain: { id: 'grain', name: '粮', seal: '粮', kind: 'grain',     cap: 300, revealTech: 'agriculture', price: 3,  color: '#e0bd5c', unit: '石', desc: '人口增长＋军粮＋可贸易余粮：每年粮产按比例转军粮，余粮可出售或预售。' }
+    salt:  { id: 'salt',  name: '盐', seal: '盐', kind: 'economic',  cap: 60,  revealTech: 'currency',    price: 18, color: '#ddd8c9', unit: '石', desc: '经济资源：每城基础产出，可出售或预售，价格高于粮。' },
+    grain: { id: 'grain', name: '粮', seal: '粮', kind: 'grain',     cap: 300, revealTech: 'agriculture', price: 3,  color: '#e0bd5c', unit: '石', desc: '人口增长＋军粮＋可贸易余粮：每年粮产按比例转军粮，余粮可出售或预售。' },
+    // 0.7.3 奢侈品（文明6式经济资源）：每城少量产出、价格高，靠城市与资源点积累
+    silk:  { id: 'silk',  name: '丝绸', seal: '丝', kind: 'luxury', cap: 50, revealTech: null, price: 26, color: '#d9a0b8', unit: '匹', desc: '奢侈品：每城少量产出、售价高；可出售或预售产出。' },
+    tea:   { id: 'tea',   name: '茶叶', seal: '茶', kind: 'luxury', cap: 50, revealTech: null, price: 22, color: '#8fb56e', unit: '担', desc: '奢侈品：每城少量产出、售价高；可出售或预售产出。' },
+    wine:  { id: 'wine',  name: '美酒', seal: '酒', kind: 'luxury', cap: 50, revealTech: null, price: 24, color: '#b8657a', unit: '坛', desc: '奢侈品：每城少量产出、售价高；可出售或预售产出。' }
   };
-  var RESOURCE_ORDER = ['iron', 'horse', 'salt', 'grain'];
+  var RESOURCE_ORDER = ['iron', 'horse', 'salt', 'grain', 'silk', 'tea', 'wine'];
   var RESOURCE_GRADES = {
     scarce:  { id: 'scarce',  name: '稀缺', yield: 1, weight: 30 },
     average: { id: 'average', name: '平庸', yield: 2, weight: 40 },
@@ -188,7 +192,7 @@
   var RESOURCE_UPKEEP = { heavy: { iron: 1 }, cavalry: { horse: 1 } };
   var ARMY_GRAIN_UPKEEP = 0.4;
   var GRAIN_RATIO_DEFAULT = 0.3, GRAIN_RATIO_MAX = 0.8, GRAIN_RATIO_STEP = 0.1;
-  var RESOURCE_INIT = { iron: 12, horse: 8, salt: 8, grain: 60 };
+  var RESOURCE_INIT = { iron: 12, horse: 8, salt: 8, grain: 60, silk: 4, tea: 4, wine: 4 };
 
   // 科技四纪元。mods 为累积百分比修正（0.1 = +10%），instant 为完成时一次性奖励
   var TECHS = [
@@ -218,12 +222,21 @@
     { id: 'printing',    name: '印刷术', era: 4, cost: 190, req: ['academy'], mods: { sciPct: 0.20, culturePct: 0.15 }, desc: '雕版既成，典籍流布。科研 +20%、文化 +15%。' },
     { id: 'gunpowder',   name: '火药',   era: 4, cost: 200, req: ['engineering', 'strategy'], mods: { armyAtkPct: 0.15 }, desc: '硝石硫黄，震天动地。陆军攻击 +15%。' },
     { id: 'exam',        name: '科举取士', era: 4, cost: 190, req: ['academy', 'bureaucracy'], mods: { sciPct: 0.10, goldPct: 0.10 }, instant: { manpower: 20, stability: 5 }, desc: '以文取士，寒门可进。科研 +10%、金收 +10%。' },
-    { id: 'nationalism', name: '家国一体', era: 4, cost: 200, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '编户与国同休，耕战一体。人力 +20%、防御 +10%。' }
+    { id: 'nationalism', name: '家国一体', era: 4, cost: 200, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '编户与国同休，耕战一体。人力 +20%、防御 +10%。' },
+    // 第五纪元 · 鼎盛（0.7.3 后期科技：让第 100～200 年仍有可研究项目）
+    { id: 'papermoney',  name: '交子纸币', era: 5, cost: 160, req: ['banking', 'printing'], mods: { goldPct: 0.15, sciPct: 0.05 }, instant: { prestige: 10 }, desc: '以纸代钱，汇兑通行。金收 +15%、科研 +5%，威望 +10。' },
+    { id: 'astronomy',   name: '天文历法', era: 5, cost: 160, req: ['academy', 'printing'], mods: { sciPct: 0.15, foodPct: 0.08 }, desc: '观象授时，历法渐密。科研 +15%、粮食 +8%。' },
+    { id: 'cannon',      name: '火炮',     era: 5, cost: 170, req: ['gunpowder', 'iron'], mods: { armyAtkPct: 0.10, siegePct: 0.20 }, desc: '铸炮攻城的利器。陆军攻击 +10%、攻城伤害 +20%。' },
+    { id: 'standing_army', name: '常备新军', era: 5, cost: 170, req: ['nationalism', 'gunpowder'], mods: { armyDefPct: 0.12, manpowerPct: 0.10 }, instant: { manpower: 30 }, desc: '募练新军，衣粮足备。防御 +12%、人力 +10%，立得 30 人力。' },
+    { id: 'agronomy',    name: '农书水利', era: 5, cost: 160, req: ['irrigation', 'printing'], mods: { foodPct: 0.15, growthPct: 0.08 }, desc: '刊行农书，广修陂塘。粮食 +15%、人口增长 +8%。' },
+    { id: 'code_law',    name: '成文法典', era: 5, cost: 160, req: ['exam', 'bureaucracy'], mods: { goldPct: 0.10, prodPct: 0.08 }, instant: { stability: 6 }, desc: '律令颁行天下。金收 +10%、生产 +8%，稳定 +6。' },
+    { id: 'porcelain',   name: '名窑工艺', era: 5, cost: 160, req: ['guilds', 'printing'], mods: { goldPct: 0.15, culturePct: 0.10 }, desc: '窑火不熄，器成天下。金收 +15%、文化 +10%。' },
+    { id: 'medicine',    name: '医典本草', era: 5, cost: 160, req: ['academy', 'irrigation'], mods: { growthPct: 0.12, manpowerPct: 0.10 }, desc: '编修医典，普施药方。人口增长 +12%、人力 +10%。' }
   ];
-  var ERA_NAMES = { 1: '第一纪元 · 萌芽', 2: '第二纪元 · 古典', 3: '第三纪元 · 封建', 4: '第四纪元 · 盛世' };
+  var ERA_NAMES = { 1: '第一纪元 · 萌芽', 2: '第二纪元 · 古典', 3: '第三纪元 · 封建', 4: '第四纪元 · 盛世', 5: '第五纪元 · 鼎盛' };
   // 0.5.1：科技成本曲线后移（不再 60～100 年点满；早期保持便宜，后期更重）
   TECHS.forEach(function (t) {
-    var mult = t.era === 4 ? 12.0 : (t.era === 3 ? 4.0 : (t.era === 2 ? 1.6 : 1.0));
+    var mult = t.era === 5 ? 15.0 : (t.era === 4 ? 12.0 : (t.era === 3 ? 4.0 : (t.era === 2 ? 1.6 : 1.0)));
     t.cost = Math.round(t.cost * mult);
   });
 
@@ -249,7 +262,8 @@
         { id: 'g4', tier: 4, name: '兴修水利', cost: 4, req: [], reqAny: ['g3a', 'g3b'], mods: { foodPct: 0.10, growthPct: 0.10 }, desc: '浚河筑陂，旱涝有备。粮食 +10%、增长 +10%。' },
         { id: 'g5', tier: 5, name: '变法图强', cost: 5, req: ['g4'], excl: ['r2', 't2'], mods: { sciPct: 0.10, goldPct: 0.10, prodPct: 0.10 }, desc: '更法立制，富国强兵。科研、金收、生产各 +10%。' },
         { id: 'g6', tier: 6, name: '官制革新', cost: 6, req: ['g5'], mods: { sciPct: 0.08, goldPct: 0.08, prodPct: 0.08 }, instant: { stability: 5 }, desc: '厘定官制，考课责实。科研、金收、生产各 +8%，稳定 +5。' },
-        { id: 'g7', tier: 7, name: '百年基业', cost: 8, req: ['g6'], mods: { foodPct: 0.12, growthPct: 0.08, goldPct: 0.10 }, instant: { prestige: 20 }, desc: '仓廪充实，府库有余。粮食 +12%、增长 +8%、金收 +10%，威望 +20。' }
+        { id: 'g7', tier: 7, name: '百年基业', cost: 8, req: ['g6'], mods: { foodPct: 0.12, growthPct: 0.08, goldPct: 0.10 }, instant: { prestige: 20 }, desc: '仓廪充实，府库有余。粮食 +12%、增长 +8%、金收 +10%，威望 +20。' },
+        { id: 'g8', tier: 8, name: '政通人和', cost: 12, req: ['g7'], mods: { goldPct: 0.12, prodPct: 0.12, growthPct: 0.10 }, instant: { stability: 8, prestige: 25 }, desc: '（后期国策）政令畅通，百姓安乐。金收、生产各 +12%、增长 +10%，稳定 +8，威望 +25。' }
       ]
     },
     {
@@ -262,7 +276,8 @@
         { id: 'm4', tier: 4, name: '军功爵制', cost: 4, req: [], reqAny: ['m3a', 'm3b'], mods: { armyAtkPct: 0.10 }, instant: { prestige: 12, stability: -3 }, desc: '斩首授爵，士卒用命。攻击 +10%，威望 +12，稳定 -3。' },
         { id: 'm5', tier: 5, name: '帝国陆军', cost: 5, req: ['m4'], mods: { armyAtkPct: 0.15, armyDefPct: 0.10 }, instant: { manpower: 30 }, desc: '车步骑俱备，号令统一。攻击 +15%、防御 +10%，立得 30 人力。' },
         { id: 'm6', tier: 6, name: '参谋本部', cost: 7, req: ['m5'], mods: { armyAtkPct: 0.12, armyDefPct: 0.08 }, instant: { manpower: 15 }, desc: '运筹帷幄，节制诸军。攻击 +12%、防御 +8%，立得 15 人力。' },
-        { id: 'm7', tier: 7, name: '举国动员', cost: 9, req: ['m6'], mods: { manpowerPct: 0.20, armyAtkPct: 0.10, armyDefPct: 0.08 }, instant: { manpower: 40 }, desc: '全民皆兵，举国同仇。人力 +20%、攻击 +10%、防御 +8%，立得 40 人力。' }
+        { id: 'm7', tier: 7, name: '举国动员', cost: 9, req: ['m6'], mods: { manpowerPct: 0.20, armyAtkPct: 0.10, armyDefPct: 0.08 }, instant: { manpower: 40 }, desc: '全民皆兵，举国同仇。人力 +20%、攻击 +10%、防御 +8%，立得 40 人力。' },
+        { id: 'm8', tier: 8, name: '天下强军', cost: 12, req: ['m7'], mods: { armyAtkPct: 0.12, armyDefPct: 0.10, manpowerPct: 0.10 }, instant: { prestige: 20, manpower: 30 }, desc: '（后期国策）兵甲甲于列国。攻击 +12%、防御 +10%、人力 +10%，威望 +20，立得 30 人力。' }
       ]
     },
     {
@@ -275,7 +290,8 @@
         { id: 'c4', tier: 4, name: '编修史书', cost: 4, req: [], reqAny: ['c3a', 'c3b'], mods: { culturePct: 0.15 }, instant: { prestige: 10, stability: 3 }, desc: '立史馆，修国史。文化 +15%，威望 +10，稳定 +3。' },
         { id: 'c5', tier: 5, name: '文治昌明', cost: 5, req: ['c4'], mods: { sciPct: 0.15, culturePct: 0.15 }, instant: { stability: 5 }, desc: '礼乐兴，教化行。科研、文化各 +15%，稳定 +5。' },
         { id: 'c6', tier: 6, name: '礼乐制度', cost: 7, req: ['c5'], policySlots: 2, mods: { culturePct: 0.20, sciPct: 0.08 }, instant: { stability: 5, prestige: 10 }, desc: '制礼作乐，教化四方。文化 +20%、科研 +8%；政策卡槽 +2，稳定 +5，威望 +10。' },
-        { id: 'c7', tier: 7, name: '文明昌盛', cost: 9, req: ['c6'], mods: { culturePct: 0.25, sciPct: 0.10 }, instant: { prestige: 20 }, desc: '典章文物，甲于天下。文化 +25%、科研 +10%，威望 +20。' }
+        { id: 'c7', tier: 7, name: '文明昌盛', cost: 9, req: ['c6'], mods: { culturePct: 0.25, sciPct: 0.10 }, instant: { prestige: 20 }, desc: '典章文物，甲于天下。文化 +25%、科研 +10%，威望 +20。' },
+        { id: 'c8', tier: 8, name: '万世文教', cost: 12, req: ['c7'], mods: { culturePct: 0.15, sciPct: 0.10, growthPct: 0.05 }, instant: { culture: 80, prestige: 20 }, desc: '（后期国策）教化远播，文脉不绝。文化 +15%、科研 +10%、增长 +5%，立得 80 文化，威望 +20。' }
       ]
     },
     {
@@ -288,28 +304,32 @@
         { id: 'e4', tier: 4, name: '四方来朝', cost: 4, req: [], reqAny: ['e3a', 'e3b'], mods: { goldPct: 0.10, culturePct: 0.10 }, instant: { prestige: 20 }, desc: '威德远播。金收、文化各 +10%，威望 +20。' },
         { id: 'e5', tier: 5, name: '天下共主', cost: 6, req: ['e4'], excl: ['d2'], mods: { armyAtkPct: 0.10, armyDefPct: 0.10, sciPct: 0.10, goldPct: 0.10 }, instant: { prestige: 30 }, desc: '九合诸侯，一匡天下。四维各 +10%，威望 +30。' },
         { id: 'e6', tier: 6, name: '郡县天下', cost: 7, req: ['e5'], mods: { goldPct: 0.10, prodPct: 0.10, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '车同轨、书同文。金收、生产各 +10%，文化 +8%，威望 +10。' },
-        { id: 'e7', tier: 7, name: '万国来朝', cost: 9, req: ['e6'], mods: { goldPct: 0.12, culturePct: 0.12, giftBonus: 0.30 }, instant: { prestige: 30 }, desc: '四夷宾服，万国来朝。金收、文化各 +12%，赠礼效果 +30%，威望 +30。' }
+        { id: 'e7', tier: 7, name: '万国来朝', cost: 9, req: ['e6'], mods: { goldPct: 0.12, culturePct: 0.12, giftBonus: 0.30 }, instant: { prestige: 30 }, desc: '四夷宾服，万国来朝。金收、文化各 +12%，赠礼效果 +30%，威望 +30。' },
+        { id: 'e8', tier: 8, name: '四海一家', cost: 12, req: ['e7'], mods: { goldPct: 0.10, prodPct: 0.08, culturePct: 0.10, giftBonus: 0.20 }, instant: { prestige: 30 }, desc: '（后期国策）天下一家，四海同风。金收 +10%、生产 +8%、文化 +10%，赠礼效果 +20%，威望 +30。' }
       ]
     },
     {
       id: 'reform', name: '法家 · 变法', color: '#b07a4a',
       nodes: [
         { id: 'r1', tier: 1, name: '刑名之学', cost: 3, req: [], mods: { sciPct: 0.05, goldPct: 0.05 }, desc: '明定法令，综核名实。科研、金收各 +5%。' },
-        { id: 'r2', tier: 2, name: '富国强兵', cost: 4, req: ['r1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, armyAtkPct: 0.05 }, desc: '以法致富，以法强兵。金收 +10%、生产 +5%、攻击 +5%。与内政「变法图强」互斥。' }
+        { id: 'r2', tier: 2, name: '富国强兵', cost: 4, req: ['r1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, armyAtkPct: 0.05 }, desc: '以法致富，以法强兵。金收 +10%、生产 +5%、攻击 +5%。与内政「变法图强」互斥。' },
+        { id: 'r3', tier: 3, name: '令行禁止', cost: 6, req: ['r2'], mods: { goldPct: 0.10, prodPct: 0.10, armyDefPct: 0.06 }, instant: { stability: 5 }, desc: '（支线后期）法立而令行。金收、生产各 +10%、防御 +6%，稳定 +5。' }
       ]
     },
     {
       id: 'diplomacy', name: '纵横 · 邦交', color: '#7f8fbd',
       nodes: [
         { id: 'd1', tier: 1, name: '合纵连横', cost: 3, req: [], mods: { giftBonus: 0.25, culturePct: 0.03 }, desc: '结盟而制敌。赠礼效果 +25%，文化 +3%。' },
-        { id: 'd2', tier: 2, name: '纵横捭阖', cost: 4, req: ['d1'], excl: ['e5'], mods: { giftBonus: 0.50, goldPct: 0.05, culturePct: 0.05 }, instant: { prestige: 15 }, desc: '一怒而诸侯惧，安居而天下熄。赠礼效果 +50%，金收、文化各 +5%，威望 +15。与霸业「天下共主」互斥。' }
+        { id: 'd2', tier: 2, name: '纵横捭阖', cost: 4, req: ['d1'], excl: ['e5'], mods: { giftBonus: 0.50, goldPct: 0.05, culturePct: 0.05 }, instant: { prestige: 15 }, desc: '一怒而诸侯惧，安居而天下熄。赠礼效果 +50%，金收、文化各 +5%，威望 +15。与霸业「天下共主」互斥。' },
+        { id: 'd3', tier: 3, name: '纵横天下', cost: 6, req: ['d2'], mods: { giftBonus: 0.30, goldPct: 0.08, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '（支线后期）纵横之士，游说列国。赠礼效果 +30%，金收、文化各 +8%，威望 +10。' }
       ]
     },
     {
       id: 'commerce', name: '货殖 · 商工', color: '#c9a25c',
       nodes: [
         { id: 't1', tier: 1, name: '通商惠工', cost: 3, req: [], mods: { goldPct: 0.05, prodPct: 0.03 }, desc: '关市无扰，百工乐业。金收 +5%、生产 +3%。' },
-        { id: 't2', tier: 2, name: '平准均输', cost: 4, req: ['t1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, growthPct: 0.03 }, desc: '均输平准，财货流通。金收 +10%、生产 +5%、增长 +3%。与内政「变法图强」互斥。' }
+        { id: 't2', tier: 2, name: '平准均输', cost: 4, req: ['t1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, growthPct: 0.03 }, desc: '均输平准，财货流通。金收 +10%、生产 +5%、增长 +3%。与内政「变法图强」互斥。' },
+        { id: 't3', tier: 3, name: '百业俱兴', cost: 6, req: ['t2'], mods: { goldPct: 0.12, prodPct: 0.08, growthPct: 0.05 }, instant: { gold: 50 }, desc: '（支线后期）商工并盛。金收 +12%、生产 +8%、增长 +5%，立得 50 金。' }
       ]
     }
   ];
@@ -353,7 +373,7 @@
     });
   });
   // 0.5.1：国策成本按层后移，深层显著更贵
-  var FOCUS_TIER_COSTS = { 1: 4, 2: 4, 3: 6, 4: 7, 5: 10, 6: 13, 7: 16 };
+  var FOCUS_TIER_COSTS = { 1: 4, 2: 4, 3: 6, 4: 7, 5: 10, 6: 13, 7: 16, 8: 12 };
   FOCUS_BRANCHES.concat(FLAVOR_FOCUS).forEach(function (b) {
     b.nodes.forEach(function (n) { if (FOCUS_TIER_COSTS[n.tier]) n.cost = FOCUS_TIER_COSTS[n.tier]; });
   });
@@ -1414,7 +1434,7 @@
     domination: { id: 'domination', name: '统治胜利', title: '天下共主', enabled: true, desc: '控制所有国家的原始首都。', narr: '史官曰：列国旧都尽入版图，诸侯虽在，已无宗庙可依。君上可谓天下共主。' },
     highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 200 年结算时分数列国第一。', narr: '史官曰：立国二百年，内修法度，外定疆场，终以列国第一之绩比肩前代盛世。' },
     economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '贸易份额达到 55%、顺差为正并保持 5 年（阈值可在商贸面板调整）。', narr: '史官曰：商路四通，府库充盈。列国货殖之利，半入我朝；不烦一兵而富强甲于天下。' },
-    culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '文化影响力份额达到 40%、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官曰：礼乐既兴，文教四播。列国士民仰望风教，如众星之拱北辰；不必以兵车相加，而天下自化。' }
+    culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '全图 60% 以上的城市认可我国文化、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官曰：礼乐既兴，文教四播。列国士民仰望风教，如众星之拱北辰；不必以兵车相加，而天下自化。' }
   };
   // 0.6.3-fix 五时代（各 40 年，总 200 年）：开篇 / 启蒙 / 发展 / 争霸 / 终章；每 40 年末做「时代评定」。
   var ERA_STAGES = [
@@ -1429,8 +1449,8 @@
     { id: 'zhongzhang', name: '终章', goal: '第 161–200 年：终局之战，第 200 年结算列国最高分', event: {
       title: '时代 · 终章', text: '百年经营，终章开启。最后四十年，是收官、定鼎，还是被后来者超越，全看君上。' } }
   ];
-  var ECONOMIC_VICTORY = { sharePct: 55, holdYears: 5, minSurplus: 0 };
-  var CULTURE_VICTORY = { sharePct: 40, holdYears: 5, minWonders: 2 };
+  var ECONOMIC_VICTORY = { sharePct: 45, holdYears: 5, minSurplus: 0 };
+  var CULTURE_VICTORY = { cityPct: 60, holdYears: 5, minWonders: 2 };
   var FOCUS_RUSH_COST = 25;
 
   // 0.6 新手教程：每节都用「是什么 / 有什么用 / 怎么用」讲清一个系统
@@ -1477,7 +1497,7 @@
   var TUTORIAL = [
     { id: 'intro', title: '开局与目标',
       what: '你执掌列国之一，在 <b>200 年</b>里经营城邑、朝堂与军队。每年是一个回合，年底会结算生产、科研、国策、贸易与列国行动；全史分五时代（开篇/启蒙/发展/争霸/终章，各 40 年）。',
-      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 200 年列国第一）、<b>经济</b>（贸易份额 55%＋顺差＋保持 5 年，阈值可调）、<b>文化</b>（文化影响力 40%＋2 座奇观＋保持 5 年）。',
+      why: '先知道要往哪走：胜利路径有 <b>统治</b>（夺下所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（第 200 年列国第一）、<b>经济</b>（贸易份额 45%＋顺差＋保持 5 年，阈值可调）、<b>文化</b>（全图 60% 城市认可我国文化＋2 座奇观＋保持 5 年）。',
       how: '开局先在主界面选国或自捏君主；进入后点地图选军队、点城市管内政；每回合准备好后点右上角<b>结束本年</b>。右侧页签（城市/国策/军团/朝堂/科技/外交/国史/纪事）是八大面板，顶栏可展开「更多」与「战略物资」。' },
     { id: 'map', title: '地图与行军',
       what: '地图是六角格：草原/平原/森林/丘陵/山地/荒漠/冻土/沼泽/高原等各有产出与通行消耗；山地不可通行，只能走山间<b>关隘</b>。河流沿格边或格心流动，<b>小河</b>可涉渡（多耗行军力、渡河进攻减益），<b>大河</b>只有渡口或桥才能过。',
@@ -1530,7 +1550,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.2',
+  VERSION: '0.7.3',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,

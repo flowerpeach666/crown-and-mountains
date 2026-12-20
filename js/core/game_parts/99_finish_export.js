@@ -42,6 +42,7 @@
     updateTradeState: updateTradeState, aiTrade: aiTrade,
     rushFocus: rushFocus, policySlots: policySlots, buyPolicy: buyPolicy, togglePolicy: togglePolicy,
     cultureInfluence: cultureInfluence, worldCulture: worldCulture, cultureSummary: cultureSummary,
+    cultureSpreadTable: cultureSpreadTable, cultureConditionsMet: cultureConditionsMet, cultureHoldReady: cultureHoldReady,
     updateCultureState: updateCultureState, rollOpeningTraits: rollOpeningTraits,
     awardGreatPerson: awardGreatPerson, checkGreatPeople: checkGreatPeople, useGreatAbility: useGreatAbility,
     chooseReligion: chooseReligion, buyFavor: buyFavor, sendMission: sendMission, aiReligion: aiReligion,

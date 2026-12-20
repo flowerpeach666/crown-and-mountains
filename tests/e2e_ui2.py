@@ -79,7 +79,7 @@ try:
     # 切到军事支线
     b.click('[data-action="focus-branch"][data-branch="military"]')
     time.sleep(0.3)
-    check(b.eval("document.querySelectorAll('.focustree .fnode').length") == 8, "切换支线后仍 8 节点")
+    check(b.eval("document.querySelectorAll('.focustree .fnode').length") >= 9, "切换支线后主支线为 9 节点（8 层）")
     check(b.eval("LC.UI.focusBranch") == "military", "支线切换状态生效")
 
     # ---------- 事件弹窗与判定 ----------

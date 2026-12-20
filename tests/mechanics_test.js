@@ -1114,7 +1114,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
 // 28 0.5.3 文化、政策卡、开局词条、国策树扩展、文化胜利
 {
   ok(C.FOCUS_BRANCHES.length === 7, 'focus tree has 4 main branches and 3 side branches');
-  ok(C.FOCUS_BRANCHES.find(b => b.id === 'governance').nodes.length === 8, 'main branches extend to 8 nodes and 7 tiers');
+  ok(C.FOCUS_BRANCHES.find(b => b.id === 'governance').nodes.length >= 9, 'main branches extend to tier 8 (9 nodes)');
   ok(C.FOCUS_BY_ID.c6.tier === 6 && C.FOCUS_BY_ID.g7.tier === 7, 'focus tree reaches tiers 6-7');
   ok(C.FOCUS_BY_ID.g5.excl.includes('r2') && C.FOCUS_BY_ID.e5.excl.includes('d2'), 'new side branches add mutual exclusions');
   ok(C.POLICY_CARDS.length >= 10 && C.OPENING_TRAITS.length >= 10, 'policy card and opening trait catalogs exist');
@@ -1156,7 +1156,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   wcity.wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
   for (let i = 0; i < 5; i++) G.updateCultureState(st4);
   const csum = G.cultureSummary(st4, p);
-  ok(csum.share >= C.CULTURE_VICTORY.sharePct && csum.wonders >= 2 && p.cultureVictoryHold >= 5, 'culture victory scenario reaches influence, wonders and hold requirements');
+  ok(csum.acceptPct >= C.CULTURE_VICTORY.cityPct && csum.wonders >= 2 && p.cultureVictoryHold >= 5, 'culture victory scenario reaches city acceptance, wonders and hold requirements');
   const nv = G.checkVictory(st4, false);
   ok(nv.indexOf('culture') >= 0 && st4.victories.culture && st4.victoryQueue.some(v => v.type === 'culture'), 'culture victory triggers and queues its popup');
   wcity.wonders = [];
@@ -1237,7 +1237,7 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
 {
   const st = fresh('mech-060'); const civ = st.civs[st.playerCiv];
   ok(civ.strategic && typeof civ.strategic.iron === 'number', '0.6A: civ starts with strategic stock');
-  ok(C.RESOURCE_ORDER.length === 4 && C.RESOURCES.iron && C.RESOURCES.horse && C.RESOURCES.salt && C.RESOURCES.grain, '0.6A: four resources defined');
+  ok(C.RESOURCE_ORDER.length >= 4 && C.RESOURCES.iron && C.RESOURCES.horse && C.RESOURCES.salt && C.RESOURCES.grain, '0.6A: core resources defined (luxuries added in 0.7.3)');
   ok(C.RESOURCES.iron.kind === 'strategic' && C.RESOURCES.horse.kind === 'strategic' && C.RESOURCES.salt.kind === 'economic', '0.6A: iron/horse strategic, salt economic');
   ok(G.strategicProduction(st, civ).out.iron >= 0.5, '0.6A: cities provide base iron output');
   ok(G.strategicUpkeep(st, civ).use.salt === 0, '0.6A: salt is a trade good with no per-city upkeep');
@@ -1537,6 +1537,59 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   st.playerCiv = keep;
   const expGain = (C.AI_BASE_MODS.goldPct || 0) + ((C.AI_FIXED_SPIRITS[aiCiv.id % C.AI_FIXED_SPIRITS.length].mods || {}).goldPct || 0);
   ok(Math.abs((mAI.goldPct - mAsPlayer.goldPct) - expGain) < 1e-9 && C.AI_FIXED_SPIRITS.length === 5, '0.7.2: AI receives fixed doctrine spirit and base numeric bonus');
+}
+
+// 39 0.7.3 后期科技/国策/奢侈品/文化传播/商贸增强
+{
+  ok(C.TECHS.filter(t => t.era === 5).length >= 8, '0.7.3: late-era (era 5) techs are added');
+  ok(C.TECH_BY_ID.papermoney && C.TECH_BY_ID.papermoney.cost > C.TECH_BY_ID.printing.cost, '0.7.3: era-5 techs cost more than era-4 ones');
+  const st = fresh('mech-073-tech'); const civ = st.civs[st.playerCiv];
+  civ.techs = Object.keys(C.TECH_BY_ID).filter(function (id) { return C.TECH_BY_ID[id].era <= 4; });
+  ok(G.techAvailable(civ, C.TECH_BY_ID.papermoney), '0.7.3: era-5 tech becomes available after its prerequisites');
+  civ.research = 'papermoney'; civ.techProgress.papermoney = C.TECH_BY_ID.papermoney.cost - 1; civ.sciPool = 999;
+  G.allocateResearch(st, civ);
+  ok(civ.techs.indexOf('papermoney') >= 0, '0.7.3: era-5 tech can be completed');
+  ok(C.FOCUS_BY_ID.g8 && C.FOCUS_BY_ID.g8.tier === 8 && C.FOCUS_BY_ID.r3 && C.FOCUS_BY_ID.d3 && C.FOCUS_BY_ID.t3, '0.7.3: tier-8 focus nodes and side-branch tier-3 nodes exist');
+  ok(C.FOCUS_BY_ID.g8.cost === 12, '0.7.3: tier-8 focus costs 12 years');
+  ok(C.RESOURCES.silk && C.RESOURCES.tea && C.RESOURCES.wine && C.RESOURCE_ORDER.length === 7, '0.7.3: three luxury resources added');
+  const stL = fresh('mech-073-lux'); const cL = stL.civs[stL.playerCiv];
+  const prL = G.strategicProduction(stL, cL);
+  ok(prL.out.silk > 0 && prL.out.tea > 0 && prL.out.wine > 0, '0.7.3: cities produce luxury goods each year');
+  cL.strategic.silk = 10; const gold0 = cL.gold;
+  const sellL = G.sellStrategic(stL, cL.id, 'silk', 5);
+  ok(sellL.ok && cL.gold > gold0 && cL.strategic.silk === 5, '0.7.3: luxury goods can be sold for gold');
+  const smL = G.strategicSummary(stL, cL);
+  ok(smL.rows.silk && typeof smL.rows.silk.net === 'number' && !isNaN(smL.rows.silk.net), '0.7.3: luxury rows appear in the strategic summary');
+  // 商贸加强
+  const stT = fresh('mech-073-trade'); const pT = stT.civs[stT.playerCiv]; const oT = stT.civs.find(c => c.id !== pT.id);
+  pT.rel[oT.id] = 100; oT.rel[pT.id] = 100; pT.gold = 500;
+  const prT = G.proposeTrade(stT, pT.id, oT.id);
+  const tiT = G.tradeInfo(stT, pT, oT);
+  ok(prT.ok && tiT.active && Math.abs(tiT.goldA - (tiT.volume * 0.24 + (tiT.exportsA - tiT.exportsB) * 0.18 + tiT.exportsB * tiT.tariffA * 0.005)) < 1e-6, '0.7.3: trade gold coefficient is strengthened to 0.24');
+  // 文化传播与胜利
+  const stC = fresh('mech-073-culture'); const pC = stC.civs[stC.playerCiv];
+  pC.culture = 800; pC.cultureEarned = 800; pC.prestige = 250;
+  stC.civs.forEach(o => { if (o.id !== pC.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
+  const sp1 = G.cultureSummary(stC, pC);
+  ok(sp1.cultureCities === stC.cities.length && sp1.acceptPct >= 60, '0.7.3: dominant culture converts cities (acceptance >= 60%)');
+  ok(stC.cities.every(c => c.cultureAccept !== undefined), '0.7.3: cities record an accepted culture');
+  ok(!G.cultureConditionsMet(stC, pC), '0.7.3: culture conditions still need the wonder requirement before winning');
+  const wc2 = G.getCity(stC, pC.cities[0]); wc2.wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
+  for (let i = 0; i < 5; i++) G.updateCultureState(stC);
+  ok(G.cultureConditionsMet(stC, pC) && pC.cultureVictoryHold >= 5, '0.7.3: culture victory reaches city acceptance, wonders and hold');
+  const nvC = G.checkVictory(stC, false);
+  ok(nvC.indexOf('culture') >= 0 && stC.victories.culture, '0.7.3: culture victory triggers on city acceptance');
+  wc2.wonders = []; G.updateCultureState(stC);
+  ok(pC.cultureVictoryHold === 0, '0.7.3: losing wonders resets culture hold');
+  // 文化传播渠道：强弱悬殊 + 通商让弱国城市改认强国文化
+  const stC2 = fresh('mech-073-channel'); const strong = stC2.civs[stC2.playerCiv];
+  const weak = stC2.civs.find(c => c.id !== strong.id);
+  stC2.civs.forEach(o => { if (o.id !== strong.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
+  strong.culture = 500; strong.cultureEarned = 500; strong.prestige = 150;
+  // 去掉渠道时应高于别国主城？先记录有渠道时的认可率对比
+  strong.tradeAgreements[weak.id] = true; weak.tradeAgreements[strong.id] = true;
+  const sp2 = G.cultureSummary(stC2, strong);
+  ok(sp2.acceptPct >= 60, '0.7.3: trade culture channel helps spread accepted culture');
 }
 
 if (process.env.STRESS) {

@@ -1,0 +1,14 @@
+START I072_conquest_suite08 {"version": "0.7.3", "seed": "suite-08", "year": 1, "turn": 1, "civ": "山阳", "dynasty": "姬", "ruler": "姬照", "age": 18, "capital": "山阳", "gold": 80, "size": "66x43"}
+MILESTONE I072_conquest_suite08 2 cities 1 score 62 rank 1 alive True gold 91 techs 0 focus 0 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 20 cities 3 score 161 rank 5 alive True gold 67 techs 2 focus 3 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 40 cities 3 score 319 rank 5 alive True gold 278 techs 10 focus 7 wonders 0 wars 1
+MILESTONE I072_conquest_suite08 60 cities 3 score 500 rank 5 alive True gold 1372 techs 14 focus 10 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 80 cities 3 score 681 rank 4 alive True gold 1526 techs 17 focus 15 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 100 cities 3 score 908 rank 4 alive True gold 1527 techs 19 focus 18 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 120 cities 3 score 1128 rank 2 alive True gold 1518 techs 21 focus 24 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 140 cities 3 score 1309 rank 2 alive True gold 1580 techs 23 focus 27 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 160 cities 3 score 1477 rank 2 alive True gold 1501 techs 24 focus 32 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 180 cities 3 score 1680 rank 2 alive True gold 1571 techs 26 focus 35 wonders 0 wars 0
+MILESTONE I072_conquest_suite08 201 cities 3 score 1851 rank 2 alive True gold 1599 techs 29 focus 35 wonders 0 wars 0
+FINAL I072_conquest_suite08 year 201 alive True score 1851 rank 2 modal 功业评定 finalModal 功业评定 defeatModal  err 
+results written: D:\game\tests\P073_I.json
