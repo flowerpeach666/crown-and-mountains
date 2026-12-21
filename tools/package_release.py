@@ -11,12 +11,12 @@ html = '王冠与山河.html'
 snap = '王冠与山河_%s.html' % tag
 shutil.copyfile(os.path.join(ROOT, html), os.path.join(ROOT, snap))
 base_docs = ['0.6完整计划.md', '0.6.0改动记录.md', '0.6.1改动记录.md', '0.6.2改动记录.md', '0.6.3改动记录.md']
-play = ['index.html', 'play.bat', 'README.md', html, snap] + base_docs + ['css', 'js', 'battle_demo2/vendor']
-full_extra = ['HANDOFF.md', 'DECISIONS.md', 'CODE_MAP.md', 'tools', 'tests']  # 截图(shots/)不进完整包，太大
+play = ['index.html', 'play.bat', 'README.md', 'CURRENT.md', 'BUGS.md', html, snap] + base_docs + ['css', 'js', 'battle_demo2/vendor', 'map_demos']
+full_extra = ['HANDOFF.md', 'DECISIONS.md', 'CODE_MAP.md', 'WORKFLOW.md', 'tools', 'tests']  # 截图(shots/)不进完整包，太大
 
 def skip(rel):
     parts = rel.replace('\\', '/').split('/')
-    return any(p.startswith('edge-') or p == '__pycache__' for p in parts)
+    return any(p.startswith('edge-') or p in ('__pycache__', 'shots') for p in parts)
 
 def add(z, rels):
     for rel in rels:

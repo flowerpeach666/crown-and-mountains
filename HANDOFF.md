@@ -2,6 +2,30 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-21 0.7.15 2D/3D 统一输入（MapView）+ 修 0.7.14 阻尼修复被覆盖（VERSION 0.7.15）
+- **MapView**：新增 `js/ui/mapview.js`——window 捕获阶段唯一一套 pointerdown/move/up/cancel 监听，按当前激活视图（3D 开→`3d`，否则 `2d`）分发；点选统一调用 `LC.UI.handleMapClick`。`js/ui/render.js` 只保留 `R.view2d`（surfaceHit/pick/down/move/up，clickSlop=4），删掉 canvas click/mousedown 与 window mousemove/mouseup；`tools/gen_map3d_demo.py` 注入改为注册 `view3d`（clickSlop=16，pick=`__tileFromEvent`，move=悬停环/路径），删掉 canvas pointerdown/move/up；OrbitControls 内部相机监听保留。`index.html` 在 render.js 前加载 mapview.js。
+- **修 0.7.14 阻尼修复被覆盖**：生成器注入的 `controls.enableDamping = false` 之后，demo 原下一行仍是 `controls.enableDamping = true; controls.dampingFactor = 0.08;` → 0.7.14 的关阻尼实际没生效。0.7.15 生成器把原行也改为 `false`（生成物两处均 false）。
+- **测试**：新增 `tests/e2e_mapview_0715.py`（加入 `run_ui_suite_060.py`，28 套）；`tests/e2e_3dctl_0711.py` 进 3D 前设 `LC.Map3D._focusTile = 首个己方军团格`、`_focusZoom=2.6`（B-010 偶发“兵棋不可点”加固，复跑 2 次通过）。
+- **验证**：机制 457；UI 套件 28 套见 `CURRENT.md`；`e2e_props.py` 通过。
+- **git**：0.7.13 + 0.7.14 + 0.7.15 + 道具 WIP + 文档合并为一个提交（HEAD 不再是 6763f09）；提交不含 3d_pieces_test/blender 的 .blend 大文件与 ui_design_system 样稿。
+
+## 2026-12-21 0.7.14 B-001 根因确认并修复（3D 点兵棋后军团无法移动）（VERSION 0.7.14，session-b4d31cb2）
+- **根因**：`map3d_full.html` 的 OrbitControls 开着 `enableDamping=true`（dampingFactor 0.08）。点棋子/点目标格时手带 2~5px 移动 → OrbitControls 当平移拖拽；松手后镜头继续惯性滑行；下一击时鼠标下的格子已经变了，`__tileFromEvent` 拾到邻格（不在 `reach`）→ `handleMapClick` 静默走“选新格”清掉 `selArmy` → 看起来“点了棋子点了目标，军团不动”。证据：点击落点被拾到邻格 `selTile=1375`（不可达），悬停同一坐标拾到的是可达格；关掉阻尼后同一套动作连过 3 次。
+- **修复**：`tools/gen_map3d_demo.py` 注入 `controls.enableDamping=false`（松手即停）。同批（0.7.13/0.7.14）：`ui.js` 选中军团后点不可达已探明格 → toast“目标格超出该军团行军范围：金边格可移动，红格可进攻”再改选；`_hlInfo` 增 `onTop`；点击容错 16px；高亮/选中环/路径 `depthTest:false` 置顶；3D 下停掉 2D 悬停并隐藏 `hoverTip`。
+- **新增测试**：`tests/e2e_3dclick_0713.py`（已登记进 `run_ui_suite_060.py`，27 套）：2D 滚轮放大自动进 3D → 点棋选中 → 高亮 onTop → 3D 移动鼠标 `hoverTip` display:none → 4px 手抖点击仍选中 → 悬停金格出路径线 → 移过去点击 → 军团 tile 改变。修复前稳定失败在最后一步（点击落邻格、selArmy 被清空），修复后连跑 3 遍通过。
+- **验证**：`e2e_3dclick_0713.py` ×3 全过；`e2e_3dctl_0711.py` 全过；全套 27 套 26 过，唯一失败是 `e2e_ui.py`（2D）偶发一次“点击地图军队被选中 None”，单独连跑 3 遍全过（与 3D 无关，疑似种子/时序，未改该测试）；`mechanics_test.js` 457 项通过。
+- **打包**：`VERSION 0.7.14`；`王冠与山河.html` 9,987,110 字节；`王冠与山河_0.7.14.html` 快照；`王冠与山河_0.7.14_可玩版.zip` 9.38MB / `_完整包.zip` 12.96MB（根目录单文件 ~9.75MB 为界面数据；含 LCPropModels）。
+- **待用户**：在 0.7.14 单文件上手点确认 B-001/B-002/B-003。移动军团仍是“点棋子选中 → 点金边格”；按住拖=平移镜头。
+- **git**：0.7.13/0.7.14 未提交（含另一会话道具 WIP/文档），由总控合入。
+
+## 2026-12-21 0.7.13 基线收口（VERSION 0.7.13，工作区未提交）
+- **合并两批未提交内容**：① 3D 交互修复尝试——`tools/gen_map3d_demo.py` 点击容错 6→16px；`js/ui/render.js` 3D active 时跳过 2D 悬停/mouseup；`css/style.css` 3D 下隐藏 hoverTip；高亮/选中环 `depthTest:false` + `renderOrder` 置顶。② 3D 道具 WIP——`map_demos/prop_models.js`（17 个地物 GLB base64、`LCPropModels`）、`index.html` 引脚本、`map_demos/map3d_full.html` 加载/摆放；`3d_pieces_test/blender/*` 与 `3d_pieces_test/models/props/*` 为建模源（另一会话仍在改）。
+- **新文档**：`CURRENT.md`（唯一可玩包、未决问题、下一步三件事、文件所有权）、`BUGS.md`（B-001～B-009）、`WORKFLOW.md`（会话/并行/验收/发布规则）。
+- **打包**：`tools/package_release.py` 的可玩版列表加入 `map_demos/`（修 0.7.12 可玩版 zip 的 index.html 缺 3D 依赖）；CURRENT/BUGS 进可玩版，WORKFLOW 进完整包。
+- **验证（`王冠与山河.html`，0.7.13）**：机制 457 通过；`e2e_chess_077`、`e2e_fog_079`、`e2e_3dbtn_0710`、`e2e_props`、`e2e_ui7`、`e2e_map063` 通过；`e2e_3dctl_0711` 首跑因兵棋不可点 4 项失败、复跑 24 项全过（偶发，待加固）。
+- **未修**：3D 点棋无法移动（`BUGS.md` B-001，由 `session-b4d31cb2` 继续）；README 等旧文档版本号未清；3D 地图模式未做。
+- **git**：HEAD 仍为 `6763f09`（0.7.12）；本版改动尚未提交。
+
 ## 2026-12-20 0.7.12 3D 真迷雾 / 3D 操作反馈 / 左键旋转 / 2D 装饰留白（VERSION 0.7.12）
 - **3D 操作**（`tools/gen_map3d_demo.py` → `js/ui/map3d.js`）：左键拖 = 平移；**Shift（或 Alt）+ 左键拖 = 旋转/俯仰**；滚轮 = 缩放；**右键不参与镜头**（右键单击仍下令/取消）。做法：`controls.mouseButtons = { LEFT: PAN, MIDDLE: DOLLY, RIGHT: -1 }`，在 `window` 捕获阶段按 shiftKey/altKey 把 LEFT 临时切成 ROTATE（必须挂在 window；挂 canvas 上会晚于 OrbitControls 自己注册的监听）。
 - **3D 选棋/移动修复**：`__tileFromEvent` 在射线没打中棋子时按**屏幕 18px 吸附到兵棋真实格**（原来会落到棋子“错开显示”的那格 → 选不中军团）。实测：点棋 → `LC.UI.selArmy` 有值 → 点可达格 → 军团 tile 变了。

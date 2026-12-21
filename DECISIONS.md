@@ -2,6 +2,23 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-21 0.7.15 2D/3D 统一输入（MapView）
+- 新增 `js/ui/mapview.js` 作为唯一语义输入路由：2D 与 3D 各自注册视图接口（`surfaceHit/pick/down/move/up`），window 上只装一套 pointer 监听；点选统一走 `LC.UI.handleMapClick`。**视图内部的相机控制（2D 拖拽、3D OrbitControls、滚轮）仍归各自视图**，不并入 MapView。
+- 3D 右键单击仍是“下令”（需已选军团）；2D 右键仍走 `contextmenu`（取消/取消行令）。3D 的点击容错 16px、2D 的点击容错 4px 放在各自视图的 `clickSlop`。
+- **生成器补丁必须检查后续赋值**：`gen_map3d_demo.py` 同时把 demo 原行的 `enableDamping = true` 改成 `false`（0.7.14 的 false 被这一行覆盖，导致修复无效）。生成物两处都必须为 false。
+- 0.7.13/0.7.14/0.7.15 + 道具 WIP + 文档合并进一个 git 提交；新增/改动的 3D 逻辑仍以 `tools/gen_map3d_demo.py` 为准，不手改 `js/ui/map3d.js`。
+
+## 2026-12-21 0.7.14 B-001：3D 关 OrbitControls 阻尼（VERSION 0.7.14）
+- 3D 地图必须 `controls.enableDamping = false`：阻尼滑行会让带 2~5px 移动的点击拾到邻格 → 点棋后点金格“移不动”。
+- 3D 里选中军团后点不可达已探明格：toast 提示再改选（不静默）。
+- 移动军团交互 = 点棋选中 → 点金边格；拖拽 = 平移镜头（不拖拽移动）。
+- 回归用 `tests/e2e_3dclick_0713.py`（含 4px 手抖点击 + 悬停后点击）。
+
+## 2026-12-21 0.7.13 基线收口（工作区未提交）
+- 0.7.13 = 0.7.12 + 未提交的 3D 交互修复（点击容错 16px、3D 下停 2D 悬停并隐藏 hoverTip、高亮置顶）+ 3D 道具 GLB 接入（17 个地物，`map_demos/prop_models.js`）。**B-001（3D 点棋无法移动）仍未解决**，由 `session-b4d31cb2` 负责，不要在本基线里当作已修。
+- **可玩版 zip 必须包含 `map_demos/`**：`index.html` 运行时引用 OrbitControls / GLTFLoader / chess_models / improvement_models / prop_models；缺了它们只有单文件可玩。
+- 从本版起：唯一当前可玩包写入 `CURRENT.md`；新会话先读 `CURRENT.md` / `BUGS.md` / `WORKFLOW.md`；同一批文件同一时间一个写入者。
+
 ## 2026-12-20 0.7.12 3D 真迷雾/操作反馈（VERSION 0.7.12）
 - 3D 键位：左键拖=平移；Shift/Alt+左键拖=旋转；滚轮=缩放；右键不碰镜头（右键单击仍下令）。旋转切换监听必须挂 window 捕获阶段。
 - 3D 兵棋：点棋 18px 屏幕吸附到兵棋真实格（修“点了兵棋选不中”）；选中后 3D 画可达格高亮（金/红）+ 选中环 + 悬停路径。

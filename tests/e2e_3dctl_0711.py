@@ -93,6 +93,10 @@ try:
     if b.eval("!!document.querySelector('[data-action=\"guide-close\"]')"):
         b.click('[data-action="guide-close"]'); time.sleep(0.4)
 
+    # 0.7.15 测试加固（B-010）：把 3D 首次镜头固定对准首个己方军团，避免随机开局下兵棋落在
+    # 不可点区域导致“chess not clickable”偶发；选择/高亮/控镜断言本身不变。
+    b.eval("""(function(){var s=LC.state; if(!s) return -1; var a=s.armies.filter(function(x){return x.owner===s.playerCiv;})[0]; if(!a) return -1; LC.Map3D._focusTile=a.tile; LC.Map3D._focusZoom=2.6; return a.tile;})()""")
+
     # 1) 进入 3D（按钮 → 全景机位）
     b.click('[data-action="toggle-3d"]'); time.sleep(4.0)
     st = b.eval("({active: !!(LC.Map3D && LC.Map3D.active), btn: (document.querySelector('[data-action=\"toggle-3d\"]')||{}).textContent})")

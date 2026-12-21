@@ -95,6 +95,10 @@ rep("var controls = new THREE.OrbitControls(camera, renderer.domElement);",
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
   controls.screenSpacePanning = true;
   controls.enablePan = true; controls.enableRotate = true; controls.enableZoom = true;
+  // 0.7.13 关掉 OrbitControls 阻尼滑行：demo 原来是 enableDamping=true(dampingFactor .08)，
+  // 点击时手只要带 2~5px 移动 → 镜头被平拖一下 → 松手后还继续滑，下一击落到的格子已经变了
+  // （表现为“点棋子/点金格没反应、移不动”）。关掉后松手即停，指哪点哪。
+  controls.enableDamping = false;
   // 0.7.12 左键拖=平移地图；Shift/Alt + 左键拖=旋转/俯仰（不占右键，避免浏览器右键菜单）；右键单击仍是下令/取消
   (function () {
     var dom = renderer.domElement;
@@ -103,6 +107,10 @@ rep("var controls = new THREE.OrbitControls(camera, renderer.domElement);",
     window.addEventListener('pointerdown', function (e) { if (e.target === dom && e.button === 0) setLeft(e); }, true);
     window.addEventListener('pointerup', function (e) { if (e.button === 0 || e.button === 2) controls.mouseButtons.LEFT = THREE.MOUSE.PAN; }, true);
   })();""")
+
+# 0.7.14 的 enableDamping=false 会被 demo 原下一行重新设回 true；这里把原行也改掉（否则修复无效）
+rep("controls.enableDamping = true; controls.dampingFactor = 0.08;",
+    "controls.enableDamping = false; controls.dampingFactor = 0.08;")
 
 # 7b. 0.6.3-fix 浅迷雾（与 2D 同规则）：未探明近黑、已探明无视野压暗；敌军/敌城只在视野内显示
 rep("  var region = st.tiles.slice();", """  var region = st.tiles.slice();
@@ -209,26 +217,24 @@ pick = r"""
     __ring.position.set(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + 0.14, c.z); __ring.visible = true;
   }
   var __cv = renderer.domElement;
-  __cv.addEventListener('pointerdown', function (ev) { __downPt = { x: ev.clientX, y: ev.clientY, b: ev.button }; });
-  __cv.addEventListener('pointermove', function (ev) {
-    if (__downPt) return;
-    var __pi = __tileFromEvent(ev);
-    __placeRing(__pi);
-    if (__updatePath) __updatePath(__pi);
-  });
-  __cv.addEventListener('pointerup', function (ev) {
-    var d = __downPt; __downPt = null;
-    if (!d || d.b !== ev.button) return;
-    if (Math.abs(ev.clientX - d.x) + Math.abs(ev.clientY - d.y) > 6) return;
-    var idx = __tileFromEvent(ev);
-    if (idx < 0) return;
-    if (ev.button === 2) {
-      if (LC.UI && LC.UI.selArmy && LC.UI.handleMapClick) LC.UI.handleMapClick(idx);
-      return;
-    }
-    if (ev.button === 0 && LC.UI && LC.UI.handleMapClick) LC.UI.handleMapClick(idx);
-  });
   __cv.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  // 0.7.15 MapView：3D 只注册自己的视图；点选/悬停统一由 LC.MapView 分发（window 上一套 pointer 监听）
+  if (LC.MapView) LC.MapView.register('3d', {
+    name: '3d',
+    clickSlop: 16,
+    surfaceHit: function (ev) { return document.elementFromPoint(ev.clientX, ev.clientY) === host; },
+    pick: function (clientX, clientY) { return __tileFromEvent({ clientX: clientX, clientY: clientY }); },
+    down: function (ev) { __downPt = { x: ev.clientX, y: ev.clientY, b: ev.button }; },
+    move: function (ev) {
+      if (__downPt) return;
+      if (document.elementFromPoint(ev.clientX, ev.clientY) !== host) { __ring.visible = false; if (__pathLine) __pathLine.visible = false; return; }
+      var __pi = __tileFromEvent(ev);
+      __placeRing(__pi);
+      if (__updatePath) __updatePath(__pi);
+    },
+    up: function (ev) { __downPt = null; },
+    cancel: function () { __downPt = null; __ring.visible = false; if (__pathLine) __pathLine.visible = false; }
+  });
 
   LC.Map3D._getCam = function () {
     try { return { p: camera.position.toArray(), t: controls.target.toArray() }; } catch (e) { return null; }
@@ -255,10 +261,11 @@ pick = r"""
   LC.Map3D._sigNow = LC.Map3D._sig ? LC.Map3D._sig(st) : '';
   // 0.7.12 3D 里的操作反馈：可达格高亮（金=移动、红=进攻）、选中环、悬停路径（对应 2D 的金边格/金框/虚线）
   var __hlGroup = new THREE.Group(); scene.add(__hlGroup);
+  __hlGroup.children && (__hlGroup.renderOrder = 9);
   var __hlGeo = new THREE.CircleGeometry(1, 6, -Math.PI / 2); __hlGeo.rotateX(-Math.PI / 2);
   var __hlRingGeo = new THREE.RingGeometry(0.86, 1.0, 6, 1, -Math.PI / 2); __hlRingGeo.rotateX(-Math.PI / 2);
-  var __selRing = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide }));
-  __selRing.visible = false; scene.add(__selRing);
+  var __selRing = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: 0xfff0b8, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+  __selRing.visible = false; __selRing.renderOrder = 10; scene.add(__selRing);
   var __pathGeo = new THREE.BufferGeometry();
   var __pathPos = new Float32Array(64 * 3);
   __pathGeo.setAttribute('position', new THREE.BufferAttribute(__pathPos, 3));
@@ -278,10 +285,10 @@ pick = r"""
       var idx = Number(k), t = s.tiles[idx]; if (!t) continue;
       var c = centerOf(t), y = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.075;
       var atk = !!(reach[k] && reach[k].attack), col = atk ? 0xe2574a : 0xf2d58a;
-      var fill = new THREE.Mesh(__hlGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: atk ? 0.38 : 0.2, depthWrite: false, side: THREE.DoubleSide }));
-      fill.position.set(c.x, y, c.z); fill.scale.set(S * 0.93, 1, S * 0.93); __hlGroup.add(fill);
-      var ring = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
-      ring.position.set(c.x, y + 0.012, c.z); ring.scale.set(S * 0.93, 1, S * 0.93); __hlGroup.add(ring);
+      var fill = new THREE.Mesh(__hlGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: atk ? 0.36 : 0.2, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+      fill.position.set(c.x, y, c.z); fill.scale.set(S * 0.93, 1, S * 0.93); fill.renderOrder = 9; __hlGroup.add(fill);
+      var ring = new THREE.Mesh(__hlRingGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+      ring.position.set(c.x, y + 0.012, c.z); ring.scale.set(S * 0.93, 1, S * 0.93); ring.renderOrder = 9; __hlGroup.add(ring);
     }
     var selT = -1;
     if (ui.selArmy && sa) selT = sa.tile;
@@ -306,7 +313,12 @@ pick = r"""
       __pathLine.visible = true;
     } catch (e) { __pathLine.visible = false; }
   }
-  LC.Map3D._hlInfo = function () { return { reach: __hlGroup.children.length, selVisible: !!__selRing.visible, pathVisible: !!(__pathLine && __pathLine.visible) }; };
+  LC.Map3D._hlInfo = function () {
+    var onTop = true;
+    for (var hi = 0; hi < __hlGroup.children.length; hi++) { var hm = __hlGroup.children[hi]; if (!hm.material || hm.material.depthTest !== false) onTop = false; }
+    if (__selRing.material.depthTest !== false) onTop = false;
+    return { reach: __hlGroup.children.length, selVisible: !!__selRing.visible, pathVisible: !!(__pathLine && __pathLine.visible), onTop: onTop };
+  };
   __hlTimer = setInterval(function () { if (!__dead) { try { __hlTick(); } catch (e) { } } }, 120);
 
   // 0.7.11 从主 2D 地图放大自动进 3D：_focusTile / _focusZoom 由 LC.Render 传入，镜头对准当时视野中心

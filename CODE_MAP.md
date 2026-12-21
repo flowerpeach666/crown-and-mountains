@@ -2,6 +2,25 @@
 
 > 用于新会话快速定位；除非要改核心，不必通读 `game.js` 等大文件。改完任何 JS/CSS 记得重建单文件并跑测试（见 HANDOFF）。
 
+## 0.7.15 MapView / 输入统一（2026-12-21）
+- `js/ui/mapview.js`：`LC.MapView.register(name, view)` / `name()` / `view()` / `pick(clientX, clientY)`；window 捕获阶段的 pointerdown/move/up/cancel 唯一路由；2D/3D 共用 `LC.UI.handleMapClick`；同一时刻只激活当前视图。
+- `js/ui/render.js`：`R.view2d`（surfaceHit / pick / down / move / up，clickSlop=4）；删掉 canvas click/mousedown 与 window mousemove/mouseup；保留 canvas wheel / contextmenu / mouseleave 与 minimap。
+- `tools/gen_map3d_demo.py`：注册 `view3d`（clickSlop=16；surfaceHit = `document.elementFromPoint === host`；pick = `__tileFromEvent`；move = 悬停环/路径）；删掉 canvas pointerdown/move/up；`enableDamping` 原行也改 false（两处都 false）。
+- `index.html`：`js/ui/mapview.js` 在 `render.js` 前加载（在 fog_assets 之后）。
+- 测试：`tests/e2e_mapview_0715.py`（套件 28 套）；`tests/e2e_3dctl_0711.py` 进 3D 前设 `_focusTile` 聚焦军团。
+
+## 0.7.14 B-001 修复（2026-12-21）
+- `tools/gen_map3d_demo.py`：controls 块加 `controls.enableDamping = false`；`_hlInfo()` 增 `onTop`。
+- `js/ui/ui.js`：handleMapClick 选中军团后点不可达已探明格 toast。
+- `tests/e2e_3dclick_0713.py`（新，套件第 27 套）；`js/ui/map3d.js` 由生成器产出。
+
+## 0.7.13 基线收口（2026-12-21）
+- 新文档：`CURRENT.md`（当前状态）、`BUGS.md`（bug 台账）、`WORKFLOW.md`（会话/并行/验收规则）。
+- 3D 道具：`map_demos/prop_models.js`（17 个地物 GLB base64 → `window.LCPropModels`；由 `tools/gen_prop_models_js.py` 生成，源在 `3d_pieces_test/models/props/*.glb`）；`map3d_full.html` 的 `loadPropModels/buildPropGroup` 摆放；`index.html` 在 map3d.js 前引 `prop_models.js`。
+- 3D 交互修复（未提交 0.7.13）：`tools/gen_map3d_demo.py` 点击容错 16px、高亮 depthTest:false + renderOrder；`js/ui/render.js` 3D active 时停 2D 悬停；`css/style.css` `body.mode3d #hoverTip{display:none}`。
+- `tools/package_release.py`：可玩版/完整包加入 `map_demos/`；可玩版加入 CURRENT/BUGS，完整包加入 WORKFLOW。
+- 构建：`gen_game_js.py` → `gen_map3d_demo.py` → `build_single.py` → `package_release.py 0.7.13`。
+
 ## 顶层文件
 | 路径 | 作用 |
 |---|---|

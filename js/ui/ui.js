@@ -207,6 +207,11 @@
           }
         }
       }
+      // 0.7.13 选中军团后点到不可达的已探明格：明确提示一句再改选（以前静默改选，3D 里看起来像“点了没反应/移不动”）
+      if (army && army.owner === civ.id && idx !== army.tile && !(U.selArmies && U.selArmies.length > 1)
+          && !G.armiesAt(s, idx).some(function (a) { return a.owner === civ.id; }) && !G.cityCenterAt(s, idx)) {
+        U.toast('目标格超出该军团行军范围：金边格可移动，红格可进攻', 'bad');
+      }
     }
     // 选择新格
     U.selTile = idx; U.selArmy = null; U.selArmies = []; U.selCity = null;

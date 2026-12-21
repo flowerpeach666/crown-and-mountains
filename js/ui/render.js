@@ -33,61 +33,69 @@
     if (window.ResizeObserver) new ResizeObserver(function () { R.resize(); }).observe(wrap);
     window.addEventListener('resize', function () { R.resize(); });
 
-    R.canvas.addEventListener('click', function (ev) {
-      if (R.justDragged) { R.justDragged = false; return; }
-      var st = LC.state; if (!st) return;
-      var rect = R.canvas.getBoundingClientRect();
-      var idx = R.pickTile(ev.clientX - rect.left, ev.clientY - rect.top);
-      if (idx >= 0) LC.UI.handleMapClick(idx);
-    });
-    R.canvas.addEventListener('mousedown', function (ev) {
-      if (ev.button !== 0) return;
-      if (ev.shiftKey) { ev.preventDefault(); R.box = { sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY }; return; }
-      if (R._camRaf) { cancelAnimationFrame(R._camRaf); R._camRaf = 0; }
-      if (R._inertiaRaf) { cancelAnimationFrame(R._inertiaRaf); R._inertiaRaf = 0; }
-      R.dragging = { sx: ev.clientX, sy: ev.clientY, px: R.panX, py: R.panY, moved: false, lx: ev.clientX, ly: ev.clientY, lt: nowMs(), vx: 0, vy: 0 };
-    });
-    window.addEventListener('mousemove', function (ev) {
-      if (R.box) { R.box.x = ev.clientX; R.box.y = ev.clientY; R.schedule(); return; }
-      if (R.dragging) {
-        var dx = ev.clientX - R.dragging.sx, dy = ev.clientY - R.dragging.sy;
-        if (!R.dragging.moved && Math.abs(dx) + Math.abs(dy) > 4) R.dragging.moved = true;
-        if (R.dragging.moved) {
-          var mvNow = nowMs(), mvDt = Math.max(4, mvNow - (R.dragging.lt || mvNow));
-          R.dragging.vx = (ev.clientX - R.dragging.lx) / mvDt; R.dragging.vy = (ev.clientY - R.dragging.ly) / mvDt;
-          R.dragging.lx = ev.clientX; R.dragging.ly = ev.clientY; R.dragging.lt = mvNow;
-          R.panX = R.dragging.px + dx; R.panY = R.dragging.py + dy; R.clampView(); R.schedule();
-          var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
+    // 0.7.15 MapView：指针输入由 LC.MapView 统一路由（一套 window pointer 监听），
+    // 这里只实现 2D 视图自己的处理；3D 打开时 MapView 会把输入交给 3D 视图。
+    var view2d = R.view2d = {
+      name: '2d',
+      clickSlop: 4,
+      surfaceHit: function (ev) { return document.elementFromPoint(ev.clientX, ev.clientY) === R.canvas; },
+      pick: function (clientX, clientY) {
+        var rect = R.canvas.getBoundingClientRect();
+        return R.pickTile(clientX - rect.left, clientY - rect.top);
+      },
+      down: function (ev) {
+        if (ev.button !== 0) return;
+        if (ev.shiftKey) { ev.preventDefault(); R.box = { sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY }; return; }
+        if (R._camRaf) { cancelAnimationFrame(R._camRaf); R._camRaf = 0; }
+        if (R._inertiaRaf) { cancelAnimationFrame(R._inertiaRaf); R._inertiaRaf = 0; }
+        R.dragging = { sx: ev.clientX, sy: ev.clientY, px: R.panX, py: R.panY, moved: false, lx: ev.clientX, ly: ev.clientY, lt: nowMs(), vx: 0, vy: 0 };
+      },
+      move: function (ev) {
+        if (LC.Map3D && LC.Map3D.active) return;   // 双保险：3D 打开时不跑 2D 悬停
+        if (R.box) { R.box.x = ev.clientX; R.box.y = ev.clientY; R.schedule(); return; }
+        if (R.dragging) {
+          var dx = ev.clientX - R.dragging.sx, dy = ev.clientY - R.dragging.sy;
+          if (!R.dragging.moved && Math.abs(dx) + Math.abs(dy) > 4) R.dragging.moved = true;
+          if (R.dragging.moved) {
+            var mvNow = nowMs(), mvDt = Math.max(4, mvNow - (R.dragging.lt || mvNow));
+            R.dragging.vx = (ev.clientX - R.dragging.lx) / mvDt; R.dragging.vy = (ev.clientY - R.dragging.ly) / mvDt;
+            R.dragging.lx = ev.clientX; R.dragging.ly = ev.clientY; R.dragging.lt = mvNow;
+            R.panX = R.dragging.px + dx; R.panY = R.dragging.py + dy; R.clampView(); R.schedule();
+            var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
+          }
+          return;
         }
-        return;
-      }
-      if (!R.canvas) return;
-      var rect = R.canvas.getBoundingClientRect();
-      if (ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom) return;
-      R.onHover(ev, rect);
-    });
-    window.addEventListener('mouseup', function () {
-      if (R.box) {
-        var bx = R.box; R.box = null; R.justDragged = true;
-        var bst = LC.state, BUI = LC.UI;
-        if (bst && BUI && Math.abs(bx.x - bx.sx) + Math.abs(bx.y - bx.sy) > 6 && R.canvas) {
-          var brect = R.canvas.getBoundingClientRect();
-          var rx0 = Math.min(bx.sx, bx.x) - brect.left, rx1 = Math.max(bx.sx, bx.x) - brect.left;
-          var ry0 = Math.min(bx.sy, bx.y) - brect.top, ry1 = Math.max(bx.sy, bx.y) - brect.top;
-          var ids = [];
-          bst.armies.forEach(function (a) {
-            if (a.owner !== bst.playerCiv) return;
-            var fp = R.tileScreenPos(a.tile);
-            if (fp && fp.x >= rx0 && fp.x <= rx1 && fp.y >= ry0 && fp.y <= ry1) ids.push(a.id);
-          });
-          if (BUI.setBoxSelection) BUI.setBoxSelection(ids);
+        if (!R.canvas) return;
+        var rect = R.canvas.getBoundingClientRect();
+        if (ev.clientX < rect.left || ev.clientX > rect.right || ev.clientY < rect.top || ev.clientY > rect.bottom) return;
+        R.onHover(ev, rect);
+      },
+      up: function (ev) {
+        if (LC.Map3D && LC.Map3D.active) { R.dragging = null; return; }
+        if (R.box) {
+          var bx = R.box; R.box = null; R.justDragged = true;
+          var bst = LC.state, BUI = LC.UI;
+          if (bst && BUI && Math.abs(bx.x - bx.sx) + Math.abs(bx.y - bx.sy) > 6 && R.canvas) {
+            var brect = R.canvas.getBoundingClientRect();
+            var rx0 = Math.min(bx.sx, bx.x) - brect.left, rx1 = Math.max(bx.sx, bx.x) - brect.left;
+            var ry0 = Math.min(bx.sy, bx.y) - brect.top, ry1 = Math.max(bx.sy, bx.y) - brect.top;
+            var ids = [];
+            bst.armies.forEach(function (a) {
+              if (a.owner !== bst.playerCiv) return;
+              var fp = R.tileScreenPos(a.tile);
+              if (fp && fp.x >= rx0 && fp.x <= rx1 && fp.y >= ry0 && fp.y <= ry1) ids.push(a.id);
+            });
+            if (BUI.setBoxSelection) BUI.setBoxSelection(ids);
+          }
+          R.schedule();
+          return;
         }
-        R.schedule();
-        return;
+        if (R.dragging && R.dragging.moved) { R.justDragged = true; startInertia(R.dragging.vx || 0, R.dragging.vy || 0); }
+        R.dragging = null;
       }
-      if (R.dragging && R.dragging.moved) { R.justDragged = true; startInertia(R.dragging.vx || 0, R.dragging.vy || 0); }
-      R.dragging = null;
-    });
+    };
+    if (LC.MapView) LC.MapView.register('2d', view2d);
+
     R.canvas.addEventListener('mouseleave', function () {
       R.hover = -1; if (LC.UI) LC.UI.hoverTile = -1; clearHoverPreview(); var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
       if (R.canvas) R.canvas.classList.remove('pointer'); R.schedule();
@@ -111,6 +119,7 @@
   };
 
   R.onHover = function (ev, rect) {
+      if (LC.Map3D && LC.Map3D.active) return;   // 0.7.13 3D 模式下不跑 2D 悬停（防假“未探明”提示）
     var st = LC.state; if (!st) return;
     var px = ev.clientX - rect.left, py = ev.clientY - rect.top;
     var idx = R.tileFromPixel(px, py);

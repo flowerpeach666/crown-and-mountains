@@ -83,6 +83,7 @@
 <script src="improvement_models.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="chess_models.js"></script>
+<script src="prop_models.js"></script>
 <script>
 (function () {
   'use strict';
@@ -417,67 +418,730 @@
       for (i = 0; i < n; i++) bm.tri(rb[i], rb[(i + 1) % n], apex, col);
     }
   }
-  // 整格城市（点顶六角，尖角朝上下；屋顶用国色）
-  function addCity(bm, cx, cz, baseY, civCol, sc, isCap) {
-    var n = 6, rot = PEAK_ROT;
-    var wall = hexLin('#d9cfb8'), wallD = hexLin('#c5b89e'), court = hexLin('#c0b294'), dark = hexLin('#3a2a1c');
-    var y0 = baseY, R_OUT = 0.84 * sc, R_IN = 0.70 * sc;
-    var yFloor = y0 + 0.07 * sc, yTop = yFloor + 0.16 * sc;
-    var b0 = ring(cx, cz, y0, R_OUT, n, rot, 0.0), b1 = ring(cx, cz, yFloor, R_OUT, n, rot, 0.0);
-    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(b0[i], b0[j], b1[j], b1[i], tint(wallD, 0.86)); }
-    var c0 = ringCenter(b1);
-    for (i = 0; i < n; i++) bm.tri(b1[i], b1[(i + 1) % n], c0, tint(court, 0.98));
-    var wo0 = ring(cx, cz, yFloor, R_OUT, n, rot, 0.0), wo1 = ring(cx, cz, yTop, R_OUT * 0.985, n, rot, 0.0);
-    var wi1 = ring(cx, cz, yTop, R_IN, n, rot, 0.0), wi0 = ring(cx, cz, yFloor, R_IN, n, rot, 0.0);
-    for (i = 0; i < n; i++) {
-      j = (i + 1) % n;
-      bm.quad(wo0[i], wo0[j], wo1[j], wo1[i], wall);
-      bm.quad(wo1[i], wo1[j], wi1[j], wi1[i], tint(wall, 0.93));
-      bm.quad(wi1[i], wi1[j], wi0[j], wi0[i], wallD);
+  // 草原/平原/丘陵的地表细节：草丛、野花、碎石、灌木
+  function addGrassTuft(bm, cx, cz, y, sc) {
+    var cols = ['#6f9152', '#7fa35e', '#8fae66', '#5c7f47', '#9db36b'];
+    var blades = 3 + ((rng() * 3) | 0);
+    for (var i = 0; i < blades; i++) {
+      var a = rng() * Math.PI * 2, len = (0.16 + rng() * 0.14) * sc, w = 0.045 * sc;
+      var ox = cx + Math.cos(a + 1.57) * (rng() - 0.5) * 0.16 * sc, oz = cz + Math.sin(a + 1.57) * (rng() - 0.5) * 0.16 * sc;
+      var dx = Math.cos(a) * w, dz = Math.sin(a) * w;
+      var tx = ox + Math.cos(a + 0.35) * len * 0.45, tz = oz + Math.sin(a + 0.35) * len * 0.45;
+      var col = tint(hexLin(cols[(rng() * cols.length) | 0]), 0.86 + rng() * 0.24);
+      bm.tri([ox - dx, y, oz - dz], [ox + dx, y, oz + dz], [tx, y + len, tz], col);
+      bm.tri([ox + dx, y, oz - dz * 0.4], [ox - dx, y, oz + dz * 0.4], [tx, y + len * 0.9, tz], tint(col, 0.9));
     }
-    // corner towers
-    for (i = 0; i < n; i++) {
-      var an = rot + i * Math.PI / 3;
-      var px = cx + Math.cos(an) * 0.72 * sc, pz = cz + Math.sin(an) * 0.72 * sc;
-      var t0 = ring(px, pz, yFloor, 0.075 * sc, n, an, 0.02), t1 = ring(px, pz, yTop + 0.18 * sc, 0.07 * sc, n, an, 0.02);
-      for (var k = 0; k < n; k++) { var jk = (k + 1) % n; bm.quad(t0[k], t0[jk], t1[jk], t1[k], tint(wallD, 0.95)); }
-      var rb = ring(px, pz, yTop + 0.18 * sc, 0.10 * sc, n, an + 0.2, 0.02);
-      var ap = [px, yTop + 0.35 * sc, pz];
-      for (k = 0; k < n; k++) { jk = (k + 1) % n; bm.tri(rb[k], rb[jk], ap, tint(civCol, 0.92 + rng() * 0.06)); }
-    }
-    // keep
-    var kk0 = ring(cx, cz, yFloor, 0.19 * sc, n, rot + 0.1, 0.03), kk1 = ring(cx, cz, yFloor + 0.42 * sc, 0.17 * sc, n, rot + 0.1, 0.03);
-    for (i = 0; i < n; i++) { j = (i + 1) % n; bm.quad(kk0[i], kk0[j], kk1[j], kk1[i], tint(wall, 0.95)); }
-    var kr = ring(cx, cz, yFloor + 0.42 * sc, 0.24 * sc, n, rot + 0.25, 0.03);
-    var kap = [cx, yFloor + 0.72 * sc, cz];
-    for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(kr[i], kr[j], kap, tint(civCol, 0.92 + rng() * 0.08)); }
-    // gate (facing +z edge: edge index 1 between corners 90°..150°? corners at 30,90,150 => edge 1 is east/lower; just put at +z side)
-    var gx = cx, gz = cz + 0.82 * sc;
-    var g0 = ring(gx, gz, yFloor, 0.085 * sc, 4, 0.4, 0.02), g1 = ring(gx, gz, yTop - 0.01, 0.085 * sc, 4, 0.4, 0.02);
-    for (i = 0; i < 4; i++) { j = (i + 1) % 4; bm.quad(g0[i], g0[j], g1[j], g1[i], dark); }
-    // flag
-    var pb = ring(cx, cz, yFloor + 0.7 * sc, 0.014 * sc, 4, 0, 0), pt = ring(cx, cz, yFloor + 1.05 * sc, 0.011 * sc, 4, 0, 0);
-    for (i = 0; i < 4; i++) { j = (i + 1) % 4; bm.quad(pb[i], pb[j], pt[j], pt[i], dark); }
-    var f1 = [cx, yFloor + 1.03 * sc, cz], f2 = [cx + 0.22 * sc, yFloor + 0.97 * sc, cz], f3 = [cx, yFloor + 0.89 * sc, cz];
-    bm.tri(f1, f2, f3, tint(civCol, 1.0));
   }
-  function addCityHouses(bm, cx, cz, baseY, civCol, sc) {
-    var wall = hexLin('#d9cfb8');
-    var spots = [[0.34, 0.04], [-0.30, 0.18], [0.02, -0.34], [-0.26, -0.24], [0.30, -0.27]];
-    for (var s = 0; s < spots.length; s++) {
-      var hx = cx + spots[s][0] * sc, hz = cz + spots[s][1] * sc;
-      var y0 = baseY + 0.10 * sc, hgt = (0.12 + (s % 2) * 0.04) * sc, r = 0.095 * sc;
-      var n = 4, rot = PEAK_ROT + 0.35;
-      var r0 = ring(hx, hz, y0, r, n, rot, 0.04), r1 = ring(hx, hz, y0 + hgt, r * 0.9, n, rot, 0.04);
-      for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(r0[i], r0[j], r1[j], r1[i], tint(wall, 0.94 + rng() * 0.08)); }
-      var rb = ring(hx, hz, y0 + hgt, r * 1.35, n, rot + 0.2, 0.03);
-      var ap = [hx, y0 + hgt + 0.14 * sc, hz];
-      for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(rb[i], rb[j], ap, tint(s % 2 ? civCol : hexLin('#b3583f'), 0.93 + rng() * 0.08)); }
+  function addFlower(bm, cx, cz, y, sc) {
+    var cols = ['#f2e27a', '#f6f1e0', '#d9c0e8', '#e8a0a0', '#9fc3ea', '#f0c060'];
+    var col = tint(hexLin(cols[(rng() * cols.length) | 0]), 0.92 + rng() * 0.16);
+    var h = (0.09 + rng() * 0.06) * sc, w = 0.013 * sc;
+    bm.quad([cx - w, y, cz], [cx + w, y, cz], [cx + w * 0.6, y + h, cz], [cx - w * 0.6, y + h, cz], hexLin('#59784a'));
+    var s = (0.035 + rng() * 0.012) * sc;
+    for (var i = 0; i < 2; i++) {
+      var ax = Math.cos(i * 1.5708) * s, az = Math.sin(i * 1.5708) * s;
+      bm.quad([cx - ax, y + h, cz - az], [cx + ax, y + h, cz + az], [cx + ax, y + h + s * 1.5, cz + az], [cx - ax, y + h + s * 1.5, cz - az], col);
+    }
+  }
+  function addStone(bm, cx, cz, y, sc, col) {
+    var n = 6, rot = rng() * Math.PI;
+    var r0 = ring(cx, cz, y - 0.015, 0.12 * sc, n, rot, 0.25), r1 = ring(cx, cz, y + 0.07 * sc, 0.075 * sc, n, rot + 0.2, 0.2);
+    var c0 = tint(col, 0.9 + rng() * 0.14), c1 = tint(col, 0.98 + rng() * 0.12);
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(r0[i], r0[j], r1[j], r1[i], c0); }
+    var ctr = ringCenter(r1);
+    for (i = 0; i < n; i++) bm.tri(r1[i], r1[(i + 1) % n], ctr, c1);
+  }
+  function addBush(bm, cx, cz, y, sc, col) {
+    var n = 6, rot = rng() * Math.PI;
+    var r0 = ring(cx, cz, y - 0.015, 0.16 * sc, n, rot, 0.18), r1 = ring(cx, cz, y + 0.11 * sc, 0.105 * sc, n, rot + 0.2, 0.16);
+    var c0 = tint(col, 0.86 + rng() * 0.18), c1 = tint(col, 1.0 + rng() * 0.14);
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(r0[i], r0[j], r1[j], r1[i], c0); }
+    var ctr = ringCenter(r1);
+    for (i = 0; i < n; i++) bm.tri(r1[i], r1[(i + 1) % n], ctr, c1);
+  }
+  // ---- 其余地形细节（荒漠/冻土/沼泽/高原/山地/关隘）----
+  function decoGroundY(x, z) { return Math.max(SEA_Y + 0.015, terrainY(x, z)); }
+  function addFlatPatch(bm, cx, cz, r, n, col, jitter) {
+    var pts = [], rot = rng() * Math.PI;
+    for (var i = 0; i < n; i++) {
+      var a = rot + i / n * Math.PI * 2, rr = r * (1 + (rng() - 0.5) * (jitter || 0.3));
+      var x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr;
+      pts.push([x, decoGroundY(x, z) + 0.018, z]);
+    }
+    var ctr = [cx, decoGroundY(cx, cz) + 0.02, cz];
+    for (i = 0; i < n; i++) bm.tri(ctr, pts[i], pts[(i + 1) % n], col);
+  }
+  function addRipple(bm, cx, cz, len, ang, wid, col) {
+    var ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, nz = ca, prevL = null, prevR = null;
+    for (var i = 0; i <= 4; i++) {
+      var t = i / 4 - 0.5, off = Math.sin(t * 3.1) * len * 0.12;
+      var mx = cx + ca * t * len + nx * off, mz = cz + sa * t * len + nz * off;
+      var w2 = wid * (0.35 + 0.65 * Math.sin((i / 4) * Math.PI));
+      var lx = mx + nx * w2, lz = mz + nz * w2, rx = mx - nx * w2, rz = mz - nz * w2;
+      var Lp = [lx, decoGroundY(lx, lz) + 0.02, lz], Rp = [rx, decoGroundY(rx, rz) + 0.02, rz];
+      if (prevL) bm.quad(prevL, Lp, Rp, prevR, col);
+      prevL = Lp; prevR = Rp;
+    }
+  }
+  function addDryTuft(bm, cx, cz, y, sc, cols) {
+    var blades = 3 + ((rng() * 3) | 0);
+    for (var i = 0; i < blades; i++) {
+      var a = rng() * Math.PI * 2, len = (0.13 + rng() * 0.12) * sc, w = 0.035 * sc;
+      var ox = cx + Math.cos(a + 1.57) * (rng() - 0.5) * 0.14 * sc, oz = cz + Math.sin(a + 1.57) * (rng() - 0.5) * 0.14 * sc;
+      var dx = Math.cos(a) * w, dz = Math.sin(a) * w;
+      var tx = ox + Math.cos(a + 0.35) * len * 0.45, tz = oz + Math.sin(a + 0.35) * len * 0.45;
+      var col = tint(hexLin(cols[(rng() * cols.length) | 0]), 0.9 + rng() * 0.18);
+      bm.tri([ox - dx, y, oz - dz], [ox + dx, y, oz + dz], [tx, y + len, tz], col);
+      bm.tri([ox + dx, y, oz - dz * 0.4], [ox - dx, y, oz + dz * 0.4], [tx, y + len * 0.9, tz], tint(col, 0.9));
+    }
+  }
+  function addReeds(bm, cx, cz, sc, n) {
+    for (var i = 0; i < n; i++) {
+      var a = rng() * Math.PI * 2, r = rng() * 0.11 * sc;
+      var x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+      var h = (0.15 + rng() * 0.14) * sc, w = 0.014 * sc;
+      var col = rng() < 0.35 ? hexLin('#7a6a3a') : hexLin('#5c7f45');
+      var gy = decoGroundY(x, z), an = rng() * Math.PI;
+      var ax = Math.cos(an) * w, az = Math.sin(an) * w;
+      bm.quad([x - ax, gy, z - az], [x + ax, gy, z + az], [x + ax * 0.4, gy + h, z + az * 0.4], [x - ax * 0.4, gy + h, z - az * 0.4], col);
+    }
+  }
+  function addPebble(bm, x, z, sc, col) {
+    var y = decoGroundY(x, z);
+    addStone(bm, x, z, y + 0.006, 0.35 + sc * 0.5, col);
+  }
+  // 城市发展等级：0 村镇 / 1 小城 / 2 中城 / 3 大城（都城）
+  function cityTier(city) {
+    // 只给“城”用：1 小城 / 2 中城 / 3 大城（都城身份略占优）；镇走独立的 addTown
+    var p = city.pop || 1;
+    var s = p + (city.capital ? 1 : 0);
+    return s <= 3 ? 1 : (s <= 6 ? 2 : 3);
+  }
+  // ---------- 城市建模小工具（统一画法：米色墙 + 赤陶坡顶 + 石墙） ----------
+  function cityPts(cx, cz, R) {
+    var p = [];
+    for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3; p.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]); }
+    return p;
+  }
+  function boxAt(bm, cx, cz, y0, y1, sx, sz, ang, col, topCol) {
+    var c = Math.cos(ang), s = Math.sin(ang), hx = sx / 2, hz = sz / 2;
+    function P(lx, lz) { return [cx + lx * c - lz * s, cz + lx * s + lz * c]; }
+    var p1 = P(-hx, -hz), p2 = P(hx, -hz), p3 = P(hx, hz), p4 = P(-hx, hz);
+    var A = [p1[0], y0, p1[1]], B = [p2[0], y0, p2[1]], C = [p3[0], y0, p3[1]], D = [p4[0], y0, p4[1]];
+    var A1 = [p1[0], y1, p1[1]], B1 = [p2[0], y1, p2[1]], C1 = [p3[0], y1, p3[1]], D1 = [p4[0], y1, p4[1]];
+    bm.quad(A, B, B1, A1, col); bm.quad(B, C, C1, B1, tint(col, 0.94));
+    bm.quad(C, D, D1, C1, col); bm.quad(D, A, A1, D1, tint(col, 0.9));
+    bm.quad(A1, B1, C1, D1, topCol || tint(col, 1.03));
+  }
+  function towerSpire(bm, cx, cz, y, r, h, roofC) {
+    var sr = []; for (var i = 0; i < 4; i++) { var a = Math.PI / 4 + i * Math.PI / 2; sr.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]); }
+    var ap = [cx, y + h, cz];
+    for (i = 0; i < 4; i++) { var j = (i + 1) % 4; bm.tri(sr[i], sr[j], ap, tint(roofC, 0.95 + rng() * 0.08)); }
+  }
+  // 双坡顶民居：米色墙 + 赤陶坡顶 + 墙基 + 山墙 + 屋脊 + 烟囱 + 门 + 两扇窗；two 为两层（上层收进）
+  function gableHouse(bm, cx, cz, y, w, d, h, rot, wallC, roofC, two) {
+    var c = Math.cos(rot), s = Math.sin(rot);
+    function P(lx, lz) { return [cx + lx * c - lz * s, cz + lx * s + lz * c]; }
+    var hw = w / 2, hd = d / 2, stoneD = hexLin('#b4ab97'), dark = hexLin('#3a2a1c');
+    boxAt(bm, cx, cz, y - 0.002, y + 0.012, w + 0.024, d + 0.024, rot, stoneD, tint(stoneD, 1.05));
+    boxAt(bm, cx, cz, y + 0.012, y + h, w, d, rot, wallC, tint(wallC, 1.02));
+    var hw2 = hw, hd2 = hd;
+    if (two) {
+      hw2 = hw * 0.74; hd2 = hd * 0.74;
+      boxAt(bm, cx, cz, y + h, y + h * 1.55, hw2 * 2, hd2 * 2, rot, tint(wallC, 0.97), tint(wallC, 1.02));
+    }
+    var ye = y + h * (two ? 1.55 : 1.0), rh = Math.max(0.04, hd2 * 0.72), yr = ye + rh;
+    var e1 = P(-hw2 - 0.014, -hd2 - 0.022), e2 = P(hw2 + 0.014, -hd2 - 0.022), e3 = P(hw2 + 0.014, hd2 + 0.022), e4 = P(-hw2 - 0.014, hd2 + 0.022);
+    var rl = P(-hw2 - 0.014, 0), rr = P(hw2 + 0.014, 0);
+    var A = [e1[0], ye, e1[1]], B = [e2[0], ye, e2[1]], C = [e3[0], ye, e3[1]], D = [e4[0], ye, e4[1]];
+    var RL = [rl[0], yr, rl[1]], RR = [rr[0], yr, rr[1]];
+    bm.quad(A, B, RR, RL, roofC);
+    bm.quad(D, C, RR, RL, tint(roofC, 0.88));
+    // 山墙
+    var g1 = P(-hw2, -hd2), g2 = P(-hw2, hd2), g3 = P(hw2, -hd2), g4 = P(hw2, hd2);
+    bm.tri([g1[0], ye, g1[1]], [g2[0], ye, g2[1]], RL, tint(wallC, 0.95));
+    bm.tri([g3[0], ye, g3[1]], [g4[0], ye, g4[1]], RR, tint(wallC, 0.95));
+    // 烟囱
+    if (rng() < 0.55) {
+      var chp = P(hw2 * 0.35, hd2 * 0.35);
+      boxAt(bm, chp[0], chp[1], ye, yr + 0.035, 0.02, 0.02, rot, hexLin('#9c9080'), hexLin('#b1a48f'));
+    }
+    // 门 + 窗
+    var dw = Math.min(0.05, hw * 0.42), dh = Math.min(h * 0.78, 0.10);
+    var d1 = P(-dw, hd + 0.004), d2 = P(dw, hd + 0.004);
+    bm.quad([d1[0], y + 0.012, d1[1]], [d2[0], y + 0.012, d2[1]], [d2[0], y + dh, d2[1]], [d1[0], y + dh, d1[1]], dark);
+    var wy = y + (two ? h * 1.28 : h * 0.55), ww = Math.min(0.024, hw2 * 0.26), wh = Math.min(0.045, h * 0.3);
+    for (var side = -1; side <= 1; side += 2) {
+      var w1 = P(side * hw2 * 0.52 - ww, hd2 + 0.004), w2 = P(side * hw2 * 0.52 + ww, hd2 + 0.004);
+      bm.quad([w1[0], wy, w1[1]], [w2[0], wy, w2[1]], [w2[0], wy + wh, w2[1]], [w1[0], wy + wh, w1[1]], dark);
+    }
+  }
+  // 圆塔：body + 锥顶(cone) 或 平顶环垛口(bat)
+  function roundTower(bm, cx, cz, y0, r, h, bodyC, bodyD, kind, roofC) {
+    var n = 8, rot = Math.PI / 8;
+    var r0 = ring(cx, cz, y0, r, n, rot, 0.0), r1 = ring(cx, cz, y0 + h, r * 0.94, n, rot, 0.0);
+    for (var i = 0; i < n; i++) { var j = (i + 1) % n; bm.quad(r0[i], r0[j], r1[j], r1[i], i % 2 ? bodyC : tint(bodyD, 1.02)); }
+    if (kind === 'cone') {
+      var rr = ring(cx, cz, y0 + h, r * 1.24, n, rot + 0.2, 0.0), ap = [cx, y0 + h + r * 2.1, cz];
+      for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(rr[i], rr[j], ap, tint(roofC, 0.94 + rng() * 0.08)); }
+    } else {
+      var ctr = [cx, y0 + h, cz];
+      for (i = 0; i < n; i++) { j = (i + 1) % n; bm.tri(ctr, r1[i], r1[j], tint(bodyC, 1.03)); }
+      var mh = r * 0.55, mw = r * 0.5;
+      for (i = 0; i < n; i++) {
+        if (i % 2) continue;
+        var a2 = rot + (i + 0.5) * Math.PI * 2 / n;
+        var mx = cx + Math.cos(a2) * r * 0.85, mz = cz + Math.sin(a2) * r * 0.85;
+        boxAt(bm, mx, mz, y0 + h, y0 + h + mh, mw, mw * 0.9, a2 + Math.PI / 2, bodyC, tint(bodyC, 1.05));
+      }
+    }
+  }
+  // 直城墙段 + 顶面垛口（放在弦线上，不悬空）
+  function wallSeg(bm, p0, p1, y0, y1, thick, wallC, wallD, merlonH) {
+    var dx = p1[0] - p0[0], dz = p1[1] - p0[1], L = Math.hypot(dx, dz) || 1;
+    var ang = Math.atan2(dz, dx), nx = -dz / L * thick / 2, nz = dx / L * thick / 2;
+    var A0 = [p0[0] + nx, y0, p0[1] + nz], B0 = [p1[0] + nx, y0, p1[1] + nz], C0 = [p1[0] - nx, y0, p1[1] - nz], D0 = [p0[0] - nx, y0, p0[1] - nz];
+    var A1 = [A0[0], y1, A0[2]], B1 = [B0[0], y1, B0[2]], C1 = [C0[0], y1, C0[2]], D1 = [D0[0], y1, D0[2]];
+    bm.quad(A0, B0, B1, A1, wallC);
+    bm.quad(C0, C1, B1, B0, wallD);
+    bm.quad(A1, B1, C1, D1, tint(wallC, 1.04));
+    bm.quad(D0, D1, C1, C0, tint(wallD, 0.92));
+    if (merlonH > 0) {
+      var n = Math.max(2, Math.floor(L / (thick * 2.7)));
+      for (var k = 0; k < n; k++) {
+        var t = (k + 0.5) / n, mx = p0[0] + dx * t, mz = p0[1] + dz * t;
+        boxAt(bm, mx, mz, y1, y1 + merlonH, thick * 1.2, thick * 1.0, ang, wallC, tint(wallC, 1.05));
+      }
+    }
+  }
+  function addFlag(bm, x, z, yBase, poleH, w, col) {
+    var dark = hexLin('#3a2a1c');
+    boxAt(bm, x, z, yBase, yBase + poleH, 0.02, 0.02, 0, dark, dark);
+    var yT = yBase + poleH;
+    bm.tri([x, yT, z], [x + w, yT - w * 0.35, z], [x, yT - w * 0.7, z], tint(col, 1.0));
+  }
+  // 中心城市地标：0 小祠堂 / 1 议事厅+钟楼 / 2 大教堂（中殿+后殿+前塔） / 3 大殿（十字厅+穹顶+前塔+宫殿翼）
+  function addLandmark(bm, cx, cz, y, tier, civCol, sc) {
+    var wall = hexLin('#e6d8bd'), roofT = hexLin('#c2573a'), roofD = hexLin('#b34a30'), dark = hexLin('#3a2a1c');
+    if (tier === 0) {
+      gableHouse(bm, cx, cz + 0.02 * sc, y, 0.22 * sc, 0.17 * sc, 0.14 * sc, 0, wall, roofT, false);
+    } else if (tier === 1) {
+      gableHouse(bm, cx, cz - 0.02 * sc, y, 0.27 * sc, 0.18 * sc, 0.18 * sc, 0, wall, roofT, false);
+      boxAt(bm, cx, cz - 0.14 * sc, y, y + 0.36 * sc, 0.085 * sc, 0.085 * sc, 0, tint(wall, 0.97), tint(wall, 1.02));
+      towerSpire(bm, cx, cz - 0.14 * sc, y + 0.36 * sc, 0.075 * sc, 0.15 * sc, roofT);
+      addFlag(bm, cx, cz - 0.14 * sc, y + 0.50 * sc, 0.14 * sc, 0.09 * sc, civCol);
+    } else if (tier === 2) {
+      gableHouse(bm, cx, cz - 0.03 * sc, y, 0.28 * sc, 0.16 * sc, 0.22 * sc, 0, wall, roofT, false);
+      roundTower(bm, cx, cz - 0.16 * sc, y, 0.085 * sc, 0.20 * sc, tint(wall, 0.97), wall, 'cone', roofD);
+      boxAt(bm, cx, cz + 0.09 * sc, y, y + 0.42 * sc, 0.105 * sc, 0.105 * sc, 0, wall, tint(wall, 1.02));
+      towerSpire(bm, cx, cz + 0.09 * sc, y + 0.42 * sc, 0.088 * sc, 0.19 * sc, roofT);
+      bm.quad([cx - 0.03 * sc, y, cz + 0.144 * sc], [cx + 0.03 * sc, y, cz + 0.144 * sc], [cx + 0.03 * sc, y + 0.09 * sc, cz + 0.144 * sc], [cx - 0.03 * sc, y + 0.09 * sc, cz + 0.144 * sc], dark);
+      addFlag(bm, cx, cz + 0.09 * sc, y + 0.60 * sc, 0.15 * sc, 0.10 * sc, civCol);
+    } else {
+      // 中殿
+      gableHouse(bm, cx, cz - 0.03 * sc, y, 0.30 * sc, 0.17 * sc, 0.24 * sc, 0, wall, roofT, false);
+      // 十字厅
+      gableHouse(bm, cx, cz - 0.06 * sc, y, 0.20 * sc, 0.20 * sc, 0.23 * sc, Math.PI / 2, tint(wall, 0.98), roofD, false);
+      // 穹顶（鼓座 + 八边穹面）
+      var dz0 = cz - 0.06 * sc, dr = 0.105 * sc, dy0 = y + 0.27 * sc, dy1 = y + 0.37 * sc;
+      var drum0 = ring(cx, dz0, dy0, dr, 8, Math.PI / 8, 0.0), drum1 = ring(cx, dz0, dy1, dr * 0.97, 8, Math.PI / 8, 0.0);
+      for (var i = 0; i < 8; i++) { var j = (i + 1) % 8; bm.quad(drum0[i], drum0[j], drum1[j], drum1[i], tint(wall, 1.0)); }
+      var dome = ring(cx, dz0, dy1, dr * 1.02, 8, Math.PI / 8 + 0.15, 0.0), apex = [cx, dy1 + 0.13 * sc, dz0];
+      for (i = 0; i < 8; i++) { j = (i + 1) % 8; bm.tri(dome[i], dome[j], apex, tint(roofT, 0.96 + rng() * 0.06)); }
+      towerSpire(bm, cx, dz0, dy1 + 0.13 * sc, 0.03 * sc, 0.08 * sc, hexLin('#d8b35f'));
+      // 前塔
+      boxAt(bm, cx, cz + 0.10 * sc, y, y + 0.48 * sc, 0.11 * sc, 0.11 * sc, 0, wall, tint(wall, 1.02));
+      towerSpire(bm, cx, cz + 0.10 * sc, y + 0.48 * sc, 0.09 * sc, 0.20 * sc, roofT);
+      bm.quad([cx - 0.03 * sc, y, cz + 0.158 * sc], [cx + 0.03 * sc, y, cz + 0.158 * sc], [cx + 0.03 * sc, y + 0.10 * sc, cz + 0.158 * sc], [cx - 0.03 * sc, y + 0.10 * sc, cz + 0.158 * sc], dark);
+      addFlag(bm, cx, cz + 0.10 * sc, y + 0.68 * sc, 0.16 * sc, 0.11 * sc, civCol);
+      // 宫殿侧翼（左侧偏后，国色屋顶）
+      gableHouse(bm, cx - 0.23 * sc, cz - 0.10 * sc, y, 0.20 * sc, 0.13 * sc, 0.15 * sc, 0.4, tint(wall, 0.98), civCol, true);
+    }
+  }
+  // 整格城市
+  function addCity(bm, cx, cz, baseY, civCol, sc, isCap, tier, hasWalls) {
+    tier = tier || 0;
+    if (hasWalls === undefined) hasWalls = true;
+    var wall = hexLin('#e6d8bd'), wallD = hexLin('#cdbb9c'), stone = hexLin('#d2cab7'), stoneD = hexLin('#b4ab97');
+    var roofT = hexLin('#c2573a'), dark = hexLin('#3a2a1c'), wood = hexLin('#6f5638');
+    var y0 = baseY, R = 0.80 * sc, yFloor = y0 + 0.06 * sc;
+    var wallH = (tier === 0 ? 0.10 : (tier === 1 ? 0.15 : (tier === 2 ? 0.17 : 0.20))) * sc;
+    var merH = (tier === 0 ? 0 : (tier === 1 ? 0.04 : 0.05)) * sc;
+    if (!hasWalls) { wallH *= 0.55; merH = 0; }   // 没造城墙：矮墙、无垛口
+    var yTop = yFloor + wallH;
+    // 六边形石台
+    var Rp = R * 1.10;
+    var top = cityPts(cx, cz, Rp), bot = cityPts(cx, cz, Rp * 0.985);
+    for (var i = 0; i < 6; i++) {
+      var j = (i + 1) % 6;
+      bm.quad([bot[i][0], y0, bot[i][1]], [bot[j][0], y0, bot[j][1]], [top[j][0], yFloor, top[j][1]], [top[i][0], yFloor, top[i][1]], stoneD);
+      bm.tri([cx, yFloor, cz], [top[i][0], yFloor, top[i][1]], [top[j][0], yFloor, top[j][1]], tint(stone, 0.97));
+    }
+    // 城墙（六条直边；南边留城门）
+    var cor = cityPts(cx, cz, R);
+    var gw = 0.24 * sc, gateZ = cz + R * 0.8660254;
+    for (i = 0; i < 6; i++) {
+      var a = cor[i], b = cor[(i + 1) % 6];
+      if (i === 1) {
+        wallSeg(bm, a, [cx + gw / 2, gateZ], yFloor, yTop, 0.05 * sc, wall, wallD, merH);
+        wallSeg(bm, [cx - gw / 2, gateZ], b, yFloor, yTop, 0.05 * sc, wall, wallD, merH);
+      } else {
+        wallSeg(bm, a, b, yFloor, yTop, 0.05 * sc, wall, wallD, merH);
+      }
+    }
+    // 城门（没造城墙的城只有简单门柱横梁）
+    if (tier === 0 || !hasWalls) {
+      for (var sgn = -1; sgn <= 1; sgn += 2) boxAt(bm, cx + sgn * (gw / 2 + 0.02 * sc), gateZ, yFloor, yTop + 0.06 * sc, 0.05 * sc, 0.05 * sc, 0, wood, tint(wood, 1.1));
+      boxAt(bm, cx, gateZ, yTop, yTop + 0.05 * sc, gw + 0.14 * sc, 0.045 * sc, 0, wood, tint(wood, 1.1));
+    } else {
+      var gt = yTop + 0.10 * sc;
+      boxAt(bm, cx, gateZ, yFloor, gt, gw + 0.10 * sc, 0.075 * sc, 0, wallD, tint(wall, 1.03));
+      bm.quad([cx - gw * 0.33, yFloor + 0.005, gateZ + 0.045 * sc], [cx + gw * 0.33, yFloor + 0.005, gateZ + 0.045 * sc], [cx + gw * 0.33, yFloor + wallH * 0.82, gateZ + 0.045 * sc], [cx - gw * 0.33, yFloor + wallH * 0.82, gateZ + 0.045 * sc], dark);
+      for (var mk = 0; mk < 3; mk++) {
+        var mx = cx + (mk - 1) * gw * 0.45;
+        boxAt(bm, mx, gateZ, gt, gt + 0.045 * sc, 0.055 * sc, 0.06 * sc, 0, wall, tint(wall, 1.04));
+      }
+      for (sgn = -1; sgn <= 1; sgn += 2) {
+        var tx = cx + sgn * (gw / 2 + 0.075 * sc);
+        roundTower(bm, tx, gateZ, yFloor, 0.065 * sc, wallH + 0.16 * sc, tint(wall, 0.99), wall, tier >= 2 ? 'bat' : 'cone', roofT);
+      }
+      if (tier >= 2) addFlag(bm, cx, gateZ - 0.01 * sc, gt + 0.03 * sc, 0.26 * sc, 0.13 * sc, civCol);
+    }
+    // 角楼（有城墙才立）
+    var tc = !hasWalls ? [] : (tier === 2 ? [0, 3, 4, 5] : (tier >= 3 ? [0, 1, 2, 3, 4, 5] : []));
+    for (var t = 0; t < tc.length; t++) {
+      var cp = cor[tc[t]];
+      var tx2 = cx + (cp[0] - cx) * 0.93, tz2 = cz + (cp[1] - cz) * 0.93;
+      roundTower(bm, tx2, tz2, yFloor, 0.072 * sc, wallH + (tier >= 3 ? 0.15 : 0.10) * sc, tint(wall, 0.98), wallD, 'bat', roofT);
+    }
+    addLandmark(bm, cx, cz, yFloor, tier, civCol, sc);
+  }
+  // ---- 城内建筑（仅“城”，按 city.buildings 摆放；每类一个小模型）----
+  function cityBuildSlots(sc) {
+    // 内环 6 个大位 + 外环 5 个小位（坐标相对城市中心；避开南门与都城宫殿区）
+    var inn = [[150, 0.42], [196, 0.42], [250, 0.42], [300, 0.42], [335, 0.42], [35, 0.42]];
+    var out = [[30, 0.68], [150, 0.68], [210, 0.68], [270, 0.68], [330, 0.68]];
+    var arr = [], i, a;
+    for (i = 0; i < inn.length; i++) { a = inn[i][0] * Math.PI / 180; arr.push({ x: Math.cos(a) * inn[i][1] * sc, z: Math.sin(a) * inn[i][1] * sc, big: true }); }
+    for (i = 0; i < out.length; i++) { a = out[i][0] * Math.PI / 180; arr.push({ x: Math.cos(a) * out[i][1] * sc, z: Math.sin(a) * out[i][1] * sc, big: false }); }
+    return arr;
+  }
+  function cityBuildingLayout(city, sc) {
+    var ids = (city.buildings || []), slots = cityBuildSlots(sc), inner = [], outer = [], i;
+    for (i = 0; i < slots.length; i++) (slots[i].big ? inner : outer).push(slots[i]);
+    var layout = [], has = function (id) { return ids.indexOf(id) >= 0; };
+    ['library', 'university', 'temple', 'courthouse', 'bank', 'guildhall'].forEach(function (id) { if (has(id)) { var sl = inner.shift() || outer.shift(); if (sl) layout.push({ id: id, slot: sl }); } });
+    ['granary', 'workshop', 'market', 'barracks'].forEach(function (id) { if (has(id)) { var sl = outer.shift() || inner.shift(); if (sl) layout.push({ id: id, slot: sl }); } });
+    return layout;
+  }
+  function cityPortAngle(st, t, c) {
+    var nbs = LC.Map.neighbors(st, t.q, t.r), i, nb, c2;
+    for (i = 0; i < nbs.length; i++) {
+      nb = st.tiles[nbs[i]];
+      if (nb && isWater(nb)) { c2 = centerOf(nb); return Math.atan2(c2.z - c.z, c2.x - c.x); }
+    }
+    return null;
+  }
+  function addAqueduct(bm, cx, cz, sc, ang) {
+    var stone = hexLin('#d2cab7'), stoneD = hexLin('#b4ab97'), waterC = hexLin('#8fb9cc');
+    var dx = Math.cos(ang), dz = Math.sin(ang), R1 = 0.86 * S, R2 = 1.10 * S, n = 3, i;
+    for (i = 0; i < n; i++) {
+      var r = R1 + (R2 - R1) * i / (n - 1), px = cx + dx * r, pz = cz + dz * r;
+      var gy = Math.max(SEA_Y + 0.015, terrainY(px, pz));
+      boxAt(bm, px, pz, gy, gy + 0.17 * sc, 0.05 * sc, 0.05 * sc, ang, stoneD, stone);
+    }
+    var mx = cx + dx * (R1 + R2) / 2, mz = cz + dz * (R1 + R2) / 2;
+    var ya = Math.max(SEA_Y + 0.015, terrainY(cx + dx * R1, cz + dz * R1), terrainY(cx + dx * R2, cz + dz * R2)) + 0.16 * sc;
+    // 拱券（斜梁两段）
+    for (i = 0; i < n - 1; i++) {
+      var ra = R1 + (R2 - R1) * (i + 0.5) / (n - 1);
+      var ax = cx + dx * ra, az = cz + dz * ra;
+      boxAt(bm, ax - dz * 0.04 * sc, az + dx * 0.04 * sc, ya - 0.012 * sc, ya + 0.045 * sc, 0.06 * sc, 0.035 * sc, ang, stone, stoneD);
+      boxAt(bm, ax + dz * 0.04 * sc, az - dx * 0.04 * sc, ya - 0.012 * sc, ya + 0.045 * sc, 0.06 * sc, 0.035 * sc, ang, stone, stoneD);
+    }
+    boxAt(bm, mx, mz, ya + 0.045 * sc, ya + 0.075 * sc, (R2 - R1) + 0.08 * sc, 0.09 * sc, ang, stoneD, stone);
+    boxAt(bm, mx, mz, ya + 0.075 * sc, ya + 0.09 * sc, (R2 - R1) + 0.02 * sc, 0.06 * sc, ang, waterC, tint(waterC, 1.15));
+  }
+  function addPort(bm, cx, cz, sc, ang) {
+    var wood = hexLin('#8a6a45'), woodD = hexLin('#6b4f31'), thatch = hexLin('#c2a05a');
+    var dx = Math.cos(ang), dz = Math.sin(ang), r0 = 0.86 * S, r1 = 1.12 * S;
+    var deckY = SEA_Y + 0.10, mx = cx + dx * (r0 + r1) / 2, mz = cz + dz * (r0 + r1) / 2, i, sgn;
+    boxAt(bm, mx, mz, deckY, deckY + 0.025 * sc, (r1 - r0), 0.11 * sc, ang, wood, tint(wood, 1.08));
+    for (i = 0; i < 3; i++) {
+      var r = r0 + (r1 - r0) * i / 2, px = cx + dx * r, pz = cz + dz * r;
+      for (sgn = -1; sgn <= 1; sgn += 2) boxAt(bm, px - dz * sgn * 0.045 * sc, pz + dx * sgn * 0.045 * sc, SEA_Y - 0.02, deckY, 0.025 * sc, 0.025 * sc, ang, woodD, wood);
+    }
+    // 栈桥尽头货箱
+    boxAt(bm, cx + dx * (r1 - 0.14 * S), cz + dz * (r1 - 0.14 * S), deckY + 0.025 * sc, deckY + 0.07 * sc, 0.06 * sc, 0.05 * sc, ang, hexLin('#b08c5e'), hexLin('#c9a26a'));
+    // 小船停在栈桥一侧
+    var bx = cx + dx * (r1 - 0.10 * S) - dz * 0.13 * S, bz = cz + dz * (r1 - 0.10 * S) + dx * 0.13 * S, yB = SEA_Y + 0.005;
+    boxAt(bm, bx, bz, yB, yB + 0.05 * sc, 0.22 * S, 0.08 * S, ang, woodD, wood);
+    boxAt(bm, bx, bz, yB + 0.05 * sc, yB + 0.10 * sc, 0.09 * S, 0.06 * S, ang, thatch, tint(thatch, 1.12));
+    boxAt(bm, bx + dx * 0.06 * S, bz + dz * 0.06 * S, yB + 0.05 * sc, yB + 0.28 * sc, 0.016, 0.016, 0, woodD, woodD);
+  }
+  function addCityModel(bm, id, x, z, y, sc, rot, civCol) {
+    var wall = hexLin('#e6d8bd'), wallD = hexLin('#cdbb9c'), roofT = hexLin('#c2573a'), roofD = hexLin('#b34a30'), roofB = hexLin('#9a5a3a');
+    var plank = hexLin('#b08c5e'), thatch = hexLin('#c2a05a'), thatchD = hexLin('#a8873f'), stone = hexLin('#d2cab7'), stoneD = hexLin('#b4ab97');
+    var dark = hexLin('#3a2a1c'), gold = hexLin('#d8b35f'), wood = hexLin('#6f5638'), woodD = hexLin('#57402a'), red = hexLin('#b5483c'), blue = hexLin('#3f6f9a');
+    var cc = Math.cos(rot), ss = Math.sin(rot);
+    function L(lx, lz) { return [x + lx * cc - lz * ss, z + lx * ss + lz * cc]; }
+    var p, p2, k;
+    if (id === 'granary') {
+      roundTower(bm, x, z, y, 0.062 * sc, 0.15 * sc, wall, wallD, 'cone', thatch);
+      p = L(0.06, -0.02); roundTower(bm, p[0], p[1], y, 0.045 * sc, 0.11 * sc, tint(wall, 0.97), wallD, 'cone', thatchD);
+      p = L(-0.04, 0.07); boxAt(bm, p[0], p[1], y, y + 0.04 * sc, 0.05 * sc, 0.045 * sc, rot + 0.3, hexLin('#c9a26a'), hexLin('#d9b47a'));
+    } else if (id === 'workshop') {
+      gableHouse(bm, x, z, y, 0.15 * sc, 0.11 * sc, 0.10 * sc, rot, plank, roofD, false);
+      p = L(0.045, -0.025); boxAt(bm, p[0], p[1], y + 0.10 * sc, y + 0.22 * sc, 0.03 * sc, 0.03 * sc, rot, stoneD, stone);
+      p = L(-0.075, 0.02); boxAt(bm, p[0], p[1], y, y + 0.035 * sc, 0.045 * sc, 0.045 * sc, rot, dark, dark);
+      boxAt(bm, p[0], p[1], y + 0.035 * sc, y + 0.055 * sc, 0.066 * sc, 0.04 * sc, rot, hexLin('#4a4740'), hexLin('#5c584f'));
+    } else if (id === 'market') {
+      p = L(-0.045, 0); p2 = L(0.05, 0.02);
+      stall(bm, p[0], p[1], y, 0.11 * sc, red);
+      stall(bm, p2[0], p2[1], y, 0.10 * sc, blue);
+      p = L(-0.085, 0.03); crateStack(bm, p[0], p[1], y, 0.032 * sc, 2, rot + 0.2);
+    } else if (id === 'barracks') {
+      gableHouse(bm, x, z, y, 0.16 * sc, 0.11 * sc, 0.10 * sc, rot, plank, thatchD, false);
+      for (k = 0; k < 3; k++) { p = L(-0.085 + k * 0.018, 0.032); boxAt(bm, p[0], p[1], y, y + 0.20 * sc, 0.01 * sc, 0.01 * sc, rot, wood, wood); boxAt(bm, p[0], p[1], y + 0.20 * sc, y + 0.24 * sc, 0.016 * sc, 0.016 * sc, rot, hexLin('#a3acb2'), hexLin('#b6bfc4')); }
+      p = L(0.092, 0.0); addFlag(bm, p[0], p[1], y, 0.26 * sc, 0.085 * sc, civCol);
+    } else if (id === 'library') {
+      gableHouse(bm, x, z, y + 0.012 * sc, 0.16 * sc, 0.11 * sc, 0.13 * sc, rot, wall, roofD, false);
+      for (k = -1; k <= 1; k++) { p = L(k * 0.045 * sc, 0.068 * sc); boxAt(bm, p[0], p[1], y, y + 0.115 * sc, 0.022 * sc, 0.022 * sc, rot, wallD, wall); }
+      p = L(0, 0.082 * sc); boxAt(bm, p[0], p[1], y + 0.115 * sc, y + 0.135 * sc, 0.16 * sc, 0.055 * sc, rot, wallD, wall);
+      p = L(0, 0.088 * sc); boxAt(bm, p[0], p[1], y, y + 0.012 * sc, 0.14 * sc, 0.055 * sc, rot, stone, stoneD);
+    } else if (id === 'temple') {
+      boxAt(bm, x, z, y, y + 0.035 * sc, 0.19 * sc, 0.15 * sc, rot, stone, stoneD);
+      for (k = -1.5; k <= 1.5; k += 1) { p = L(k * 0.05 * sc, 0.072 * sc); boxAt(bm, p[0], p[1], y + 0.035 * sc, y + 0.17 * sc, 0.026 * sc, 0.026 * sc, rot, wall, tint(wall, 1.03)); }
+      p = L(0, -0.012 * sc); gableHouse(bm, p[0], p[1], y + 0.035 * sc, 0.16 * sc, 0.10 * sc, 0.125 * sc, rot, tint(wall, 0.97), roofB, false);
+      p = L(0, 0.075 * sc); boxAt(bm, p[0], p[1], y + 0.165 * sc, y + 0.19 * sc, 0.18 * sc, 0.075 * sc, rot, wallD, wall);
+      p = L(0, 0.10 * sc); boxAt(bm, p[0], p[1], y, y + 0.018 * sc, 0.13 * sc, 0.05 * sc, rot, stoneD, stone);
+    } else if (id === 'courthouse') {
+      gableHouse(bm, x, z, y + 0.012 * sc, 0.15 * sc, 0.12 * sc, 0.11 * sc, rot, wall, roofD, true);
+      p = L(0, 0.085 * sc); boxAt(bm, p[0], p[1], y, y + 0.02 * sc, 0.13 * sc, 0.05 * sc, rot, stone, stoneD);
+      p = L(0.085, 0.0); addFlag(bm, p[0], p[1], y, 0.30 * sc, 0.09 * sc, civCol);
+    } else if (id === 'guildhall') {
+      gableHouse(bm, x, z, y + 0.012 * sc, 0.15 * sc, 0.115 * sc, 0.115 * sc, rot, wall, roofT, true);
+      p = L(0, 0.07 * sc); boxAt(bm, p[0], p[1], y + 0.115 * sc, y + 0.13 * sc, 0.10 * sc, 0.03 * sc, rot, roofD, tint(roofD, 1.12));
+      p = L(-0.072, 0.045); barrel(bm, p[0], p[1], y, 0.026 * sc, 0.058 * sc);
+    } else if (id === 'university') {
+      gableHouse(bm, x, z, y + 0.012 * sc, 0.15 * sc, 0.11 * sc, 0.13 * sc, rot, wall, roofB, false);
+      p = L(-0.088 * sc, 0.0); gableHouse(bm, p[0], p[1], y + 0.012 * sc, 0.10 * sc, 0.085 * sc, 0.10 * sc, rot + Math.PI / 2, tint(wall, 0.97), roofD, false);
+      p2 = L(0.088 * sc, 0.0); gableHouse(bm, p2[0], p2[1], y + 0.012 * sc, 0.10 * sc, 0.085 * sc, 0.10 * sc, rot + Math.PI / 2, tint(wall, 0.97), roofD, false);
+      p = L(0, 0.07 * sc); boxAt(bm, p[0], p[1], y + 0.115 * sc, y + 0.135 * sc, 0.16 * sc, 0.055 * sc, rot, wallD, wall);
+      p = L(0, 0.088 * sc); boxAt(bm, p[0], p[1], y, y + 0.012 * sc, 0.14 * sc, 0.055 * sc, rot, stone, stoneD);
+    } else if (id === 'bank') {
+      gableHouse(bm, x, z, y + 0.012 * sc, 0.15 * sc, 0.115 * sc, 0.115 * sc, rot, tint(wall, 0.98), roofT, true);
+      p = L(0, 0.062 * sc); boxAt(bm, p[0], p[1], y + 0.115 * sc, y + 0.135 * sc, 0.10 * sc, 0.03 * sc, rot, gold, tint(gold, 1.15));
+      p = L(-0.06, 0.05); boxAt(bm, p[0], p[1], y, y + 0.04 * sc, 0.05 * sc, 0.042 * sc, rot, gold, tint(gold, 1.2));
+    }
+  }
+  function addCityBuildings(bm, cx, cz, yFloor, sc, city, civCol, layout, waterAng) {
+    var i, o, slot;
+    for (i = 0; i < layout.length; i++) {
+      o = layout[i]; slot = o.slot;
+      addCityModel(bm, o.id, cx + slot.x, cz + slot.z, yFloor, sc, Math.atan2(slot.z, slot.x) + Math.PI / 2, civCol);
+    }
+    if ((city.buildings || []).indexOf('aqueduct') >= 0) addAqueduct(bm, cx, cz, sc, 210 * Math.PI / 180);
+    if ((city.buildings || []).indexOf('port') >= 0 && waterAng !== null && waterAng !== undefined) addPort(bm, cx, cz, sc, waterAng);
+  }
+  // 城内民居：按环排列（村镇 1 环 / 小城 2 环 / 中城 2 环更多 / 大城 3 环）
+  function addCityHouses(bm, cx, cz, baseY, civCol, sc, tier, slots) {
+    tier = tier || 0;
+    var wall = hexLin('#e6d8bd'), roofT = hexLin('#c2573a'), roofD = hexLin('#b34a30'), roofB = hexLin('#9a5a3a');
+    var yFloor = baseY + 0.06 * sc;
+    var rings = tier === 0 ? [[0.42, 6]] : (tier === 1 ? [[0.42, 6], [0.55, 6]] : (tier === 2 ? [[0.42, 7], [0.54, 7]] : [[0.44, 8], [0.54, 8], [0.615, 9]]));
+    for (var ri = 0; ri < rings.length; ri++) {
+      var rr = rings[ri][0] * sc, cnt = rings[ri][1];
+      for (var k = 0; k < cnt; k++) {
+        var ang = k * Math.PI * 2 / cnt + ri * 0.45 + 0.15;
+        var da = Math.atan2(Math.sin(ang - Math.PI / 2), Math.cos(ang - Math.PI / 2));
+        if (Math.abs(da) < 0.36) continue;
+        if (tier >= 3 && ri === 0 && ang > 3.25 && ang < 4.05) continue;
+        var r2 = rr * (0.96 + rng() * 0.06);
+        var hx = cx + Math.cos(ang) * r2, hz = cz + Math.sin(ang) * r2;
+        if (slots) { var skipH = false; for (var si = 0; si < slots.length; si++) { if (Math.hypot(hx - cx - slots[si].x, hz - cz - slots[si].z) < 0.14 * sc) { skipH = true; break; } } if (skipH) continue; }
+        var w = (ri === 0 ? 0.165 : 0.175) * sc * (0.9 + rng() * 0.2);
+        var d = 0.115 * sc * (0.9 + rng() * 0.2);
+        var h = (tier === 0 ? 0.095 : (tier === 1 ? 0.105 : 0.115)) * sc * (0.85 + rng() * 0.3);
+        var rot = ang + Math.PI / 2;
+        var two = (tier >= 2 && k % 3 === 0) || (tier >= 3 && ri === 1 && k % 2 === 0);
+        var rc = (rng() < 0.25) ? roofD : ((rng() < 0.2) ? roofB : roofT);
+        gableHouse(bm, hx, hz, yFloor, w, d, h, rot, wall, rc, two);
+      }
+    }
+  }
+  function crateCol(k) { return [hexLin('#b08c5e'), hexLin('#8a6a45'), hexLin('#c9a26a')][k % 3]; }
+  // 草垛 & 摊棚（镇的专精细节用）
+  function haystack(bm, x, z, y, r, col) {
+    var rr = ring(x, z, y, r, 7, 0.2, 0.05), rr2 = ring(x, z, y + r * 0.7, r * 0.85, 7, 0.4, 0.06);
+    for (var i = 0; i < 7; i++) { var j = (i + 1) % 7; bm.quad(rr[i], rr[j], rr2[j], rr2[i], tint(col, 0.92 + rng() * 0.1)); }
+    var ap = [x, y + r * 1.8, z];
+    for (i = 0; i < 7; i++) { j = (i + 1) % 7; bm.tri(rr2[i], rr2[j], ap, tint(col, 0.96 + rng() * 0.08)); }
+  }
+  function stall(bm, x, z, y, w, col) {
+    var wood = hexLin('#6b4f31');
+    for (var sx = -1; sx <= 1; sx += 2) for (var sz = -1; sz <= 1; sz += 2)
+      boxAt(bm, x + sx * w * 0.4, z + sz * w * 0.36, y, y + 0.09, 0.018, 0.018, 0, wood, wood);
+    boxAt(bm, x, z, y + 0.09, y + 0.112, w, w * 0.82, 0.0, col, tint(col, 1.12));
+  }
+  function torch(bm, x, z, y, h) {
+    boxAt(bm, x, z, y, y + h, 0.022, 0.022, 0, hexLin('#5a452c'), hexLin('#6b4f31'));
+    boxAt(bm, x, z, y + h, y + h + h * 0.24, 0.055, 0.055, 0, hexLin('#3a2a1c'), hexLin('#3a2a1c'));
+    boxAt(bm, x, z, y + h + h * 0.24, y + h + h * 0.42, 0.036, 0.036, 0, hexLin('#ffb04a'), hexLin('#ffd27a'));
+  }
+  function well(bm, x, z, y, r) {
+    var stone = hexLin('#cfc7b5'), stoneD = hexLin('#b1a894'), wood = hexLin('#6b4f31'), thatch = hexLin('#c2a05a'), dark = hexLin('#1d3330');
+    var r0 = ring(x, z, y, r, 8, 0.39, 0.0), r1 = ring(x, z, y + r * 0.85, r * 0.9, 8, 0.39, 0.0);
+    for (var i = 0; i < 8; i++) { var j = (i + 1) % 8; bm.quad(r0[i], r0[j], r1[j], r1[i], i % 2 ? stone : stoneD); }
+    var ctr = [x, y + r * 0.85, z];
+    for (i = 0; i < 8; i++) { j = (i + 1) % 8; bm.tri(ctr, r1[i], r1[j], dark); }
+    for (var s2 = -1; s2 <= 1; s2 += 2) boxAt(bm, x + s2 * r * 0.85, z, y, y + r * 2.4, 0.024, 0.024, 0, wood, wood);
+    boxAt(bm, x, z, y + r * 2.4, y + r * 2.6, r * 2.0, r * 1.4, 0, wood, wood);
+    towerSpire(bm, x, z, y + r * 2.6, r * 1.15, r * 1.2, thatch);
+  }
+  function crateStack(bm, x, z, y, s, n, rot) {
+    for (var k = 0; k < n; k++) {
+      var lx = (k % 2) * s * 1.0, lz = Math.floor(k / 2) * s * 1.0;
+      var c = Math.cos(rot || 0), sn = Math.sin(rot || 0);
+      boxAt(bm, x + lx * c - lz * sn, z + lx * sn + lz * c, y, y + s * (0.8 + (k % 3) * 0.15), s, s, (rot || 0) + 0.15, hexLin('#b08c5e'), hexLin('#c9a26a'));
+    }
+  }
+  function barrel(bm, x, z, y, r, h) {
+    var rr0 = ring(x, z, y, r, 8, 0.39, 0.0), rr1 = ring(x, z, y + h * 0.5, r * 1.08, 8, 0.39, 0.0), rr2 = ring(x, z, y + h, r, 8, 0.39, 0.0);
+    for (var i = 0; i < 8; i++) { var j = (i + 1) % 8; bm.quad(rr0[i], rr0[j], rr1[j], rr1[i], hexLin('#9c7a4e')); bm.quad(rr1[i], rr1[j], rr2[j], rr2[i], hexLin('#8a6a42')); }
+    var ctr = [x, y + h, z];
+    for (i = 0; i < 8; i++) { j = (i + 1) % 8; bm.tri(ctr, rr2[i], rr2[j], hexLin('#7a5c36')); }
+  }
+  function cart(bm, x, z, y, s, rot) {
+    var wood = hexLin('#8a6a45'), woodD = hexLin('#6b4f31'), c = Math.cos(rot), sn = Math.sin(rot);
+    boxAt(bm, x, z, y + s * 0.28, y + s * 0.55, s * 1.1, s * 0.68, rot, wood, tint(wood, 1.05));
+    for (var sx = -1; sx <= 1; sx += 2) {
+      var wx = x + c * sx * s * 0.32, wz = z + sn * sx * s * 0.32;
+      boxAt(bm, wx, wz, y, y + s * 0.52, s * 0.30, s * 0.15, rot, woodD, wood);
+      var hx = x - c * s * 0.72 - sn * (sx * s * 0.26), hz = z - sn * s * 0.72 + c * (sx * s * 0.26);
+      boxAt(bm, hx, hz, y + s * 0.42, y + s * 0.47, s * 0.6, s * 0.05, rot, woodD, woodD);
+    }
+  }
+  function miniCabbage(bm, x, z, y, s, c1, c2) {
+    boxAt(bm, x, z, y, y + s * 0.55, s, s, 0.3, c2, tint(c2, 1.1));
+    boxAt(bm, x, z, y + s * 0.55, y + s * 0.8, s * 0.6, s * 0.6, 0.6, c1, tint(c1, 1.12));
+  }
+  function wheatTuft(bm, x, z, y, s, col) {
+    for (var k = 0; k < 3; k++) {
+      var a = k * 2.1 + x * 17.0;
+      boxAt(bm, x + Math.cos(a) * s * 0.25, z + Math.sin(a) * s * 0.25, y, y + s * (1.2 + k * 0.15), s * 0.28, s * 0.28, a, col, tint(col, 1.1));
+    }
+  }
+  // 尖顶木桩寨墙
+  function stockade(bm, cx, cz, PR, y, sc, gapHalf) {
+    var wood = hexLin('#8a6a45'), woodD = hexLin('#6b4f31');
+    for (var e = 0; e < 6; e++) {
+      var a0 = Math.PI / 3 * e + Math.PI / 6, a1 = Math.PI / 3 * (e + 1) + Math.PI / 6;
+      var p0 = [cx + Math.cos(a0) * PR, cz + Math.sin(a0) * PR], p1 = [cx + Math.cos(a1) * PR, cz + Math.sin(a1) * PR];
+      var dx = p1[0] - p0[0], dz = p1[1] - p0[1], L = Math.hypot(dx, dz) || 1, n = Math.max(2, Math.round(L / (0.055 * sc)));
+      for (var k = 0; k < n; k++) {
+        var t = (k + 0.5) / n, mx = p0[0] + dx * t, mz = p0[1] + dz * t;
+        if (gapHalf > 0 && mz > cz + PR * 0.7 && Math.abs(mx - cx) < gapHalf) continue;
+        var h = (0.13 + (k % 2) * 0.02) * sc;
+        boxAt(bm, mx, mz, y, y + h, 0.052 * sc, 0.052 * sc, Math.atan2(dz, dx), wood, tint(wood, 1.05));
+        towerSpire(bm, mx, mz, y + h, 0.038 * sc, 0.045 * sc, tint(woodD, 1.05));
+      }
+    }
+  }
+  // 四柱木哨塔：四柱 + 斜撑 + 平台 + 栏杆 + 梯子 + 顶棚（结构不穿插）
+  function watchtower(bm, x, z, y, sc, roofCol) {
+    var wood = hexLin('#8a6a45'), woodD = hexLin('#6b4f31'), plank = hexLin('#b08c5e');
+    var half = 0.055 * sc, ph = 0.32 * sc;
+    for (var sx = -1; sx <= 1; sx += 2) for (var sz = -1; sz <= 1; sz += 2) boxAt(bm, x + sx * half, z + sz * half, y, y + ph, 0.03 * sc, 0.03 * sc, 0, wood, wood);
+    boxAt(bm, x - half, z, y, y + ph, 0.02 * sc, 0.02 * sc, 0, woodD, woodD);
+    boxAt(bm, x + half, z, y, y + ph, 0.02 * sc, 0.02 * sc, 0, woodD, woodD);
+    boxAt(bm, x, z, y + ph, y + ph + 0.025 * sc, 0.175 * sc, 0.175 * sc, 0, plank, tint(plank, 1.04));
+    for (sx = -1; sx <= 1; sx += 2) for (sz = -1; sz <= 1; sz += 2) boxAt(bm, x + sx * 0.075 * sc, z + sz * 0.075 * sc, y + ph + 0.025 * sc, y + ph + 0.10 * sc, 0.02 * sc, 0.02 * sc, 0, woodD, wood);
+    for (sx = -1; sx <= 1; sx += 2) {
+      boxAt(bm, x, z + sx * 0.075 * sc, y + ph + 0.065 * sc, y + ph + 0.085 * sc, 0.175 * sc, 0.018 * sc, 0, wood, wood);
+      boxAt(bm, x + sx * 0.075 * sc, z, y + ph + 0.065 * sc, y + ph + 0.085 * sc, 0.018 * sc, 0.175 * sc, 0, wood, wood);
+    }
+    // 梯子（正面 z+）
+    for (sx = -1; sx <= 1; sx += 2) boxAt(bm, x + sx * 0.028 * sc, z + 0.088 * sc, y, y + ph + 0.03 * sc, 0.016 * sc, 0.016 * sc, 0.10, woodD, wood);
+    for (var r = 0; r < 4; r++) boxAt(bm, x, z + 0.088 * sc, y + (0.055 + r * 0.07) * sc, y + (0.07 + r * 0.07) * sc, 0.065 * sc, 0.014 * sc, 0.10, wood, wood);
+    // 顶棚支柱 + 草顶
+    for (sx = -1; sx <= 1; sx += 2) for (sz = -1; sz <= 1; sz += 2) boxAt(bm, x + sx * 0.065 * sc, z + sz * 0.065 * sc, y + ph + 0.09 * sc, y + ph + 0.20 * sc, 0.02 * sc, 0.02 * sc, 0, woodD, wood);
+    towerSpire(bm, x, z, y + ph + 0.20 * sc, 0.13 * sc, 0.10 * sc, roofCol);
+  }
+  // 镇：次级城市，功能特化（只留镇心；四种专精各有专属细节）
+  function addTown(bm, bmH, cx, cz, baseY, civCol, sc, spec) {
+    spec = spec || null;
+    var wood = hexLin('#8a6a45'), woodD = hexLin('#6b4f31'), plank = hexLin('#b08c5e');
+    var thatch = hexLin('#c2a05a'), thatchD = hexLin('#a8873f'), cream = hexLin('#e2d5ba'), stone = hexLin('#c9bda3'), stoneD = hexLin('#b0a489');
+    var dark = hexLin('#3a2a1c'), rust = hexLin('#9b5b42'), rock = hexLin('#8d8a80'), ember = hexLin('#ff7a3a'), soil = hexLin('#6d5b3f'), gold = hexLin('#d9b65d'), green = hexLin('#9fb066');
+    var steel = hexLin('#a3acb2');
+    var y = baseY + 0.004 * sc;
+    var PZ = 0.40 * sc;
+    // 石铺广场（两圈）
+    var pzA = ring(cx, cz, y + 0.002 * sc, PZ, 8, Math.PI / 8, 0.0), pcA = [cx, y + 0.002 * sc, cz];
+    for (var pi2 = 0; pi2 < 8; pi2++) bm.tri(pcA, pzA[pi2], pzA[(pi2 + 1) % 8], tint(stone, 0.97));
+    var pzB = ring(cx, cz, y + 0.004 * sc, PZ * 0.72, 8, Math.PI / 8, 0.0);
+    for (pi2 = 0; pi2 < 8; pi2++) { var pj2 = (pi2 + 1) % 8; bm.quad(pzA[pi2], pzA[pj2], pzB[pj2], pzB[pi2], tint(stone, 1.02)); }
+    var pctr = [cx, y + 0.005 * sc, cz];
+    for (pi2 = 0; pi2 < 8; pi2++) bm.tri(pctr, pzB[pi2], pzB[(pi2 + 1) % 8], tint(stone, 0.99));
+    var deg = function (d) { return d * Math.PI / 180; };
+    if (spec === 'agri') {
+      // 谷仓（左后）+ 侧屋 + 草垛
+      gableHouse(bm, cx - 0.14 * sc, cz - 0.14 * sc, y + 0.012 * sc, 0.22 * sc, 0.13 * sc, 0.14 * sc, 0.04, plank, thatch, false);
+      gableHouse(bm, cx - 0.29 * sc, cz - 0.04 * sc, y + 0.012 * sc, 0.10 * sc, 0.09 * sc, 0.09 * sc, 1.45, cream, thatchD, false);
+      haystack(bm, cx - 0.32 * sc, cz - 0.18 * sc, y, 0.055 * sc, thatch);
+      haystack(bm, cx + 0.02 * sc, cz - 0.25 * sc, y, 0.06 * sc, thatchD);
+      // 民居（右后、右中）
+      gableHouse(bmH, cx + 0.22 * sc, cz - 0.16 * sc, y + 0.012 * sc, 0.11 * sc, 0.085 * sc, 0.08 * sc, 0.3, cream, thatch, false);
+      gableHouse(bmH, cx + 0.31 * sc, cz + 0.02 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.075 * sc, 1.3, plank, thatchD, false);
+      // 田 A：麦田（左前），4 垄 + 麦丛 + 水沟 + 篱笆
+      boxAt(bmH, cx - 0.15 * sc, cz + 0.19 * sc, y + 0.004 * sc, y + 0.016 * sc, 0.27 * sc, 0.15 * sc, 0.04, soil, tint(soil, 1.12));
+      for (var rA = 0; rA < 4; rA++) {
+        var zA = cz + 0.13 * sc + rA * 0.04 * sc;
+        boxAt(bmH, cx - 0.15 * sc, zA, y + 0.016 * sc, y + 0.026 * sc, 0.25 * sc, 0.016 * sc, 0.04, tint(soil, 0.9), tint(soil, 1.0));
+        for (var kA = 0; kA < 6; kA++) wheatTuft(bmH, cx - 0.25 * sc + kA * 0.04 * sc, zA, y + 0.026 * sc, 0.028 * sc, (kA + rA) % 2 ? gold : hexLin('#cfe08a'));
+      }
+      boxAt(bmH, cx - 0.30 * sc, cz + 0.19 * sc, y + 0.004 * sc, y + 0.012 * sc, 0.02 * sc, 0.17 * sc, 0, hexLin('#6fa3bf'), hexLin('#86bcd6'));
+      for (var fA = 0; fA < 4; fA++) boxAt(bmH, cx - 0.29 * sc + fA * 0.085 * sc, cz + 0.285 * sc, y, y + 0.055 * sc, 0.02 * sc, 0.02 * sc, 0, woodD, wood);
+      wallSeg(bmH, [cx - 0.30 * sc, cz + 0.285 * sc], [cx, cz + 0.285 * sc], y + 0.03 * sc, y + 0.045 * sc, 0.014 * sc, wood, woodD, 0);
+      // 田 B：菜畦（右前），3 垄 + 菜球
+      boxAt(bmH, cx + 0.16 * sc, cz + 0.17 * sc, y + 0.004 * sc, y + 0.016 * sc, 0.19 * sc, 0.13 * sc, -0.08, soil, tint(soil, 1.12));
+      for (var rB = 0; rB < 3; rB++) for (var kB = 0; kB < 4; kB++) {
+        miniCabbage(bmH, cx + 0.09 * sc + kB * 0.045 * sc, cz + 0.12 * sc + rB * 0.04 * sc, y + 0.016 * sc, 0.035 * sc, (kB + rB) % 2 ? green : hexLin('#b9c98a'), hexLin('#6f8f52'));
+      }
+      // 水井、火把、粮袋
+      well(bm, cx + 0.25 * sc, cz - 0.02 * sc, y, 0.04 * sc);
+      torch(bm, cx - 0.02 * sc, cz - 0.14 * sc, y, 0.22 * sc);
+      torch(bm, cx + 0.30 * sc, cz + 0.14 * sc, y, 0.20 * sc);
+      crateStack(bmH, cx + 0.02 * sc, cz - 0.02 * sc, y, 0.05 * sc, 2, 0.3);
+      // 旗（右侧空地）
+      addFlag(bm, cx + 0.33 * sc, cz + 0.06 * sc, y, 0.30 * sc, 0.09 * sc, civCol);
+    } else if (spec === 'mining') {
+      // 岩壁 + 矿洞木架（完整露出，带斜撑）+ 轨道 + 矿车
+      var mx0 = cx - 0.08 * sc, mz0 = cz - 0.14 * sc;
+      var rk0 = ring(mx0, mz0 - 0.06 * sc, y - 0.01, 0.14 * sc, 7, 0.2, 0.16), rk1 = ring(mx0, mz0 - 0.06 * sc, y + 0.16 * sc, 0.095 * sc, 7, 0.5, 0.16);
+      for (var i0 = 0; i0 < 7; i0++) { var j0 = (i0 + 1) % 7; bm.quad(rk0[i0], rk0[j0], rk1[j0], rk1[i0], tint(rock, 0.9 + rng() * 0.12)); }
+      var rkc0 = [mx0, y + 0.185 * sc, mz0 - 0.06 * sc];
+      for (i0 = 0; i0 < 7; i0++) bm.tri(rk1[i0], rk1[(i0 + 1) % 7], rkc0, tint(rock, 1.02));
+      // 木架：两柱 + 横梁 + 斜撑（立在岩壁前，不埋）
+      for (var sgn = -1; sgn <= 1; sgn += 2) {
+        boxAt(bm, mx0 + sgn * 0.075 * sc, mz0 + 0.06 * sc, y, y + 0.19 * sc, 0.028 * sc, 0.028 * sc, 0, wood, woodD);
+        boxAt(bm, mx0 + sgn * 0.11 * sc, mz0 + 0.06 * sc, y, y + 0.12 * sc, 0.018 * sc, 0.018 * sc, sgn * 0.55, woodD, wood);
+      }
+      boxAt(bm, mx0, mz0 + 0.06 * sc, y + 0.19 * sc, y + 0.225 * sc, 0.20 * sc, 0.032 * sc, 0, woodD, tint(wood, 1.1));
+      bm.quad([mx0 - 0.06 * sc, y + 0.004, mz0 + 0.045 * sc], [mx0 + 0.06 * sc, y + 0.004, mz0 + 0.045 * sc], [mx0 + 0.06 * sc, y + 0.185 * sc, mz0 + 0.045 * sc], [mx0 - 0.06 * sc, y + 0.185 * sc, mz0 + 0.045 * sc], dark);
+      // 轨道 + 矿车（从洞口伸出）
+      for (var sgn2 = -1; sgn2 <= 1; sgn2 += 2) boxAt(bmH, mx0 + sgn2 * 0.05 * sc, cz + 0.04 * sc, y, y + 0.010 * sc, 0.024 * sc, 0.34 * sc, 0, hexLin('#3a2a1c'), hexLin('#4a3a2a'));
+      for (var sl = 0; sl < 4; sl++) boxAt(bmH, mx0, cz - 0.08 * sc + sl * 0.08 * sc, y, y + 0.006 * sc, 0.14 * sc, 0.02 * sc, 0, wood, wood);
+      // 矿车（车厢：底板 + 四壁 + 矿石 + 四轮）
+      var cyz = cz + 0.06 * sc;
+      boxAt(bmH, mx0, cyz, y + 0.048 * sc, y + 0.062 * sc, 0.14 * sc, 0.095 * sc, 0, woodD, tint(woodD, 1.1));
+      for (var wz = -1; wz <= 1; wz += 2) boxAt(bmH, mx0, cyz + wz * 0.045 * sc, y + 0.062 * sc, y + 0.115 * sc, 0.14 * sc, 0.014 * sc, 0, woodD, wood);
+      for (var wx2 = -1; wx2 <= 1; wx2 += 2) boxAt(bmH, mx0 + wx2 * 0.064 * sc, cyz, y + 0.062 * sc, y + 0.115 * sc, 0.014 * sc, 0.095 * sc, 0, woodD, wood);
+      for (var wl = -1; wl <= 1; wl += 2) for (var wl2 = -1; wl2 <= 1; wl2 += 2)
+        boxAt(bmH, mx0 + wl * 0.05 * sc, cyz + wl2 * 0.032 * sc, y, y + 0.05 * sc, 0.022 * sc, 0.032 * sc, 0, hexLin('#3a2a1c'), hexLin('#4a3a2a'));
+      boxAt(bmH, mx0 - 0.02 * sc, cyz, y + 0.098 * sc, y + 0.135 * sc, 0.05 * sc, 0.05 * sc, 0.3, tint(rust, 0.95), tint(rust, 1.1));
+      boxAt(bmH, mx0 + 0.03 * sc, cyz + 0.01 * sc, y + 0.098 * sc, y + 0.128 * sc, 0.045 * sc, 0.045 * sc, 0.7, tint(rust, 0.9), tint(rust, 1.05));
+      // 民居（左右都有，不被矿体挡）
+      gableHouse(bmH, cx + 0.24 * sc, cz - 0.18 * sc, y + 0.012 * sc, 0.11 * sc, 0.085 * sc, 0.085 * sc, 0.3, cream, thatch, false);
+      gableHouse(bmH, cx + 0.31 * sc, cz - 0.02 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.08 * sc, 1.2, plank, thatchD, false);
+      gableHouse(bmH, cx - 0.29 * sc, cz + 0.08 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.08 * sc, 2.0, cream, thatchD, false);
+      // 冶炉（右后）+ 烟囱 + 炉火 + 铁砧
+      var fx0 = cx + 0.18 * sc, fz0 = cz - 0.08 * sc;
+      boxAt(bm, fx0, fz0, y, y + 0.16 * sc, 0.12 * sc, 0.12 * sc, 0.1, stoneD, tint(stone, 1.02));
+      boxAt(bm, fx0, fz0, y + 0.16 * sc, y + 0.30 * sc, 0.055 * sc, 0.055 * sc, 0.1, stone, tint(stone, 1.05));
+      boxAt(bm, fx0, fz0, y + 0.30 * sc, y + 0.325 * sc, 0.075 * sc, 0.075 * sc, 0.1, stoneD, tint(stone, 1.08));
+      bm.quad([fx0 - 0.035 * sc, y + 0.02 * sc, fz0 + 0.062 * sc], [fx0 + 0.035 * sc, y + 0.02 * sc, fz0 + 0.062 * sc], [fx0 + 0.035 * sc, y + 0.085 * sc, fz0 + 0.062 * sc], [fx0 - 0.035 * sc, y + 0.085 * sc, fz0 + 0.062 * sc], ember);
+      boxAt(bmH, cx + 0.12 * sc, cz + 0.20 * sc, y + 0.004 * sc, y + 0.045 * sc, 0.06 * sc, 0.10 * sc, 0.3, hexLin('#4a4740'), hexLin('#5c584f'));
+      boxAt(bmH, cx + 0.12 * sc, cz + 0.20 * sc, y + 0.045 * sc, y + 0.065 * sc, 0.10 * sc, 0.055 * sc, 0.3, hexLin('#4a4740'), hexLin('#6a665c'));
+      // 矿块堆 + 火把
+      for (var k6 = 0; k6 < 4; k6++) boxAt(bmH, cx + 0.04 * sc + (k6 % 2) * 0.05 * sc, cz + 0.13 * sc + Math.floor(k6 / 2) * 0.05 * sc, y, y + (0.035 + (k6 % 2) * 0.016) * sc, 0.04 * sc, 0.04 * sc, k6 * 0.5, tint(rust, 0.92), tint(rust, 1.05));
+      torch(bm, mx0 - 0.14 * sc, mz0 + 0.02 * sc, y, 0.20 * sc);
+      torch(bm, cx + 0.26 * sc, cz + 0.06 * sc, y, 0.20 * sc);
+      addFlag(bm, cx + 0.33 * sc, cz + 0.06 * sc, y, 0.30 * sc, 0.09 * sc, civCol);
+    } else if (spec === 'trade') {
+      // 货栈（左后）+ 门廊
+      gableHouse(bm, cx - 0.08 * sc, cz - 0.16 * sc, y + 0.012 * sc, 0.24 * sc, 0.13 * sc, 0.15 * sc, 0.03, plank, thatch, false);
+      for (var pp = -1; pp <= 1; pp += 2) boxAt(bm, cx - 0.08 * sc + pp * 0.08 * sc, cz - 0.06 * sc, y, y + 0.10 * sc, 0.022 * sc, 0.022 * sc, 0, woodD, wood);
+      boxAt(bm, cx - 0.08 * sc, cz - 0.06 * sc, y + 0.10 * sc, y + 0.12 * sc, 0.22 * sc, 0.08 * sc, 0.03, woodD, tint(wood, 1.08));
+      // 客栈（右后，两层）
+      gableHouse(bm, cx + 0.24 * sc, cz - 0.18 * sc, y + 0.012 * sc, 0.12 * sc, 0.10 * sc, 0.09 * sc, 0.35, cream, hexLin('#b5483c'), true);
+      // 民居（左中、右中）
+      gableHouse(bmH, cx - 0.30 * sc, cz - 0.02 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.08 * sc, 1.4, cream, thatch, false);
+      gableHouse(bmH, cx + 0.30 * sc, cz + 0.02 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.075 * sc, 1.2, plank, thatchD, false);
+      // 三顶摊棚（红 / 蓝 / 米，全部放在前排可见）
+      stall(bm, cx - 0.20 * sc, cz + 0.16 * sc, y + 0.006 * sc, 0.14 * sc, hexLin('#b5483c'));
+      stall(bm, cx + 0.00 * sc, cz + 0.22 * sc, y + 0.006 * sc, 0.14 * sc, hexLin('#3f6f9a'));
+      stall(bm, cx + 0.21 * sc, cz + 0.14 * sc, y + 0.006 * sc, 0.13 * sc, hexLin('#d9c98a'));
+      for (var st = 0; st < 3; st++) {
+        var sx2 = [cx - 0.20 * sc, cx + 0.00 * sc, cx + 0.21 * sc][st], sz2 = [cz + 0.16 * sc, cz + 0.22 * sc, cz + 0.14 * sc][st];
+        boxAt(bmH, sx2, sz2, y + 0.055 * sc, y + 0.075 * sc, 0.09 * sc, 0.05 * sc, 0, wood, tint(wood, 1.06));
+        boxAt(bmH, sx2 - 0.02 * sc, sz2, y + 0.075 * sc, y + 0.095 * sc, 0.04 * sc, 0.035 * sc, 0.2, [gold, hexLin('#b5483c'), green][st], hexLin('#f2e6c8'));
+      }
+      // 货箱、木桶、水井、货车
+      crateStack(bmH, cx - 0.32 * sc, cz + 0.06 * sc, y + 0.004 * sc, 0.05 * sc, 3, 0.25);
+      barrel(bmH, cx - 0.10 * sc, cz + 0.02 * sc, y + 0.004 * sc, 0.032 * sc, 0.07 * sc);
+      barrel(bmH, cx - 0.04 * sc, cz - 0.03 * sc, y + 0.004 * sc, 0.028 * sc, 0.06 * sc);
+      well(bm, cx + 0.13 * sc, cz + 0.02 * sc, y, 0.033 * sc);
+      cart(bmH, cx + 0.10 * sc, cz + 0.32 * sc, y + 0.004 * sc, 0.085 * sc, 0.5);
+      torch(bm, cx - 0.06 * sc, cz - 0.02 * sc, y, 0.20 * sc);
+      torch(bm, cx + 0.31 * sc, cz + 0.10 * sc, y, 0.20 * sc);
+      addFlag(bm, cx + 0.32 * sc, cz + 0.20 * sc, y, 0.30 * sc, 0.09 * sc, civCol);
+    } else if (spec === 'fort') {
+      // 木桩寨墙（南面留门）
+      var PR = 0.40 * sc;
+      stockade(bm, cx, cz, PR, y, sc, 0.11 * sc);
+      // 寨门：两柱 + 横梁 + 草顶小檐
+      for (var sg = -1; sg <= 1; sg += 2) boxAt(bm, cx + sg * 0.115 * sc, cz + PR * 0.86, y, y + 0.24 * sc, 0.055 * sc, 0.055 * sc, 0, woodD, tint(wood, 1.08));
+      boxAt(bm, cx, cz + PR * 0.86, y + 0.20 * sc, y + 0.245 * sc, 0.30 * sc, 0.05 * sc, 0, wood, tint(wood, 1.1));
+      boxAt(bm, cx, cz + PR * 0.86, y + 0.245 * sc, y + 0.275 * sc, 0.34 * sc, 0.09 * sc, 0, thatchD, tint(thatch, 1.04));
+      // 兵营（左后长屋）
+      gableHouse(bm, cx - 0.10 * sc, cz - 0.12 * sc, y + 0.012 * sc, 0.24 * sc, 0.11 * sc, 0.10 * sc, 0.04, plank, thatchD, false);
+      // 哨塔（右后）
+      watchtower(bm, cx + 0.17 * sc, cz - 0.15 * sc, y, sc, thatch);
+      // 民居两间
+      gableHouse(bmH, cx - 0.29 * sc, cz - 0.01 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.08 * sc, 1.3, cream, thatch, false);
+      gableHouse(bmH, cx + 0.30 * sc, cz - 0.01 * sc, y + 0.012 * sc, 0.10 * sc, 0.08 * sc, 0.075 * sc, 1.3, plank, thatchD, false);
+      // 拒马 ×2
+      for (var cg = 0; cg < 2; cg++) {
+        var gx2 = cx + (cg ? 0.20 : -0.20) * sc, gz2 = cz + 0.10 * sc;
+        boxAt(bmH, gx2, gz2, y, y + 0.07 * sc, 0.15 * sc, 0.02 * sc, 0.55, woodD, wood);
+        boxAt(bmH, gx2, gz2, y, y + 0.07 * sc, 0.15 * sc, 0.02 * sc, -0.55, woodD, wood);
+        boxAt(bmH, gx2, gz2, y, y + 0.08 * sc, 0.02 * sc, 0.15 * sc, 0, woodD, wood);
+      }
+      // 兵器架（三支枪）+ 靶子
+      boxAt(bmH, cx - 0.24 * sc, cz - 0.20 * sc, y, y + 0.09 * sc, 0.14 * sc, 0.02 * sc, 0.3, woodD, wood);
+      for (var s3 = 0; s3 < 3; s3++) {
+        var sx3 = cx - 0.28 * sc + s3 * 0.04 * sc, sz3 = cz - 0.205 * sc;
+        boxAt(bmH, sx3, sz3, y + 0.01 * sc, y + 0.25 * sc, 0.012 * sc, 0.012 * sc, 0.15, wood, wood);
+        boxAt(bmH, sx3, sz3, y + 0.25 * sc, y + 0.31 * sc, 0.02 * sc, 0.02 * sc, 0.15, steel, tint(steel, 1.1));
+      }
+      boxAt(bmH, cx + 0.02 * sc, cz + 0.16 * sc, y, y + 0.16 * sc, 0.022 * sc, 0.022 * sc, 0, woodD, wood);
+      boxAt(bmH, cx + 0.02 * sc, cz + 0.16 * sc, y + 0.09 * sc, y + 0.17 * sc, 0.07 * sc, 0.02 * sc, 0, hexLin('#d9c58a'), hexLin('#d9c58a'));
+      torch(bm, cx - 0.11 * sc, cz + 0.30 * sc, y, 0.22 * sc);
+      torch(bm, cx + 0.11 * sc, cz + 0.30 * sc, y, 0.22 * sc);
+      addFlag(bm, cx + 0.30 * sc, cz + 0.10 * sc, y, 0.30 * sc, 0.09 * sc, civCol);
+    } else {
+      gableHouse(bm, cx + 0.02 * sc, cz - 0.06 * sc, y + 0.012 * sc, 0.20 * sc, 0.12 * sc, 0.11 * sc, 0, plank, thatch, false);
+      well(bm, cx + 0.22 * sc, cz + 0.04 * sc, y, 0.036 * sc);
+      torch(bm, cx - 0.16 * sc, cz + 0.10 * sc, y, 0.2 * sc);
+      addFlag(bm, cx + 0.30 * sc, cz + 0.06 * sc, y, 0.30 * sc, 0.09 * sc, civCol);
+    }
+  }
+  // 城体随地形顶点级贴合
+  function drapeRange(bm, from, cx, cz) {
+    var base = terrainY(cx, cz);
+    for (var i = from; i < bm.pos.length; i += 3) {
+      var x = bm.pos[i], z = bm.pos[i + 2];
+      var dy = terrainY(x, z) - base;
+      if (dy > 0.30) dy = 0.30; else if (dy < -0.30) dy = -0.30;
+      bm.pos[i + 1] += dy;
     }
   }
   // ============ 新兵棋：国际象棋五级（GLB base64 内嵌；GLTFLoader.parse 后按国色实例化） ============
   var CHESS_KEYS = ['pawn', 'knight', 'bishop', 'rook', 'king'];
   var CHESS_SCALE = 0.58;
+  var _cUp = new THREE.Vector3(0, 1, 0), _cn = new THREE.Vector3();
   var chessSpots = [], chessGroup = null, chessMatCache = (window.__LCChessMatCache = window.__LCChessMatCache || {}), chessActive = false;
   function chessTier(count) { var c = count || 1; return c <= 3 ? 0 : (c <= 6 ? 1 : (c <= 9 ? 2 : (c <= 12 ? 3 : 4))); }
   function b64ToArrayBuffer(b64) {
@@ -548,7 +1212,13 @@
         if (o.material && o.material.name === 'Faction') o.material = chessMatFor(o.material, sp.color, 1.0);
         else if (o.material && o.material.name === 'FactionBase') o.material = chessMatFor(o.material, sp.color, 0.62);
       });
-      inst.position.set(sp.x, sp.y, sp.z);
+      // 按所在地面坡度刚性倾斜（整枚棋子不弯）：上方向对齐地表法线
+      var eC = 0.20;
+      var cnx = (terrainY(sp.x - eC, sp.z) - terrainY(sp.x + eC, sp.z)) / (2 * eC);
+      var cnz = (terrainY(sp.x, sp.z - eC) - terrainY(sp.x, sp.z + eC)) / (2 * eC);
+      _cn.set(cnx, 1, cnz).normalize();
+      inst.quaternion.setFromUnitVectors(_cUp, _cn);
+      inst.position.set(sp.x, sp.y - 0.004, sp.z);
       inst.scale.setScalar(CHESS_SCALE);
       // 0.7.7 修复：3D 拾取点到兵棋模型时映射回军团真实所在格（城内军团不是城外展示格）
       inst.userData.chessTile = (sp.tile === undefined || sp.tile === null) ? -1 : sp.tile;
@@ -564,6 +1234,106 @@
       if (typeof __dead !== 'undefined' && __dead) return;
       if (ok) buildChessGroup();
       // ok=false：保留 bmArmies 旧版低模兵棋（回退），不黑屏
+    });
+  }
+  // ============ 地物：Blender GLB（base64 内嵌；按格放置，Ground 底座按地形着色，Faction 按国色）============
+  var propSpots = [], propGroup = null, propMatCache = (window.__LCPropMatCache = window.__LCPropMatCache || {}), propActive = false, PROP_SCALE = 0.78;
+  function propPrepHook(tpl) {
+    tpl.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m && m.name === 'Ground') { m.roughness = 0.95; m.metalness = 0; } }
+    });
+  }
+  function loadPropModels(cb) {
+    var W = window;
+    if (W.__LCPropTpl) { if (cb) cb(true); return; }
+    if (cb) (W.__LCPropCbs = W.__LCPropCbs || []).push(cb);
+    if (W.__LCPropLoading) return;
+    function finish(ok) {
+      var cbs = W.__LCPropCbs || []; W.__LCPropCbs = [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](!!ok); } catch (e) { console.error(e); } }
+    }
+    W.__LCPropFail = false;
+    if (!THREE.GLTFLoader || !W.LCPropModels) { W.__LCPropFail = true; finish(false); return; }
+    var keys = Object.keys(W.LCPropModels), left = keys.length, tpl = {}, failed = 0;
+    if (!left) { finish(false); return; }
+    W.__LCPropLoading = true;
+    function done() {
+      W.__LCPropLoading = false;
+      if (failed) { W.__LCPropFail = true; finish(false); return; }
+      W.__LCPropTpl = tpl; finish(true);
+    }
+    var loader = new THREE.GLTFLoader();
+    keys.forEach(function (k) {
+      try {
+        loader.parse(b64ToArrayBuffer(W.LCPropModels[k]), '', function (gltf) {
+          tpl[k] = gltf.scene; propPrepHook(gltf.scene);
+          if (--left === 0) done();
+        }, function (e) { failed++; console.warn('[prop] parse fail', k, e); if (--left === 0) done(); });
+      } catch (e) { failed++; console.warn('[prop] load fail', k, e); if (--left === 0) done(); }
+    });
+  }
+  function propMatFor(src, key, hex, mult) {
+    if (propMatCache[key]) return propMatCache[key];
+    var m = src.clone(), c = hexLin(hex);
+    m.color.setRGB(c[0] * mult, c[1] * mult, c[2] * mult);
+    m.metalness = 0; m.roughness = 0.72;
+    propMatCache[key] = m; return m;
+  }
+  var propUp = new THREE.Vector3(0, 1, 0), propNormal = new THREE.Vector3(), propQA = new THREE.Quaternion(), propQY = new THREE.Quaternion();
+  function buildPropGroup() {
+    var tpl = window.__LCPropTpl || {};
+    if (propGroup) { group.remove(propGroup); propGroup = null; }
+    propGroup = new THREE.Group(); propGroup.name = 'propModels';
+    for (var si = 0; si < propSpots.length; si++) {
+      var sp = propSpots[si], src = tpl[sp.id]; if (!src) continue;
+      var inst = src.clone(true), ghex = DEMO_PAL[sp.terrain] || '#7f9860';
+      inst.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true;
+        var wasArr = Array.isArray(o.material);
+        var mats = wasArr ? o.material.slice() : [o.material], changed = false;
+        for (var i = 0; i < mats.length; i++) {
+          var m = mats[i]; if (!m) continue;
+          if (m.name === 'Ground') { mats[i] = propMatFor(m, 'G|' + ghex, ghex, 1.0); changed = true; }
+          else if (m.name === 'Faction') { mats[i] = propMatFor(m, 'F|' + sp.color, sp.color, 1.0); changed = true; }
+        }
+        if (changed) o.material = wasArr ? mats : mats[0];
+      });
+      inst.position.set(sp.x, sp.y, sp.z);
+      inst.quaternion.setFromAxisAngle(propUp, sp.rot || 0);
+      inst.scale.setScalar(PROP_SCALE);
+      propGroup.add(inst);
+      inst.updateMatrixWorld(true);
+      // 顶点级贴地：每个顶点按所在 xz 的真实地表高度抬/压（相对格心），让整块地物随曲面弯下去贴住地面
+      var baseY = terrainY(sp.x, sp.z);
+      inst.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        var geo = o.geometry.clone(); o.geometry = geo;
+        var pos = geo.attributes.position, v = new THREE.Vector3();
+        for (var vi = 0; vi < pos.count; vi++) {
+          v.fromBufferAttribute(pos, vi); o.localToWorld(v);
+          var dy = terrainY(v.x, v.z) - baseY;
+          if (dy > 0.34) dy = 0.34; else if (dy < -0.34) dy = -0.34;
+          v.y += dy; o.worldToLocal(v);
+          pos.setXYZ(vi, v.x, v.y, v.z);
+        }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+        geo.computeBoundingSphere();
+      });
+    }
+    propActive = propGroup.children.length > 0;
+    group.add(propGroup);
+  }
+  function attachPropModels() {
+    if (!window.LCPropModels) return;
+    if (window.__LCPropTpl) { buildPropGroup(); return; }
+    loadPropModels(function (ok) {
+      if (typeof __dead !== 'undefined' && __dead) return;
+      if (ok) buildPropGroup();
     });
   }
   function addArmyPiece(bm, cx, cz, baseY, sc, civCol, count) {
@@ -656,6 +1426,7 @@
   var bmFields = new BlockMesh();
   var bmProps = new BlockMesh();
   var bmTrees = new BlockMesh();
+  var bmDeco = new BlockMesh();
   var farGroup = new THREE.Group(), farMats = [];
   var waterTex = makeWaterTexture();
   var SEA_Y = 0.03;
@@ -1440,6 +2211,129 @@
     }
   });
 
+  // 草原 / 平原 / 丘陵 地表细节（草丛、野花、灌木、碎石）
+  var decoCounts = { tuft: 0, flower: 0, stone: 0, bush: 0 };
+  function decoClear(x, z) {
+    for (var ci = 0; ci < cityCentersAll.length; ci++) if (Math.hypot(x - cityCentersAll[ci].x, z - cityCentersAll[ci].z) < 1.02 * S) return false;
+    for (ci = 0; ci < armyCenters.length; ci++) if (Math.hypot(x - armyCenters[ci].x, z - armyCenters[ci].z) < 0.86 * S) return false;
+    return true;
+  }
+  function decoPoint(c, maxR) {
+    var a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * maxR * S;
+    var x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+    return [x, z, Math.max(SEA_Y + 0.015, terrainY(x, z))];
+  }
+  region.forEach(function (t) {
+    if (t.terrain !== 'grassland' && t.terrain !== 'plains' && t.terrain !== 'hills') return;
+    if (cityTileSet[t.i] || armyDisplayTiles[t.i] || t.improvement || t.feature) return;
+    var c = centerOf(t), p, k;
+    if (t.terrain === 'grassland') {
+      for (k = 0; k < 7; k++) { p = decoPoint(c, 0.68); if (!decoClear(p[0], p[1])) continue; addGrassTuft(bmDeco, p[0], p[1], p[2], 0.85 + rng() * 0.45); decoCounts.tuft++; }
+      for (k = 0; k < 2; k++) { if (rng() < 0.7) { p = decoPoint(c, 0.6); if (decoClear(p[0], p[1])) { addFlower(bmDeco, p[0], p[1], p[2], 0.85 + rng() * 0.35); decoCounts.flower++; } } }
+      if (rng() < 0.45) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addGrassTuft(bmDeco, p[0], p[1], p[2], 1.15 + rng() * 0.35); decoCounts.tuft++; } }
+      if (rng() < 0.26) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addStone(bmDeco, p[0], p[1], p[2], 0.55 + rng() * 0.4, hexLin('#aca391')); decoCounts.stone++; } }
+    } else if (t.terrain === 'plains') {
+      for (k = 0; k < 3; k++) { p = decoPoint(c, 0.66); if (!decoClear(p[0], p[1])) continue; addGrassTuft(bmDeco, p[0], p[1], p[2], 0.75 + rng() * 0.4); decoCounts.tuft++; }
+      if (rng() < 0.75) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addFlower(bmDeco, p[0], p[1], p[2], 0.8 + rng() * 0.35); decoCounts.flower++; } }
+      if (rng() < 0.5) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addGrassTuft(bmDeco, p[0], p[1], p[2], 0.95 + rng() * 0.35); decoCounts.tuft++; } }
+      if (rng() < 0.22) { p = decoPoint(c, 0.6); if (decoClear(p[0], p[1])) { addStone(bmDeco, p[0], p[1], p[2], 0.5 + rng() * 0.35, hexLin('#b3aa94')); decoCounts.stone++; } }
+    } else {
+      if (rng() < 0.85) { p = decoPoint(c, 0.58); if (decoClear(p[0], p[1])) { addStone(bmDeco, p[0], p[1], p[2], 0.85 + rng() * 0.7, hexLin('#a89d87')); decoCounts.stone++; } }
+      if (rng() < 0.55) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addStone(bmDeco, p[0], p[1], p[2], 0.55 + rng() * 0.4, hexLin('#b7ad97')); decoCounts.stone++; } }
+      for (k = 0; k < 3; k++) { p = decoPoint(c, 0.66); if (!decoClear(p[0], p[1])) continue; addGrassTuft(bmDeco, p[0], p[1], p[2], 0.75 + rng() * 0.4); decoCounts.tuft++; }
+      if (rng() < 0.5) { p = decoPoint(c, 0.62); if (decoClear(p[0], p[1])) { addGrassTuft(bmDeco, p[0], p[1], p[2], 1.0 + rng() * 0.35); decoCounts.tuft++; } }
+    }
+  });
+
+  // 荒漠 / 沙漠平原 / 冻土 / 沼泽 / 高原 / 山地 / 关隘 细节
+  region.forEach(function (t) {
+    var terr = t.terrain;
+    if (terr !== 'desert' && terr !== 'desert_plains' && terr !== 'tundra' && terr !== 'marsh' &&
+        terr !== 'plateau' && terr !== 'mountain' && terr !== 'pass') return;
+    if (cityTileSet[t.i] || armyDisplayTiles[t.i] || t.improvement || t.feature) return;
+    var c = centerOf(t), p, k;
+    var sandL = hexLin('#dcc890'), sandD = hexLin('#c9b47e');
+    if (terr === 'desert' || terr === 'desert_plains') {
+      var nR = terr === 'desert' ? 5 : 3;
+      for (k = 0; k < nR; k++) {
+        p = decoPoint(c, 0.62);
+        if (!decoClear(p[0], p[1])) continue;
+        addRipple(bmDeco, p[0], p[1], (0.34 + rng() * 0.22) * S, rng() * Math.PI, 0.032 * S, k % 2 ? sandL : sandD);
+      }
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addPebble(bmDeco, p[0], p[1], 0.5 + rng() * 0.5, hexLin('#b6a88c'));
+      }
+      for (k = 0; k < (terr === 'desert' ? 2 : 4); k++) {
+        p = decoPoint(c, 0.58);
+        if (decoClear(p[0], p[1])) addDryTuft(bmDeco, p[0], p[1], p[2], 0.8 + rng() * 0.3, ['#b3a25e', '#a89450', '#8f8a52']);
+      }
+      if (terr === 'desert_plains' && rng() < 0.6) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], 0.2 * S, 6, tint(sandL, 1.04));
+      }
+    } else if (terr === 'tundra') {
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.62);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.16 + rng() * 0.18) * S, 6, k % 2 ? hexLin('#eef2ee') : hexLin('#dde7e8'), 0.35);
+      }
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addPebble(bmDeco, p[0], p[1], 0.5 + rng() * 0.5, hexLin('#8f9c9c'));
+      }
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.58);
+        if (decoClear(p[0], p[1])) addDryTuft(bmDeco, p[0], p[1], p[2], 0.75 + rng() * 0.3, ['#9aa27f', '#8b8f6e', '#a39a75']);
+      }
+    } else if (terr === 'marsh') {
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.15 + rng() * 0.14) * S, 7, tint(hexLin('#4c7a72'), 0.9 + rng() * 0.2), 0.4);
+      }
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.62);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.14 + rng() * 0.12) * S, 7, tint(hexLin('#6f9159'), 0.92 + rng() * 0.14), 0.35);
+      }
+      for (k = 0; k < 4; k++) {
+        p = decoPoint(c, 0.62);
+        if (decoClear(p[0], p[1])) addReeds(bmDeco, p[0], p[1], 0.9 + rng() * 0.3, 4 + ((rng() * 4) | 0));
+      }
+    } else if (terr === 'plateau') {
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.62);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.14 + rng() * 0.16) * S, 6, k % 2 ? hexLin('#b3a88f') : hexLin('#a3967b'), 0.3);
+      }
+      for (k = 0; k < 3; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addPebble(bmDeco, p[0], p[1], 0.9 + rng() * 0.8, hexLin('#a89c86'));
+      }
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.62);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.14 + rng() * 0.12) * S, 6, tint(hexLin('#7e9460'), 0.92 + rng() * 0.14), 0.35);
+      }
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addDryTuft(bmDeco, p[0], p[1], p[2], 0.75 + rng() * 0.3, ['#9aa27f', '#a89f6f']);
+      }
+    } else if (terr === 'mountain') {
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.66);
+        if (decoClear(p[0], p[1])) addPebble(bmDeco, p[0], p[1], 1.2 + rng() * 0.9, k % 2 ? hexLin('#94958f') : hexLin('#86877f'));
+      }
+      if (rng() < 0.65) {
+        p = decoPoint(c, 0.5);
+        if (decoClear(p[0], p[1])) addFlatPatch(bmDeco, p[0], p[1], (0.12 + rng() * 0.12) * S, 6, hexLin('#e9eeeb'), 0.3);
+      }
+    } else if (terr === 'pass') {
+      for (k = 0; k < 2; k++) {
+        p = decoPoint(c, 0.6);
+        if (decoClear(p[0], p[1])) addPebble(bmDeco, p[0], p[1], 0.8 + rng() * 0.6, hexLin('#a89c86'));
+      }
+      p = decoPoint(c, 0.58);
+      if (decoClear(p[0], p[1])) addDryTuft(bmDeco, p[0], p[1], p[2], 0.75 + rng() * 0.3, ['#9a9a74', '#a89f6f']);
+    }
+  });
+
   // 山脚瀑布：山格紧邻的河格，取落差最大的 8 处
   var fallSites = [];
   if (mtTiles.length) {
@@ -1500,10 +2394,19 @@
   st.cities.forEach(function (city) {
     var t = st.tiles[city.tile]; if (!t) return;
     var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };
-    var sc = city.kind === 'town' ? 0.82 : 1.0;
+    var isTown = city.kind === 'town';
+    var sc = isTown ? 0.86 : 1.0;
     var cy = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.03;
-    addCity(bmCities, c.x, c.z, cy, hexLin(civ.color), sc, !!city.capital);
-    addCityHouses(bmCityDetail, c.x, c.z, cy, hexLin(civ.color), sc);
+    var __ci = bmCities.pos.length, __ch = bmCityDetail.pos.length;
+    if (isTown) {
+      addTown(bmCities, bmCityDetail, c.x, c.z, cy, hexLin(civ.color), 1.0, city.spec || null);
+    } else {
+      var ctier = cityTier(city);
+      addCity(bmCities, c.x, c.z, cy, hexLin(civ.color), sc, !!city.capital, ctier);
+      addCityHouses(bmCityDetail, c.x, c.z, cy, hexLin(civ.color), sc, ctier);
+    }
+    drapeRange(bmCities, __ci, c.x, c.z);
+    drapeRange(bmCityDetail, __ch, c.x, c.z);
     counts.cities++;
     labelData.push({ x: c.x, y: cy + 2.02, z: c.z, text: city.name + (city.capital ? ' · 都城' : (city.kind === 'town' ? ' · 镇' : ' · 城')) });
     cityCenters.push({ city: city, x: c.x, z: c.z, y: cy });
@@ -1613,10 +2516,18 @@
     }
     y0 += 0.06;
     var isFarm = t.improvement === 'farm';
-    if (!isFarm) LCProps.foundation(bmProps, c.x, c.z, prad, y0, null, propY);
     var civ = st.civs[t.owner] || { color: '#c9a25a' };
-    if (t.improvement && LC.C.IMPROVEMENTS[t.improvement]) LCProps.build(bmProps, 'improvement', t.improvement, c.x, c.z, isFarm ? Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.04 : y0, psc, hexLin(civ.color), isFarm ? propY : null);
-    else if (t.feature && LC.C.FEATURES[t.feature]) LCProps.build(bmProps, 'feature', t.feature, c.x, c.z, y0, psc, hexLin(civ.color));
+    if (window.LCPropModels) {
+      // 不再加台体：地物直接贴在地表上（模型已无底座板），中心点略沉 0.012 避免悬空
+      var gy = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.003;
+      var prot = (((t.i * 37 + 11) % 5) * 0.16 - 0.32);
+      if (t.improvement && LC.C.IMPROVEMENTS[t.improvement]) propSpots.push({ id: t.improvement, kind: 'improvement', x: c.x, y: gy, z: c.z, terrain: t.terrain, color: civ.color, rot: prot });
+      else if (t.feature && LC.C.FEATURES[t.feature]) propSpots.push({ id: t.feature, kind: 'feature', x: c.x, y: gy, z: c.z, terrain: t.terrain, color: civ.color, rot: prot });
+    } else {
+      if (!isFarm) LCProps.foundation(bmProps, c.x, c.z, prad, y0, null, propY);
+      if (t.improvement && LC.C.IMPROVEMENTS[t.improvement]) LCProps.build(bmProps, 'improvement', t.improvement, c.x, c.z, isFarm ? Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.04 : y0, psc, hexLin(civ.color), isFarm ? propY : null);
+      else if (t.feature && LC.C.FEATURES[t.feature]) LCProps.build(bmProps, 'feature', t.feature, c.x, c.z, y0, psc, hexLin(civ.color));
+    }
   });
   var drawnRoadEdges = {};
   region.forEach(function (t) {
@@ -1655,6 +2566,8 @@
   group.add(mountainsMesh); group.add(citiesMesh); group.add(cityDetailMesh); group.add(armiesMesh);
   var treesMesh = bmTrees.build({ rough: 0.94, cast: true, receive: true });
   group.add(treesMesh);
+  var decoMesh = bmDeco.build({ rough: 0.96, cast: false, receive: true });
+  group.add(decoMesh);
   var fieldsMesh = bmFields.build({ rough: 0.95, cast: false, receive: true });
   group.add(fieldsMesh);
   var propsMesh = bmProps.build({ rough: 0.94, cast: true, receive: true });
@@ -1708,6 +2621,7 @@
   group.add(base);
   scene.add(group);
   attachChessModels();
+  attachPropModels();
 
   // sun fit
   sun.position.set(cx0 - 20, 16, cz0 - 15);
@@ -2348,6 +3262,8 @@
     setLodMesh(treesMesh, kTrees, true);
     setLodMesh(fieldsMesh, k3D, false);
     setLodMesh(propsMesh, k3D, true);
+    setLodMesh(decoMesh, kTrees, false);
+    if (propGroup) propGroup.visible = propActive && k3D > 0.015;
     // 0.7.7：兵棋就绪才隐藏旧版低模兵棋；加载中/失败时显示旧版（回退）
     var __armyLod = (chessActive && !window.__LCChessFail) ? 0 : k3D;
     setLodMesh(armiesMesh, __armyLod, true);

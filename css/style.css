@@ -397,4 +397,5 @@ input:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
 
 /* 0.7.12 3D 模式：2D 的提示条/图例仍显示但不挡点击；开局引导卡在 3D 下隐藏（步骤指向 2D 元素） */
 body.mode3d #selHint, body.mode3d #mapLegend, body.mode3d #hoverTip { pointer-events: none; }
+body.mode3d #hoverTip { display: none !important; }
 body.mode3d #guideCard { display: none !important; }
