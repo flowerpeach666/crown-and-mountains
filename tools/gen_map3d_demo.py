@@ -129,22 +129,39 @@ rep("""  st.cities.forEach(function (city) {
     var c = centerOf(t), civ = st.civs[city.owner] || { color: '#c9a25a' };""")
 
 rep("""    st.armies.forEach(function (a) {
-      var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;""",
+      // 0.7.18 城内驻军：不再摆兵棋/低模兵，改为城上守军圆牌（一城一张，汇总城内全部驻军）""",
     """    st.armies.forEach(function (a) {
       if (!__ownerVisible(a.owner, a.tile)) return;
-      var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;""")
+      // 0.7.18 城内驻军：不再摆兵棋/低模兵，改为城上守军圆牌（一城一张，汇总城内全部驻军）""")
 
 # 8. picking + close hooks + camera restore, appended before the loading hide / animate() call
 pick = r"""
   // ---------- 0.6.3 接入主游戏：3D 拾取 + 与 2D 共用选中/指令（左键选择、右键下令） ----------
-  var __ray = new THREE.Raycaster(), __ndc = new THREE.Vector2(), __downPt = null;
+  var __ray = new THREE.Raycaster(), __ndc = new THREE.Vector2(), __downPt = null, __lastPickGarrisonTile = -1;
   var __ring = new THREE.Mesh(new THREE.RingGeometry(0.90, 1.04, 6), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
   __ring.rotation.x = -Math.PI / 2; __ring.rotation.z = Math.PI / 6; __ring.visible = false; scene.add(__ring);
+  // 0.7.18 守军圆牌：射线命中圆牌 → {tile, d}（按距离与兵棋/地形比较，避免抢走前面兵棋的点击）
+  function __garrisonHit(ev) {
+    if (!garrisonGroup || !garrisonGroup.visible) return null;
+    var rr = renderer.domElement.getBoundingClientRect();
+    __ndc.x = ((ev.clientX - rr.left) / Math.max(1, rr.width)) * 2 - 1;
+    __ndc.y = -((ev.clientY - rr.top) / Math.max(1, rr.height)) * 2 + 1;
+    __ray.setFromCamera(__ndc, camera);
+    var gh = __ray.intersectObject(garrisonGroup, true);
+    for (var i = 0; i < gh.length; i++) {
+      var o = gh[i].object, tile = -1, p = o;
+      while (p && p !== garrisonGroup) { if (p.userData && typeof p.userData.garrisonTile === 'number') { tile = p.userData.garrisonTile; break; } p = p.parent; }
+      if (tile >= 0) return { tile: tile, d: gh[i].distance };
+    }
+    return null;
+  }
   function __tileFromEvent(ev) {
+    __lastPickGarrisonTile = -1;
     var r = renderer.domElement.getBoundingClientRect();
     __ndc.x = ((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;
     __ndc.y = -((ev.clientY - r.top) / Math.max(1, r.height)) * 2 + 1;
     __ray.setFromCamera(__ndc, camera);
+    var __ghit = __garrisonHit(ev);
     // 0.7.7 兵棋拾取：先测兵棋模型（命中棋子 → 映射回军团真实所在格），再与地形命中比距离
     var chD = Infinity, chTile = -1;
     if (chessActive && chessGroup && chessGroup.visible) {
@@ -158,7 +175,17 @@ pick = r"""
     var hits = __ray.intersectObject(terrainMesh, false);
     var terD = (hits && hits.length) ? hits[0].distance : Infinity, terTile = -1;
     if (hits && hits.length) { var t = tileAtWorld(hits[0].point.x, hits[0].point.z); if (t) terTile = t.i; }
-    if (chTile >= 0 && (terTile < 0 || chD <= terD)) return chTile;
+    if (__ghit && __ghit.tile >= 0 && __ghit.d <= Math.min(chD, terD)) { __lastPickGarrisonTile = __ghit.tile; return __ghit.tile; }
+    if (chTile >= 0 && (terTile < 0 || chD <= terD)) {
+      // 0.7.17 已选中军团时，点到自己那颗展示棋子压着的可达目标格 → 按目标格下达移动（不再只是重选自己）
+      if (terTile >= 0 && LC.UI && LC.UI.selArmy && LC.UI.reach && LC.UI.reach[terTile]) {
+        var __sown = LC.Game.getArmy(st, LC.UI.selArmy);
+        if (__sown && chTile === __sown.tile) return terTile;
+      }
+      return chTile;
+    }
+    // 0.7.17 已选中军团时，光标落在可达目标格上：目标格优先于后面“靠近棋子”的容错吸附
+    if (terTile >= 0 && LC.UI && LC.UI.selArmy && LC.UI.reach && LC.UI.reach[terTile]) return terTile;
     // 0.7.12 点选容错：光标落在兵棋屏幕位置的 18px 内也算点到该棋（返回兵棋真实格，不是它错开显示的那格）
     try {
       if (chessActive && chessGroup && chessGroup.visible && chessSpots && chessSpots.length) {
@@ -174,6 +201,24 @@ pick = r"""
         if (__sb >= 0) return __sb;
       }
     } catch (__e) { }
+    // 0.7.17 兵棋模型加载中/失败时的低模棋子：按展示位屏幕段（底座到顶）吸附回军团真实格
+    try {
+      var __ab = -1, __ad = 18 * 18, __av = new THREE.Vector3(), __av2 = new THREE.Vector3();
+      for (var __ai = 0; __ai < armyEntries.length; __ai++) {
+        var __ae = armyEntries[__ai]; if (!__ae || !__ae.real || __ae.px === undefined) continue;
+        __av.set(__ae.px, __ae.py + 0.06, __ae.pz).project(camera);
+        __av2.set(__ae.px, __ae.py + 0.62, __ae.pz).project(camera);
+        if (__av.z > 1 || __av2.z > 1) continue;
+        var __ax1 = (__av.x * 0.5 + 0.5) * r.width + r.left, __ay1 = (-__av.y * 0.5 + 0.5) * r.height + r.top;
+        var __ax2 = (__av2.x * 0.5 + 0.5) * r.width + r.left, __ay2 = (-__av2.y * 0.5 + 0.5) * r.height + r.top;
+        var __vx = __ax2 - __ax1, __vy = __ay2 - __ay1, __l2 = __vx * __vx + __vy * __vy;
+        var __t = __l2 > 0 ? ((ev.clientX - __ax1) * __vx + (ev.clientY - __ay1) * __vy) / __l2 : 0;
+        if (__t < 0) __t = 0; else if (__t > 1) __t = 1;
+        var __dx = __ax1 + __vx * __t - ev.clientX, __dy = __ay1 + __vy * __t - ev.clientY, __d = __dx * __dx + __dy * __dy;
+        if (__d < __ad) { __ad = __d; __ab = __ae.tile; }
+      }
+      if (__ab >= 0) return __ab;
+    } catch (__e3) { }
     if (terTile >= 0) return terTile;
     // 0.7.6 拾取容错：射线未命中地形时，按屏幕距离吸附到最近兵棋/格子（22px 内）
     try {
@@ -209,7 +254,7 @@ pick = r"""
     }
     var rr0 = renderer.domElement.getBoundingClientRect(), vv0 = new THREE.Vector3();
     function __scr0(sp, dy) { vv0.set(sp.x, sp.y + dy, sp.z).project(camera); return [rr0.left + (vv0.x * 0.5 + 0.5) * rr0.width, rr0.top + (-vv0.y * 0.5 + 0.5) * rr0.height]; }
-    return { active: !!chessActive, fail: !!window.__LCChessFail, loading: !!window.__LCChessLoading, tpl: Object.keys(window.__LCChessTpl || {}), spots: chessSpots.length, groups: chessGroup ? chessGroup.children.length : 0, samePos: dup, disp: chessSpots.map(function (s) { return s.dispTile; }), tiles: chessSpots.map(function (s) { return s.tile; }), tiers: chessSpots.map(function (s) { return s.tier; }), screen: chessSpots.map(function (s) { return __scr0(s, 0.45); }), screenHigh: chessSpots.map(function (s) { return __scr0(s, 0.8); }), legacyShown: !!(armiesMesh && armiesMesh.visible) };
+    return { active: !!chessActive, fail: !!window.__LCChessFail, loading: !!window.__LCChessLoading, tpl: Object.keys(window.__LCChessTpl || {}), spots: chessSpots.length, groups: chessGroup ? chessGroup.children.length : 0, samePos: dup, disp: chessSpots.map(function (s) { return s.dispTile; }), tiles: chessSpots.map(function (s) { return s.tile; }), tiers: chessSpots.map(function (s) { return s.tier; }), kinds: chessSpots.map(function (s) { return s.kind || 'chess'; }), screen: chessSpots.map(function (s) { return __scr0(s, 0.45); }), screenHigh: chessSpots.map(function (s) { return __scr0(s, 0.8); }), legacyShown: !!(armiesMesh && armiesMesh.visible) };
   };
   function __placeRing(idx) {
     if (idx < 0 || !st.tiles[idx]) { __ring.visible = false; return; }
@@ -224,6 +269,7 @@ pick = r"""
     clickSlop: 16,
     surfaceHit: function (ev) { return document.elementFromPoint(ev.clientX, ev.clientY) === host; },
     pick: function (clientX, clientY) { return __tileFromEvent({ clientX: clientX, clientY: clientY }); },
+    pickMeta: function () { return __lastPickGarrisonTile >= 0 ? { kind: 'garrison', tile: __lastPickGarrisonTile } : null; },
     down: function (ev) { __downPt = { x: ev.clientX, y: ev.clientY, b: ev.button }; },
     move: function (ev) {
       if (__downPt) return;
@@ -547,7 +593,7 @@ tail = """
     for (var j = 0; j < st.cities.length; j++) { var c = st.cities[j]; s += '|c' + c.id + ':' + c.owner + ':' + c.tile + ':' + (c.capital ? 1 : 0) + ':' + (c.kind === 'town' ? 1 : 0) + ':' + (c.pop || 0) + ':' + (c.spec || '') + ':' + ((c.buildings || []).join(',')); }
     for (var k = 0; k < st.tiles.length; k++) {
       var t = st.tiles[k];
-      if (t.owner !== null && t.owner !== undefined) s += '|t' + k + ':' + (t.improvement || '') + ':' + (t.road ? 1 : 0) + ':' + (t.owner === undefined ? '' : t.owner) + ':' + (t.cityId || '');
+      if (t.owner !== null && t.owner !== undefined) s += '|t' + k + ':' + (t.improvement || '') + ':' + (t.road ? 1 : 0) + ':' + (t.owner === undefined ? '' : t.owner) + ':' + (t.cityId || '') + ':' + (t.wonder || '');
     }
     return s;
   };

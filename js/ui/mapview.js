@@ -36,13 +36,21 @@
   }
 
   function dispatchClick(view, name, ev) {
+    if (ev.button === 2 && name === '3d' && LC.UI && LC.UI.wonderMode) {
+      if (LC.UI.cancelWonderMode) LC.UI.cancelWonderMode();
+      else { LC.UI.wonderMode = null; LC.UI.render(); }
+      return;
+    }
     var idx = -1;
     try { idx = view.pick ? view.pick(ev.clientX, ev.clientY) : -1; } catch (e) { idx = -1; }
     MV.lastPick = idx;
     if (idx < 0) return;
     if (!LC.UI || !LC.UI.handleMapClick) return;
     if (ev.button === 0) {
-      LC.UI.handleMapClick(idx);
+      var __meta = null;
+      try { if (view.pickMeta) __meta = view.pickMeta(ev.clientX, ev.clientY); } catch (e) { __meta = null; }
+      if (__meta && __meta.kind === 'garrison') LC.UI.handleMapClick(idx, { garrison: true });
+      else LC.UI.handleMapClick(idx);
     } else if (ev.button === 2 && name === '3d' && LC.UI.selArmy) {
       // 3D 里右键单击仍是下令（需已有选中军团）；2D 的右键仍走 contextmenu（取消/取消行令）
       LC.UI.handleMapClick(idx);

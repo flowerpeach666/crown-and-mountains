@@ -163,11 +163,12 @@
         '<nav class="title-menu">' +
           '<button class="menu-item" data-action="indie-new"><span>开始新局</span><em>NEW CAMPAIGN</em></button>' +
           '<button class="menu-item" data-action="indie-tutorial"><span>新手教程</span><em>TUTORIAL</em></button>' +
+          '<button class="menu-item" data-action="indie-story"><span>山河旧事</span><em>LORE</em></button>' +
           '<button class="menu-item" data-action="indie-continue"><span>继续游戏</span><em>CONTINUE</em></button>' +
           '<button class="menu-item" data-action="indie-settings"><span>设置</span><em>SETTINGS</em></button>' +
           '<button class="menu-item" data-action="indie-credits"><span>制作人员</span><em>CREDITS</em></button>' +
         '</nav>' +
-        '<div class="title-foot">原型 0.5 · 界面设计系统 v0.2</div>' +
+        '<div class="title-foot">版本 ' + ((LC.C && LC.C.VERSION) || '0.7.22') + ' · 界面设计系统 v0.2</div>' +
       '</div>' +
     '</div>' +
     '<div id="introScreen" class="scr scr-intro hidden">' +
@@ -218,7 +219,7 @@
   function creditsHtml() {
     return modalShell('制作人员',
       '<div class="credits-name">王冠与山河</div>' +
-      '<div class="credits-sub">历史推演沙盒 · 原型 0.5</div>' +
+      '<div class="credits-sub">历史推演沙盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.22') + '</div>' +
       '<div class="dk-rule" style="margin:14px 0">◆</div>' +
       '<p class="credits-p">玩法与数值　　主会话</p>' +
       '<p class="credits-p">界面设计系统　v0.2（ui_design_system）</p>' +
@@ -226,10 +227,15 @@
       '<p class="credits-p">字体　　　　　系统衬线 / 无衬线回退</p>',
       '<button class="btn ghost" data-close>关闭</button>');
   }
+  function storyHtml() {
+    var body = (LC.Story && LC.Story.html) ? LC.Story.html() : '<p>山河旧事暂未载入。</p>';
+    return modalShell('山河旧事', '<div class="story-wrap">' + body + '</div>', '<button class="btn ghost" data-close>关闭</button>');
+  }
   function pauseHtml() {
     return modalShell('暂停',
       '<button class="choice-btn" data-action="indie-resume">继续游戏<span class="chk">回到当前这一年</span></button>' +
       '<button class="choice-btn" data-action="indie-pause-settings">设置<span class="chk">音量、动效、全屏</span></button>' +
+      '<button class="choice-btn" data-action="indie-story">山河旧事<span class="chk">世界观与背景故事</span></button>' +
       '<button class="choice-btn" data-action="indie-title">返回主菜单<span class="chk">当前进度保留在自动存档</span></button>',
       '');
   }
@@ -360,6 +366,7 @@
     else if (act === 'indie-continue') { continueFlow(); }
     else if (act === 'indie-settings') { openSettings(); }
     else if (act === 'indie-credits') { openCredits(); }
+    else if (act === 'indie-story') { openModalHtml(storyHtml()); }
     else if (act === 'indie-resume') { closeModal(); }
     else if (act === 'indie-pause-settings') { openSettings(); }
     else if (act === 'indie-title') { showTitle(); }

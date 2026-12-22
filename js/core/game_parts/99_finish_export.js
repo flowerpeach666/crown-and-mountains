@@ -18,7 +18,7 @@
     startFocus: startFocus, focusState: focusState, blockedByExcl: blockedByExcl, reqMet: reqMet,
     startResearch: startResearch, techAvailable: techAvailable, allocateResearch: allocateResearch,
     addTemplate: addTemplate, updateTemplate: updateTemplate, deleteTemplate: deleteTemplate,
-    queueBuilding: queueBuilding, queueDivision: queueDivision, queueSettler: queueSettler, queueEngineer: queueEngineer, queueShip: queueShip, queueTransport: queueTransport, queueWonder: queueWonder, wonderBuildable: wonderBuildable, cancelQueue: cancelQueue,
+    queueBuilding: queueBuilding, queueDivision: queueDivision, queueSettler: queueSettler, queueEngineer: queueEngineer, queueShip: queueShip, queueTransport: queueTransport, queueWonder: queueWonder, wonderBuildable: wonderBuildable, wonderSiteOk: wonderSiteOk, wonderSites: wonderSites, pickWonderSite: pickWonderSite, cancelQueue: cancelQueue, setQueueWeight: setQueueWeight, equalizeQueueWeights: equalizeQueueWeights,
     fleetCapacity: fleetCapacity, embarkArmy: embarkArmy, disembarkFleet: disembarkFleet, spawnFleetShip: spawnFleetShip,
     assignChar: assignChar, declareWar: declareWar, sendGift: sendGift, marriageTie: marriageTie, tryPeace: tryPeace, setPeace: setPeace, isWar: isWar,
     answerPeaceOffer: answerPeaceOffer, answerTribute: answerTribute, demandTribute: demandTribute, warThreats: warThreats, emergencyLevy: emergencyLevy,

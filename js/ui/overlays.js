@@ -23,6 +23,7 @@
     var closeAction = o.closeAction || 'modal-close';
     var cls = 'modal ' + (o.cls || '') + (o.closable === false ? '' : ' closable');
     ov.innerHTML = '<div class="' + cls + '" data-closeaction="' + closeAction + '">' +
+      '<div class="modal-top"></div>' +
       (o.closable === false ? '' : '<button class="modal-x" data-action="' + closeAction + '" title="关闭">×</button>') +
       '<div class="modal-head"><div class="modal-title">' + o.title + '</div>' + (o.sub ? '<span class="modal-sub">' + o.sub + '</span>' : '') + '</div>' +
       '<div class="modal-body">' + o.body + '</div>' +
@@ -142,7 +143,7 @@
         '<li>选中<b>拓荒队</b>时，<b style="color:#9fe0a0">绿色格</b>为可建城/建镇的格子；<b>工程队</b>只显示金边可达格，没有绿色可建城格，走到目标格后在军团页修驰道、架桥或改良。</li>' +
         '<li>点红格不会立刻开战：先弹出<b>战前评估</b>，逐项列出攻守战力的基础、国策/科技、主将武略、兵种克制、骑军地形、渡河减益与守方地形防御，并给出三战术（稳守/突击/包抄）的预计胜率。确认后才开战，可点「再想想」取消。</li>' +
         '<li><b>滚轮缩放、拖拽平移</b>地图；左上角＋/－/全图按钮；右上角小地图点哪跳哪。</li>' +
-        '<li>军团<b>不会自动合并</b>：选中军团后，若相邻格有友军，军团页会出现「与此军会合」按钮（消耗 1 行军力）。选中 ≥2 队的军团可「拆分」。</li>' +
+            '<li>军团<b>不会自动合并</b>：选中军团后，若相邻格或同格有友军，军团页会出现「与此军会合」按钮（同格免费，相邻消耗 1 行军力；城内拆分出的军团可直接合回）。选中 ≥2 队的军团可「拆分」。</li>' +
         '<li>点击<b>城市</b>打开城邑面板；点击领地格显示地块信息与所属城市。</li>' +
         '<li>军队不能进入未宣战国家的领土；<b>小河</b>可涉渡（多耗 1 行军力，渡河进攻 −25%）；<b>大河</b>只有<b>渡口</b>或<b>桥</b>才能过；<b>山地</b>不可通行，只能走山间<b>关隘</b>。大江下游是<b>河格</b>：陆路只能从河格上的渡口通过；陆军不能自己下水，须由水师运载；水师可沿河格航行。</li>' +
       '</ul>' +
@@ -200,7 +201,7 @@
       '<ul class="notice-list"><li>「存档/读档」用浏览器本地存档（自动存档在每年结束时更新）；「导出」生成 JSON 文件可分享，对方在开始界面「导入存档」即可续玩。</li></ul>' +
       '<div class="note">本作当前为单机原型：不连服务器、不依赖联网资源，整包即开即玩。</div>';
     U.showModal({
-      title: '玩法说明', sub: '王冠与山河 · 原型 0.5', body: body, closable: true, closeAction: 'help-close', cls: '',
+      title: '玩法说明', sub: '王冠与山河 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.22'), body: body, closable: true, closeAction: 'help-close', cls: '',
       actions: '<button class="btn gold" data-action="help-close">知道了</button>'
     });
   };

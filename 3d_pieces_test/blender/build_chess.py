@@ -640,4 +640,5 @@ def main():
     print("[CHESS] SUMMARY", total, "total_tris=", sum(t[1] for t in total))
 
 
-main()
+if __name__ == "__main__":
+    main()

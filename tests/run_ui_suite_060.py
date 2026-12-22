@@ -6,7 +6,8 @@ TESTS = [
     'e2e_ui6.py', 'e2e_ui7.py', 'e2e_ui8.py', 'e2e_ui9.py', 'e2e_ui10.py',
     'e2e_ux_055.py', 'e2e_victory_051.py', 'e2e_trade_052.py', 'e2e_culture_053.py',
     'e2e_great_054.py', 'e2e_resources_060.py', 'e2e_onboard_063.py', 'e2e_era_063.py',
-    'e2e_province_071.py', 'e2e_diplomacy_072.py', 'e2e_late_073.py', 'e2e_feel_076.py', 'e2e_chess_077.py', 'e2e_fog_079.py', 'e2e_3dbtn_0710.py', 'e2e_3dctl_0711.py', 'e2e_3dclick_0713.py', 'e2e_mapview_0715.py',
+    'e2e_province_071.py', 'e2e_diplomacy_072.py', 'e2e_late_073.py', 'e2e_feel_076.py', 'e2e_chess_077.py', 'e2e_fog_079.py', 'e2e_3dbtn_0710.py', 'e2e_3dctl_0711.py', 'e2e_3dclick_0713.py', 'e2e_mapview_0715.py', 'e2e_wonders_0716.py', 'e2e_garrison_0718.py', 'e2e_civilians_0719.py', 'e2e_prodalloc_0720.py', 'e2e_3dfix_0721.py',
+    'e2e_ui_eu_layout_0722.py', 'e2e_mapmodes_0722.py', 'e2e_mapmodes3d_0722.py', 'e2e_story_0722.py', 'e2e_shelf_mobile_0722.py',
 ]
 here = os.path.dirname(os.path.abspath(__file__))
 fails = []

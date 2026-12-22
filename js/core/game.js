@@ -1422,6 +1422,8 @@
     var t = st.tiles[tileIdx]; if (!t) return false;
     var ter = C.TERRAIN[t.terrain];
     if (!ter.settle || !ter.pass) return false;
+    // 0.7.16 奇观占格：已建成奇观或已被奇观营造预约的格子不可建城/镇
+    if (t.wonder || wonderTileReserved(st, tileIdx)) return false;
     var isTown = !!(opts && opts.kind === 'town');
     if (isTown) {
       if (cityCenterAt(st, tileIdx)) return false;
@@ -2690,6 +2692,13 @@
     delete st.templates[tplId];
     return { ok: true, msg: '已删除编制' };
   }
+  // 0.7.20 生产队列：每项默认均分（weight=1），progress 记录已投入的生产力
+  function pushQueueItem(city, item) {
+    if (typeof item.weight !== 'number' || !isFinite(item.weight)) item.weight = 1;
+    if (typeof item.progress !== 'number' || !isFinite(item.progress)) item.progress = 0;
+    city.queue.push(item);
+    return item;
+  }
   function queueBuilding(st, civ, cityId, buildingId) {
     var city = getCity(st, cityId), b = C.BUILDING_BY_ID[buildingId];
     if (!city || !b || city.owner !== civ.id) return { ok: false, msg: '无法建造' };
@@ -2699,7 +2708,7 @@
     for (var i = 0; i < city.queue.length; i++) if (city.queue[i].kind === 'building' && city.queue[i].id === buildingId) return { ok: false, msg: '已在营造队列中' };
     if (b.req && civ.techs.indexOf(b.req) < 0) return { ok: false, msg: '需要科技：' + C.TECH_BY_ID[b.req].name };
     if (b.id === 'port' && !cityHasCoast(st, city)) return { ok: false, msg: '本城不临海，无法修建港口' };
-    city.queue.push({ kind: 'building', id: b.id, name: b.name, cost: b.cost });
+    pushQueueItem(city, { kind: 'building', id: b.id, name: b.name, cost: b.cost });
     return { ok: true };
   }
   function queueDivision(st, civ, cityId, tplId) {
@@ -2721,7 +2730,7 @@
     }
     civ.gold -= t.gold; civ.manpower -= t.manpower;
     for (var rid2 in resNeed) civ.strategic[rid2] -= resNeed[rid2];
-    city.queue.push({ kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: t.gold, paidMp: t.manpower, resCost: resNeed });
+    pushQueueItem(city, { kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: t.gold, paidMp: t.manpower, resCost: resNeed });
     return { ok: true };
   }
   function queueSettler(st, civ, cityId) {
@@ -2731,7 +2740,7 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (civ.gold < 18) return { ok: false, msg: '国库不足（需 18 金）' };
     civ.gold -= 18;
-    city.queue.push({ kind: 'settler', name: '拓荒队', cost: 26, paidGold: 18, paidMp: 0 });
+    pushQueueItem(city, { kind: 'settler', name: '拓荒队', cost: 26, paidGold: 18, paidMp: 0 });
     return { ok: true };
   }
   function queueEngineer(st, civ, cityId) {
@@ -2741,7 +2750,7 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (civ.gold < 15) return { ok: false, msg: '国库不足（需 15 金）' };
     civ.gold -= 15;
-    city.queue.push({ kind: 'engineer', name: '工程队', cost: 20, paidGold: 15, paidMp: 0 });
+    pushQueueItem(city, { kind: 'engineer', name: '工程队', cost: 20, paidGold: 15, paidMp: 0 });
     return { ok: true };
   }
   function queueShip(st, civ, cityId) {
@@ -2753,7 +2762,7 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (civ.gold < 12) return { ok: false, msg: '国库不足（需 12 金）' };
     civ.gold -= 12;
-    city.queue.push({ kind: 'warship', name: '战船', cost: 22, paidGold: 12, paidMp: 0 });
+    pushQueueItem(city, { kind: 'warship', name: '战船', cost: 22, paidGold: 12, paidMp: 0 });
     return { ok: true };
   }
   function queueTransport(st, civ, cityId) {
@@ -2765,7 +2774,7 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (civ.gold < 8) return { ok: false, msg: '国库不足（需 8 金）' };
     civ.gold -= 8;
-    city.queue.push({ kind: 'transport', name: '运输船', cost: 16, paidGold: 8, paidMp: 0 });
+    pushQueueItem(city, { kind: 'transport', name: '运输船', cost: 16, paidGold: 8, paidMp: 0 });
     return { ok: true };
   }
   function fleetCapacity(st, fleet) {
@@ -2778,6 +2787,55 @@
     return cap;
   }
   // ---------- 0.4 世界奇观 ----------
+  // 0.7.16 奇观选址：占一个本城领地内的陆地空格，且要满足该奇观的地形/临河/临海条件。
+  function wonderTileReserved(st, ti) {
+    for (var i = 0; i < st.cities.length; i++) {
+      var q = st.cities[i].queue || [];
+      for (var j = 0; j < q.length; j++) if (q[j].kind === 'wonder' && q[j].tile === ti) return st.cities[i];
+    }
+    return null;
+  }
+  function wonderSiteOk(st, civ, city, w, ti) {
+    if (typeof w === 'string') w = C.WONDER_BY_ID[w];
+    if (!w) return { ok: false, msg: '无此奇观' };
+    if (!city || city.owner !== civ.id) return { ok: false, msg: '不是本国城市' };
+    if (ti === undefined || ti === null || ti === '' || !st.tiles[ti]) return { ok: false, msg: '请选择奇观所在格' };
+    ti = Number(ti);
+    var t = st.tiles[ti], terr = C.TERRAIN[t.terrain] || {};
+    if (city.tiles.indexOf(ti) < 0) return { ok: false, msg: '须建在本城领地内' };
+    if (t.owner !== civ.id) return { ok: false, msg: '须建在本国领土内' };
+    if (ti === city.tile) return { ok: false, msg: '不可建在城邑中心' };
+    if (terr.water || !terr.pass) return { ok: false, msg: '须建在陆地上' };
+    if (t.wonder) return { ok: false, msg: '该格已有奇观' };
+    if (t.improvement) return { ok: false, msg: '该格已有改良' };
+    if (t.feature) return { ok: false, msg: '该格有资源或战略点' };
+    var rq = wonderTileReserved(st, ti); if (rq) return { ok: false, msg: '该格已被' + rq.name + '的奇观营造占用' };
+    var rule = w.site || {};
+    if (rule.terrain && rule.terrain.indexOf(t.terrain) < 0) return { ok: false, msg: '选址须为' + (rule.text || '指定地形') };
+    if (rule.river) {
+      var hasR = t.terrain === 'river' || M.neighborsOfTile(st, ti).some(function (nb) { return st.tiles[nb] && st.tiles[nb].terrain === 'river'; });
+      if (!hasR) return { ok: false, msg: '选址须临河（相邻河流格）' };
+    }
+    if (rule.coast) {
+      var hasC = M.neighborsOfTile(st, ti).some(function (nb) { return st.tiles[nb] && (st.tiles[nb].terrain === 'coast' || st.tiles[nb].terrain === 'ocean'); });
+      if (!hasC) return { ok: false, msg: '选址须临海（相邻浅海或深海）' };
+    }
+    return { ok: true };
+  }
+  function wonderSites(st, civ, city, w) {
+    if (typeof w === 'string') w = C.WONDER_BY_ID[w];
+    var out = [];
+    if (!city || !city.tiles) return out;
+    for (var i = 0; i < city.tiles.length; i++) {
+      var ti = city.tiles[i];
+      if (wonderSiteOk(st, civ, city, w, ti).ok) out.push(ti);
+    }
+    return out;
+  }
+  function pickWonderSite(st, civ, city, w) {
+    var sites = wonderSites(st, civ, city, w);
+    return sites.length ? sites[0] : -1;
+  }
   function wonderBuildable(st, civ, city, w) {
     if (typeof w === 'string') w = C.WONDER_BY_ID[w];
     if (!w) return { ok: false, msg: '无此奇观' };
@@ -2796,16 +2854,23 @@
       }
       if (!hasRiver) return { ok: false, msg: '须至少有一城临近河格（河流单元格）' };
     }
+    if (!wonderSites(st, civ, city, w).length) return { ok: false, msg: '本城领地内没有符合选址条件的空格（' + ((w.site && w.site.text) || '指定地形') + '）' };
     return { ok: true };
   }
-  function queueWonder(st, civ, cityId, wonderId) {
+  function queueWonder(st, civ, cityId, wonderId, tile) {
     var city = getCity(st, cityId), w = C.WONDER_BY_ID[wonderId];
     if (!w) return { ok: false, msg: '无此奇观' };
     var chk = wonderBuildable(st, civ, city, w); if (!chk.ok) return chk;
+    if (tile === undefined || tile === null || tile === '') {
+      tile = pickWonderSite(st, civ, city, w);
+      if (tile < 0) return { ok: false, msg: '没有可用的奇观选址（' + ((w.site && w.site.text) || '指定地形') + '）' };
+    }
+    tile = Number(tile);
+    var sok = wonderSiteOk(st, civ, city, w, tile); if (!sok.ok) return sok;
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (civ.gold < w.gold) return { ok: false, msg: '国库不足（需 ' + w.gold + ' 金）' };
     civ.gold -= w.gold;
-    city.queue.push({ kind: 'wonder', id: w.id, name: w.name, cost: w.cost, paidGold: w.gold, paidMp: 0 });
+    pushQueueItem(city, { kind: 'wonder', id: w.id, name: w.name, cost: w.cost, paidGold: w.gold, paidMp: 0, tile: tile });
     var rivalCivs = [];
     st.cities.forEach(function (oc) {
       if (!oc || oc.id === city.id) return;
@@ -2898,8 +2963,27 @@
     if (item.resCost) Object.keys(item.resCost).forEach(function (rid) {
       civ.strategic[rid] = Math.min(resourceCap(civ, rid), (civ.strategic[rid] || 0) + Math.floor(item.resCost[rid] * 0.5));
     });
+    // 0.7.20 该项已投入的生产力退回城市生产池（金/人力/资源仍退一半）
+    if (item.progress) city.prodStock += item.progress;
     city.queue.splice(index, 1);
     return { ok: true, msg: '已取消「' + item.name + '」（已付费用退还一半）' };
+  }
+  // 0.7.20 调整 / 均分队列项的生产分配权重（0=暂停，1~9 份；实际按权重占比分产能）
+  function setQueueWeight(st, civ, cityId, index, weight) {
+    var city = getCity(st, cityId);
+    if (!city || city.owner !== civ.id) return { ok: false, msg: '不是本国城市' };
+    if (city.kind === 'town') return { ok: false, msg: '镇没有营造队列' };
+    var item = city.queue[index]; if (!item) return { ok: false, msg: '无此队列项' };
+    var w = Number(weight); if (!isFinite(w)) w = 1;
+    item.weight = Math.max(0, Math.min(9, Math.round(w)));
+    return { ok: true };
+  }
+  function equalizeQueueWeights(st, civ, cityId) {
+    var city = getCity(st, cityId);
+    if (!city || city.owner !== civ.id) return { ok: false, msg: '不是本国城市' };
+    if (city.kind === 'town') return { ok: false, msg: '镇没有营造队列' };
+    for (var i = 0; i < city.queue.length; i++) city.queue[i].weight = 1;
+    return { ok: true };
   }
   // ---------- 0.4 历史文明风味国策 ----------
   function flavorUnlocked(st, civ, branch) {
@@ -3046,6 +3130,16 @@
         if (civ.id === st.playerCiv) noteWonderLost(st, civ, w.id, builtAt.owner, builtAt.id, 'race');
         return;
       }
+      // 0.7.16 奇观占格：完工时再校验选址（开工后格子可能被占/城市易主）；旧队列没有 tile 时自动选一个合法空位
+      var wti = (item.tile === undefined || item.tile === null || item.tile === '') ? pickWonderSite(st, civ, city, w) : Number(item.tile);
+      var wsite = wti < 0 ? { ok: false, msg: '没有符合选址条件的空格' } : wonderSiteOk(st, civ, city, w, wti);
+      if (!wsite.ok) {
+        if (item.paidGold) civ.gold += item.paidGold;
+        var wfail = '「' + w.name + '」营造中止：' + wsite.msg + '，预付款 ' + (item.paidGold || 0) + ' 金已退还。';
+        addLog(st, 'city', wfail, civ.id); notify(st, civ.id, wfail);
+        return;
+      }
+      st.tiles[wti].wonder = w.id;
       city.wonders = city.wonders || [];
       if (city.wonders.indexOf(w.id) < 0) city.wonders.push(w.id);
       civ.wonderBuilds = (civ.wonderBuilds || 0) + 1;
@@ -3080,13 +3174,44 @@
     if (city.kind === 'town') {
       // 镇无营造，生产按专精倍率折为金收（在 civIncome 中计入）
       city.prodStock = 0;
-    } else city.prodStock += y.prod;
-    var guard = 0;
-    while (city.kind !== 'town' && city.queue.length > 0 && city.prodStock >= city.queue[0].cost && guard++ < 20) {
-      var item = city.queue.shift();
-      city.prodStock -= item.cost;
-      completeProduction(st, civ, city, item);
-      if (!civ.alive) return;
+    } else {
+      city.prodStock += y.prod;
+      // 0.7.20 生产力按队列各项权重分配；某项完成后释放的份额同年继续分给剩余项
+      var pool = city.prodStock; city.prodStock = 0;
+      var guard = 0;
+      while (pool > 1e-9 && city.queue.length > 0 && guard++ < 80) {
+        var totalW = 0, qi;
+        for (qi = 0; qi < city.queue.length; qi++) {
+          var qw = city.queue[qi].weight; if (qw === undefined) qw = 1;
+          if (qw > 0) totalW += qw;
+        }
+        if (totalW <= 0) break; // 全部暂停：产能留在 prodStock
+        var spent = 0;
+        for (qi = 0; qi < city.queue.length; qi++) {
+          var it = city.queue[qi], w = it.weight === undefined ? 1 : it.weight;
+          if (w <= 0) continue;
+          if (it.progress === undefined) it.progress = 0;
+          var share = pool * w / totalW;
+          var need = it.cost - it.progress; if (need < 0) need = 0;
+          var put = share < need ? share : need;
+          it.progress += put; spent += put;
+        }
+        var done = [];
+        for (qi = 0; qi < city.queue.length; qi++) {
+          var it2 = city.queue[qi];
+          if ((it2.progress || 0) >= it2.cost - 1e-9) done.push(it2);
+        }
+        for (qi = 0; qi < done.length; qi++) {
+          var di = city.queue.indexOf(done[qi]); if (di >= 0) city.queue.splice(di, 1);
+        }
+        pool -= spent; if (pool < 0) pool = 0;
+        for (qi = 0; qi < done.length; qi++) {
+          completeProduction(st, civ, city, done[qi]);
+          if (!civ.alive) return;
+        }
+        if (!done.length) break;
+      }
+      if (pool > 1e-9) city.prodStock = pool;
     }
     if (y.netFood >= 0) city.foodStock += y.netFood * y.growthMult;
     else city.foodStock += y.netFood;
@@ -3748,7 +3873,7 @@
       if (a !== army && a.tile === targetIdx && a.owner === civId && !a.settler) own = a;
     }
     if (own && !army.settler) {
-      if (!opts.merge) return { ok: false, msg: '该格已有己方军团，不能直接移入；两军相邻时请在军团页点「与相邻友军会合」' };
+    if (!opts.merge) return { ok: false, msg: '该格已有己方军团，不能直接移入；两军相邻或同格时请在军团页点「与此军会合」' };
       army.mp -= path.cost;
       var rest = Math.max(0, army.mp);
       // 保留目的地军队作为合并后的主体
@@ -3806,14 +3931,15 @@
       }
     });
   }
-  // 显式会合：相邻的两支己方战兵军团合为一军（消耗 1 行军力）
+  // 显式会合：相邻的两支己方战兵军团合为一军（消耗 1 行军力）；同格（如城内拆分出的军团）免费合并
   function mergeIntoHost(st, civId, hostId, otherId) {
     var host = getArmy(st, hostId), other = getArmy(st, otherId);
     if (!host || !other || host === other) return { ok: false, msg: '无可会合的友军' };
     if (host.owner !== civId || other.owner !== civId) return { ok: false, msg: '只能与本国的军团会合' };
     if (host.settler || other.settler) return { ok: false, msg: '拓荒队不能与战兵会合' };
-    if (M.neighborsOfTile(st, host.tile).indexOf(other.tile) < 0) return { ok: false, msg: '两支军团需相邻才能会合' };
-    if (host.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
+    var sameTile = host.tile === other.tile;
+    if (!sameTile && M.neighborsOfTile(st, host.tile).indexOf(other.tile) < 0) return { ok: false, msg: '两支军团需相邻或同格才能会合' };
+    if (!sameTile && host.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
     host.divisions = host.divisions.concat(other.divisions);
     if (!host.leaderId && other.leaderId) {
       host.leaderId = other.leaderId;
@@ -3823,17 +3949,18 @@
       var lc2 = getChar(st, other.leaderId); if (lc2) lc2.armyId = null;
       other.leaderId = null;
     }
-    other.mp = 0; host.mp -= 1;
+    other.mp = 0; if (!sameTile) host.mp -= 1;
     removeArmy(st, other);
-    return { ok: true, mergedInto: host.id, msg: '两军会合，编为一军（' + host.divisions.length + ' 队）' };
+    return { ok: true, mergedInto: host.id, msg: (sameTile ? '同格两军合并，编为一军（' : '两军会合，编为一军（') + host.divisions.length + ' 队）' };
   }
   function mergeArmies(st, civId, armyId, targetArmyId) {
     var a = getArmy(st, armyId), b = getArmy(st, targetArmyId);
     if (!a || !b || a === b) return { ok: false, msg: '无可会合的友军' };
     if (a.owner !== civId || b.owner !== civId) return { ok: false, msg: '只能与本国的军团会合' };
     if (a.settler || b.settler) return { ok: false, msg: '拓荒队不能与战兵会合' };
-    if (M.neighborsOfTile(st, a.tile).indexOf(b.tile) < 0) return { ok: false, msg: '两支军团需相邻才能会合' };
-    if (a.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
+    var sameTile = a.tile === b.tile;
+    if (!sameTile && M.neighborsOfTile(st, a.tile).indexOf(b.tile) < 0) return { ok: false, msg: '两支军团需相邻或同格才能会合' };
+    if (!sameTile && a.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
     b.divisions = b.divisions.concat(a.divisions);
     if (!b.leaderId && a.leaderId) {
       b.leaderId = a.leaderId;
@@ -3845,7 +3972,7 @@
     }
     a.mp = 0;
     removeArmy(st, a);
-    return { ok: true, mergedInto: b.id, msg: '两军会合，编为一军（' + b.divisions.length + ' 队）' };
+    return { ok: true, mergedInto: b.id, msg: (sameTile ? '同格两军合并，编为一军（' : '两军会合，编为一军（') + b.divisions.length + ' 队）' };
   }
   function estimateWin(A, D) {
     if (A <= 0) return 0.02;
@@ -3990,6 +4117,8 @@
     if (!army || !army.engineer || army.owner !== civ.id) return { ok: false, msg: '需选中本国工程队' };
     var t = st.tiles[army.tile];
     if (t.terrain === 'coast') return { ok: false, msg: '工程队不在陆地上' };
+    if (t.wonder) return { ok: false, msg: '此地已有奇观' };
+    if (wonderTileReserved(st, army.tile)) return { ok: false, msg: '此地正为奇观选址预留' };
     if (t.road) return { ok: false, msg: '此地已有驰道' };
     if (civ.gold < 8) return { ok: false, msg: '国库不足（需 8 金）' };
     civ.gold -= 8; t.road = true;
@@ -4022,6 +4151,8 @@
     var t = st.tiles[army.tile];
     if (t.owner !== civ.id) return { ok: false, msg: '只能在本国领地上改良' };
     if (cityCenterAt(st, army.tile)) return { ok: false, msg: '城邑中心不可改良' };
+    if (t.wonder) return { ok: false, msg: '此地已有奇观' };
+    if (wonderTileReserved(st, army.tile)) return { ok: false, msg: '此地正为奇观选址预留' };
     if (!improvementAllowed(t, impId)) return { ok: false, msg: imp.feature ? ('只能在' + ((C.FEATURES[imp.feature] && C.FEATURES[imp.feature].name) || '特殊资源点') + '上修' + imp.name) : ('此地不宜修' + imp.name) };
     if (t.improvement) return { ok: false, msg: '此地已有' + C.IMPROVEMENTS[t.improvement].name };
     if (civ.gold < imp.cost) return { ok: false, msg: '国库不足（需 ' + imp.cost + ' 金）' };
@@ -4749,7 +4880,33 @@
       civ.allies = civ.allies || [];
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
-    (st.cities || []).forEach(function (c) { if (!Array.isArray(c.queue)) c.queue = []; if (!Array.isArray(c.buildings)) c.buildings = []; });
+    (st.cities || []).forEach(function (c) {
+      if (!Array.isArray(c.queue)) c.queue = [];
+      if (!Array.isArray(c.buildings)) c.buildings = [];
+      // 0.7.20 生产队列分配：旧档队列项补默认权重 1（均分）与已投入进度 0
+      c.queue.forEach(function (q) {
+        if (typeof q.weight !== 'number' || !isFinite(q.weight)) q.weight = 1;
+        if (typeof q.progress !== 'number' || !isFinite(q.progress)) q.progress = 0;
+      });
+    });
+    // 0.7.16 奇观占格：旧档奇观只有 city.wonders、没有格子 → 迁到一个合法空位；没有就找任意空领地格，最后退回城中心
+    st.cities.forEach(function (c) {
+      if (!c || !Array.isArray(c.wonders)) return;
+      c.wonders.forEach(function (wid) {
+        var w = C.WONDER_BY_ID[wid]; if (!w) return;
+        for (var ti = 0; ti < st.tiles.length; ti++) if (st.tiles[ti] && st.tiles[ti].wonder === wid) return;
+        var civ = getCiv(st, c.owner), pickTi = -1;
+        if (civ && Array.isArray(c.tiles)) {
+          pickTi = pickWonderSite(st, civ, c, w);
+          if (pickTi < 0) for (var k = 0; k < c.tiles.length; k++) {
+            var tt = st.tiles[c.tiles[k]];
+            if (tt && !tt.wonder && (tt.owner === undefined || tt.owner === c.owner)) { pickTi = c.tiles[k]; break; }
+          }
+        }
+        if (pickTi < 0) pickTi = c.tile;
+        if (st.tiles[pickTi] && !st.tiles[pickTi].wonder) st.tiles[pickTi].wonder = wid;
+      });
+    });
     // 0.6.3 之前没有省数据：按现有城/镇重建省（城为省城，镇并入最近省）
     st.provinceSeq = st.provinceSeq || 0;
     if (!st.provinces.length) {
@@ -4780,7 +4937,7 @@
     startFocus: startFocus, focusState: focusState, blockedByExcl: blockedByExcl, reqMet: reqMet,
     startResearch: startResearch, techAvailable: techAvailable, allocateResearch: allocateResearch,
     addTemplate: addTemplate, updateTemplate: updateTemplate, deleteTemplate: deleteTemplate,
-    queueBuilding: queueBuilding, queueDivision: queueDivision, queueSettler: queueSettler, queueEngineer: queueEngineer, queueShip: queueShip, queueTransport: queueTransport, queueWonder: queueWonder, wonderBuildable: wonderBuildable, cancelQueue: cancelQueue,
+    queueBuilding: queueBuilding, queueDivision: queueDivision, queueSettler: queueSettler, queueEngineer: queueEngineer, queueShip: queueShip, queueTransport: queueTransport, queueWonder: queueWonder, wonderBuildable: wonderBuildable, wonderSiteOk: wonderSiteOk, wonderSites: wonderSites, pickWonderSite: pickWonderSite, cancelQueue: cancelQueue, setQueueWeight: setQueueWeight, equalizeQueueWeights: equalizeQueueWeights,
     fleetCapacity: fleetCapacity, embarkArmy: embarkArmy, disembarkFleet: disembarkFleet, spawnFleetShip: spawnFleetShip,
     assignChar: assignChar, declareWar: declareWar, sendGift: sendGift, marriageTie: marriageTie, tryPeace: tryPeace, setPeace: setPeace, isWar: isWar,
     answerPeaceOffer: answerPeaceOffer, answerTribute: answerTribute, demandTribute: demandTribute, warThreats: warThreats, emergencyLevy: emergencyLevy,

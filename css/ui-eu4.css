@@ -1,0 +1,235 @@
+/* 王冠与山河 · EU4 骨架皮肤（新布局接入，2026-12-21）
+ * 由样稿 ui_design_system/mock_eu4.html 提炼；只做“加壳/换皮”，不改旧组件语义。
+ * 载入顺序在 css/ui-v02.css 之后（index.html），单文件由 tools/build_single.py 内联。
+ * 约定：新组件用 --eu-* token；旧类名（.chip/.btn/.card/.tab 等）不在此文件里重定义全局尺寸。
+ */
+
+:root {
+  --eu-bg: #04070a;
+  --eu-panel: rgba(11, 15, 17, .86);
+  --eu-panel-2: rgba(11, 15, 17, .72);
+  --eu-line: rgba(196, 166, 106, .26);
+  --eu-line-soft: rgba(196, 166, 106, .15);
+  --eu-line-strong: rgba(198, 161, 91, .80);
+  --eu-gold: #c6a15b;
+  --eu-gold-hi: #e6d3a0;
+  --eu-text: #d6d0c0;
+  --eu-dim: #8b948f;
+  --eu-green: #7dbb70;
+  --eu-red: #c0584b;
+  --eu-on: rgba(46, 36, 18, .88);
+  --eu-serif: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+}
+
+/* ---------- 图标（SVG sprite <use>） ---------- */
+svg.ic { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.navgroup .iconbtn svg { width: 15px; height: 15px; display: block; }
+#mapModes .mm svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- 顶栏：EU4 深墨 + 图标导航 ---------- */
+#topbar {
+  background:
+    radial-gradient(100% 200% at 0% 0%, rgba(198, 161, 91, .06), transparent 55%),
+    linear-gradient(rgba(11, 15, 17, .97), rgba(11, 15, 17, .87));
+  border-bottom: 1px solid var(--eu-line);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+#topbar .brand .logo { font-size: 20px; letter-spacing: 2px; }
+#topbar .tb-row { padding-top: 6px; padding-bottom: 6px; }
+#topbar .navgroup {
+  display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none;
+}
+#topbar .navgroup + .tb-menu { margin-left: 8px; }
+#topbar .iconbtn {
+  width: 28px; height: 28px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(11, 15, 17, .5); color: #9aa39d; cursor: pointer;
+  border: 1px solid rgba(196, 166, 106, .22); border-radius: 2px; padding: 0;
+  transition: color .12s ease, border-color .12s ease, background .12s ease;
+}
+#topbar .iconbtn:hover { color: var(--eu-gold-hi); border-color: rgba(198, 161, 91, .6); }
+#topbar .iconbtn.on {
+  color: var(--eu-gold-hi); border-color: var(--eu-line-strong); background: var(--eu-on);
+  box-shadow: inset 0 0 0 1px rgba(198, 161, 91, .18);
+}
+#topbar .chip {
+  background: transparent; border: 1px solid transparent; border-right-color: var(--eu-line-soft);
+  border-radius: 0; padding: 2px 9px;
+}
+#topbar .chip.gold { border-color: transparent; border-right-color: var(--eu-line-soft); background: transparent; }
+#topbar .chip .lab { color: var(--eu-dim); }
+#topbar .tb-menu .btn.ghost { border-color: rgba(196, 166, 106, .16); color: var(--eu-dim); }
+#topbar .tb-menu .btn.ghost:hover { color: var(--eu-gold-hi); border-color: var(--eu-line); }
+#topbar .tb-res { gap: 2px; }
+#topbar .res-group { gap: 0; }
+
+/* ---------- 左侧：地图模式栏（样稿 .mapmodes，位置为保测试改到控件列右侧） ---------- */
+#mapModes {
+  position: absolute; left: 72px; top: 42px; z-index: 64;
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+}
+#mapModes .mm-toggle,
+#mapModes .mm {
+  font: inherit; appearance: none; -webkit-appearance: none; cursor: pointer;
+  background: rgba(11, 15, 17, .78); color: #8f9992;
+  border: 1px solid rgba(196, 166, 106, .2); border-radius: 2px;
+  display: flex; align-items: center; white-space: nowrap;
+  transition: color .12s ease, border-color .12s ease, background .12s ease;
+}
+#mapModes .mm { width: 112px; height: 30px; gap: 8px; padding: 0 9px; justify-content: flex-start; }
+#mapModes .mm span { font-size: 11px; letter-spacing: 1px; color: #a7b0a8; }
+#mapModes .mm:hover { border-color: rgba(198, 161, 91, .55); color: var(--eu-gold-hi); }
+#mapModes .mm.on {
+  color: var(--eu-gold-hi); border-color: var(--eu-line-strong); background: var(--eu-on);
+  box-shadow: inset 0 0 0 1px rgba(198, 161, 91, .18);
+}
+#mapModes .mm.on span { color: var(--eu-gold-hi); }
+#mapModes .mm-toggle {
+  width: 112px; height: 20px; justify-content: space-between; padding: 0 9px;
+  color: #7f8881; background: rgba(11, 15, 17, .55); border-color: rgba(196, 166, 106, .14);
+  font-size: 11px; line-height: 1;
+}
+#mapModes .mm-tlabel { font-size: 10px; letter-spacing: 1.5px; }
+#mapModes .mm-arrow { font-size: 12px; }
+#mapModes.collapsed .mm { width: 36px; padding: 0; justify-content: center; gap: 0; }
+#mapModes.collapsed .mm span,
+#mapModes.collapsed .mm-tlabel { display: none; }
+#mapModes.collapsed .mm-toggle { width: 36px; padding: 0; justify-content: center; }
+
+#modeTag {
+  position: absolute; left: 192px; top: 42px; z-index: 63; display: none;
+  padding: 4px 10px; font-size: 11px; letter-spacing: 1px; color: #d8cfb6;
+  background: rgba(9, 12, 14, .62); border-left: 2px solid var(--eu-line-strong);
+  pointer-events: none; white-space: nowrap;
+}
+#modeTag.show { display: block; }
+#mapModes.collapsed + #modeTag { left: 116px; }
+
+/* ---------- 概览大纲（样稿 .outliner；默认隐藏，侧栏收起时显示） ---------- */
+#outliner {
+  display: none; position: absolute; right: 10px; top: 172px; width: 236px; z-index: 9;
+  max-height: calc(100% - 340px); overflow-y: auto;
+  background: rgba(11, 15, 17, .82); border: 1px solid rgba(196, 166, 106, .18);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+}
+#outliner .out-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 10px; font-size: 11px; letter-spacing: 2px; color: #bfb8a2;
+  border-bottom: 1px solid var(--eu-line-soft);
+}
+#outliner .out-head button {
+  background: transparent; border: none; color: #7f8881; cursor: pointer; font: inherit;
+  padding: 0 4px; line-height: 1;
+}
+#outliner .out-head button:hover { color: var(--eu-gold-hi); }
+#outliner .ol-sec { padding: 7px 10px 3px; }
+#outliner .ol-title { font-size: 10px; letter-spacing: 1.6px; color: rgba(198, 161, 91, .85); margin-bottom: 3px; }
+#outliner .ol-row {
+  display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #cfc9b6;
+  padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, .04); white-space: nowrap;
+}
+#outliner .ol-row span { color: var(--eu-dim); overflow: hidden; text-overflow: ellipsis; }
+#outliner .ol-row b { font-weight: 500; color: #d8cfb6; }
+#outliner .ol-empty { font-size: 12px; color: #6f7772; padding: 3px 0; }
+
+/* ---------- 侧栏/抽屉换皮 ---------- */
+#side {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(198, 161, 91, .05), transparent 60%),
+    linear-gradient(180deg, #10171a 0%, #0a1013 100%);
+  border-left: 1px solid var(--eu-line);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, .4);
+}
+#side.collapsed { display: none !important; }
+#tabs { background: linear-gradient(180deg, rgba(13, 18, 21, .95) 0%, rgba(9, 13, 15, .95) 100%); border-bottom: 1px solid var(--eu-line-soft); }
+#tabs .tab { color: #9aa39d; }
+#tabs .tab { padding: 9px 9px 8px; letter-spacing: .08em; }
+#tabs .tab:hover { color: var(--eu-text); }
+#tabs .tab.active {
+  color: var(--eu-gold-hi); border-bottom-color: var(--eu-gold);
+  background: linear-gradient(180deg, transparent, rgba(198, 161, 91, .08));
+}
+#tabContent { padding: 12px 16px 28px; }
+#tabContent .card {
+  background: rgba(15, 20, 23, .85); border: 1px solid rgba(196, 166, 106, .16);
+  border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .025);
+}
+#tabContent .card .card-title { color: #e9e1cc; font-family: var(--eu-serif); letter-spacing: 1px; }
+#tabContent .sub-title { border-bottom: 1px solid var(--eu-line-soft); letter-spacing: 1.4px; color: rgba(198, 161, 91, .9); }
+#tabContent .tpl-card { background: rgba(15, 20, 23, .7); border-color: rgba(196, 166, 106, .14); border-radius: 2px; }
+#tabContent .queue-row, #tabContent .bldg-row { border-bottom-color: rgba(255, 255, 255, .05); }
+
+/* 地图控件：只换皮不换尺寸/顺序（e2e_3dbtn 0710 依赖 toggle-3d 位置与文本） */
+#mapCtrls .mapbtn {
+  background: rgba(11, 15, 17, .78); border: 1px solid rgba(196, 166, 106, .2);
+  border-radius: 2px; color: #a7b0a8;
+}
+#mapCtrls .mapbtn:hover { border-color: var(--eu-line-strong); color: var(--eu-gold-hi); }
+#mapCtrls .mapbtn.on { color: var(--eu-gold-hi); border-color: var(--eu-line-strong); background: var(--eu-on); }
+.mapbtn[data-action="toggle-follow"] { display: none; }
+body.mode3d .mapbtn[data-action="toggle-follow"] { display: inline-flex; align-items: center; justify-content: center; }
+
+#selHint { background: rgba(9, 12, 14, .58); border: 1px solid transparent; border-left: 2px solid rgba(198, 161, 91, .75); border-radius: 0; color: rgba(214, 208, 192, .82); }
+#mapLegend { background: rgba(9, 12, 14, .78); border: 1px solid rgba(196, 166, 106, .18); border-radius: 2px; color: #b7c0bb; }
+#miniMap { border-color: rgba(196, 166, 106, .45); border-radius: 2px; }
+
+/* ---------- 城市抽屉：样稿 cp-stats / cp-tabs 的贴合（旧类名全部保留） ---------- */
+.cp-gauges.cp-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 12px 0 0; border-bottom: 1px solid rgba(196, 166, 106, .18); }
+.cp-gauges.cp-stats .stat { padding: 2px 12px 10px; border-left: 1px solid rgba(196, 166, 106, .12); border-right: none; }
+.cp-gauges.cp-stats .stat:first-child { padding-left: 2px; border-left: none; }
+.cp-gauges.cp-stats .lab { display: block; font-size: 10.5px; letter-spacing: 2px; color: var(--eu-dim); }
+.cp-gauges.cp-stats .cp-g-row { margin: 3px 0 6px; }
+.cp-gauges.cp-stats .cp-g-num { font-family: var(--eu-serif); font-size: 30px; font-weight: 500; line-height: 1.3; color: #eee7d3; text-shadow: none; }
+.cp-gauges.cp-stats .cp-g-max { font-family: var(--eu-serif); font-size: 12px; color: var(--eu-dim); }
+.cp-gauges.cp-stats .cp-g-bar { height: 2px; border-radius: 0; background: rgba(255, 255, 255, .08); box-shadow: none; }
+.cp-gauges.cp-stats .cp-g-sub { color: var(--eu-dim); letter-spacing: .02em; }
+.cp-gauges.cp-stats .cp-g-lab { letter-spacing: 2px; }
+
+.cp-tabs {
+  display: flex; gap: 22px; align-items: center; padding: 12px 0 0; margin: 0 0 2px;
+  border-bottom: 1px solid rgba(196, 166, 106, .18);
+}
+button.cp-tab {
+  appearance: none; -webkit-appearance: none; background: none; border: none; cursor: pointer;
+  font: inherit; font-size: 12.5px; color: #9aa39d; padding: 0 0 9px; letter-spacing: .5px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+button.cp-tab:hover { color: var(--eu-text); }
+button.cp-tab.on { color: var(--eu-gold-hi); border-bottom-color: var(--eu-gold); }
+
+.cp-owner-toppad .cp-close-btn {
+  appearance: none; -webkit-appearance: none; background: rgba(11, 15, 17, .5); cursor: pointer;
+  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--eu-dim); border: 1px solid rgba(196, 166, 106, .2); border-radius: 2px; font-size: 14px; line-height: 1;
+  margin-left: 6px;
+}
+.cp-owner-toppad .cp-close-btn:hover { color: var(--eu-gold-hi); border-color: var(--eu-line-strong); }
+
+/* 军团抽屉头（选中军团卡片） */
+.unit-panel .unit-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 6px;
+  border-top: 1px solid rgba(196, 166, 106, .14); border-bottom: 1px solid rgba(196, 166, 106, .14);
+}
+.unit-panel .unit-stats .stat { padding: 7px 10px; border-left: 1px solid rgba(196, 166, 106, .1); }
+.unit-panel .unit-stats .stat:first-child { border-left: none; padding-left: 0; }
+.unit-panel .unit-stats .lab { display: block; font-size: 10px; letter-spacing: 2px; color: var(--eu-dim); }
+.unit-panel .unit-stats .val { font-family: var(--eu-serif); font-size: 24px; line-height: 1.3; color: #eee7d3; }
+.unit-panel .unit-stats .val small { font-family: var(--eu-serif); font-size: 12px; color: var(--eu-dim); }
+.unit-panel .unit-stats .cp-g-bar { height: 2px; border-radius: 0; background: rgba(255, 255, 255, .08); margin-top: 4px; box-shadow: none; }
+.unit-panel .unit-stats .cp-g-bar > i { display: block; height: 100%; background: var(--eu-gold); }
+
+/* 模态顶部金线（overlays.showModal 新增的装饰节点） */
+.modal-top {
+  height: 3px; flex: 0 0 auto;
+  background: linear-gradient(90deg, transparent, rgba(198, 161, 91, .85), transparent);
+}
+
+/* ---------- 窄视口：保证旧测试目标仍可见（不隐藏导航） ---------- */
+@media (max-width: 1180px) {
+  #topbar .navgroup .iconbtn { width: 26px; height: 26px; }
+  #outliner { top: 170px; max-height: calc(100% - 320px); }
+}
+@media (max-width: 900px) {
+  #mapModes { top: 40px; left: 66px; }
+  #modeTag { left: 186px; top: 40px; }
+  #outliner { width: 200px; }
+}

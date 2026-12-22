@@ -33,35 +33,38 @@ def camdist(c):
 def maxdiff(a, b):
     return max(abs(a[i] - b[i]) for i in range(3))
 
-def wait_chess(wait_s=9.0):
+def wait_card(wait_s=9.0):
     t0 = time.time(); inf = None
+    tile = b.eval("(function(){var s=LC.state,c=s.civs[s.playerCiv],a=s.armies.filter(function(x){return x.owner===c.id;})[0]; return a?a.tile:-1;})()")
     while time.time() - t0 < wait_s:
-        inf = b.eval("LC.Map3D._chessInfo ? LC.Map3D._chessInfo() : null")
-        if inf and inf.get('screen'):
-            return inf
+        inf = b.eval("LC.Map3D._garrisonInfo ? LC.Map3D._garrisonInfo() : null")
+        if inf:
+            for g in inf:
+                if g.get('tile') == tile and g.get('visible'): return inf, tile
         time.sleep(0.35)
-    return inf or {}
-def chess_clickable():
-    inf = wait_chess()
-    if not inf or not inf.get('screen'):
-        return None
-    sx, sy = inf['screen'][0]
-    ok = b.eval("""(function(x, y){
-      var host = document.getElementById('map3dHost');
-      return document.elementFromPoint(x, y) === host && x > 60 && x < window.innerWidth - 350 && y > 150 && y < window.innerHeight - 5;
-    })(%s, %s)""" % (sx, sy))
-    return (sx, sy) if ok else None
-def ensure_chess():
-    """反复把兵棋拖到可点区域（左键拖平移地图）直到能点，返回屏幕坐标。"""
+    return inf or [], tile
+def card_clickable():
+    inf, tile = wait_card()
+    for g in inf:
+        if g.get('tile') != tile or not g.get('visible'): continue
+        sx, sy = g['x'], g['y']
+        ok = b.eval("""(function(x, y){
+          var host = document.getElementById('map3dHost');
+          return document.elementFromPoint(x, y) === host && x > 60 && x < window.innerWidth - 350 && y > 150 && y < window.innerHeight - 5;
+        })(%s, %s)""" % (sx, sy))
+        return (sx, sy) if ok else None
+    return None
+def ensure_card():
+    """反复把守军圆牌拖到可点区域（左键拖平移地图）直到能点，返回屏幕坐标。"""
     for attempt in range(8):
-        pt = chess_clickable()
+        pt = card_clickable()
         if pt is not None:
             return pt
-        inf = wait_chess()
-        scr = inf.get('screen') if inf else None
+        inf, tile = wait_card()
+        scr = [g for g in inf if g.get('tile') == tile and g.get('visible')]
         if not scr:
             continue
-        sx, sy = scr[0]
+        sx, sy = scr[0]['x'], scr[0]['y']
         w, h = b.eval("[window.innerWidth, window.innerHeight]")
         inwin = (-60 < sx < w + 60) and (-60 < sy < h + 60)
         if not inwin:
@@ -95,7 +98,7 @@ try:
 
     # 0.7.15 测试加固（B-010）：把 3D 首次镜头固定对准首个己方军团，避免随机开局下兵棋落在
     # 不可点区域导致“chess not clickable”偶发；选择/高亮/控镜断言本身不变。
-    b.eval("""(function(){var s=LC.state; if(!s) return -1; var a=s.armies.filter(function(x){return x.owner===s.playerCiv;})[0]; if(!a) return -1; LC.Map3D._focusTile=a.tile; LC.Map3D._focusZoom=2.6; return a.tile;})()""")
+    b.eval("""(function(){var s=LC.state; if(!s) return -1; var c=s.civs[s.playerCiv]; var a=s.armies.filter(function(x){return x.owner===c.id;})[0]; if(!a) return -1; LC.Map3D._focusTile=a.tile; LC.Map3D._focusZoom=2.6; return a.tile;})()""")
 
     # 1) 进入 3D（按钮 → 全景机位）
     b.click('[data-action="toggle-3d"]'); time.sleep(4.0)
@@ -111,20 +114,20 @@ try:
     check(bool(fi) and fi.get('unseen', 0) > 100, '3D fog reports unexplored tiles', fi)
     check(bool(fi) and 'top' in fi and fi['top'] >= 0, 'seen-only fade cover exists (top set)', fi)
 
-    # 3) 3D 里点兵棋选中 → 可达格高亮 + 选中环（兵棋不在可点区域就左键拖地图把它拖到中间）
-    pt = ensure_chess()
-    check(pt is not None, 'chess piece is visible & clickable in the 3D viewport', pt)
+    # 3) 0.7.18 城内驻军显示为城上圆牌：点圆牌选中 → 可达格高亮 + 选中环（不在可点区域就左键拖地图把它拖到中间）
+    pt = ensure_card()
+    check(pt is not None, 'garrison card is visible & clickable in the 3D viewport', pt)
     if pt is not None:
         click_xy(pt[0], pt[1])
         sel = b.eval("LC.UI.selArmy")
         hl = b.eval("LC.Map3D._hlInfo ? LC.Map3D._hlInfo() : null")
-        check(bool(sel), 'clicking a chess piece selects the army', sel)
+        check(bool(sel), 'clicking the garrison card selects the army', sel)
         check(bool(hl) and hl.get('reach', 0) >= 2, '3D shows reachable-tile highlight after selecting an army', hl)
         check(bool(hl) and hl.get('selVisible') is True, '3D shows selection ring after selecting an army', hl)
     else:
-        check(False, 'clicking a chess piece selects the army', 'chess not clickable')
-        check(False, '3D shows reachable-tile highlight after selecting an army', 'chess not clickable')
-        check(False, '3D shows selection ring after selecting an army', 'chess not clickable')
+        check(False, 'clicking the garrison card selects the army', 'card not clickable')
+        check(False, '3D shows reachable-tile highlight after selecting an army', 'card not clickable')
+        check(False, '3D shows selection ring after selecting an army', 'card not clickable')
 
     # 4) 左键拖 = 平移；右键拖 = 不动镜头；Shift+左键拖 = 旋转；滚轮 = 缩放
     time.sleep(0.6)

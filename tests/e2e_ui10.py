@@ -32,14 +32,29 @@ try:
       civ.gold = 500;
       var cap=G.getCity(s, civ.capitalCityId);
       cap.prodStock = 0;
+      // 0.7.16 奇观要占格：在首都领地内造一个沙漠空格给金字塔选址
+      var site = -1;
+      for (var i = 0; i < cap.tiles.length; i++) {
+        var ti = cap.tiles[i], tt = s.tiles[ti];
+        if (ti !== cap.tile && !LC.C.TERRAIN[tt.terrain].water && !G.cityCenterAt(s, ti) && !tt.wonder && !tt.feature && !tt.improvement) { site = ti; break; }
+      }
+      if (site >= 0) { var ts = s.tiles[site]; ts.terrain = 'desert'; ts.feature = null; ts.improvement = null; ts.owner = civ.id; }
       LC.UI.selCity=cap.id; LC.UI.selTile=cap.tile; LC.UI.selArmy=null; LC.UI.tab='city'; LC.UI.render();
-      return {cap:cap.id};
+      return {cap:cap.id, site:site};
     })()""")
     time.sleep(0.35)
+    site = prep.get("site", -1)
     txt = b.eval("document.querySelector('#tabContent').textContent") or ""
     check("世界奇观" in txt, "城市页出现世界奇观区块")
     check(b.eval("!!document.querySelector('[data-action=\"queue-wonder\"][data-id=\"pyramid\"]:not([disabled])')"), "可营造大金字塔按钮可见")
     b.click('[data-action="queue-wonder"][data-id="pyramid"]'); time.sleep(0.35)
+    check(b.eval("!!(LC.UI.wonderMode && LC.UI.wonderMode.wonderId === 'pyramid')"), "点击营造进入奇观选址模式")
+    if site is not None and site >= 0:
+        b.eval("LC.Render.centerOnTile(%d)" % site); time.sleep(0.35)
+        pos = b.eval("""(function(){var sp=LC.Render.tileScreenPos(%d); var r=document.getElementById('mapCanvas').getBoundingClientRect(); return [r.left+sp.x, r.top+sp.y];})()""" % site)
+        b.send('Input.dispatchMouseEvent', {'type':'mousePressed','x':pos[0],'y':pos[1],'button':'left','buttons':1,'clickCount':1})
+        b.send('Input.dispatchMouseEvent', {'type':'mouseReleased','x':pos[0],'y':pos[1],'button':'left','buttons':0,'clickCount':1})
+        time.sleep(0.4)
     q = b.eval("(function(){var s=LC.state, civ=s.civs[s.playerCiv], cap=LC.Game.getCity(s, civ.capitalCityId); return {queued: cap.queue.some(function(x){return x.kind==='wonder'&&x.id==='pyramid';}), gold:civ.gold, goldCost: LC.C.WONDER_BY_ID.pyramid.gold};})()")
     check(q and q["queued"] and q["gold"] == 500 - q["goldCost"], "点击营造：奇观入队并扣金", str(q))
     b.eval("(function(){var s=LC.state, civ=s.civs[s.playerCiv], cap=LC.Game.getCity(s, civ.capitalCityId); cap.prodStock=999; LC.Game._internal.processEconomy(s,civ); LC.UI.render();})()")

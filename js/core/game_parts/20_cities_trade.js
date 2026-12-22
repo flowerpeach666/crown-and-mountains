@@ -466,6 +466,8 @@
     var t = st.tiles[tileIdx]; if (!t) return false;
     var ter = C.TERRAIN[t.terrain];
     if (!ter.settle || !ter.pass) return false;
+    // 0.7.16 奇观占格：已建成奇观或已被奇观营造预约的格子不可建城/镇
+    if (t.wonder || wonderTileReserved(st, tileIdx)) return false;
     var isTown = !!(opts && opts.kind === 'town');
     if (isTown) {
       if (cityCenterAt(st, tileIdx)) return false;

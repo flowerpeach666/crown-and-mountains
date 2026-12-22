@@ -115,3 +115,10 @@ ZSphere 式骨架 + Skin 修改器 + 细分 3 的原型脚本：`blender/skin_kn
 1. 接进游戏：`addArmyPiece()` 改为加载五个 GLB，分档改 1–3 / 4–6 / 7–9 / 10–12 / 13+；
    涉及 `map_demos/map3d_full.html` 与 `js/ui/map3d.js`，等确认再动。
 2. 骑士的板厚（现在 ±0.118）、圆角大小（0.036）、耳形可再微调。
+
+## 2026-12-21 追加：拓荒队（settler）/ 工程队（engineer）
+
+- 新增 `build_civilians.py`（复用 `build_chess.py` 的底座/材质/导出；`build_chess.py` 的 `main()` 已加 `__main__` 保护）：
+  - `settler` = 四轮篷车 + 帆布拱棚 + 国色小旗，5,818 三角面，`assets/chess/settler.glb`。
+  - `engineer` = 三脚吊架 + 滑轮吊石 + 大齿轮 + 国色小旗，3,424 三角面，`assets/chess/engineer.glb`。
+- 游戏侧（0.7.19）：`tools/gen_chess_models_js.py` 改为 7 个模板；野战拓荒/工程队用各自模型并加头顶“垦/工”小徽；城上守军圆牌主字按驻军类型切换（兵/垦/工，混编加小徽）。

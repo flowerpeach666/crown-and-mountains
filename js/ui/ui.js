@@ -11,6 +11,22 @@
   U.TAB_LIST = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
   U.skipSummary = false; U._floatOnce = null; U._lastTurnDeltas = null; U._tabFadePending = false;
   try { U.skipSummary = localStorage.getItem('wgs_skip_summary') === '1'; } catch (e) { /* 忽略 */ }
+  // 0.7.22：地图模式 / 概览侧栏 / 3D 跟随（视图偏好；侧栏不跨页记忆，避免隐藏 #tabs/#tabContent）
+  U.mapMode = U.mapMode || 'political';
+  U._mapModesCollapsed = false;
+  U.sideCollapsed = false;
+  U.followMove = true;
+  (function () {
+    try {
+      var mm0 = localStorage.getItem('wgsh_map_mode');
+      if (mm0 && LC.MapModes && LC.MapModes.MODE_BY_ID && LC.MapModes.MODE_BY_ID[mm0]) U.mapMode = mm0;
+      var mc0 = localStorage.getItem('mock_mapmodes_collapsed');
+      U._mapModesCollapsed = mc0 === '1' || (mc0 === null && window.innerWidth <= 860);
+      var fm0 = localStorage.getItem('wgsh_follow_move');
+      if (fm0 === '0') U.followMove = false;
+    } catch (e0) { /* file:// 下 localStorage 可能不可用 */ }
+    if (window.innerWidth <= 860) U.sideCollapsed = true;
+  })();
   U.sfx = function (name) {
     try { var a = LC.Indie && LC.Indie.audio; if (a && a.sfx && typeof a.sfx[name] === 'function') a.sfx[name](); } catch (e) { /* 忽略 */ }
   };
@@ -117,11 +133,36 @@
     if (!s || !civ || !civ.alive || !U.selArmy) return;
     var a = G.getArmy(s, U.selArmy);
     if (!a || a.owner !== civ.id) return;
-    U.reach = G.reachableTiles(s, civ.id, a) || {};
+    var rr = G.reachableTiles(s, civ.id, a) || {};
+    // 0.7.17 未探明格 handleMapClick 会拦下，高亮就别画出来（2D/3D 共用 U.reach）
+    if (G.hasSeen) for (var k in rr) if (!G.hasSeen(s, civ.id, Number(k))) delete rr[k];
+    U.reach = rr;
   };
   U.deselectArmy = function () {
     if (!st()) return;
     if (U.selArmy || (U.selArmies && U.selArmies.length)) { U.selArmy = null; U.selArmies = []; U.reach = {}; U.render(); }
+  };
+  // 0.7.16 奇观选址：点「营造」进入选格模式，点地图上的金框格确认；Esc/右键取消
+  U.startWonderPlacement = function (wonderId) {
+    var s = st(); if (!s) return false;
+    var civ = player(); if (!civ || !civ.alive) return false;
+    var city = G.getCity(s, U.selCity), w = C.WONDER_BY_ID[wonderId];
+    if (!city || city.owner !== civ.id) { U.toast('请先在城邑页选择一个本国城市', 'bad'); return false; }
+    if (!w) return false;
+    var chk = G.wonderBuildable(s, civ, city, w);
+    if (!chk.ok) { U.toast(chk.msg, 'bad'); return false; }
+    U.orderMode = null; U.selArmy = null; U.selArmies = []; U.reach = {};
+    U.wonderMode = { cityId: city.id, wonderId: w.id };
+    U.render();
+    U.toast('为「' + w.name + '」选一格（金框）：' + ((w.site && w.site.text) || '领地内陆地') + '；右键或 Esc 取消', 'good');
+    return true;
+  };
+  U.cancelWonderMode = function (silent) {
+    if (!U.wonderMode) return false;
+    U.wonderMode = null;
+    if (!silent) U.toast('已取消奇观选址');
+    U.render();
+    return true;
   };
   // 0.6.1 框选：选中矩形内所有己方军团（主选中为第一支）
   U.setBoxSelection = function (ids) {
@@ -135,26 +176,55 @@
     U.refreshReach(); U.render();
     if (ids.length) U.toast('已框选 ' + ids.length + ' 支军团：点击目的地一起移动（按住 Shift 拖拽框选）', 'good');
   };
-  U.handleMapClick = function (idx) {
+  U.handleMapClick = function (idx, opts) {
     var s = st(); if (!s) return;
     var civ = player(); if (!civ || !civ.alive) return;
     // 0.6.3 浅迷雾：未探明的格子不可选中
     if (G.hasSeen && !G.hasSeen(s, civ.id, idx)) { U.toast('那里尚未探明', 'bad'); return; }
+    // 0.7.18 点守军圆牌：直接选中城内第一支己方军团（优先非拓荒），不走移动/进攻分支
+    if (opts && opts.garrison) {
+      var gArmy = G.armiesAt(s, idx).filter(function (a) { return a.owner === civ.id; })
+        .sort(function (a, b) { return (a.settler ? 1 : 0) - (b.settler ? 1 : 0); })[0];
+      if (gArmy) {
+        U.wonderMode = null; U.orderMode = null; U.pendingAttack = null;
+        U.selTile = idx; U.selCity = null; U.selArmy = gArmy.id; U.selArmies = [gArmy.id]; U.tab = 'army';
+        U.refreshReach(); U.render();
+        return;
+      }
+      // 不是己方守军（例如敌城圆牌）：继续按普通点格处理
+    }
+    // 0.7.16 奇观选址模式：这一次点击用于确认奇观占格，不进入军团/城市选择流程
+    if (U.wonderMode) {
+      var wm = U.wonderMode, wcity = G.getCity(s, wm.cityId), ww = C.WONDER_BY_ID[wm.wonderId];
+      if (!wcity || wcity.owner !== civ.id || !ww) { U.wonderMode = null; U.toast('奇观选址已失效', 'bad'); U.render(); return; }
+      var wsite = G.wonderSiteOk(s, civ, wcity, ww, idx);
+      if (!wsite.ok) { U.toast(wsite.msg, 'bad'); return; }
+      var wq = G.queueWonder(s, civ, wcity.id, ww.id, idx);
+      U.wonderMode = null;
+      if (wq.ok) {
+        U.selCity = wcity.id; U.selTile = idx;
+        U.toast('已开始营造「' + ww.name + '」：选址已锁定', 'good');
+        if (LC.Main && LC.Main.autosave) LC.Main.autosave();
+      } else U.toast(wq.msg, 'bad');
+      U.render();
+      return;
+    }
     // 0.6.1 框选多军团：点击目的地让所选军团各自前往（多选只走动，进攻需单选）
     if (U.selArmies && U.selArmies.length > 1 && !G.armiesAt(s, idx).some(function (a) { return a.owner === civ.id; })) {
-      var moved = 0, blocked = 0;
+      var moved = 0, blocked = 0, movedId = null;
       U.selArmies.slice().forEach(function (aid) {
         var sa = G.getArmy(s, aid); if (!sa || sa.owner !== civ.id) return;
         var rr = G.reachableTiles(s, civ.id, sa);
         if (!rr[idx]) return;
         if (rr[idx].attack) { blocked++; return; }
         var mr = G.moveArmy(s, civ.id, aid, idx);
-        if (mr && mr.ok) moved++;
+        if (mr && mr.ok) { moved++; if (!movedId) movedId = (mr.mergedInto || aid); }
       });
       if (moved) {
         if (G.updateFog) G.updateFog(s);
         U.toast('已指挥 ' + moved + ' 支军团移动' + (blocked ? '（' + blocked + ' 支无法进攻，请单选）' : ''), 'good');
         U.selTile = idx; U.refreshReach(); U.validateSelection(); LC.Main.autosave(); U.render();
+        U._followAfterMove(movedId);
       } else if (blocked) U.toast('多选状态只支持移动；进攻请单选军团后再点红格', 'bad');
       else U.toast('目标格不在所选军团的移动范围内', 'bad');
       return;
@@ -174,7 +244,7 @@
         if (!oaNow) U.toast('军团在行军途中发生战斗，行军令已结束', 'good');
         else if (oaNow.order) U.toast('已预设行军令：' + (hadMp > 0 ? '余下 ' + hadMp + ' 行动力已用于前进；' : '') + '下回合起每年自动前进，抵达或受阻后停止', 'good');
         else U.toast('行军令完成：已抵达目标。', 'good');
-        U.render(); return;
+        U.render(); U._followAfterMove(oa.id); return;
       }
     }
     if (U.selArmy) {
@@ -199,6 +269,7 @@
             U.sfx('move');
             LC.Main.autosave();
             U.render();
+            U._followAfterMove(res.mergedInto || army.id);
             if (U.checkStates()) return;
             return;
           } else {
@@ -225,7 +296,164 @@
       U.tab = 'city';
     }
     U.refreshReach();
+    if (window.innerWidth <= 860 && (U.selCity || U.selArmy)) U.sideCollapsed = false;
     U.render();
+  };
+
+  // ---------- 0.7.22 新 UI 壳（EU4 骨架）：地图模式栏 / 图例 / 概览 / 侧栏 / 跟随 ----------
+  U.legendPoliticalHTML = function () {
+    var names = [['grassland', '草原'], ['plains', '平原'], ['desert_plains', '沙漠平原'], ['forest', '森林'], ['hills', '丘陵'], ['mountain', '山地'], ['pass', '关隘'], ['desert', '荒漠'], ['tundra', '冻土'], ['coast', '浅海'], ['ocean', '深海']];
+    return names.map(function (n) {
+      return '<span><i style="background:' + C.TERRAIN[n[0]].color + '"></i>' + n[1] + '</span>';
+    }).join('') +
+      '<span><i style="background:rgba(255,240,200,.25);outline:1px solid #f0d38c"></i>可移动</span>' +
+      '<span><i style="background:rgba(214,72,54,.65)"></i>可进攻</span>' +
+      '<span><i style="background:rgba(110,190,120,.55);outline:1px solid #aaebaa"></i>可建城</span>';
+  };
+  U.renderLegend = function () {
+    var leg = $('mapLegend'); if (!leg) return;
+    var mode = U.mapMode || 'political';
+    var html = mode === 'political' ? U.legendPoliticalHTML() : (LC.MapModes ? LC.MapModes.legendHTML(mode) : '');
+    if (html !== U._legendHtmlCache) { leg.innerHTML = html; U._legendHtmlCache = html; }
+  };
+  U.renderMapModes = function () {
+    var el = $('mapModes'); if (!el) return;
+    var defs = (LC.MapModes && LC.MapModes.MODES) || [];
+    var mode = U.mapMode || 'political';
+    var collapsed = !!U._mapModesCollapsed;
+    var html = '<button type="button" class="mm-toggle" data-action="mapmodes-toggle" title="' + (collapsed ? '展开' : '折叠') + '地图模式栏">' +
+      '<span class="mm-tlabel">地图模式</span><span class="mm-arrow">' + (collapsed ? '»' : '«') + '</span></button>';
+    html += defs.map(function (m) {
+      return '<button type="button" class="mm' + (m.id === mode ? ' on' : '') + '" data-action="map-mode" data-mode="' + m.id + '" title="' + esc(m.title) + '">' +
+        '<svg class="ic" aria-hidden="true"><use href="#' + m.icon + '"></use></svg><span>' + esc(m.label) + '</span></button>';
+    }).join('');
+    if (html !== U._mapModesHtmlCache) { el.innerHTML = html; U._mapModesHtmlCache = html; }
+    if (collapsed) el.classList.add('collapsed'); else el.classList.remove('collapsed');
+  };
+  U.renderModeTag = function () {
+    var el = $('modeTag'); if (!el) return;
+    var mode = U.mapMode || 'political';
+    var def = LC.MapModes && LC.MapModes.mode ? LC.MapModes.mode(mode) : null;
+    if (!def || mode === 'political') { el.classList.remove('show'); el.textContent = ''; return; }
+    var txt = '当前模式 · ' + def.label;
+    if (el.textContent !== txt) el.textContent = txt;
+    el.classList.add('show');
+  };
+  U.setMapMode = function (mode, opts) {
+    if (!LC.MapModes || !LC.MapModes.MODE_BY_ID || !LC.MapModes.MODE_BY_ID[mode]) mode = 'political';
+    U.mapMode = mode;
+    try { localStorage.setItem('wgsh_map_mode', mode); } catch (e) { /* 忽略 */ }
+    var wrap = $('mapWrap'); if (wrap) wrap.setAttribute('data-mapmode', mode);
+    try { document.body.setAttribute('data-mapmode', mode); } catch (e2) { /* 忽略 */ }
+    U.renderMapModes(); U.renderLegend(); U.renderModeTag();
+    if (LC.Render && LC.Render.schedule) LC.Render.schedule();
+    // 3D 侧（lead 实现）：可选项保护；未实现时不报错
+    if (LC.Map3D && LC.Map3D.active && LC.Map3D.setMapMode) { try { LC.Map3D.setMapMode(mode); } catch (e3) { /* 3D 侧自处理 */ } }
+    if (opts && opts.toast && LC.MapModes && LC.MapModes.mode) U.toast('地图模式：' + LC.MapModes.mode(mode).label);
+  };
+  U.renderOutliner = function () {
+    var el = $('outliner'); if (!el) return;
+    var s = st(), civ = player(); var html = '';
+    if (s && civ) {
+      var cap = civ.capitalCityId ? G.getCity(s, civ.capitalCityId) : null;
+      var h = '<div class="out-head"><span>概览</span><button type="button" data-action="toggle-side" title="展开右侧栏">»</button></div>';
+      h += '<div class="ol-sec"><div class="ol-title">城市</div><div class="ol-row">' + esc(civ.name) + (cap ? ' · 都城 ' + esc(cap.name) : '') + '<span>' + civ.cities.length + ' 座</span></div></div>';
+      h += '<div class="ol-sec"><div class="ol-title">军团</div>';
+      var arms = s.armies.filter(function (a) { return a.owner === civ.id; });
+      if (!arms.length) h += '<div class="ol-empty">暂无军团</div>';
+      else {
+        arms.sort(function (a, b) { return (b.mp > 0 ? 1 : 0) - (a.mp > 0 ? 1 : 0); });
+        arms.slice(0, 5).forEach(function (a) {
+          h += '<div class="ol-row">' + esc(G.armyName(s, a)) + '<span>行军 ' + a.mp + '/' + G.maxArmyMP(s, a) + (a.divisions && a.divisions.length ? ' · ' + a.divisions.length + ' 队' : '') + '</span></div>';
+        });
+        if (arms.length > 5) h += '<div class="ol-empty">另有 ' + (arms.length - 5) + ' 支…</div>';
+      }
+      h += '</div>';
+      h += '<div class="ol-sec"><div class="ol-title">进行中</div>';
+      var qn = 0;
+      civ.cities.forEach(function (cid) {
+        var c = G.getCity(s, cid); if (!c || !c.queue || !c.queue.length) return;
+        c.queue.forEach(function (it) {
+          if (qn >= 6) return;
+          qn++;
+          var p = Number(it.progress || 0), cost = Number(it.cost || 0);
+          var pct = cost > 0 ? Math.min(100, Math.round(p / cost * 100)) : 0;
+          h += '<div class="ol-row">' + esc(it.name || '进行中') + '<span>' + pct + '% · ' + esc(c.name) + '</span></div>';
+        });
+      });
+      if (!qn) h += '<div class="ol-empty">营造队列空闲</div>';
+      h += '</div>';
+      h += '<div class="ol-sec"><div class="ol-title">研究</div>';
+      if (civ.research && C.TECH_BY_ID && C.TECH_BY_ID[civ.research]) {
+        var tr = C.TECH_BY_ID[civ.research], tp = civ.techProgress[civ.research] || 0;
+        h += '<div class="ol-row">' + esc(tr.name) + '<span>' + Math.floor(tp) + ' / ' + tr.cost + '</span></div>';
+      } else h += '<div class="ol-empty">未选课题</div>';
+      h += '</div>';
+      h += '<div class="ol-sec"><div class="ol-title">国策</div>';
+      if (civ.focus && C.FOCUS_BY_ID && C.FOCUS_BY_ID[civ.focus]) {
+        var fo = C.FOCUS_BY_ID[civ.focus], fp = civ.focusProgress[civ.focus] || 0;
+        h += '<div class="ol-row">' + esc(fo.name) + '<span>' + Math.min(fp, fo.cost) + ' / ' + fo.cost + ' 年</span></div>';
+      } else h += '<div class="ol-empty">未定国策</div>';
+      h += '</div>';
+      html = h;
+    }
+    if (html !== U._outlinerHtmlCache) { el.innerHTML = html; U._outlinerHtmlCache = html; }
+  };
+  U.applySideState = function () {
+    var side = $('side'), out = $('outliner');
+    if (side) side.classList.toggle('collapsed', !!U.sideCollapsed);
+    if (out) out.style.display = U.sideCollapsed ? 'block' : 'none';
+  };
+  U.applyFollowBtn = function () {
+    var b = document.querySelector('[data-action="toggle-follow"]'); if (!b) return;
+    b.classList.toggle('on', !!U.followMove);
+    b.textContent = U.followMove ? '跟随✓' : '跟随';
+    b.setAttribute('aria-pressed', U.followMove ? 'true' : 'false');
+  };
+  U.citySub = function (name) {
+    var tc = $('tabContent'); if (!tc) return;
+    var map = { overview: 'cpOverview', build: 'cpBuild', recruit: 'cpRecruit', prov: 'cpProv' };
+    if (name === 'overview') {
+      var btns0 = tc.querySelectorAll('[data-action="city-sub"]');
+      for (var i0 = 0; i0 < btns0.length; i0++) btns0[i0].classList.toggle('on', btns0[i0].getAttribute('data-sub') === name);
+      try { tc.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e0) { tc.scrollTop = 0; }
+      return;
+    }
+    var el = document.getElementById(map[name] || 'cpOverview');
+    var btns = tc.querySelectorAll('[data-action="city-sub"]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-sub') === name);
+    if (!el) { try { tc.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { tc.scrollTop = 0; } return; }
+    var r0 = tc.getBoundingClientRect(), r = el.getBoundingClientRect();
+    var top = Math.max(0, tc.scrollTop + (r.top - r0.top) - 8);
+    try { tc.scrollTo({ top: top, behavior: 'smooth' }); } catch (e2) { tc.scrollTop = top; }
+  };
+  // 3D 镜头跟随行军（3D 侧由 LC.Map3D.followTile 实现；UI 侧只负责在移动成功后调用）
+  U._followAfterMove = function (armyId) {
+    if (!U.followMove) return;
+    if (!(LC.Map3D && LC.Map3D.followTile)) return;
+    var s = st(); if (!s) return;
+    var id = armyId || U.selArmy;
+    var a = (id ? G.getArmy(s, id) : null) || (U.selArmy && G.getArmy(s, U.selArmy)) || null;
+    if (!a) return;
+    setTimeout(function () {
+      if (!U.followMove || !(LC.Map3D && LC.Map3D.active && LC.Map3D.followTile)) return;
+      var s2 = st(); if (!s2) return;
+      var a2 = (id ? G.getArmy(s2, id) : null) || (U.selArmy && G.getArmy(s2, U.selArmy)) || null;
+      if (!a2) return;
+      try { LC.Map3D.followTile(a2.tile); } catch (e) { /* 3D 侧可选项 */ }
+    }, 60);
+  };
+  U._modeInfo = function () {
+    var leg = $('mapLegend'), out = $('outliner');
+    return {
+      mode: U.mapMode, legendCount: leg ? leg.querySelectorAll('span').length : 0,
+      collapsed: !!U._mapModesCollapsed, sideCollapsed: !!U.sideCollapsed,
+      outlinerVisible: !!(out && out.style.display !== 'none' && out.children.length > 0),
+      follow: !!U.followMove
+    };
+  };
+  U._followInfo = function () {
+    return { followMove: !!U.followMove, followReady: !!(LC.Map3D && LC.Map3D.followTile), active3D: !!(LC.Map3D && LC.Map3D.active) };
   };
 
   // ---------- 渲染入口 ----------
@@ -235,6 +463,7 @@
       $('topbar').innerHTML = ''; $('tabs').innerHTML = ''; $('tabContent').innerHTML = ''; $('selHint').textContent = '';
       U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
       var gc0 = $('guideCard'); if (gc0) { gc0.innerHTML = ''; gc0.style.display = 'none'; }
+      U.renderMapModes(); U.renderLegend(); U.renderOutliner(); U.applySideState(); U.renderModeTag();
       if (LC.Render) LC.Render.schedule();
       return;
     }
@@ -251,6 +480,11 @@
     }
     U.renderHint();
     U.guideTick();
+    U.renderMapModes();
+    U.renderLegend();
+    U.renderOutliner();
+    U.applySideState();
+    U.renderModeTag();
     if (LC.Render) { LC.Render.computeLayout(); LC.Render.schedule(); }
     // 0.6.3：3D 近景打开时，状态一变就原位重建（保留相机）
     if (LC.Map3D && LC.Map3D.active && LC.Map3D.refreshIfNeeded) LC.Map3D.refreshIfNeeded();
@@ -318,11 +552,27 @@
         '</div>';
     }
     var crest = '<svg class="brand-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg>';
+    // 0.7.22 EU4 顶栏：7 个图标导航（6 个页签入口用 goto-tab，避免复制 [data-action="tab"]；资源账沿用 res-ledger）
+    var navDefs = [
+      ['court', '朝堂：国君、官职与朝廷任务', 'i-crown'],
+      ['focus', '国策：四条政策支线', 'i-tree'],
+      ['tech', '科技：五纪元科技', 'i-flask'],
+      ['diplo', '外交：列国关系与行动', 'i-env'],
+      ['army', '军团：编制、征募与主将', 'i-sword'],
+      ['annals', '国史：历代国君、本朝编年与列国功业', 'i-scroll']
+    ];
+    var navHtml = '<div class="navgroup">' + navDefs.map(function (nd) {
+      return '<button type="button" class="iconbtn' + (U.tab === nd[0] ? ' on' : '') + '" data-action="goto-tab" data-tab="' + nd[0] + '" title="' + nd[1] + '"><svg class="ic" aria-hidden="true"><use href="#' + nd[2] + '"></use></svg></button>';
+    }).join('') +
+      '<button type="button" class="iconbtn" data-action="res-ledger" title="资源账：战略物资与军粮"><svg class="ic" aria-hidden="true"><use href="#i-gem"></use></svg></button>' +
+      '<button type="button" class="iconbtn" id="sideToggle" data-action="toggle-side" title="概览：收起 / 展开右侧栏"><svg class="ic" aria-hidden="true"><use href="#i-terrain"></use></svg></button>' +
+      '</div>';
     var topHtml =
       '<div class="tb-row">' +
         '<div class="brand">' + crest + '<span class="logo">王冠与山河</span><span class="sub">第 ' + s.year + ' 年 · 第 ' + s.turn + ' 回合</span></div>' +
         '<div class="tb-civ"><span class="dot" style="background:' + civ.color + '"></span><span class="name">' + esc(civ.name) + '</span>' +
           '<span class="muted small">' + esc(civ.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) + '（' + ruler.age + '岁）' : '—') + '</span></div>' +
+        navHtml +
         '<div class="tb-menu">' +
           '<button class="btn ghost small" data-action="open-menu" title="暂停菜单与设置">菜单</button>' +
           '<button class="btn ghost small' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? ' sound-on' : '') + '" data-action="toggle-sfx" title="音效开关（设置里可调音量）">音效 ' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? '开' : '关') + '</button>' +
@@ -563,7 +813,7 @@
       civ.cities.forEach(function (cid) {
         var c = G.getCity(s, cid); if (!c) return;
         var y = G.cityYields(s, civ, c);
-        var q = c.queue[0] ? (c.queue[0].name + '（' + Math.round(c.prodStock) + '/' + c.queue[0].cost + '）') : '队列空闲';
+    var q = c.queue[0] ? (c.queue[0].name + '（' + Math.round(Number(c.queue[0].progress || 0)) + '/' + c.queue[0].cost + '）' + (c.queue.length > 1 ? ' 等' + c.queue.length + '项' : '')) : '队列空闲';
         h += '<div class="card tight pointer" data-action="pick-city" data-id="' + c.id + '">' +
           '<div class="flex between"><span class="serif gold" style="font-size:15px">' + (c.capital ? '★ ' : '') + esc(c.name) + '</span><span class="small muted">人口 ' + c.pop + '</span></div>' +
           '<div class="small muted">粮净 ' + fmt(y.netFood) + ' · 产 ' + fmt(y.prod) + ' · 金 ' + fmt(y.gold) + ' · 研 ' + fmt(y.sci) + '</div>' +
@@ -579,17 +829,25 @@
     var kindTxt = city.kind === 'town' ? '镇' : (city.capital ? '都城' : '城邑');
     var cityCrest = '<svg class="cp-crest" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cpShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2418"/><stop offset="1" stop-color="#3a0f0a"/></linearGradient></defs><path d="M32 3 L58 12 V32 C58 46 46 56 32 61 C18 56 6 46 6 32 V12 Z" fill="url(#cpShield)" stroke="#d6b06a" stroke-width="1.6"/><path d="M32 7.5 L54 15 V32 C54 44 44 52.5 32 57 C20 52.5 10 44 10 32 V15 Z" fill="none" stroke="#e0b56a" stroke-width=".8" opacity=".55"/><path d="M22 43 V31 h4 v-3.5 h4 V31 h4 v-3.5 h4 V31 h4 v12 Z" fill="#f0d492" stroke="#8a5a24" stroke-width=".8"/><path d="M20 43 h24 v3 H20 Z" fill="#d6b06a"/></svg>';
     h += '<div class="cp-owner-toppad"><button class="btn ghost small" data-action="city-list">← 城市列表</button>' +
-      '<span class="tag ' + (own ? 'gold' : 'red') + '">' + (own ? '本国城邑' : '他国城邑') + '</span></div>';
+      '<span><span class="tag ' + (own ? 'gold' : 'red') + '">' + (own ? '本国城邑' : '他国城邑') + '</span>' +
+      '<button type="button" class="cp-close-btn" data-action="city-list" title="关闭城市面板（回到城市列表）">×</button></span></div>';
     h += '<header class="cp-head"><div class="cp-crest">' + cityCrest + '</div>' +
       '<div class="cp-title"><div class="cp-name-row"><h2 class="cname">' + esc(city.name) + '</h2><span class="cp-seal">' + kindTxt + '</span></div>' +
       '<div class="cp-meta"><span class="dot" style="background:' + oc.color + ';vertical-align:middle"></span> ' + esc(oc.name) + ' · 建于第 ' + city.foundedTurn + ' 年</div></div></header>';
+    // 0.7.22 城市子页签：锚点滚动，不隐藏任何区块（保旧测试与旧功能）
+    h += '<nav class="cp-tabs" aria-label="城市分区">' +
+      '<button type="button" class="cp-tab on" data-action="city-sub" data-sub="overview">概览</button>' +
+      '<button type="button" class="cp-tab" data-action="city-sub" data-sub="build">建筑</button>' +
+      '<button type="button" class="cp-tab" data-action="city-sub" data-sub="recruit">招募</button>' +
+      '<button type="button" class="cp-tab" data-action="city-sub" data-sub="prov">省务</button>' +
+      '</nav>';
     var stabRef = own ? civ.stability : (oc.stability || 0);
     var defPct = Math.min(100, Math.round(city.hp / city.maxHp * 100));
     var popPct = Math.min(100, Math.round(city.pop / 16 * 100));
-    h += '<div class="cp-gauges">' +
-      '<div class="cp-gauge"><span class="cp-g-lab">城防</span><div class="cp-g-row"><span class="cp-g-num">' + Math.round(city.hp) + '</span><span class="cp-g-max">/' + city.maxHp + '</span></div><div class="cp-g-bar ' + (defPct > 50 ? '' : 'red') + '"><i style="width:' + defPct + '%"></i></div><span class="cp-g-sub">防守战力 ' + Math.round(def.total) + '</span></div>' +
-      '<div class="cp-gauge"><span class="cp-g-lab">人口</span><div class="cp-g-row"><span class="cp-g-num">' + city.pop + '</span><span class="cp-g-max">/16</span></div><div class="cp-g-bar blue"><i style="width:' + popPct + '%"></i></div><span class="cp-g-sub">城防 ' + Math.round(def.intrinsic) + ' + 驻军 ' + Math.round(def.armyDef) + '</span></div>' +
-      '<div class="cp-gauge"><span class="cp-g-lab">稳定系数</span><div class="cp-g-row"><span class="cp-g-num">' + Math.round((0.75 + stabRef * 0.005) * 100) + '</span><span class="cp-g-max">%</span></div><div class="cp-g-bar green"><i style="width:' + Math.min(100, Math.round(stabRef)) + '%"></i></div><span class="cp-g-sub">城市稳定 ' + Math.round(stabRef) + '</span></div>' +
+    h += '<div class="cp-gauges cp-stats" id="cpOverview">' +
+      '<div class="cp-gauge stat"><span class="cp-g-lab lab">城防</span><div class="cp-g-row"><span class="cp-g-num">' + Math.round(city.hp) + '</span><span class="cp-g-max">/' + city.maxHp + '</span></div><div class="cp-g-bar ' + (defPct > 50 ? '' : 'red') + '"><i style="width:' + defPct + '%"></i></div><span class="cp-g-sub">防守战力 ' + Math.round(def.total) + '</span></div>' +
+      '<div class="cp-gauge stat"><span class="cp-g-lab lab">人口</span><div class="cp-g-row"><span class="cp-g-num">' + city.pop + '</span><span class="cp-g-max">/16</span></div><div class="cp-g-bar blue"><i style="width:' + popPct + '%"></i></div><span class="cp-g-sub">城防 ' + Math.round(def.intrinsic) + ' + 驻军 ' + Math.round(def.armyDef) + '</span></div>' +
+      '<div class="cp-gauge stat"><span class="cp-g-lab lab">稳定系数</span><div class="cp-g-row"><span class="cp-g-num">' + Math.round((0.75 + stabRef * 0.005) * 100) + '</span><span class="cp-g-max">%</span></div><div class="cp-g-bar green"><i style="width:' + Math.min(100, Math.round(stabRef)) + '%"></i></div><span class="cp-g-sub">城市稳定 ' + Math.round(stabRef) + '</span></div>' +
     '</div>';
     if (!own) {
       var rel = civ.rel[city.owner] || 0; var war = G.isWar(s, civ.id, city.owner);
@@ -629,7 +887,7 @@
       var pvSel = G.getProvince(s, curProvId);
       var pd = pvSel ? G.provinceDetail(s, pvSel) : null;
       if (pd) {
-        h += '<div class="card"><div class="card-title">省 · 地方大政</div>';
+        h += '<div class="card" id="cpProv"><div class="card-title">省 · 地方大政</div>';
         h += '<div class="flex between small" style="gap:6px;flex-wrap:wrap"><span>查看省：<select data-change="prov-view">' + provList.map(function (p) { return '<option value="' + p.id + '"' + (p.id === curProvId ? ' selected' : '') + '>' + esc(p.name) + '（' + p.cityIds.length + '城）</option>'; }).join('') + '</select></span>' +
           '<span class="muted">发展 ' + pd.development + '/100 · 行政 ' + pd.adminLevel + ' 级</span></div>';
         h += '<div class="small" style="margin-top:4px">城 ' + pd.cities.length + ' · 人口 ' + pd.pop + ' · <span class="' + (pd.corruption >= 50 ? 'red' : '') + '">腐败 ' + pd.corruption + '%</span> · <span class="' + (pd.unrest >= 60 ? 'red' : '') + '">民怨 ' + pd.unrest + '%</span> · 税率 ' + Math.round(pd.taxRate * 100) + '%' +
@@ -698,23 +956,29 @@
       return h;
     }
 
-    // 队列
-    h += '<div class="sub-title">营造队列（生产存量 ' + fmt(city.prodStock) + '）</div>';
+    // 0.7.20 队列：每项按权重分产能，各自记进度；默认均分，可 ＋/－ 微调（0=暂停）
+    h += '<div class="sub-title" id="cpBuild">营造队列（未分配产能 ' + fmt(city.prodStock) + '）' +
+      (city.queue.length ? ' <button class="btn small" data-action="queue-equalize" title="所有排队项目各占相同份额">均分</button>' : '') + '</div>';
     if (!city.queue.length) h += '<div class="empty">队列空闲——在下方选择要营造的项目。</div>';
+    var qTotalW = 0;
+    city.queue.forEach(function (item) { var w = item.weight === undefined ? 1 : Number(item.weight); if (w > 0) qTotalW += w; });
     city.queue.forEach(function (item, i) {
-      var prog;
-      if (i === 0) {
-        var pctDone = Math.min(100, Math.round(city.prodStock / item.cost * 100));
-        prog = bar(city.prodStock / item.cost) + '<div class="small faint">进度 ' + pctDone + '%（' + Math.min(item.cost, Math.round(city.prodStock)) + ' / ' + item.cost + '）</div>';
-      } else {
-        prog = '<div class="small faint">排队中</div>';
-      }
+      var w = item.weight === undefined ? 1 : Number(item.weight);
+      var share = (qTotalW > 0 && w > 0) ? Math.round(w / qTotalW * 100) : 0;
+      var p = Number(item.progress || 0), pctDone = item.cost > 0 ? Math.min(100, Math.round(p / item.cost * 100)) : 0;
+      var prog = bar(item.cost > 0 ? p / item.cost : 0) + '<div class="small faint">' +
+        (w > 0 ? ('进度 ' + pctDone + '%（' + Math.round(p) + ' / ' + item.cost + '） · 分配 ' + share + '%') : '暂停（分配 0%）') + '</div>';
       h += '<div class="queue-row"><div class="grow"><div class="small">' + esc(item.name) + ' <span class="faint">· 需生产 ' + item.cost + '</span></div>' + prog + '</div>' +
-        '<button class="icon-btn" data-action="cancel-queue" data-i="' + i + '" title="取消（已付金/人力退还一半）">✕</button></div>';
+        '<span class="flex" style="align-items:center;gap:2px;white-space:nowrap">' +
+          '<button class="icon-btn" data-action="queue-weight-dec" data-i="' + i + '" title="减少该项分配（最低 0 = 暂停）">－</button>' +
+          '<span class="small" style="min-width:2.6em;text-align:center">' + (w > 0 ? share + '%' : '暂停') + '</span>' +
+          '<button class="icon-btn" data-action="queue-weight-inc" data-i="' + i + '" title="增加该项分配（最多 9 份）">＋</button>' +
+        '</span>' +
+        '<button class="icon-btn" data-action="cancel-queue" data-i="' + i + '" title="取消（投入生产力退回生产池；已付金/人力/资源退还一半）">✕</button></div>';
     });
 
     // 征募
-    h += '<div class="sub-title">征募军团（在本地城邑成军）</div>';
+    h += '<div class="sub-title" id="cpRecruit">征募军团（在本地城邑成军）</div>';
     civ.templates.forEach(function (tid) {
       var tpl = s.templates[tid]; if (!tpl) return;
       var t = G.deriveTemplate(tpl.comp);
@@ -779,7 +1043,7 @@
       } else {
         var wchk = G.wonderBuildable(s, civ, city, w);
         h += '<div class="bldg-row' + (wchk.ok ? '' : ' locked') + '"><span class="bname">' + esc(w.name) + '</span>' +
-          '<span class="bdesc">' + esc(w.desc) + '（生产 ' + w.cost + ' · 金 ' + w.gold + '）' + (wchk.ok ? '' : ' <span class="red">' + esc(wchk.msg) + '</span>') + '</span>' +
+          '<span class="bdesc">' + esc(w.desc) + '（生产 ' + w.cost + ' · 金 ' + w.gold + ' · 选址：' + esc((w.site && w.site.text) || '任意陆地格') + '）' + (wchk.ok ? '' : ' <span class="red">' + esc(wchk.msg) + '</span>') + '</span>' +
           '<button class="btn small gold" data-action="queue-wonder" data-id="' + w.id + '"' + (wchk.ok ? '' : ' disabled') + '>营造</button></div>';
       }
     });
@@ -965,8 +1229,15 @@
       var leader = army.leaderId ? G.getChar(s, army.leaderId) : null;
       var tile = s.tiles[army.tile], center = G.cityCenterAt(s, army.tile);
       var t = tile.terrain;
-      h += '<div class="card"><div class="flex between"><div class="card-title" style="margin-bottom:0">' + esc(G.armyName(s, army)) + '</div>' +
+      h += '<div class="card unit-panel"><div class="flex between"><div class="card-title" style="margin-bottom:0">' + esc(G.armyName(s, army)) + '</div>' +
         '<span class="tag gold">' + (army.fleet ? '水师' : (army.engineer ? '工程队' : (army.settler ? '拓荒队' : '军团'))) + '</span></div>';
+      // 0.7.22 军团抽屉头：兵力 / 行军 / 士气（样稿 .cp-stats；真实数据）
+      var _mpMaxU = G.maxArmyMP(s, army), _morU = army.morale === undefined ? 100 : army.morale;
+      h += '<div class="cp-stats unit-stats">' +
+        '<div class="stat"><span class="lab">兵力</span><div class="val">' + (army.divisions ? army.divisions.length : 0) + '<small> 队</small></div><div class="cp-g-bar"><i style="width:' + Math.min(100, (army.divisions ? army.divisions.length : 0) * 10) + '%"></i></div></div>' +
+        '<div class="stat"><span class="lab">行军</span><div class="val">' + (army.mp || 0) + '<small> / ' + _mpMaxU + '</small></div><div class="cp-g-bar"><i style="width:' + Math.min(100, Math.round((army.mp || 0) / Math.max(1, _mpMaxU) * 100)) + '%"></i></div></div>' +
+        '<div class="stat"><span class="lab">士气</span><div class="val">' + Math.round(_morU) + '<small>%</small></div><div class="cp-g-bar"><i style="width:' + Math.min(100, Math.round(_morU)) + '%"></i></div></div>' +
+        '</div>';
       var baseMp = 99;
       army.divisions.forEach(function (dd) { var tt = s.templates[dd.tpl]; if (tt) { var mv = G.deriveTemplate(tt.comp).move; if (mv < baseMp) baseMp = mv; } });
       if (baseMp === 99) baseMp = 3;
@@ -1081,15 +1352,19 @@
         var _upMult = 1 + Math.min(1, Math.max(0, _allDivs - 20) * 0.008);
         h += '<div class="small faint">军饷合计 ' + fmt(upkeep) + ' 金/年（基础）' + (_upMult > 1 ? ' · 全国 ' + _allDivs + ' 队，超编后全军 ×' + _upMult.toFixed(2) : '') + '</div>';
         if (army.divisions.length >= 2) h += '<div style="margin-top:6px"><button class="btn small" data-action="army-split">拆分部队（各半）</button></div>';
-        // 相邻友军显式会合（不再自动合并）
-        var adj = [];
-        M.neighborsOfTile(s, army.tile).forEach(function (ti) {
-          s.armies.forEach(function (o) { if (o.owner === civ.id && !o.settler && o.id !== army.id && o.tile === ti) adj.push(o); });
+        // 0.7.21 B-012 同格（城内拆分出来的军团）或相邻友军可显式会合：同格免费，相邻消耗 1 行军力
+        var mergeable = [];
+        s.armies.forEach(function (o) {
+          if (o.owner !== civ.id || o.settler || o.id === army.id) return;
+          if (o.tile === army.tile) mergeable.push({ a: o, same: true });
+          else if (M.neighborsOfTile(s, army.tile).indexOf(o.tile) >= 0) mergeable.push({ a: o, same: false });
         });
-        if (adj.length) {
-          h += '<div class="sub-title" style="margin-top:8px">相邻友军 · 可会合（消耗 1 行军力）</div>';
-          adj.forEach(function (o) {
-            h += '<div class="flex between" style="padding:2px 0"><span class="small">' + esc(G.armyName(s, o)) + ' · ' + o.divisions.length + ' 队 · 行军 ' + o.mp + '/' + G.maxArmyMP(s, o) + '</span>' +
+        mergeable.sort(function (x, y) { return (y.same ? 1 : 0) - (x.same ? 1 : 0); });
+        if (mergeable.length) {
+          h += '<div class="sub-title" style="margin-top:8px">可会合友军（同格免费；相邻消耗 1 行军力）</div>';
+          mergeable.forEach(function (m) {
+            var o = m.a;
+            h += '<div class="flex between" style="padding:2px 0"><span class="small">' + esc(G.armyName(s, o)) + ' · ' + o.divisions.length + ' 队 · ' + (m.same ? '同格' : '相邻') + ' · 行军 ' + o.mp + '/' + G.maxArmyMP(s, o) + '</span>' +
               '<button class="btn small gold" data-action="army-merge" data-target="' + o.id + '">与此军会合</button></div>';
           });
         }
@@ -1121,7 +1396,7 @@
           '<span class="tag ' + (a.settler ? '' : 'gold') + '">' + (a.settler ? '拓荒队' : a.divisions.length + ' 队') + '</span></div>' +
           '<div class="small muted">' + esc(C.TERRAIN[s.tiles[a.tile].terrain].name) + (center ? ' · ' + esc(center.name) : '') + ' · 行军力 ' + a.mp + '/' + G.maxArmyMP(s, a) + (a.leaderId ? ' · 主将 ' + esc(G.getChar(s, a.leaderId).name) : '') + '</div></div>';
       });
-      h += '<div class="note">选中军团后：金边格可移动，红格会先弹出「战前评估」（逐项列出攻防来源、胜率、可选战术），确认后才开战。需先宣战；攻打城池要走到城旁再点城池格。军团不会自动合并——与相邻友军会合请在选中的军团页点「与此军会合」。新征募的部队会并入城里的驻军。</div>';
+        h += '<div class="note">选中军团后：金边格可移动，红格会先弹出「战前评估」（逐项列出攻防来源、胜率、可选战术），确认后才开战。需先宣战；攻打城池要走到城旁再点城池格。军团不会自动合并——相邻或同格友军会在选中的军团页给出「与此军会合」（同格免费，城内拆分出的军团可直接合回；相邻消耗 1 行军力）。新征募的部队会并入城里的驻军。</div>';
     }
     // 编制列表
     h += '<div class="sub-title">军团编制（可自建兵种配比）</div>';
@@ -1586,7 +1861,39 @@
     var s = st(); var civ = s ? player() : null;
     switch (act) {
       case 'top-more': U.topMore = !U.topMore; U.render(); break;
-      case 'toggle-3d': if (LC.Map3D) { LC.Map3D.toggle(); var b3d = document.querySelector('[data-action="toggle-3d"]'); if (b3d) b3d.textContent = LC.Map3D.active ? '2D' : '3D'; } break;
+      case 'goto-tab': U.tab = el.dataset.tab; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); break;
+      case 'map-mode': U.setMapMode(el.dataset.mode, { toast: true }); break;
+      case 'mapmodes-toggle': U._mapModesCollapsed = !U._mapModesCollapsed;
+        try { localStorage.setItem('mock_mapmodes_collapsed', U._mapModesCollapsed ? '1' : '0'); } catch (eMt) { /* 忽略 */ }
+        U.renderMapModes(); break;
+      case 'toggle-side': U.sideCollapsed = !U.sideCollapsed; U.applySideState();
+        if (LC.Render) LC.Render.resize();
+        setTimeout(function () { if (LC.Render) LC.Render.resize(); }, 0);
+        break;
+      case 'toggle-follow': U.followMove = !U.followMove;
+        try { localStorage.setItem('wgsh_follow_move', U.followMove ? '1' : '0'); } catch (eFw) { /* 忽略 */ }
+        U.applyFollowBtn();
+        U.toast(U.followMove ? '3D 镜头跟随行军：开' : '3D 镜头跟随行军：关');
+        break;
+      case 'city-sub': U.citySub(el.dataset.sub); break;
+      case 'toggle-3d': if (LC.Map3D) {
+        if (!LC.Map3D.active && !LC.Map3D._keepCam) {
+          // 0.7.21 B-011：按钮进 3D 时对准 2D 当前视野中心（取不到则退到自己都城）
+          try {
+            var Rv3 = LC.Render, stv3 = LC.state, ft3 = -1;
+            if (Rv3 && Rv3.tileFromPixel) ft3 = Rv3.tileFromPixel(Rv3.W / 2, Rv3.H / 2);
+            if ((ft3 === undefined || ft3 === null || ft3 < 0) && stv3) {
+              var pv3 = stv3.civs[stv3.playerCiv], cv3 = pv3 && pv3.capitalCityId !== undefined ? LC.Game.getCity(stv3, pv3.capitalCityId) : null;
+              if (cv3) ft3 = cv3.tile;
+            }
+            if (ft3 !== undefined && ft3 !== null && ft3 >= 0) {
+              LC.Map3D._focusTile = ft3; LC.Map3D._focusZoom = (Rv3 && Rv3.zoom) || 2.6;
+            }
+          } catch (e) { }
+        }
+        LC.Map3D.toggle(); var b3d = document.querySelector('[data-action="toggle-3d"]'); if (b3d) b3d.textContent = LC.Map3D.active ? '2D' : '3D';
+      } break;
+      case 'toggle-garrison': if (LC.Map3D && LC.Map3D.toggleGarrisonCards) LC.Map3D.toggleGarrisonCards(); break;
       case 'res-toggle': U.resOpen = !U.resOpen; U.render(); break;
       case 'res-ledger': U.showResourceLedger(); break;
       case 'res-sell': U.after(G.sellStrategic(s, civ.id, el.dataset.res, Number(el.dataset.qty)), { good: true }); U.showResourceLedger(); break;
@@ -1737,10 +2044,21 @@
       case 'queue-engineer': U.after(G.queueEngineer(s, civ, U.selCity), { good: true }); break;
       case 'queue-ship': U.after(G.queueShip(s, civ, U.selCity), { good: true }); break;
       case 'queue-transport': U.after(G.queueTransport(s, civ, U.selCity), { good: true }); break;
-      case 'queue-wonder': U.after(G.queueWonder(s, civ, U.selCity, el.dataset.id), { good: true }); break;
+    case 'queue-wonder': U.startWonderPlacement(el.dataset.id); break;
       case 'fleet-embark': { var em = G.embarkArmy(s, civ.id, el.dataset.fleet, U.selArmy); if (em.ok) U.selArmy = el.dataset.fleet; U.after(em, { good: true }); break; }
       case 'fleet-disembark': { var dm = G.disembarkFleet(s, civ.id, U.selArmy, Number(el.dataset.tile)); if (dm.ok) U.selArmy = dm.armyId; U.after(dm, { good: true }); break; }
-      case 'cancel-queue': U.after(G.cancelQueue(s, civ, U.selCity, Number(el.dataset.i))); break;
+    case 'cancel-queue': U.after(G.cancelQueue(s, civ, U.selCity, Number(el.dataset.i))); break;
+    case 'queue-weight-dec': {
+      var cwd = G.getCity(s, U.selCity), qid = Number(el.dataset.i);
+      if (cwd && cwd.queue[qid]) { var wd = cwd.queue[qid].weight === undefined ? 1 : Number(cwd.queue[qid].weight); U.after(G.setQueueWeight(s, civ, cwd.id, qid, Math.max(0, wd - 1))); }
+      break;
+    }
+    case 'queue-weight-inc': {
+      var cwi = G.getCity(s, U.selCity), qii = Number(el.dataset.i);
+      if (cwi && cwi.queue[qii]) { var wi = cwi.queue[qii].weight === undefined ? 1 : Number(cwi.queue[qii].weight); U.after(G.setQueueWeight(s, civ, cwi.id, qii, Math.min(9, wi + 1))); }
+      break;
+    }
+    case 'queue-equalize': U.after(G.equalizeQueueWeights(s, civ, U.selCity)); break;
       case 'build-road': { var eng = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildRoad(s, civ, eng), { good: true }); break; }
       case 'build-bridge': { var eng2 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildBridge(s, civ, eng2), { good: true }); break; }
       case 'build-improvement': { var eng3 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildImprovement(s, civ, eng3, el.dataset.imp), { good: true }); break; }
@@ -1938,6 +2256,9 @@
     var pcB = s.civs[s.playerCiv];
     var snap0 = pcB ? { gold: pcB.gold, manpower: pcB.manpower, sciPool: pcB.sciPool || 0, culture: pcB.culture || 0, faith: pcB.faith || 0, prestige: pcB.prestige || 0, stability: pcB.stability || 0, score: G.score(s, pcB) } : null;
     var turn0 = s.turn;
+    // 3D 镜头跟随：岁末自动行军后，如果当前选中军团换了格，就把它重新带回镜头中心
+    var followId0 = U.selArmy, followTile0 = null;
+    if (followId0) { var fa0 = G.getArmy(s, followId0); if (fa0) followTile0 = fa0.tile; }
     var res = G.endTurn(s);
     if (!res.ok) { U.toast(res.msg || '无法结束本年', 'bad'); U.sfx('error'); return; }
     var pcA = s.civs[s.playerCiv];
@@ -1957,6 +2278,10 @@
       U.toast('本年度未再选研究课题：科研点 ' + Math.round(pc0.sciPool || 0) + ' 暂存库中，记得去科技页选择下一项', 'bad');
     }
     U.render();
+    if (followId0 && followTile0 !== null) {
+      var fa1 = G.getArmy(s, followId0);
+      if (fa1 && fa1.tile !== followTile0) U._followAfterMove(followId0);
+    }
     if (res.event) U.showEvent(res.event.id, function () { U.afterYearSummary(res); });
     else U.afterYearSummary(res);
   };
@@ -1991,7 +2316,8 @@
     U._guideStepId = null; U._guideBase = null; U._guideHtml = ''; U._guideSaved = false;
     if (U._guideTarget) { U._guideTarget.classList.remove('guide-hl'); U._guideTarget = null; }
     U.provView = null;
-    U.pendingAttack = null; U.ceremonyShowing = false; U.orderMode = null;
+    U.pendingAttack = null; U.ceremonyShowing = false; U.orderMode = null; U.wonderMode = null;
+    U.sideCollapsed = window.innerWidth <= 860; U._outlinerHtmlCache = ''; U._legendHtmlCache = ''; U._mapModesHtmlCache = '';
     if (LC.Render) { LC.Render.hover = -1; LC.Render.zoom = 1; LC.Render.panX = 0; LC.Render.panY = 0; }
     var sc = $('tabContent'); if (sc) sc.scrollTop = 0;
     var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
@@ -2039,6 +2365,7 @@
       var modalOpen = !!(ov0 && !ov0.classList.contains('hidden') && ov0.querySelector('.modal'));
       if (e.key === 'Escape') {
         if (U.closeTopModal && U.closeTopModal()) return;
+        if (U.wonderMode) { U.cancelWonderMode(); return; }
         if (U.orderMode) { U.orderMode = null; U.render(); return; }
         U.deselectArmy();
         return;
@@ -2081,16 +2408,14 @@
       var m = ov.querySelector('.modal.closable');
       if (m) { e.preventDefault(); U.handleAction(m.dataset.closeaction || 'modal-close', m); }
     });
-    // 图例
-    var leg = $('mapLegend');
-    if (leg) {
-      var names = [['grassland', '草原'], ['plains', '平原'], ['desert_plains', '沙漠平原'], ['forest', '森林'], ['hills', '丘陵'], ['mountain', '山地'], ['pass', '关隘'], ['desert', '荒漠'], ['tundra', '冻土'], ['coast', '浅海'], ['ocean', '深海']];
-      leg.innerHTML = names.map(function (n) {
-        return '<span><i style="background:' + C.TERRAIN[n[0]].color + '"></i>' + n[1] + '</span>';
-      }).join('') +
-        '<span><i style="background:rgba(255,240,200,.25);outline:1px solid #f0d38c"></i>可移动</span>' +
-        '<span><i style="background:rgba(214,72,54,.65)"></i>可进攻</span>' +
-        '<span><i style="background:rgba(110,190,120,.55);outline:1px solid #aaebaa"></i>可建城</span>';
-    }
+    // 图例 / 地图模式栏 / 概览 / 跟随按钮（0.7.22；图例内容与旧版逐字节一致）
+    U.applyFollowBtn();
+    U.renderMapModes();
+    U.renderLegend();
+    U.renderOutliner();
+    U.applySideState();
+    U.renderModeTag();
+    var wrap0 = $('mapWrap'); if (wrap0) wrap0.setAttribute('data-mapmode', U.mapMode || 'political');
+    try { document.body.setAttribute('data-mapmode', U.mapMode || 'political'); } catch (eUh0) { /* 忽略 */ }
   };
 })();

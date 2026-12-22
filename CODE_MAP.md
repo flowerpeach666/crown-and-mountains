@@ -2,6 +2,56 @@
 
 > 用于新会话快速定位；除非要改核心，不必通读 `game.js` 等大文件。改完任何 JS/CSS 记得重建单文件并跑测试（见 HANDOFF）。
 
+## 0.7.22 新 UI / B-007 / 大陆架 / 移动适配 / 背景故事（2026-12-22）
+- `css/ui-eu4.css`（新 UI 壳）、`css/ui-extra.css`（背景故事样式 + 手机适配）；`index.html`（SVG sprite、ui-eu4/ui-extra、map_modes.js/story.js、`#mapModes`/`#modeTag`/`#outliner`、跟随按钮、`#mapCtrls` 保留）。
+- `js/ui/map_modes.js`（`LC.MapModes` 数据/配色/图例/`_selftest()`）；`ui.js`：模式栏/图例/`setMapMode`、`renderOutliner`、`goto-tab`、`map-mode`、`mapmodes-toggle`、`toggle-side`、`toggle-follow`、`city-sub`、`followArmy/_followAfterMove`，手机默认侧栏（≤860px）；`render.js`：2D 四模式、小地图随模式、`shelfColorFor`/`_shelfInfo`；`overlays.js`：`modal-top`。
+- `map_demos/map3d_full.html` + `tools/gen_map3d_demo.py`：3D 模式覆盖层/资源 Sprite/军团环与棋子材质染色（需 `armyEntries/chessSpots.armyId`）、`LC.Map3D.setMapMode`、`_modeInfo/_modeDiag`、`followTile/_focusInfo`；`js/ui/map3d.js` 为生成物。
+- `js/ui/story.js` + `indie.js`（标题/暂停菜单“山河旧事”入口与 `storyHtml`）。
+- 测试：`e2e_ui_eu_layout_0722.py`、`e2e_mapmodes_0722.py`、`e2e_mapmodes3d_0722.py`、`e2e_story_0722.py`、`e2e_shelf_mobile_0722.py`；`e2e_fog_079.py` 阈值因新 UI 取样集调整到 65%+2。
+- B-008：`tests/play_074_victory.py` 的 bot 修正与新增回归（以 notes/b008 报告为准）。
+
+## 0.7.21 B-011 / B-012 / B-013（2026-12-21）
+- `js/ui/ui.js`：`case 'toggle-3d'` 打开 3D 前对准 2D 视野中心（尊重 `_keepCam`）；`case 'toggle-garrison'`；军团页会合列表（同格优先，`mergeable`）。
+- `js/core/game_parts/70_movement.js`：`mergeIntoHost`/`mergeArmies` 同格免费合并、相邻仍 1 行军力。
+- `map_demos/map3d_full.html`（生成 `js/ui/map3d.js`）：`garrisonCardsOn`、`LC.Map3D.toggleGarrisonCards`、`_garrisonCardsOn`；animate 中圆牌显隐加开关条件。
+- `index.html`：`#mapCtrls` 新增 `toggle-garrison` 按钮（仅 3D 显示）；`css/ui-v02.css` 末尾两条显示规则。
+- 测试：`tests/e2e_3dfix_0721.py`（套件 33 套）；`mechanics_test.js` 同格/相邻合并断言（501）。
+
+## 0.7.20 生产队列按项目分配（2026-12-21）
+- `js/core/game_parts/50_admin.js`：新增 `pushQueueItem`（weight=1/progress=0）；7 处入队改用；`setQueueWeight` / `equalizeQueueWeights`（0～9）；`cancelQueue` 把进度退回 `prodStock`；`processCity` 改为按队列各项权重分产能、逐项记 `progress`、完工份额同年继续分给剩余项。
+- `js/core/game_parts/99_finish_export.js`：导出 `setQueueWeight` / `equalizeQueueWeights`；`90_score_newgame.js`：旧档补队列项 `weight/progress`。
+- `js/ui/ui.js`：城市页营造队列每行进度条/分配%/＋－/取消，标题“均分”；摘要与 action case（queue-weight-dec/inc、queue-equalize）。
+- 测试：`tests/mechanics_test.js`（+11 条，共 498）；`tests/e2e_prodalloc_0720.py`（套件 32 套）。
+
+## 0.7.19 拓荒队/工程队独立造型与标识（2026-12-21）
+- 模型：`3d_pieces_test/blender/build_civilians.py`（复用 `build_chess.py`；main 加 `__main__` 保护）→ `assets/chess/settler.glb`、`engineer.glb`；`tools/gen_chess_models_js.py` 7 键 → `map_demos/chess_models.js`。
+- `map_demos/map3d_full.html`：`CHESS_KEYS` 7 项；野战 `armyEntries` 带 `settler/engineer`，`chessSpots.kind` 选模板；头顶“垦/工”小徽 `unitLabelGroup`（`_unitLabelInfo()`）；`buildGarrisonCards` 圆牌主字（icon）按 mil/settlers/engineers 切换、混编加小徽，高度 +1.20。
+- `tools/gen_map3d_demo.py`：`_chessInfo` 增 `kinds`。
+- 测试：`e2e_civilians_0719.py`（套件 31 套）；`e2e_chess_077.py` 改为 7 模板。
+
+## 0.7.18 城上守军圆牌（2026-12-21）
+- `map_demos/map3d_full.html`：城内军团不再进入兵棋/低模展示，按城汇总到 `garrisonEntries`；`garrisonFaceTex`（canvas：国色外圈+金边+“兵”+队数，贴图旋转 90°）、`buildGarrisonCards`（`CylinderGeometry(0.38,0.38,0.11)` 有厚度的硬币，悬浮城上 1.55，billboard/浮動/选中放大）；`animate()` 每帧摆正圆牌；`_garrisonInfo()` 测试钩子。城外野战军团仍渲染兵棋/低模兵。
+- `tools/gen_map3d_demo.py`：`__garrisonHit`（按距离与兵棋/地形比远近）+ `__tileFromEvent` 圆牌命中 + `view3d.pickMeta`（标记圆牌点击）；军团循环的迷雾注入锚点跟随 0.7.18 改动。
+- `js/ui/mapview.js`：左键点击先读 `view.pickMeta`，圆牌点击带 `{garrison:true}` 调 `handleMapClick`。
+- `js/ui/ui.js`：`handleMapClick(idx, opts)` 的圆牌分支直接选中城内第一支己方军团（优先非拓荒）并切军团页，不走移动/进攻；`U.refreshReach` 继续过滤未探明格。
+- 测试：新增 `tests/e2e_garrison_0718.py`（取代 `e2e_3dmove_0717.py`）；`e2e_3dclick_0713.py`/`e2e_3dctl_0711.py` 改用圆牌选中；`e2e_chess_077.py` 把测试军移到野地继续测兵棋。未修：B-011（3D 按钮默认镜头）、B-012（同城拆分军团无同格合并）。
+
+## 0.7.17 3D 点棋移动修复（2026-12-21）
+- `tools/gen_map3d_demo.py` 的 `pick`（`__tileFromEvent`）：选中军团且 `LC.UI.reach[terTile]` 时地形目标优先；自己展示棋子压着的可达格按目标格；兵棋 GLB 不可用/加载中时按 `armyEntries` 的展示位屏幕段（`a.px/py/pz`）18px 吸附回真实格。
+- `map_demos/map3d_full.html`：`armyEntries` 渲染时记 `a.px/py/pz`；测试钩子 `LC.Map3D._projTile(ti,dy)`、`LC.Map3D._armyInfo()`。
+- `js/ui/ui.js`：`U.refreshReach` 过滤 `G.hasSeen` 为假的格（2D/3D 金边共用 `U.reach`）。
+- 测试：`tests/e2e_3dmove_0717.py`（套件 30 套）。
+- 已知未修：`B-011`（3D 按钮默认镜头不看自己都城）。
+
+## 0.7.16 奇观选址占格（2026-12-21）
+- 规则：`js/core/content.js` 的 `WONDERS[].site`（pyramid 荒漠/沙漠平原；gardens 草原/平原；great_wall 丘陵；library 草原/平原/丘陵；canal 邻 river；lighthouse 邻 coast/ocean）。
+- `js/core/game_parts/50_admin.js`：`wonderTileReserved/wonderSiteOk/wonderSites/pickWonderSite`；`queueWonder(..., tile)` 可选第 5 参数；队列项带 `tile`；完工时 `tiles[tile].wonder = w.id` 并再校验选址；`wonderBuildable` 增加“城内要有合法空位”。
+- 占格联动：`70_movement.js` 的 `buildRoad/buildImprovement` 拒绝奇观格/预约格；`ai.js` 为 AI 自动选合法格；`90_score_newgame.js` 的 `migrateState` 给旧档奇观补格（合法位→任意空领地格→城中心兜底）。
+- UI：`js/ui/ui.js` 的 `startWonderPlacement/cancelWonderMode`，点“营造”进入选址模式（`U.wonderMode`），`handleMapClick` 顶部消费该模式；Esc/右键取消。`render.js` 画金框与占格徽记；`mapview.js` 3D 右键取消选址。
+- 3D：`3d_pieces_test/models/wonders/*.glb`（降面游戏版 2.2万~2.8万面；高模在 `wonders_hires/`）；`tools/gen_wonder_models_js.py` 生成 `map_demos/wonder_models.js`（gzip+base64，`window.LCWonderModelsGz`）；`map3d_full.html` 的 `loadWonderModels/buildWonderGroup/attachWonderModels`（`DecompressionStream` 解压 → GLTFLoader.parse → 按 `tile.wonder` 摆到格上，`faction` 材质按国色）；`_wonderInfo()` 为测试钩子；`gen_map3d_demo.py` 的 `_sig` 加 `t.wonder`。
+- 模型导出：`3d_pieces_test/blender/export_wonders.py`（`-- --game` 合并网格+transform_apply+Decimate 到 `GAME_TARGETS` 面数后写 `models/wonders`；不带 `--game` 写 `models/wonders_hires`）。
+- 测试：`tests/e2e_wonders_0716.py`（进 UI 套件）；`tests/mechanics_test.js` 增 26 条选址/占格/预约/迁移断言。
+
 ## 0.7.15 MapView / 输入统一（2026-12-21）
 - `js/ui/mapview.js`：`LC.MapView.register(name, view)` / `name()` / `view()` / `pick(clientX, clientY)`；window 捕获阶段的 pointerdown/move/up/cancel 唯一路由；2D/3D 共用 `LC.UI.handleMapClick`；同一时刻只激活当前视图。
 - `js/ui/render.js`：`R.view2d`（surfaceHit / pick / down / move / up，clickSlop=4）；删掉 canvas click/mousedown 与 window mousemove/mouseup；保留 canvas wheel / contextmenu / mouseleave 与 minimap。

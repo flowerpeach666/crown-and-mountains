@@ -121,12 +121,12 @@
   // 镇（次级聚落）专精：镇无营造队列，生产按倍率折为金收；可花金升格为城
   // 0.4 世界奇观：全图唯一，先到先得（AI 也会抢）；城市建成后全局生效，随城市易主
   var WONDERS = [
-    { id: 'pyramid',    name: '大金字塔',   glyph: '金', color: '#e2c06b', cost: 70, gold: 30, reqTech: ['masonry'],    cond: 'any',       mods: { culturePct: 0.12 },                 instant: { prestige: 25 }, desc: '文化 +12%，威望 +25。' },
-    { id: 'gardens',    name: '空中花园',   glyph: '园', color: '#89c47a', cost: 65, gold: 25, reqTech: ['masonry'],    cond: 'inland',    mods: { growthPct: 0.15, foodPct: 0.10 },  instant: { stability: 5 }, desc: '增长 +15%、粮食 +10%，稳定 +5。' },
-    { id: 'great_wall', name: '万里长城',   glyph: '城', color: '#c9b08a', cost: 75, gold: 30, reqTech: ['bronze'],     cond: 'any',       mods: { cityDefPct: 0.25 },                  instant: { prestige: 15 }, desc: '城防 +25%，威望 +15。' },
-    { id: 'library',    name: '皇家图书馆', glyph: '书', color: '#8bb7de', cost: 65, gold: 25, reqTech: ['writing'],    cond: 'any',       mods: { sciPct: 0.15, culturePct: 0.08 },   instant: { prestige: 12 }, desc: '科研 +15%、文化 +8%，威望 +12。' },
-    { id: 'canal',      name: '大运河',     glyph: '渠', color: '#6fb1d6', cost: 70, gold: 30, reqTech: ['masonry'],    cond: 'river',     mods: { goldPct: 0.12, prodPct: 0.08 },     instant: { prestige: 15 }, desc: '金收 +12%、生产 +8%，威望 +15。' },
-    { id: 'lighthouse', name: '大灯塔',     glyph: '塔', color: '#f0d38c', cost: 60, gold: 25, reqTech: ['navigation'], cond: 'coastCity', mods: { goldPct: 0.08 },                    instant: { prestige: 20 }, desc: '金收 +8%，威望 +20。' }
+    { id: 'pyramid',    name: '大金字塔',   glyph: '金', color: '#e2c06b', cost: 70, gold: 30, reqTech: ['masonry'],    cond: 'any',       site: { terrain: ['desert', 'desert_plains'], text: '荒漠或沙漠平原' }, mods: { culturePct: 0.12 },                 instant: { prestige: 25 }, desc: '文化 +12%，威望 +25。' },
+    { id: 'gardens',    name: '空中花园',   glyph: '园', color: '#89c47a', cost: 65, gold: 25, reqTech: ['masonry'],    cond: 'inland',    site: { terrain: ['grassland', 'plains'], text: '草原或平原' },     mods: { growthPct: 0.15, foodPct: 0.10 },  instant: { stability: 5 }, desc: '增长 +15%、粮食 +10%，稳定 +5。' },
+    { id: 'great_wall', name: '万里长城',   glyph: '城', color: '#c9b08a', cost: 75, gold: 30, reqTech: ['bronze'],     cond: 'any',       site: { terrain: ['hills'], text: '丘陵' },                         mods: { cityDefPct: 0.25 },                  instant: { prestige: 15 }, desc: '城防 +25%，威望 +15。' },
+    { id: 'library',    name: '皇家图书馆', glyph: '书', color: '#8bb7de', cost: 65, gold: 25, reqTech: ['writing'],    cond: 'any',       site: { terrain: ['grassland', 'plains', 'hills'], text: '草原、平原或丘陵' }, mods: { sciPct: 0.15, culturePct: 0.08 },   instant: { prestige: 12 }, desc: '科研 +15%、文化 +8%，威望 +12。' },
+    { id: 'canal',      name: '大运河',     glyph: '渠', color: '#6fb1d6', cost: 70, gold: 30, reqTech: ['masonry'],    cond: 'river',     site: { river: true, text: '相邻河流格的陆地' },                 mods: { goldPct: 0.12, prodPct: 0.08 },     instant: { prestige: 15 }, desc: '金收 +12%、生产 +8%，威望 +15。' },
+    { id: 'lighthouse', name: '大灯塔',     glyph: '塔', color: '#f0d38c', cost: 60, gold: 25, reqTech: ['navigation'], cond: 'coastCity', site: { coast: true, text: '相邻浅海或深海的陆地' },             mods: { goldPct: 0.08 },                    instant: { prestige: 20 }, desc: '金收 +8%，威望 +20。' }
   ];
   var WONDER_BY_ID = {};
   WONDERS.forEach(function (w) { WONDER_BY_ID[w.id] = w; });
@@ -1552,7 +1552,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.15',
+  VERSION: '0.7.22',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,

@@ -1139,7 +1139,7 @@
     }
   }
   // ============ 新兵棋：国际象棋五级（GLB base64 内嵌；GLTFLoader.parse 后按国色实例化） ============
-  var CHESS_KEYS = ['pawn', 'knight', 'bishop', 'rook', 'king'];
+  var CHESS_KEYS = ['pawn', 'knight', 'bishop', 'rook', 'king', 'settler', 'engineer'];
   var CHESS_SCALE = 0.58;
   var _cUp = new THREE.Vector3(0, 1, 0), _cn = new THREE.Vector3();
   var chessSpots = [], chessGroup = null, chessMatCache = (window.__LCChessMatCache = window.__LCChessMatCache || {}), chessActive = false;
@@ -1204,7 +1204,9 @@
     if (chessGroup) { group.remove(chessGroup); chessGroup = null; }
     chessGroup = new THREE.Group(); chessGroup.name = 'armyChess';
     for (var si = 0; si < chessSpots.length; si++) {
-      var sp = chessSpots[si], src = tpl[CHESS_KEYS[sp.tier]]; if (!src) continue;
+      var sp = chessSpots[si], src = sp.kind ? tpl[sp.kind] : tpl[CHESS_KEYS[sp.tier]];
+      if (!src) src = tpl[CHESS_KEYS[sp.tier]];
+      if (!src) continue;
       var inst = src.clone(true);
       inst.traverse(function (o) {
         if (!o.isMesh) return;
@@ -1222,7 +1224,12 @@
       inst.scale.setScalar(CHESS_SCALE);
       // 0.7.7 修复：3D 拾取点到兵棋模型时映射回军团真实所在格（城内军团不是城外展示格）
       inst.userData.chessTile = (sp.tile === undefined || sp.tile === null) ? -1 : sp.tile;
+      inst.userData.chessArmyId = sp.armyId || null;
+      inst.userData.chessColor = sp.color;
       chessGroup.add(inst);
+    }
+    if (typeof __retintChessForMode === 'function') {
+      try { var __tcnt = __retintChessForMode(__mapMode); if (__modeInfo) __modeInfo.armyTinted = __tcnt; } catch (e) { }
     }
     chessActive = chessGroup.children.length > 0;
     group.add(chessGroup);
@@ -1336,6 +1343,132 @@
       if (ok) buildPropGroup();
     });
   }
+  // ============ 0.7.16 世界奇观：6 座 GLB（gzip+base64 内嵌；占格摆放，faction 材质按国色） ============
+  var wonderSpots = [], wonderGroup = null, wonderMatCache = (window.__LCWonderMatCache = window.__LCWonderMatCache || {});
+  var WONDER_SCALE = { pyramid: 0.90, gardens: 0.90, great_wall: 0.90, library: 0.90, canal: 0.82, lighthouse: 0.90 };
+  function gunzipB64(b64, cb) {
+    var done = false;
+    function fin(v) { if (done) return; done = true; cb(v); }
+    try {
+      if (typeof DecompressionStream === 'undefined') { fin(null); return; }
+      var raw = b64ToArrayBuffer(b64);
+      var stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+      new Response(stream).arrayBuffer().then(fin, function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
+  function wonderPrepHook(tpl) {
+    tpl.traverse(function (o) {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+    });
+  }
+  function loadWonderModels(cb) {
+    var W = window;
+    if (W.__LCWonderTpl) { if (cb) cb(true); return; }
+    if (cb) (W.__LCWonderCbs = W.__LCWonderCbs || []).push(cb);
+    if (W.__LCWonderLoading) return;
+    function finish(ok) {
+      var cbs = W.__LCWonderCbs || []; W.__LCWonderCbs = [];
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](!!ok); } catch (e) { console.error(e); } }
+    }
+    W.__LCWonderFail = false;
+    if (!THREE.GLTFLoader || !W.LCWonderModelsGz) { W.__LCWonderFail = true; finish(false); return; }
+    var keys = Object.keys(W.LCWonderModelsGz), left = keys.length, tpl = {}, failed = 0;
+    if (!left) { finish(false); return; }
+    W.__LCWonderLoading = true;
+    function done() {
+      W.__LCWonderLoading = false;
+      if (failed) { W.__LCWonderFail = true; finish(false); return; }
+      W.__LCWonderTpl = tpl; finish(true);
+    }
+    var loader = new THREE.GLTFLoader();
+    keys.forEach(function (k) {
+      gunzipB64(W.LCWonderModelsGz[k], function (buf) {
+        if (!buf) { failed++; console.warn('[wonder] gunzip fail', k); if (--left === 0) done(); return; }
+        try {
+          loader.parse(buf, '', function (gltf) {
+            tpl[k] = gltf.scene; wonderPrepHook(gltf.scene);
+            if (--left === 0) done();
+          }, function (e) { failed++; console.warn('[wonder] parse fail', k, e); if (--left === 0) done(); });
+        } catch (e) { failed++; console.warn('[wonder] load fail', k, e); if (--left === 0) done(); }
+      });
+    });
+  }
+  function buildWonderGroup() {
+    var tpl = window.__LCWonderTpl || {};
+    if (wonderGroup) { group.remove(wonderGroup); wonderGroup = null; }
+    wonderGroup = new THREE.Group(); wonderGroup.name = 'wonderModels';
+    for (var si = 0; si < wonderSpots.length; si++) {
+      var sp = wonderSpots[si], src = tpl[sp.id]; if (!src) continue;
+      var inst = src.clone(true);
+      var ccol = (st.civs[sp.owner] && st.civs[sp.owner].color) || '#c9a25a', cc = hexLin(ccol);
+      inst.traverse(function (o) {
+        if (!o.isMesh) return;
+        o.castShadow = true; o.receiveShadow = true;
+        var wasArr = Array.isArray(o.material), mats = wasArr ? o.material.slice() : [o.material], changed = false;
+        for (var i = 0; i < mats.length; i++) {
+          var m = mats[i]; if (!m) continue;
+          if (m.name === 'faction') {
+            var mk = sp.id + '|' + ccol;
+            if (!wonderMatCache[mk]) { var nm = m.clone(); nm.color.setRGB(cc[0], cc[1], cc[2]); wonderMatCache[mk] = nm; }
+            mats[i] = wonderMatCache[mk]; changed = true;
+          }
+        }
+        if (changed) o.material = wasArr ? mats : mats[0];
+      });
+      inst.position.set(sp.x, sp.y, sp.z);
+      inst.rotation.y = sp.rot || 0;
+      inst.scale.setScalar(WONDER_SCALE[sp.id] || 0.90);
+      wonderGroup.add(inst);
+    }
+    group.add(wonderGroup);
+  }
+  function attachWonderModels() {
+    if (!window.LCWonderModelsGz) return;
+    if (!wonderSpots.length) return; // 没有已建成奇观时不加载 6 个 GLB（首次建成后重建场景再加载）
+    if (window.__LCWonderTpl) { buildWonderGroup(); return; }
+    loadWonderModels(function (ok) {
+      if (typeof __dead !== 'undefined' && __dead) return;
+      if (ok) buildWonderGroup();
+    });
+  }
+  if (LC.Map3D) LC.Map3D._wonderInfo = function () {
+    var scr = [], rr = renderer.domElement.getBoundingClientRect(), vv = new THREE.Vector3();
+    for (var wi = 0; wi < wonderSpots.length; wi++) {
+      var sp = wonderSpots[wi]; vv.set(sp.x, sp.y + 0.35, sp.z).project(camera);
+      scr.push([rr.left + (vv.x * 0.5 + 0.5) * rr.width, rr.top + (-vv.y * 0.5 + 0.5) * rr.height]);
+    }
+    return { fail: !!window.__LCWonderFail, loading: !!window.__LCWonderLoading, tpl: Object.keys(window.__LCWonderTpl || {}),
+      spots: wonderSpots.length, built: wonderGroup ? wonderGroup.children.length : 0, screen: scr };
+  };
+  // 测试/诊断：把某个格子的格心投影到屏幕坐标（3D 拾取排查用）
+  if (LC.Map3D) LC.Map3D._projTile = function (ti, dy) {
+    var t = st.tiles[ti]; if (!t) return null;
+    var c = centerOf(t), v = new THREE.Vector3(c.x, Math.max(terrainY(c.x, c.z), WATER_Y) + (dy === undefined ? 0.12 : dy), c.z).project(camera);
+    var rr = renderer.domElement.getBoundingClientRect();
+    return [rr.left + (v.x * 0.5 + 0.5) * rr.width, rr.top + (-v.y * 0.5 + 0.5) * rr.height, v.z];
+  };
+  // 测试/诊断：低模（GLB 加载中/失败）军团棋子的屏幕位置
+  if (LC.Map3D) LC.Map3D._armyInfo = function () {
+    var rr = renderer.domElement.getBoundingClientRect(), vv = new THREE.Vector3(), out = [];
+    for (var ai = 0; ai < armyEntries.length; ai++) {
+      var ae = armyEntries[ai]; if (!ae || !ae.real || ae.px === undefined) continue;
+      vv.set(ae.px, ae.py + 0.45, ae.pz).project(camera);
+      out.push({ tile: ae.tile, disp: ae.dispTile, x: rr.left + (vv.x * 0.5 + 0.5) * rr.width, y: rr.top + (-vv.y * 0.5 + 0.5) * rr.height, z: vv.z });
+    }
+    return out;
+  };
+  // 测试/诊断：城上守军圆牌的屏幕位置
+  if (LC.Map3D) LC.Map3D._garrisonInfo = function () {
+    var rr = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), out = [];
+    if (garrisonGroup) for (var gi = 0; gi < garrisonGroup.children.length; gi++) {
+      var gh = garrisonGroup.children[gi]; v.copy(gh.position).project(camera);
+      out.push({ tile: gh.userData.garrisonTile, owner: gh.userData.owner, count: gh.userData.count,
+        icon: gh.userData.icon, mil: gh.userData.mil, settlers: gh.userData.settlers, engineers: gh.userData.engineers,
+        x: rr.left + (v.x * 0.5 + 0.5) * rr.width, y: rr.top + (-v.y * 0.5 + 0.5) * rr.height, z: v.z, visible: gh.visible && garrisonGroup.visible });
+    }
+    return out;
+  };
   function addArmyPiece(bm, cx, cz, baseY, sc, civCol, count) {
     var ivory = hexLin('#efe6cf'), ivoryD = hexLin('#c7b89d'), dark = hexLin('#292621'), gold = hexLin('#d8b35f');
     var cnt = count || 1;
@@ -2166,15 +2299,38 @@
     return pick;
   }
   var armyEntries = [], armyDisplayTiles = {}, armyCenters = [];
+  var garrisonEntries = [], garrisonGroup = null, garrisonTexCache = {}, garrisonCardsOn = true;
   if (st.armies && st.armies.length) {
     var __dispUsed = {};
     st.armies.forEach(function (a) {
+      // 0.7.18 城内驻军：不再摆兵棋/低模兵，改为城上守军圆牌（一城一张，汇总城内全部驻军）
+      if (LC.Game.cityCenterAt(st, a.tile)) {
+        armyEntries.push({ id: a.id, owner: a.owner, tile: a.tile, dispTile: -1, real: true, inCity: true,
+          count: a.divisions ? a.divisions.length : 0, settler: !!a.settler, engineer: !!a.engineer });
+        return;
+      }
       var dt = pickArmyDisplayTile(a.tile, __dispUsed); if (dt < 0) return;
       __dispUsed[dt] = (__dispUsed[dt] || 0) + 1;
-      armyEntries.push({ owner: a.owner, tile: a.tile, dispTile: dt, real: true, count: a.divisions ? a.divisions.length : 1 });
+      armyEntries.push({ id: a.id, owner: a.owner, tile: a.tile, dispTile: dt, real: true, count: a.divisions ? a.divisions.length : 1,
+        settler: !!a.settler, engineer: !!a.engineer });
       armyDisplayTiles[dt] = 1; armyCenters.push(centerOf(st.tiles[dt]));
     });
   }
+  // 一城一张：战兵按队数汇总，拓荒队/工程队各算 1
+  armyEntries.forEach(function (a) {
+    if (!a.inCity) return;
+    var g = null;
+    for (var gi = 0; gi < garrisonEntries.length; gi++) if (garrisonEntries[gi].tile === a.tile) { g = garrisonEntries[gi]; break; }
+    if (!g) { g = { tile: a.tile, owner: a.owner, count: 0, armies: 0, mil: 0, settlers: 0, engineers: 0, icon: '兵' }; garrisonEntries.push(g); }
+    if (a.settler || a.engineer) {
+      g.count += 1;
+      if (a.engineer) g.engineers++; else g.settlers++;
+    } else {
+      g.mil += (a.count || 0); g.count += (a.count || 0);
+    }
+    g.armies++;
+    g.icon = g.mil > 0 ? '兵' : (g.settlers > 0 ? '垦' : '工');
+  });
   if (!armyEntries.length) {
     var sortedCityAll = st.cities.slice().sort(function (a, b) {
       return (b.owner === st.playerCiv ? 1 : 0) - (a.owner === st.playerCiv ? 1 : 0);
@@ -2187,6 +2343,78 @@
       armyDisplayTiles[pick] = 1; armyCenters.push(centerOf(st.tiles[pick]));
     });
   }
+  // ============ 0.7.18 守军圆牌：像硬币一样有厚度，悬浮在城上方（一城一张，点一下选中守军） ============
+  var GARRISON_R = 0.38, GARRISON_T = 0.11, garrisonCoinGeo = null, garrisonSideMat = null;
+  function garrisonFaceTex(color, count, mil, settlers, engineers) {
+    var primary = mil > 0 ? '兵' : (settlers > 0 ? '垦' : '工');
+    var key = color + '|' + count + '|' + primary + '|' + settlers + '|' + engineers;
+    if (garrisonTexCache[key]) return garrisonTexCache[key];
+    var t = makeCanvasTex(256, 256, function (g, w, h) {
+      g.clearRect(0, 0, w, h);
+      // 国色外圈
+      g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+      // 金属边
+      g.beginPath(); g.arc(128, 128, 115, 0, Math.PI * 2); g.lineWidth = 12; g.strokeStyle = '#d8b35f'; g.stroke();
+      g.beginPath(); g.arc(128, 128, 103, 0, Math.PI * 2); g.fillStyle = '#f2e6c6'; g.fill();
+      g.beginPath(); g.arc(128, 128, 103, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = 'rgba(58,42,26,0.55)'; g.stroke();
+      g.beginPath(); g.arc(128, 128, 92, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = 'rgba(58,42,26,0.28)'; g.stroke();
+      // 主字：纯守军=兵；无战兵有拓荒=垦；只有工程=工
+      g.fillStyle = '#3a2a1a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 82px "KaiTi","STKaiti","FangSong","SimSun",serif'; g.fillText(primary, 128, 108);
+      // 混编时左右加小徽（如 兵+垦、兵+工、垦+工）
+      var badges = [];
+      if (settlers > 0 && primary !== '垦') badges.push('垦');
+      if (engineers > 0 && primary !== '工') badges.push('工');
+      for (var bi = 0; bi < badges.length; bi++) {
+        var bx = badges.length > 1 ? (bi === 0 ? 52 : 204) : 204;
+        g.beginPath(); g.arc(bx, 128, 21, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+        g.beginPath(); g.arc(bx, 128, 21, 0, Math.PI * 2); g.lineWidth = 2.5; g.strokeStyle = '#d8b35f'; g.stroke();
+        g.fillStyle = '#f7ecd0'; g.font = 'bold 24px "KaiTi","STKaiti","FangSong","SimSun",serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(badges[bi], bx, 129);
+      }
+      // 队数
+      var num = String(count);
+      g.font = 'bold ' + (num.length > 2 ? 34 : 46) + 'px Georgia,"Times New Roman",serif'; g.fillStyle = '#7a2e1c';
+      g.fillText(num, 128, 192);
+      g.strokeStyle = 'rgba(216,179,95,0.9)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(92, 222); g.lineTo(164, 222); g.stroke();
+    });
+    t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; // 圆柱端面的 UV 与 canvas 差 90°，把“兵/数字”转正
+    garrisonTexCache[key] = t; return t;
+  }
+  function buildGarrisonCards() {
+    if (garrisonGroup) { group.remove(garrisonGroup); garrisonGroup = null; }
+    if (!garrisonEntries.length) return;
+    garrisonGroup = new THREE.Group(); garrisonGroup.name = 'garrisonCards';
+    if (!garrisonCoinGeo) garrisonCoinGeo = new THREE.CylinderGeometry(GARRISON_R, GARRISON_R, GARRISON_T, 48, 1, false);
+    if (!garrisonSideMat) garrisonSideMat = new THREE.MeshStandardMaterial({ color: 0xb88a45, metalness: 0.7, roughness: 0.36 });
+    for (var i = 0; i < garrisonEntries.length; i++) {
+      var ge = garrisonEntries[i], city = LC.Game.cityCenterAt(st, ge.tile); if (!city) continue;
+      var c = centerOf(st.tiles[ge.tile]);
+      // 0.7.19 降低到城顶附近：悬得过高会挡住城后方的野战部队（相机斜看时尤其明显）
+      var baseY = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 1.20;
+      var col = (st.civs[city.owner] && st.civs[city.owner].color) || '#c9a25a';
+      var fm = new THREE.MeshStandardMaterial({ map: garrisonFaceTex(col, ge.count, ge.mil, ge.settlers, ge.engineers), metalness: 0.16, roughness: 0.56 });
+      var coin = new THREE.Mesh(garrisonCoinGeo, [garrisonSideMat, fm, fm]);
+      coin.rotation.x = Math.PI / 2; coin.rotation.y = 0.20; // 正面朝向镜头，略偏出让硬币厚度可见
+      var holder = new THREE.Group();
+      holder.position.set(c.x, baseY, c.z);
+      holder.userData.garrisonTile = ge.tile; holder.userData.count = ge.count; holder.userData.owner = city.owner;
+      holder.userData.icon = ge.icon; holder.userData.mil = ge.mil; holder.userData.settlers = ge.settlers; holder.userData.engineers = ge.engineers;
+      holder.userData.baseY = baseY; holder.userData.phase = i * 1.9;
+      holder.add(coin);
+      garrisonGroup.add(holder);
+    }
+    garrisonGroup.visible = false;
+    group.add(garrisonGroup);
+  }
+  // 0.7.21 B-013：守军圆牌可一键隐藏，避免斜视角下挡住城后的野战部队
+  LC.Map3D.toggleGarrisonCards = function () {
+    garrisonCardsOn = !garrisonCardsOn;
+    if (garrisonGroup) garrisonGroup.visible = garrisonCardsOn;
+    return garrisonCardsOn;
+  };
+  LC.Map3D._garrisonCardsOn = function () { return garrisonCardsOn; };
   region.forEach(function (t) {
     if (t.terrain !== 'forest' && t.terrain !== 'woodland') return;
     if (cityTileSet[t.i] || armyDisplayTiles[t.i]) return;
@@ -2411,6 +2639,14 @@
     labelData.push({ x: c.x, y: cy + 2.02, z: c.z, text: city.name + (city.capital ? ' · 都城' : (city.kind === 'town' ? ' · 镇' : ' · 城')) });
     cityCenters.push({ city: city, x: c.x, z: c.z, y: cy });
   });
+  // 0.7.16 奇观占格：从 tile.wonder 取每个已建成奇观的位置，3D 模型竖立在那个格子上
+  st.tiles.forEach(function (t) {
+    if (!t.wonder) return;
+    if (typeof __tileSeen === 'function' && !__tileSeen(t.i)) return; // 与地形/地物一致：未探明的奇观不建模型
+    var wc = centerOf(t);
+    wonderSpots.push({ id: t.wonder, tile: t.i, x: wc.x, y: Math.max(SEA_Y + 0.015, terrainY(wc.x, wc.z)) + 0.004, z: wc.z, owner: t.owner,
+      rot: ((t.i * 37 + 11) % 6) * Math.PI / 3 });
+  });
 
   // 远景 2D 标记：城市圆徽、山脉剪影
   var cityTexCache = {};
@@ -2460,20 +2696,56 @@
     });
     armyTexCache[color] = t; return t;
   }
+  // 0.7.19 野战拓荒队/工程队：头顶圆形“垦/工”小徽（兵棋 GLB 缺失时也能分辨）
+  var unitLabelGroup = new THREE.Group(), unitLabelMats = [], unitLabelTexCache = {};
+  function unitLabelTex(glyph, color) {
+    var key = glyph + '|' + color;
+    if (unitLabelTexCache[key]) return unitLabelTexCache[key];
+    var t = makeCanvasTex(128, 128, function (g) {
+      g.clearRect(0, 0, 128, 128);
+      g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+      g.beginPath(); g.arc(64, 64, 54, 0, Math.PI * 2); g.lineWidth = 6; g.strokeStyle = '#e6cf94'; g.stroke();
+      g.beginPath(); g.arc(64, 64, 46, 0, Math.PI * 2); g.fillStyle = '#f4ead0'; g.fill();
+      g.fillStyle = '#3a2a1a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 52px "KaiTi","STKaiti","FangSong","SimSun",serif'; g.fillText(glyph, 64, 67);
+    });
+    unitLabelTexCache[key] = t; return t;
+  }
+  function addUnitLabel(glyph, color, x, y, z, tile) {
+    var mat = new THREE.SpriteMaterial({ map: unitLabelTex(glyph, color), transparent: true, depthWrite: false });
+    var sp = new THREE.Sprite(mat);
+    sp.position.set(x, y + 1.15, z);
+    sp.scale.set(0.62, 0.62, 1);
+    sp.userData.unitLabelGlyph = glyph; sp.userData.unitTile = tile;
+    unitLabelMats.push(mat); unitLabelGroup.add(sp);
+  }
+  if (LC.Map3D) LC.Map3D._unitLabelInfo = function () {
+    var rr = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), out = [];
+    for (var i = 0; i < unitLabelGroup.children.length; i++) {
+      var sp = unitLabelGroup.children[i]; v.copy(sp.position).project(camera);
+      out.push({ glyph: sp.userData.unitLabelGlyph, tile: sp.userData.unitTile,
+        x: rr.left + (v.x * 0.5 + 0.5) * rr.width, y: rr.top + (-v.y * 0.5 + 0.5) * rr.height, z: v.z });
+    }
+    return out;
+  };
   (function () {
     var __dispCount = {}, __dispSeen = {};
-    armyEntries.forEach(function (a) { var k0 = a.dispTile || a.tile; __dispCount[k0] = (__dispCount[k0] || 0) + 1; });
-    armyEntries.forEach(function (a) {
+    var __field = armyEntries.filter(function (a) { return !a.inCity; });
+    __field.forEach(function (a) { var k0 = a.dispTile || a.tile; __dispCount[k0] = (__dispCount[k0] || 0) + 1; });
+    __field.forEach(function (a) {
       var dtile = a.dispTile || a.tile, t = st.tiles[dtile]; if (!t) return;
       var c = centerOf(t), total = __dispCount[dtile] || 1, ord = __dispSeen[dtile] || 0; __dispSeen[dtile] = ord + 1;
       // 0.7.7 修复：同一展示格上的多个军团（守军+拓荒队，或展示格与真实驻军重合）在格内错开摆放，避免完全重叠
       var ox = 0, oz = 0;
       if (total > 1) { var ang = (ord / total) * Math.PI * 2 + Math.PI / 2, rad = total === 2 ? 0.30 : 0.34; ox = Math.cos(ang) * rad; oz = Math.sin(ang) * rad; }
       var px = c.x + ox, pz = c.z + oz, y0 = Math.max(SEA_Y + 0.015, terrainY(px, pz));
+      a.px = px; a.py = y0; a.pz = pz; // 0.7.17 低模棋子也要能按屏幕位置点中并映射回军团真实格
       var civ = st.civs[a.owner] || { color: '#c9a25a' };
-      if (window.LCChessModels) chessSpots.push({ tier: chessTier(a.count || 1), x: px, y: y0, z: pz, color: civ.color, tile: a.tile, dispTile: dtile });
+      var kind = a.engineer ? 'engineer' : (a.settler ? 'settler' : '');
+      if (window.LCChessModels) chessSpots.push({ tier: chessTier(a.count || 1), kind: kind, x: px, y: y0, z: pz, color: civ.color, tile: a.tile, dispTile: dtile, armyId: a.id });
       // 旧版低模兵棋始终建一份：GLB 加载失败/缺失时回退显示，加载成功后隐藏
       addArmyPiece(bmArmies, px, pz, y0, 1.10, hexLin(civ.color), a.count || 1);
+      if (kind) addUnitLabel(kind === 'engineer' ? '工' : '垦', civ.color, px, y0, pz, a.tile);
       addFarSprite(armyTex(civ.color), px, y0 + 2.0, pz, 2.20 * S, 1.55 * S);
     });
   })();
@@ -2620,8 +2892,192 @@
   base.position.set(cx0, -0.72, cz0); base.receiveShadow = true;
   group.add(base);
   scene.add(group);
+  buildGarrisonCards();
+  group.add(unitLabelGroup);
   attachChessModels();
   attachPropModels();
+  attachWonderModels();
+
+  // ============ 0.7.22 B-007：3D 地图模式（关系 / 省份 / 资源 / 军团）============
+  // 只对 __tileVisible 的格上色；覆盖层独立放置，不参与拾取；切模式只重建这一组网格。
+  var __modeGroup = new THREE.Group(); __modeGroup.name = 'mapModeOverlay'; group.add(__modeGroup);
+  var __modeMarkers = new THREE.Group(); __modeMarkers.name = 'mapModeMarkers'; group.add(__modeMarkers);
+  var __mapMode = 'political';
+  var __modeInfo = { mode: 'political', overlayTiles: 0, hatchTiles: 0, markers: 0, armyRings: 0, armyTinted: 0, pending: 'political' };
+  var __washMats = null;
+  function __modeMeshDispose(root) {
+    if (!root) return;
+    for (var i = root.children.length - 1; i >= 0; i--) {
+      var ch = root.children[i];
+      try { if (ch.geometry) ch.geometry.dispose(); } catch (e) { }
+      var mats = ch.material ? (Array.isArray(ch.material) ? ch.material : [ch.material]) : [];
+      for (var k = 0; k < mats.length; k++) {
+        var m = mats[k]; if (!m) continue;
+        try { if (m.map) m.map.dispose(); } catch (e) { }
+        try { m.dispose(); } catch (e) { }
+      }
+      root.remove(ch);
+    }
+  }
+  function __applyWash(on) {
+    if (!__washMats) {
+      __washMats = [];
+      [terrainMesh, seaMesh, coastMesh, lakeMesh, mountainsMesh, citiesMesh, cityDetailMesh, armiesMesh, treesMesh, decoMesh, fieldsMesh, propsMesh].forEach(function (mesh) {
+        if (!mesh || !mesh.material) return;
+        var mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach(function (mat) { if (mat && mat.color) __washMats.push({ mat: mat, c: mat.color.clone() }); });
+      });
+    }
+    for (var i = 0; i < __washMats.length; i++) {
+      var o = __washMats[i]; o.mat.color.copy(o.c);
+      if (on) o.mat.color.multiplyScalar(0.62);
+    }
+  }
+  function __modeMarkerTex(glyph, color, label, improved, unknown) {
+    var col = color || '#c9a25a';
+    return makeCanvasTex(128, 128, function (g) {
+      g.clearRect(0, 0, 128, 128);
+      g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.fillStyle = 'rgba(8,12,14,0.84)'; g.fill();
+      g.beginPath(); g.arc(64, 64, 58, 0, Math.PI * 2); g.lineWidth = 8; g.strokeStyle = unknown ? '#8b948f' : col; g.stroke();
+      if (improved) { g.beginPath(); g.arc(64, 64, 49, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = '#e9e2d0'; g.stroke(); }
+      g.fillStyle = '#f2ead2'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = 'bold 48px "KaiTi","STKaiti","FangSong","SimSun",serif'; g.fillText(glyph || '?', 64, 55);
+      if (label) { g.font = 'bold 22px Georgia,"Times New Roman",serif'; g.fillStyle = '#f0d38c'; g.fillText(label, 64, 96); }
+    });
+  }
+  function __buildModeOverlay(mode) {
+    var MM = LC.MapModes; if (!MM || !MM.tileFill) return;
+    var pos = [], col = [];
+    function tri(a, b, c, color) {
+      pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+      col.push(color[0], color[1], color[2], color[0], color[1], color[2], color[0], color[1], color[2]);
+    }
+    function mid(a, b) {
+      var mx = (a[0] + b[0]) / 2, mz = (a[2] + b[2]) / 2;
+      return [mx, Math.max(SEA_Y + 0.015, terrainY(mx, mz)) + 0.07, mz];
+    }
+    function sub(a, b, c, depth, color) {
+      if (depth <= 0) { tri(a, b, c, color); return; }
+      var mab = mid(a, b), mbc = mid(b, c), mca = mid(c, a);
+      sub(a, mab, mca, depth - 1, color); sub(mab, b, mbc, depth - 1, color);
+      sub(mca, mbc, c, depth - 1, color); sub(mab, mbc, mca, depth - 1, color);
+    }
+    for (var i = 0; i < region.length; i++) {
+      var t = region[i]; if (!t || isWater(t)) continue;
+      var ti = (t.i === undefined || t.i === null) ? i : t.i;
+      if (typeof __tileVisible === 'function' && !__tileVisible(ti)) continue;
+      var fill = null; try { fill = MM.tileFill(st, ti, mode); } catch (e) { fill = null; }
+      if (!fill || !fill.hex) continue;
+      var color = hexLin(fill.hex), c = centerOf(t), cs = [];
+      for (var k = 0; k < 6; k++) {
+        var cc = cornerOf(c.x, c.z, k);
+        cs.push([cc[0], Math.max(SEA_Y + 0.015, terrainY(cc[0], cc[1])) + 0.07, cc[1]]);
+      }
+      var ctr = [c.x, Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.07, c.z];
+      for (var k2 = 0; k2 < 6; k2++) sub(ctr, cs[k2], cs[(k2 + 1) % 6], 1, color);
+      __modeInfo.overlayTiles++;
+    }
+    if (!pos.length) return;
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    var mat = new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
+      side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+    });
+    var mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 7; __modeGroup.add(mesh);
+  }
+  function __buildResourceMarkers() {
+    var MM = LC.MapModes; if (!MM || !MM.resourceOfTile) return;
+    for (var i = 0; i < region.length; i++) {
+      var t = region[i]; if (!t || !t.feature || isWater(t)) continue;
+      var ti = (t.i === undefined || t.i === null) ? i : t.i;
+      if (typeof __tileVisible === 'function' && !__tileVisible(ti)) continue;
+      var ro = null; try { ro = MM.resourceOfTile(st, t); } catch (e) { ro = null; }
+      if (!ro) continue;
+      var color = ro.color || (MM.RES_COLORS && MM.RES_COLORS[ro.rid]) || '#c9b25a';
+      var unknown = ro.revealed === false;
+      var glyph = unknown ? '?' : (ro.glyph || (LC.C.FEATURES[t.feature] && LC.C.FEATURES[t.feature].glyph) || '?');
+      var label = unknown ? '' : (ro.yield !== undefined ? String(Math.round(ro.yield * 10) / 10) : '');
+      var tex = __modeMarkerTex(glyph, color, label, !!ro.improved, unknown);
+      var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+      var sp = new THREE.Sprite(mat); var c = centerOf(t);
+      sp.position.set(c.x, Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.95, c.z);
+      sp.scale.set(0.92, 0.92, 1); __modeMarkers.add(sp); __modeInfo.markers++;
+    }
+  }
+  function __buildArmyRings() {
+    var MM = LC.MapModes; if (!MM || !MM.armyState || !st.armies) return;
+    for (var ai = 0; ai < st.armies.length; ai++) {
+      var a = st.armies[ai], t = st.tiles[a.tile]; if (!t || isWater(t)) continue;
+      if (typeof __ownerVisible === 'function' && !__ownerVisible(a.owner, a.tile)) continue;
+      var state = MM.armyState(st, a);
+      var hex = (MM.ARMY_COLORS && MM.ARMY_COLORS[state]) || '#e0b96a';
+      var c = centerOf(t), geo = new THREE.RingGeometry(0.84, 1.0, 6);
+      geo.rotateX(-Math.PI / 2);
+      var mat = new THREE.MeshBasicMaterial({ color: hexLin(hex), transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false });
+      var ring = new THREE.Mesh(geo, mat);
+      ring.position.set(c.x, Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.12, c.z);
+      ring.renderOrder = 9; __modeMarkers.add(ring); __modeInfo.armyRings++;
+    }
+  }
+  function __retintChessForMode(mode) {
+    if (!chessGroup || !LC.MapModes) return 0;
+    var tinted = 0;
+    for (var i = 0; i < chessGroup.children.length; i++) {
+      var inst = chessGroup.children[i], ud = inst.userData || {};
+      var hex = ud.chessColor || '#c9a25a', state = null;
+      if (mode === 'armies' && LC.Game && LC.Game.getArmy && ud.chessArmyId) {
+        var ar = LC.Game.getArmy(st, ud.chessArmyId);
+        if (ar) { state = LC.MapModes.armyState(st, ar); if (state && LC.MapModes.ARMY_COLORS[state]) hex = LC.MapModes.ARMY_COLORS[state]; }
+      }
+      inst.traverse(function (o) {
+        if (!o.isMesh || !o.material) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (var k = 0; k < mats.length; k++) {
+          var m = mats[k]; if (!m) continue;
+          if (m.name === 'Faction' || m.name === 'FactionBase') {
+            var nm = chessMatFor(m, hex, m.name === 'FactionBase' ? 0.62 : 1.0);
+            if (Array.isArray(o.material)) o.material[k] = nm; else o.material = nm;
+          }
+        }
+      });
+      if (state) tinted++;
+    }
+    return tinted;
+  }
+  function __applyMapMode(mode) {
+    if (!__modeGroup || !__modeMarkers) return;
+    mode = mode || 'political';
+    if (['political', 'resources', 'relations', 'provinces', 'armies'].indexOf(mode) < 0) mode = 'political';
+    __mapMode = mode;
+    __modeMeshDispose(__modeGroup); __modeMeshDispose(__modeMarkers);
+    __modeInfo = { mode: mode, overlayTiles: 0, hatchTiles: 0, markers: 0, armyRings: 0, armyTinted: 0, pending: mode };
+    var MM = LC.MapModes;
+    if (!MM || mode === 'political') { __applyWash(false); __retintChessForMode('political'); return; }
+    __applyWash(mode === 'resources' || mode === 'armies');
+    if (mode === 'relations' || mode === 'provinces') __buildModeOverlay(mode);
+    else if (mode === 'resources') __buildResourceMarkers();
+    else if (mode === 'armies') __buildArmyRings();
+    __modeInfo.armyTinted = __retintChessForMode(mode);
+  }
+  LC.Map3D._applyMapMode = __applyMapMode;
+  LC.Map3D.setMapMode = function (mode) {
+    LC.Map3D._pendingMode = mode || 'political';
+    if (LC.Map3D._applyMapMode) LC.Map3D._applyMapMode(mode);
+  };
+  LC.Map3D._modeInfo = function () { return __modeInfo; };
+  LC.Map3D._modeDiag = function () {
+    var ids = [];
+    if (chessGroup) {
+      for (var di = 0; di < chessGroup.children.length; di++) {
+        var ud = chessGroup.children[di].userData || {};
+        ids.push({ tile: ud.chessTile, armyId: ud.chessArmyId, color: ud.chessColor });
+      }
+    }
+    return { group: chessGroup ? chessGroup.children.length : -1, ids: ids, mode: __mapMode };
+  };
+  __applyMapMode((LC.UI && LC.UI.mapMode) || LC.Map3D._pendingMode || 'political');
 
   // sun fit
   sun.position.set(cx0 - 20, 16, cz0 - 15);
@@ -2717,7 +3173,7 @@
   R2.showRes = false; // 隐藏资源/关隘/改良图标，先去掉最杂的一层
   R2.schedule = function () {}; // 不让旧渲染器自己抢画，2D 改由本地优化渲染器绘制
   R2.zoom = 1; R2.panX = 0; R2.panY = 0;
-  var mode2D = false, dirty2D = true, drag2D = null, switchTimer = null, camTween = null;
+  var mode2D = false, dirty2D = true, drag2D = null, switchTimer = null, camTween = null, followCam = null;
   var hoverArmyIdx = -1, selectedArmyIdx = -1, armyScreen = [];
   function resize2D() {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -3052,6 +3508,25 @@
     camera.position.set(tx + Math.sin(-0.55) * sp * dist, ty + Math.cos(fromPolar) * dist, tz + Math.cos(-0.55) * sp * dist);
     controls.target.set(tx, ty, tz); controls.update();
   }
+  // 0.7.22 B-007 镜头跟随：保持用户当前角度/缩放，只把目标点缓动到军团新格
+  var followCam = null;
+  function focusTileFollow(idx, opts) {
+    if (mode2D || camTween) return false;
+    var t = st.tiles[idx]; if (!t) return false;
+    var c = centerOf(t);
+    var target = new THREE.Vector3(c.x, Math.max(0.5, terrainY(c.x, c.z) + 0.4), c.z);
+    var off = camera.position.clone().sub(controls.target);
+    followCam = { t0: performance.now(), dur: (opts && opts.dur) || 450, fromT: controls.target.clone(), toT: target, off: off, tile: idx };
+    LC.Map3D._focusInfoData = { tile: idx, target: target.toArray(), t0: followCam.t0, active: true };
+    return true;
+  }
+  LC.Map3D._applyFollow = focusTileFollow;
+  LC.Map3D.followTile = function (idx, opts) {
+    LC.Map3D._pendingFollowTile = { idx: idx, t: performance.now() };
+    if (LC.Map3D.active && LC.Map3D._applyFollow) return LC.Map3D._applyFollow(idx, opts);
+    return false;
+  };
+  LC.Map3D._focusInfo = function () { return LC.Map3D._focusInfoData || null; };
   function enter3DFrom2D() {
     R2.computeLayout();
     var bx = (R2.W / 2 - R2.panX) / R2.zoom, by = (R2.H / 2 - R2.panY) / R2.zoom;
@@ -3223,6 +3698,19 @@
     }
     if (waterTex) waterTex.offset.y = -(performance.now() * 0.00009) % 1;
     controls.update();
+    if (followCam) {
+      if (userDragging || camTween) {
+        followCam = null; if (LC.Map3D._focusInfoData) LC.Map3D._focusInfoData.active = false;
+      } else {
+        var fnow = performance.now();
+        var fk = Math.max(0, Math.min(1, (fnow - followCam.t0) / followCam.dur));
+        fk = fk * fk * (3 - 2 * fk);
+        controls.target.lerpVectors(followCam.fromT, followCam.toT, fk);
+        camera.position.copy(controls.target).add(followCam.off);
+        controls.update();
+        if (fk >= 1) { followCam = null; if (LC.Map3D._focusInfoData) LC.Map3D._focusInfoData.active = false; }
+      }
+    }
     var camD = camera.position.distanceTo(controls.target);
     var zoom = fitDist / Math.max(0.001, camD);
     if (lastZoom === null) lastZoom = zoom;
@@ -3271,6 +3759,21 @@
     setLodMesh(cityDetailMesh, kCity, true);
     setLodMesh(coastMesh, k3D, false);
     setLodMesh(fallMesh, k3D, false);
+    // 0.7.18 守军圆牌：始终面向镜头，轻微浮动；选中的守军所在城的圆牌略放大
+    if (garrisonGroup) {
+      garrisonGroup.visible = garrisonCardsOn && k3D > 0.05;
+      if (garrisonGroup.visible) {
+        var __gtm = performance.now(), __selGA = (LC.UI && LC.UI.selArmy) ? LC.Game.getArmy(st, LC.UI.selArmy) : null;
+        for (var __gci = 0; __gci < garrisonGroup.children.length; __gci++) {
+          var __gch = garrisonGroup.children[__gci];
+          __gch.quaternion.copy(camera.quaternion);
+          __gch.position.y = __gch.userData.baseY + Math.sin(__gtm * 0.0016 + __gch.userData.phase) * 0.028;
+          var __gsc = (__selGA && __selGA.tile === __gch.userData.garrisonTile) ? 1.14 : 1.0;
+          __gch.scale.set(__gsc, __gsc, __gsc);
+        }
+      }
+    }
+    if (unitLabelGroup) unitLabelGroup.visible = k3D > 0.05;
     renderer.render(scene, camera);
     updateLabels();
     frames++;
@@ -3281,6 +3784,11 @@
       var fps = frames * 1000 / (now - lastT); $('stFps').textContent = fps.toFixed(0);
       frames = 0; lastT = now;
     }
+  }
+  // 0.7.22 B-007：场景重建后消费待处理的跟随目标（仅在 1.6s 内有效）
+  if (LC.Map3D._pendingFollowTile && performance.now() - LC.Map3D._pendingFollowTile.t < 1600) {
+    var __pfti = LC.Map3D._pendingFollowTile.idx; LC.Map3D._pendingFollowTile = null;
+    try { focusTileFollow(__pfti, { dur: 450 }); } catch (e) { }
   }
   $('loading').style.display = 'none';
   animate();

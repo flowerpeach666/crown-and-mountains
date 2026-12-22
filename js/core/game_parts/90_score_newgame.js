@@ -217,7 +217,33 @@
       civ.allies = civ.allies || [];
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
-    (st.cities || []).forEach(function (c) { if (!Array.isArray(c.queue)) c.queue = []; if (!Array.isArray(c.buildings)) c.buildings = []; });
+    (st.cities || []).forEach(function (c) {
+      if (!Array.isArray(c.queue)) c.queue = [];
+      if (!Array.isArray(c.buildings)) c.buildings = [];
+      // 0.7.20 生产队列分配：旧档队列项补默认权重 1（均分）与已投入进度 0
+      c.queue.forEach(function (q) {
+        if (typeof q.weight !== 'number' || !isFinite(q.weight)) q.weight = 1;
+        if (typeof q.progress !== 'number' || !isFinite(q.progress)) q.progress = 0;
+      });
+    });
+    // 0.7.16 奇观占格：旧档奇观只有 city.wonders、没有格子 → 迁到一个合法空位；没有就找任意空领地格，最后退回城中心
+    st.cities.forEach(function (c) {
+      if (!c || !Array.isArray(c.wonders)) return;
+      c.wonders.forEach(function (wid) {
+        var w = C.WONDER_BY_ID[wid]; if (!w) return;
+        for (var ti = 0; ti < st.tiles.length; ti++) if (st.tiles[ti] && st.tiles[ti].wonder === wid) return;
+        var civ = getCiv(st, c.owner), pickTi = -1;
+        if (civ && Array.isArray(c.tiles)) {
+          pickTi = pickWonderSite(st, civ, c, w);
+          if (pickTi < 0) for (var k = 0; k < c.tiles.length; k++) {
+            var tt = st.tiles[c.tiles[k]];
+            if (tt && !tt.wonder && (tt.owner === undefined || tt.owner === c.owner)) { pickTi = c.tiles[k]; break; }
+          }
+        }
+        if (pickTi < 0) pickTi = c.tile;
+        if (st.tiles[pickTi] && !st.tiles[pickTi].wonder) st.tiles[pickTi].wonder = wid;
+      });
+    });
     // 0.6.3 之前没有省数据：按现有城/镇重建省（城为省城，镇并入最近省）
     st.provinceSeq = st.provinceSeq || 0;
     if (!st.provinces.length) {

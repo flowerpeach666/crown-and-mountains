@@ -105,7 +105,12 @@
       var rect = R.canvas.getBoundingClientRect();
       R.zoomAtSmooth(ev.clientX - rect.left, ev.clientY - rect.top, ev.deltaY < 0 ? 1.12 : 1 / 1.12);
     }, { passive: false });
-    R.canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); if (LC.UI && LC.UI.orderMode) { LC.UI.orderMode = null; LC.UI.render(); } else if (LC.UI && LC.UI.deselectArmy) LC.UI.deselectArmy(); });
+    R.canvas.addEventListener('contextmenu', function (ev) {
+      ev.preventDefault();
+      if (LC.UI && LC.UI.wonderMode) { if (LC.UI.cancelWonderMode) LC.UI.cancelWonderMode(); else { LC.UI.wonderMode = null; LC.UI.render(); } }
+      else if (LC.UI && LC.UI.orderMode) { LC.UI.orderMode = null; LC.UI.render(); }
+      else if (LC.UI && LC.UI.deselectArmy) LC.UI.deselectArmy();
+    });
     if (R.mini) R.mini.addEventListener('click', function (ev) {
       var st = LC.state; if (!st) return;
       var rect = R.mini.getBoundingClientRect();
@@ -201,6 +206,45 @@
     R.oy = (R.H - R.S * (1.5 * st.rows + 0.5)) / 2 + R.S;
   };
   function centerOf(t) { return { x: R.ox + Math.sqrt(3) * R.S * (t.q + 0.5 * (t.r & 1)), y: R.oy + 1.5 * R.S * t.r }; }
+  // 0.7.22 大陆架分层：深海离陆地 1/2 格的洋面用中间色带；海岸（coast）保持原色
+  var _shelfCache = null;
+  function shelfColorFor(st, i) {
+    var t = st && st.tiles && st.tiles[i]; if (!t) return null;
+    if (t.terrain !== 'ocean') return null;
+    // 已在迷雾中但当前无视野的格保持原色，避免破坏 2D 褪色表现（e2e_fog_079）
+    var pc = st.civs && st.civs[st.playerCiv];
+    if (pc && pc.seen && pc.seen[i] && !(pc.visible && pc.visible[i])) return null;
+    var key = String(st.seed || '') + '|' + st.tiles.length + '|' + st.cols + 'x' + st.rows;
+    if (!_shelfCache || _shelfCache.key !== key) {
+      var d = new Int16Array(st.tiles.length);
+      for (var q0 = 0; q0 < d.length; q0++) d[q0] = -1;
+      var queue = [];
+      for (var li = 0; li < st.tiles.length; li++) {
+        var tt = st.tiles[li], tr = C.TERRAIN[tt.terrain];
+        if (tr && !tr.water) { d[li] = 0; queue.push(li); }
+      }
+      for (var qi = 0; qi < queue.length; qi++) {
+        var u = queue[qi], nbs = M.neighborsOfTile(st, u);
+        for (var ni = 0; ni < nbs.length; ni++) { var v = nbs[ni]; if (d[v] < 0) { d[v] = d[u] + 1; queue.push(v); } }
+      }
+      _shelfCache = { key: key, dist: d };
+    }
+    var dist = _shelfCache.dist[i];
+    if (dist === 1) return '#2b5b7c';
+    if (dist === 2) return '#254c69';
+    return null;
+  }
+  R._shelfColorFor = function (st, i) { return shelfColorFor(st, i); };
+  R._shelfInfo = function (st) {
+    if (!st) return null;
+    var n1 = 0, n2 = 0, deep = 0;
+    for (var i = 0; i < st.tiles.length; i++) {
+      if (!st.tiles[i] || st.tiles[i].terrain !== 'ocean') continue;
+      var c = shelfColorFor(st, i);
+      if (c) { if (_shelfCache && _shelfCache.dist[i] === 1) n1++; else n2++; } else deep++;
+    }
+    return { shelf: n1, slope: n2, deep: deep };
+  };
   R.mapBounds = function (st) {
     return { minX: R.ox - Math.sqrt(3) * R.S * 0.55, maxX: R.ox + Math.sqrt(3) * R.S * (st.cols - 0.5) + Math.sqrt(3) * R.S * 0.55, minY: R.oy - R.S, maxY: R.oy + 1.5 * R.S * (st.rows - 1) + R.S };
   };
@@ -413,6 +457,133 @@
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
   }
+
+  // ---------- 0.7.22 地图模式（B-007 2D；数据在 js/ui/map_modes.js） ----------
+  var _modeStats = { mode: 'political', fills: 0, hatch: 0, markers: 0, wash: 0, ownBorder: 0 };
+  function mapModeNow() { return (LC.UI && LC.UI.mapMode) || 'political'; }
+  function mapModes() { return LC.MapModes || null; }
+  function resetModeStats(mode) { _modeStats = { mode: mode, fills: 0, hatch: 0, markers: 0, wash: 0, ownBorder: 0 }; }
+  function modeHasSeen(st, i) {
+    try { if (G.hasSeen) return G.hasSeen(st, st.playerCiv, i); } catch (e) { /* 按已探明处理 */ }
+    return true;
+  }
+  R._modeInfo = function () {
+    var o = {}; for (var k in _modeStats) o[k] = _modeStats[k];
+    o.hasMM = !!LC.MapModes;
+    return o;
+  };
+  // 关系/省份填色（含腐败斜纹、我国金边）；资源/军团只做“底图压灰”
+  R.drawModeFills = function (ctx, st, S, mode) {
+    var MM = LC.MapModes; if (!MM) return;
+    var i, t, c, mm, nbs;
+    if (mode === 'relations' || mode === 'provinces') {
+      for (i = 0; i < st.tiles.length; i++) {
+        t = st.tiles[i];
+        if (!modeHasSeen(st, i)) continue;
+        mm = MM.tileFill(st, i, mode);
+        if (!mm) continue;
+        c = centerOf(t);
+        hexPath(ctx, c.x, c.y, S - 0.5);
+        ctx.fillStyle = rgba(mm.hex, mm.alpha);
+        ctx.fill();
+        _modeStats.fills++;
+        if (mode === 'provinces' && mm.kind === 'own' && mm.hatch > 0) {
+          var spec = MM.hatchSpec(mm.hatch) || { spacing: 12, alpha: 0.5 };
+          var sp = Math.max(3 / R.zoom, spec.spacing / R.zoom);
+          ctx.save();
+          hexPath(ctx, c.x, c.y, S - 0.5); ctx.clip();
+          ctx.lineWidth = Math.max(1.1 / R.zoom, S * 0.03);
+          ctx.strokeStyle = 'rgba(6,8,8,' + spec.alpha + ')';
+          for (var hx = c.x - S * 1.5; hx <= c.x + S * 1.5; hx += sp) {
+            ctx.beginPath(); ctx.moveTo(hx, c.y - S); ctx.lineTo(hx + S * 1.5, c.y + S); ctx.stroke();
+          }
+          ctx.restore();
+          _modeStats.hatch++;
+        }
+      }
+      if (mode === 'relations') {
+        var ownId = st.playerCiv;
+        for (i = 0; i < st.tiles.length; i++) {
+          t = st.tiles[i];
+          if (t.owner !== ownId || !modeHasSeen(st, i)) continue;
+          c = centerOf(t);
+          nbs = M.neighborsOfTile(st, i);
+          for (var k = 0; k < nbs.length; k++) {
+            var nt = st.tiles[nbs[k]];
+            if (!nt || nt.owner === ownId) continue;
+            var nc = centerOf(nt);
+            var mx = (c.x + nc.x) / 2, my = (c.y + nc.y) / 2;
+            var dx = nc.x - c.x, dy = nc.y - c.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+            var px = -dy / len * S * 0.5, py = dx / len * S * 0.5;
+            ctx.beginPath(); ctx.moveTo(mx + px, my + py); ctx.lineTo(mx - px, my - py);
+            ctx.lineWidth = Math.max(2 / R.zoom, S * 0.06);
+            ctx.strokeStyle = rgba(MM.OWN_COLOR, 0.95); ctx.stroke();
+            _modeStats.ownBorder++;
+          }
+        }
+      }
+      return;
+    }
+    if (MM.isWashMode && MM.isWashMode(mode)) {
+      for (i = 0; i < st.tiles.length; i++) {
+        t = st.tiles[i];
+        var ter = C.TERRAIN[t.terrain];
+        if (ter && ter.water) continue;
+        if (!modeHasSeen(st, i)) continue;
+        c = centerOf(t);
+        hexPath(ctx, c.x, c.y, S - 0.5);
+        ctx.fillStyle = rgba(MM.GRAY, 0.42);
+        ctx.fill();
+        _modeStats.wash++;
+      }
+    }
+  };
+  // 资源节点标记（名称+数量；外圈亮边=已改良；? = 科技未揭示）
+  R.drawModeMarkers = function (ctx, st, S, mode) {
+    var MM = LC.MapModes; if (!MM || mode !== 'resources') return;
+    var z = R.zoom || 1;
+    for (var i = 0; i < st.tiles.length; i++) {
+      var t = st.tiles[i];
+      if (!modeHasSeen(st, i)) continue;
+      var info = MM.resourceOfTile(st, t); if (!info) continue;
+      var c = centerOf(t);
+      var r = Math.max(7, Math.min(13, S * 0.34));
+      var cy = c.y - S * 0.05;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(c.x, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(14,19,22,.88)'; ctx.fill();
+      ctx.lineWidth = Math.max(1.6, r * 0.22); ctx.strokeStyle = rgba(info.color, 0.98); ctx.stroke();
+      if (info.improved) {
+        ctx.beginPath(); ctx.arc(c.x, cy, r + Math.max(3, r * 0.34), 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(1.4, r * 0.16); ctx.strokeStyle = 'rgba(233,226,208,.92)'; ctx.stroke();
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (!info.revealed) {
+        ctx.fillStyle = '#d6d0c0';
+        ctx.font = '700 ' + Math.max(10, r * 1.0) + 'px "Microsoft YaHei",sans-serif';
+        ctx.fillText('?', c.x, cy + 1);
+      } else {
+        ctx.fillStyle = 'rgba(238,232,214,.96)';
+        ctx.font = '700 ' + Math.max(9, r * 0.92) + 'px "Songti SC","SimSun",serif';
+        ctx.fillText(info.glyph, c.x, cy + 1.5);
+        if (z >= 0.9) {
+          var resDef = (info.rid && C.RESOURCES) ? C.RESOURCES[info.rid] : null;
+          var label = (resDef ? resDef.name : info.name) + ' ' + info.yield;
+          var fs = 10 / z;
+          ctx.font = '600 ' + fs + 'px "Microsoft YaHei",sans-serif';
+          var tw = ctx.measureText(label).width, lw = tw + 10 / z, lh = fs + 6 / z;
+          var lx = c.x - lw / 2, ly = cy + r + 4 / z;
+          roundRect(ctx, lx, ly, lw, lh, 3 / z);
+          ctx.fillStyle = 'rgba(9,12,14,.82)'; ctx.fill();
+          ctx.strokeStyle = rgba(info.color, 0.55); ctx.lineWidth = 1 / z; ctx.stroke();
+          ctx.fillStyle = '#e9e3d3';
+          ctx.fillText(label, c.x, ly + lh / 2 + fs * 0.04);
+        }
+      }
+      ctx.restore();
+      _modeStats.markers++;
+    }
+  };
 
   function drawDetail(ctx, terrain, cx, cy, S) {
     ctx.save();
@@ -641,10 +812,14 @@
   }
 
   function drawArmy(ctx, st, army, cx, cy, S, selected) {
-    var col = civColor(st, army.owner), z = R.zoom;
+    // 0.7.22 军团模式：按行动状态/归属换色（政治模式走原国色，不改任何既有行为）
+    var modeA = mapModeNow(), MMA = mapModes();
+    var astA = (modeA === 'armies' && MMA && MMA.armyState) ? MMA.armyState(st, army) : null;
+    var col = astA ? (MMA.ARMY_COLORS[astA] || civColor(st, army.owner)) : civColor(st, army.owner), z = R.zoom;
     var r = Math.max(S * 0.2, 9.5 / z);
     // 己方尚有行动力的单位：金色圆环 + 柔光 + 右上小亮点（区别于选中态的米白细环）
     var ready = army.owner === st.playerCiv && army.mp > 0;
+    if (astA) _modeStats.markers++;
     var hr = r + Math.max(7 / z, S * 0.16);
     if (ready) {
       ctx.save();
@@ -663,13 +838,21 @@
       ctx.restore();
     }
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = army.fleet ? (army.owner === -1 ? '#2b3f55' : shade(col, 0.08)) : (army.owner === -1 ? '#3f444d' : shade(col, -0.05)); ctx.fill();
+    ctx.fillStyle = astA ? shade(col, -0.12) : (army.fleet ? (army.owner === -1 ? '#2b3f55' : shade(col, 0.08)) : (army.owner === -1 ? '#3f444d' : shade(col, -0.05))); ctx.fill();
     ctx.lineWidth = 2 / z; ctx.strokeStyle = 'rgba(6, 10, 14, 0.85)'; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, r - 1.5 / z, 0, Math.PI * 2);
-    ctx.lineWidth = 1.2 / z; ctx.strokeStyle = army.owner === -1 ? 'rgba(220,120,100,0.7)' : 'rgba(255,255,255,0.55)'; ctx.stroke();
+    ctx.lineWidth = 1.2 / z; ctx.strokeStyle = astA ? rgba(col, 0.9) : (army.owner === -1 ? 'rgba(220,120,100,0.7)' : 'rgba(255,255,255,0.55)'); ctx.stroke();
     if (selected) {
       ctx.beginPath(); ctx.arc(cx, cy, r + 4 / z, 0, Math.PI * 2);
       ctx.lineWidth = 2.6 / z; ctx.strokeStyle = '#f6e3ae'; ctx.stroke();
+    }
+    if (astA && (army.engineer || army.settler)) {
+      // 方 = 工程队，菱 = 拓荒队（样稿军团模式图例）
+      var rr2 = r + 5 / z;
+      ctx.beginPath();
+      if (army.settler) { ctx.moveTo(cx, cy - rr2); ctx.lineTo(cx + rr2, cy); ctx.lineTo(cx, cy + rr2); ctx.lineTo(cx - rr2, cy); ctx.closePath(); }
+      else ctx.rect(cx - rr2, cy - rr2, rr2 * 2, rr2 * 2);
+      ctx.lineWidth = Math.max(1.6 / z, S * 0.05); ctx.strokeStyle = col; ctx.stroke();
     }
     var fleetGlyph = null;
     if (army.fleet) {
@@ -982,6 +1165,8 @@
     if (!R.S) R.computeLayout();
     var S = R.S;
     var UI = LC.UI || { selTile: null, selCity: null, selArmy: null, reach: {}, hoverTile: -1 };
+    var mode = mapModeNow();
+    resetModeStats(mode);
     ctx.translate(R.panX, R.panY); ctx.scale(R.zoom, R.zoom);
     var i;
     // 1 地形与领地
@@ -989,8 +1174,8 @@
       var t = st.tiles[i], ter = C.TERRAIN[t.terrain];
       var c = centerOf(t);
       hexPath(ctx, c.x, c.y, S - 0.5);
-      ctx.fillStyle = ter.color; ctx.fill();
-      if (t.owner !== null) {
+      ctx.fillStyle = shelfColorFor(st, i) || ter.color; ctx.fill();
+      if (t.owner !== null && mode === 'political') {
         var oc = st.civs[t.owner];
         if (oc) {
           ctx.fillStyle = rgba(oc.color, 0.28); ctx.fill();
@@ -1009,6 +1194,8 @@
       }
       ctx.lineWidth = Math.max(1 / R.zoom, S * 0.022); ctx.strokeStyle = 'rgba(6, 10, 14, 0.55)'; ctx.stroke();
     }
+    // 0.7.22 关系/省份填色（含腐败斜纹、我国金边）；资源/军团底图压灰
+    if (mode !== 'political' && LC.MapModes) R.drawModeFills(ctx, st, S, mode);
     // 0.6.1 战线（与交战国接壤或邻近敌军的己方格）
     if (st.playerCiv !== undefined && G.frontTiles) {
       var ftiles = G.frontTiles(st, st.playerCiv);
@@ -1020,7 +1207,7 @@
       }
     }
     // 0.6.3 省界（预留显示）：同国不同省之间画金色界线
-    if (G.provinceIdOfTile) {
+    if (G.provinceIdOfTile && (mode === 'political' || mode === 'provinces')) {
       for (i = 0; i < st.tiles.length; i++) {
         var tPr = st.tiles[i]; if (tPr.owner === null || tPr.owner === undefined || !tPr.cityId) continue;
         var pA = G.provinceIdOfTile(st, i); if (!pA) continue;
@@ -1061,7 +1248,8 @@
       var t2 = st.tiles[i], c2 = centerOf(t2);
       drawDetail(ctx, t2.terrain, c2.x, c2.y, S);
     }
-    if (R.showRes !== false) {
+    // 0.7.22 政治模式才画通用资源/改良/地貌徽记；关系/省份/军团模式只留模式层，资源模式用自己的标记
+    if (R.showRes !== false && mode === 'political') {
       for (i = 0; i < st.tiles.length; i++) {
         var tf = st.tiles[i];
         var timp = tf.improvement ? C.IMPROVEMENTS[tf.improvement] : null;
@@ -1097,6 +1285,19 @@
       }
     }
     // 0.7.6 悬停预览路径：选中军团悬停在可达格上时画出路线
+    // 0.7.16 奇观选址：金框标出所有可选格
+    if (UI.wonderMode && UI.wonderMode.cityId && G.wonderSites) {
+      var wmC = G.getCity(st, UI.wonderMode.cityId), wmW = C.WONDER_BY_ID[UI.wonderMode.wonderId];
+      if (wmC && wmW) {
+        var wsites = G.wonderSites(st, st.civs[st.playerCiv], wmC, wmW);
+        for (var wsi = 0; wsi < wsites.length; wsi++) {
+          var wsc = centerOf(st.tiles[wsites[wsi]]);
+          hexPath(ctx, wsc.x, wsc.y, S - 1.5);
+          ctx.fillStyle = 'rgba(240, 211, 140, 0.22)'; ctx.fill();
+          ctx.lineWidth = Math.max(1.6 / R.zoom, S * 0.055); ctx.strokeStyle = 'rgba(255, 226, 150, 0.95)'; ctx.stroke();
+        }
+      }
+    }
     if (R._hovPath && R._hovPath.length > 1 && UI.selArmy) {
       var saH = G.getArmy(st, UI.selArmy);
       if (saH && R._hovPath[0] === saH.tile) {
@@ -1109,6 +1310,8 @@
     }
     // 道路在可达格高亮之上绘制，避免选中工程队时被绿色/金色高亮盖住
     drawRoadsAndBridges(ctx, st);
+    // 0.7.22 资源节点标记（名称/数量/已改良/未揭示）
+    if (mode !== 'political' && LC.MapModes) R.drawModeMarkers(ctx, st, S, mode);
     // 5 选中/悬停
     function outline(idx, color, lw) {
       if (idx === null || idx === undefined || idx < 0 || !st.tiles[idx]) return;
@@ -1137,6 +1340,21 @@
       var city = st.cities[i], cc4 = centerOf(st.tiles[city.tile]);
       if (city.owner !== st.playerCiv && pcivF && pcivF.visible && !pcivF.visible[city.tile]) continue;
       drawCity(ctx, st, city, cc4.x, cc4.y, S);
+    }
+    // 0.7.16 世界奇观：在所占格上画徽记（未见格不画）
+    for (i = 0; i < st.tiles.length; i++) {
+      var wt = st.tiles[i]; if (!wt.wonder) continue;
+      var wdef = C.WONDER_BY_ID ? C.WONDER_BY_ID[wt.wonder] : null; if (!wdef) continue;
+      if (wt.owner !== st.playerCiv && pcivF && pcivF.visible && !pcivF.visible[i]) continue;
+      var wc0 = centerOf(wt), wr = S * 0.30;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(wc0.x, wc0.y - S * 0.34, wr, 0, Math.PI * 2);
+      ctx.fillStyle = wdef.color || '#e2c06b'; ctx.fill();
+      ctx.lineWidth = Math.max(1.6 / R.zoom, S * 0.06); ctx.strokeStyle = '#3a2a1c'; ctx.stroke();
+      ctx.fillStyle = '#2b1c12'; ctx.font = 'bold ' + Math.round(wr * 1.25) + 'px "Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(wdef.glyph || '奇', wc0.x, wc0.y - S * 0.34 + wr * 0.06);
+      ctx.restore();
     }
     // 7 军队
     var byTile = {};
@@ -1200,19 +1418,51 @@
     var dyb = t01 ? Math.abs(fy(centerOf(t01).y) - fy(c00.y)) : H / Math.max(1, st.rows);
     var bw = Math.max(2.2, dxb * 1.22), bh = Math.max(2.2, dyb * 1.22);
     var pfM = st.civs[st.playerCiv] || null;
+    // 0.7.22 小地图随地图模式换色（政治模式完全走原逻辑 → 像素不变）
+    var modeM = mapModeNow(), MMm = mapModes();
+    var armyMini = [];
+    if (modeM === 'armies' && MMm) {
+      for (var am0 = 0; am0 < st.armies.length; am0++) {
+        var aaM = st.armies[am0];
+        if (pfM && pfM.seen && !pfM.seen[aaM.tile]) continue;
+        var acM = centerOf(st.tiles[aaM.tile]);
+        armyMini.push({ x: fx(acM.x), y: fy(acM.y), col: MMm.ARMY_COLORS[MMm.armyState(st, aaM)] || '#e0b96a' });
+      }
+    }
     for (var i = 0; i < st.tiles.length; i++) {
       var t = st.tiles[i], c = centerOf(t);
       var x = fx(c.x) - bw / 2, y = fy(c.y) - bh / 2;
       var unseenM = pfM && pfM.seen && !pfM.seen[i];
       var fadedM = pfM && pfM.seen && pfM.seen[i] && !(pfM.visible && pfM.visible[i]);
       if (unseenM) { ctx.fillStyle = '#e2d5b6'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3); continue; }
-      ctx.fillStyle = C.TERRAIN[t.terrain].color;
+      ctx.fillStyle = shelfColorFor(st, i) || C.TERRAIN[t.terrain].color;
       ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
       if (t.owner !== null && st.civs[t.owner]) {
         ctx.fillStyle = rgba(st.civs[t.owner].color, fadedM ? 0.38 : 0.82);
         ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
       }
       if (fadedM) { ctx.fillStyle = 'rgba(224,211,182,0.55)'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3); }
+      if (modeM !== 'political' && MMm) {
+        if (modeM === 'relations' || modeM === 'provinces') {
+          var mfM = MMm.tileFill(st, i, modeM);
+          if (mfM) { ctx.fillStyle = rgba(mfM.hex, 0.85); ctx.fillRect(x, y, bw + 0.3, bh + 0.3); }
+        } else {
+          ctx.fillStyle = 'rgba(47,58,60,0.5)'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
+          if (modeM === 'resources' && (C.RESOURCE_FEATURE_RES[t.feature] || t.feature === 'scholar')) {
+            var infoM = MMm.resourceOfTile(st, t);
+            if (infoM) {
+              ctx.fillStyle = rgba(infoM.color, 0.95);
+              ctx.beginPath(); ctx.arc(fx(c.x), fy(c.y), Math.max(1.4, bw * 0.42), 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+      }
+    }
+    if (armyMini.length) {
+      for (var am1 = 0; am1 < armyMini.length; am1++) {
+        ctx.fillStyle = armyMini[am1].col;
+        ctx.beginPath(); ctx.arc(armyMini[am1].x, armyMini[am1].y, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
     }
     // 轻微高光/暗角
     var vg = ctx.createLinearGradient(0, 0, 0, H);

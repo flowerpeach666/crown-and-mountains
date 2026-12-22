@@ -107,7 +107,10 @@
     // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
     if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.24)) {
       var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
-      if (aw.length) { var ww = R.pick(st, aw); if (G.queueWonder(st, civ, city.id, ww.id).ok) return; }
+      if (aw.length) {
+        var ww = R.pick(st, aw), wsites = G.wonderSites(st, civ, city, ww);
+        if (wsites.length) { var wti = R.pick(st, wsites); if (G.queueWonder(st, civ, city.id, ww.id, wti).ok) return; }
+      }
     }
     var missing = C.BUILDINGS.filter(function (b) {
       if (city.buildings.indexOf(b.id) >= 0) return false;

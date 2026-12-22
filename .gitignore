@@ -17,3 +17,15 @@ generated/
 # 发布产物（可用 tools/build_single.py 与 tools/package_release.py 重建）
 王冠与山河*.html
 王冠与山河*.zip
+
+# 大件源素材（本地保留，不重复入库；运行时用 assets/chess 与内嵌 map_demos/*_models.js）
+3d_pieces_test/assets/
+3d_pieces_test/models/wonders/
+3d_pieces_test/models/wonders_hires/
+3d_pieces_test/blender/wonders/
+3d_pieces_test/blender/*.blend
+3d_pieces_test/blender/*.blend1
+ui_design_system/
+notes/*.log
+3d_pieces_test/blender/*.log
+3d_pieces_test/blender/*_log.txt

@@ -2,6 +2,13 @@
 
 > 只记“以后不要再改回去/需要保持一致”的决定；新会话改代码前先扫一眼。最新在前。
 
+## 2026-12-22 0.7.22 新 UI 壳 / B-007 / 大件资产 / B-008
+- **新 UI 按第②档“换布局、保留现有功能”接入**：`#tabs .tab` 仍 9 个、旧 action/id 保留；新导航用 `goto-tab`，地图模式用 `map-mode`。样稿的单行顶栏、FIM/全屏大页、合并“纪事”页签（M6）延后，需先迁移旧测试；不要为了追样稿删旧节点。
+- **地图模式唯一真源 `LC.MapModes`**：关系/省份/资源/军团四种（政治=原样）；2D/3D/小地图/图例共用。3D 用半透明贴地六角覆盖层与独立标记组，不重建地形；只对 `__tileVisible` 上色，未探明/无视野不泄露（2D 政治基线路径保持原样）。模式切换由 `LC.Map3D.setMapMode` 增量更新，不进 `_sig`。
+- **镜头跟随**：默认开、仅 3D 生效；保持用户当前缩放/角度只移目标点；拖动地图或相机过渡时让位。重建场景后 1.6 秒内消费待跟随目标。
+- **大件资产**：不重复入库；运行/构建只依赖 `assets/chess/*.glb`、`map_demos/chess_models.js`、`map_demos/wonder_models.js`；`3d_pieces_test` 的 .blend/高模/中间目录、`ui_design_system/`、notes 日志用 `.gitignore` 排除。历史已提交的 .blend 不追溯移除。
+- **B-008 不伪造通过**：自动试玩 bot 可继续修，但 AI 后期 100～300 师滚雪球、玩家 bot 26 师上限、MP 3 对首步 4～5 是规则/产品问题；在用户拍板 AI/玩家兵力上限或 ZoC/重甲移动规则前，不改游戏规则、不降低胜利条件，B-008 保持 OPEN。
+
 ## 2026-12-21 0.7.15 2D/3D 统一输入（MapView）
 - 新增 `js/ui/mapview.js` 作为唯一语义输入路由：2D 与 3D 各自注册视图接口（`surfaceHit/pick/down/move/up`），window 上只装一套 pointer 监听；点选统一走 `LC.UI.handleMapClick`。**视图内部的相机控制（2D 拖拽、3D OrbitControls、滚轮）仍归各自视图**，不并入 MapView。
 - 3D 右键单击仍是“下令”（需已选军团）；2D 右键仍走 `contextmenu`（取消/取消行令）。3D 的点击容错 16px、2D 的点击容错 4px 放在各自视图的 `clickSlop`。

@@ -149,7 +149,7 @@
       if (a !== army && a.tile === targetIdx && a.owner === civId && !a.settler) own = a;
     }
     if (own && !army.settler) {
-      if (!opts.merge) return { ok: false, msg: '该格已有己方军团，不能直接移入；两军相邻时请在军团页点「与相邻友军会合」' };
+    if (!opts.merge) return { ok: false, msg: '该格已有己方军团，不能直接移入；两军相邻或同格时请在军团页点「与此军会合」' };
       army.mp -= path.cost;
       var rest = Math.max(0, army.mp);
       // 保留目的地军队作为合并后的主体
@@ -207,14 +207,15 @@
       }
     });
   }
-  // 显式会合：相邻的两支己方战兵军团合为一军（消耗 1 行军力）
+  // 显式会合：相邻的两支己方战兵军团合为一军（消耗 1 行军力）；同格（如城内拆分出的军团）免费合并
   function mergeIntoHost(st, civId, hostId, otherId) {
     var host = getArmy(st, hostId), other = getArmy(st, otherId);
     if (!host || !other || host === other) return { ok: false, msg: '无可会合的友军' };
     if (host.owner !== civId || other.owner !== civId) return { ok: false, msg: '只能与本国的军团会合' };
     if (host.settler || other.settler) return { ok: false, msg: '拓荒队不能与战兵会合' };
-    if (M.neighborsOfTile(st, host.tile).indexOf(other.tile) < 0) return { ok: false, msg: '两支军团需相邻才能会合' };
-    if (host.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
+    var sameTile = host.tile === other.tile;
+    if (!sameTile && M.neighborsOfTile(st, host.tile).indexOf(other.tile) < 0) return { ok: false, msg: '两支军团需相邻或同格才能会合' };
+    if (!sameTile && host.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
     host.divisions = host.divisions.concat(other.divisions);
     if (!host.leaderId && other.leaderId) {
       host.leaderId = other.leaderId;
@@ -224,17 +225,18 @@
       var lc2 = getChar(st, other.leaderId); if (lc2) lc2.armyId = null;
       other.leaderId = null;
     }
-    other.mp = 0; host.mp -= 1;
+    other.mp = 0; if (!sameTile) host.mp -= 1;
     removeArmy(st, other);
-    return { ok: true, mergedInto: host.id, msg: '两军会合，编为一军（' + host.divisions.length + ' 队）' };
+    return { ok: true, mergedInto: host.id, msg: (sameTile ? '同格两军合并，编为一军（' : '两军会合，编为一军（') + host.divisions.length + ' 队）' };
   }
   function mergeArmies(st, civId, armyId, targetArmyId) {
     var a = getArmy(st, armyId), b = getArmy(st, targetArmyId);
     if (!a || !b || a === b) return { ok: false, msg: '无可会合的友军' };
     if (a.owner !== civId || b.owner !== civId) return { ok: false, msg: '只能与本国的军团会合' };
     if (a.settler || b.settler) return { ok: false, msg: '拓荒队不能与战兵会合' };
-    if (M.neighborsOfTile(st, a.tile).indexOf(b.tile) < 0) return { ok: false, msg: '两支军团需相邻才能会合' };
-    if (a.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
+    var sameTile = a.tile === b.tile;
+    if (!sameTile && M.neighborsOfTile(st, a.tile).indexOf(b.tile) < 0) return { ok: false, msg: '两支军团需相邻或同格才能会合' };
+    if (!sameTile && a.mp < 1) return { ok: false, msg: '行军力已用尽，无法会合' };
     b.divisions = b.divisions.concat(a.divisions);
     if (!b.leaderId && a.leaderId) {
       b.leaderId = a.leaderId;
@@ -246,7 +248,7 @@
     }
     a.mp = 0;
     removeArmy(st, a);
-    return { ok: true, mergedInto: b.id, msg: '两军会合，编为一军（' + b.divisions.length + ' 队）' };
+    return { ok: true, mergedInto: b.id, msg: (sameTile ? '同格两军合并，编为一军（' : '两军会合，编为一军（') + b.divisions.length + ' 队）' };
   }
   function estimateWin(A, D) {
     if (A <= 0) return 0.02;
@@ -391,6 +393,8 @@
     if (!army || !army.engineer || army.owner !== civ.id) return { ok: false, msg: '需选中本国工程队' };
     var t = st.tiles[army.tile];
     if (t.terrain === 'coast') return { ok: false, msg: '工程队不在陆地上' };
+    if (t.wonder) return { ok: false, msg: '此地已有奇观' };
+    if (wonderTileReserved(st, army.tile)) return { ok: false, msg: '此地正为奇观选址预留' };
     if (t.road) return { ok: false, msg: '此地已有驰道' };
     if (civ.gold < 8) return { ok: false, msg: '国库不足（需 8 金）' };
     civ.gold -= 8; t.road = true;
@@ -423,6 +427,8 @@
     var t = st.tiles[army.tile];
     if (t.owner !== civ.id) return { ok: false, msg: '只能在本国领地上改良' };
     if (cityCenterAt(st, army.tile)) return { ok: false, msg: '城邑中心不可改良' };
+    if (t.wonder) return { ok: false, msg: '此地已有奇观' };
+    if (wonderTileReserved(st, army.tile)) return { ok: false, msg: '此地正为奇观选址预留' };
     if (!improvementAllowed(t, impId)) return { ok: false, msg: imp.feature ? ('只能在' + ((C.FEATURES[imp.feature] && C.FEATURES[imp.feature].name) || '特殊资源点') + '上修' + imp.name) : ('此地不宜修' + imp.name) };
     if (t.improvement) return { ok: false, msg: '此地已有' + C.IMPROVEMENTS[t.improvement].name };
     if (civ.gold < imp.cost) return { ok: false, msg: '国库不足（需 ' + imp.cost + ' 金）' };

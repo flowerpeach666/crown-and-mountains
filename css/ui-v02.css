@@ -1245,6 +1245,10 @@ body { background: #05090c; color: var(--dk-text-1); font-family: var(--dk-sans)
 #crownLayer .veil { z-index: 300; }
 #toastBox { position: fixed; left: 24px; bottom: 24px; z-index: 320; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
 .no-motion * { animation: none !important; transition: none !important; }
+
+/* 0.7.21 B-013：守军圆牌显隐开关，只在 3D 模式出现 */
+.mapbtn[data-action="toggle-garrison"] { display: none; }
+body.mode3d .mapbtn[data-action="toggle-garrison"] { display: inline-flex; align-items: center; justify-content: center; }
 #titleScreen.scr-title { background: radial-gradient(ellipse at 50% 42%, #10232f 0%, #071018 55%, #04080b 100%); }
 #titleScreen::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;

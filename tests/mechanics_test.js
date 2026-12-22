@@ -8,6 +8,41 @@ function ok(cond, name) { if (!cond) { console.error('FAIL:', name); process.exi
 function fresh(seed) { const st = G.newGame(seed || 'mech'); while (st.pendingEvent) G.resolveEventChoice(st, st.civs[st.playerCiv], 0); return st; }
 function drainEvents(st) { let n = 0; while (st.pendingEvent && n++ < 20) G.resolveEventChoice(st, st.civs[st.playerCiv], 0); }
 function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if (!r.ok) throw new Error(r.msg); drainEvents(st); } }
+// 0.7.16 奇观选址：在目标城领地内准备一个满足 w.site 规则、可立即开工的格子（不依赖随机地图布局）
+function makeWonderSite(st, civ, city, wonderId) {
+  const w = C.WONDER_BY_ID[wonderId], rule = (w && w.site) || {};
+  let ti = G.wonderSites(st, civ, city, w)[0];
+  if (ti !== undefined) return ti;
+  const reserved = i => st.cities.some(c => (c.queue || []).some(q => q.kind === 'wonder' && q.tile === i));
+  const free = city.tiles.filter(i => i !== city.tile && st.tiles[i] && !G.cityCenterAt(st, i) && !reserved(i) && !st.tiles[i].wonder && !st.tiles[i].improvement && !st.tiles[i].feature);
+  if (free.length) ti = free[0];
+  else {
+    const nb = M.neighborsOfTile(st, city.tile).find(i => st.tiles[i] && i !== city.tile && !G.cityCenterAt(st, i) && !reserved(i));
+    ti = nb !== undefined ? nb : city.tiles.find(i => i !== city.tile);
+    st.tiles[ti].owner = civ.id; st.tiles[ti].cityId = city.id;
+    if (city.tiles.indexOf(ti) < 0) city.tiles.push(ti);
+  }
+  const t = st.tiles[ti];
+  t.terrain = rule.terrain ? rule.terrain[0] : 'plains';
+  t.owner = civ.id; t.cityId = city.id; t.feature = null; t.improvement = null; t.wonder = null;
+  if (rule.river) {
+    const hasRiver = () => M.neighborsOfTile(st, ti).some(i => st.tiles[i] && st.tiles[i].terrain === 'river');
+    if (!hasRiver()) {
+      const nb = M.neighborsOfTile(st, ti).find(i => st.tiles[i] && i !== city.tile && !G.cityCenterAt(st, i));
+      st.tiles[nb].terrain = 'river'; st.tiles[nb].feature = null; st.tiles[nb].improvement = null;
+    }
+  }
+  if (rule.coast) {
+    let nb = M.neighborsOfTile(st, ti).find(i => st.tiles[i] && (st.tiles[i].terrain === 'coast' || st.tiles[i].terrain === 'ocean'));
+    if (nb === undefined) {
+      nb = M.neighborsOfTile(st, ti).find(i => st.tiles[i] && i !== city.tile && !G.cityCenterAt(st, i));
+      st.tiles[nb].terrain = 'coast'; st.tiles[nb].feature = null; st.tiles[nb].improvement = null;
+      st.tiles[nb].owner = civ.id; st.tiles[nb].cityId = city.id;
+    }
+    if (city.tiles.indexOf(nb) < 0) city.tiles.push(nb);
+  }
+  return ti;
+}
 
 // 1 开局
 {
@@ -633,7 +668,8 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   civ.gold = 200; civ.techs.push('masonry', 'bronze', 'writing', 'navigation');
   const before = G.getMods(st, civ).culturePct;
   const w = C.WONDER_BY_ID.pyramid;
-  const q = G.queueWonder(st, civ, cap.id, 'pyramid');
+  const wSite = makeWonderSite(st, civ, cap, 'pyramid');
+  const q = G.queueWonder(st, civ, cap.id, 'pyramid', wSite);
   ok(q.ok && civ.gold === 200 - w.gold && cap.queue.some(x => x.kind === 'wonder' && x.id === 'pyramid'), 'queueWonder deducts gold and enqueues a wonder');
   cap.prodStock = 999; G._internal.processEconomy(st, civ);
   ok((cap.wonders || []).indexOf('pyramid') >= 0, 'wonder completes into the city');
@@ -988,7 +1024,8 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   const a = st.civs[0], b = st.civs[1];
   [a, b].forEach(c => { w.reqTech.forEach(t => { if (c.techs.indexOf(t) < 0) c.techs.push(t); }); c.gold = 500; });
   const ca = G.getCity(st, a.capitalCityId), cb = G.getCity(st, b.capitalCityId);
-  const qa = G.queueWonder(st, a, ca.id, w.id), qb = G.queueWonder(st, b, cb.id, w.id);
+  const sa = makeWonderSite(st, a, ca, w.id), sb = makeWonderSite(st, b, cb, w.id);
+  const qa = G.queueWonder(st, a, ca.id, w.id, sa), qb = G.queueWonder(st, b, cb.id, w.id, sb);
   const bGoldAfterQueue = b.gold;
   ca.prodStock = 9999;
   G._internal.processEconomy(st, a);
@@ -1674,6 +1711,128 @@ function tick(st, n) { for (let i = 0; i < n; i++) { const r = G.endTurn(st); if
   ok(a3.prestige > pr0, '0.7.5: AI prestige grows through the event-equivalent drift');
 }
 
+// 42 0.7.16 奇观选址占格（合法地形/城中心/改良/奇观/领地/队列占格/唯一格/旧档迁移）
+{
+  const st = fresh('mech-0716-site-1'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  const w = C.WONDER_BY_ID.pyramid;
+  const site = makeWonderSite(st, civ, city, 'pyramid');
+  const t = st.tiles[site];
+  ok(G.wonderSiteOk(st, civ, city, w, site).ok && G.wonderSites(st, civ, city, w).indexOf(site) >= 0 && G.pickWonderSite(st, civ, city, w) >= 0,
+    'wonder site: legal land tile accepted and listed by wonderSites/pickWonderSite');
+  const terr0 = t.terrain;
+  t.terrain = 'plains';
+  let r = G.wonderSiteOk(st, civ, city, w, site);
+  ok(!r.ok && /选址须为/.test(r.msg || ''), 'wonder site: wrong terrain rejected');
+  t.terrain = terr0;
+  r = G.wonderSiteOk(st, civ, city, w, city.tile);
+  ok(!r.ok && /城邑中心/.test(r.msg || ''), 'wonder site: city center rejected');
+  t.improvement = 'farm';
+  r = G.wonderSiteOk(st, civ, city, w, site);
+  ok(!r.ok && /已有改良/.test(r.msg || ''), 'wonder site: tile with an improvement rejected');
+  t.improvement = null;
+  t.wonder = 'great_wall';
+  r = G.wonderSiteOk(st, civ, city, w, site);
+  ok(!r.ok && /已有奇观/.test(r.msg || ''), 'wonder site: tile with an existing wonder rejected');
+  t.wonder = null;
+  const outside = st.tiles.findIndex((tt, i) => tt && i !== city.tile && !G.cityCenterAt(st, i) && city.tiles.indexOf(i) < 0 && !C.TERRAIN[tt.terrain].water);
+  ok(outside >= 0, 'found a land tile outside the city territory');
+  const ot = st.tiles[outside], saved = { terrain: ot.terrain, owner: ot.owner, cityId: ot.cityId, feature: ot.feature, improvement: ot.improvement, wonder: ot.wonder };
+  ot.terrain = 'desert'; ot.owner = civ.id; ot.feature = null; ot.improvement = null; ot.wonder = null;
+  r = G.wonderSiteOk(st, civ, city, w, outside);
+  ok(!r.ok && /领地/.test(r.msg || ''), 'wonder site: right terrain outside city territory rejected');
+  Object.assign(ot, saved);
+}
+{
+  const st = fresh('mech-0716-site-2'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  civ.gold = 500; civ.techs.push('masonry');
+  const site = makeWonderSite(st, civ, city, 'pyramid');
+  const q = G.queueWonder(st, civ, city.id, 'pyramid', site);
+  const item = city.queue.find(x => x.kind === 'wonder' && x.id === 'pyramid');
+  ok(q.ok && !!item && item.tile === site, 'queueWonder records the chosen tile on the queue item');
+  const reserved = G.wonderSiteOk(st, civ, city, 'pyramid', site);
+  ok(!reserved.ok && /占用/.test(reserved.msg || ''), 'a queued wonder tile is reserved for wonder construction');
+  city.prodStock = 9999; G._internal.processEconomy(st, civ);
+  ok(st.tiles[site].wonder === 'pyramid' && (city.wonders || []).indexOf('pyramid') >= 0,
+    'completed wonder occupies tiles[tile].wonder and remains in city.wonders');
+  // 省略 tile 参数时自动选址
+  const st2 = fresh('mech-0716-site-auto'); const civ2 = st2.civs[st2.playerCiv], city2 = G.getCity(st2, civ2.capitalCityId);
+  civ2.gold = 500; civ2.techs.push('masonry');
+  makeWonderSite(st2, civ2, city2, 'pyramid');
+  const sites2 = G.wonderSites(st2, civ2, city2, C.WONDER_BY_ID.pyramid);
+  const q2 = G.queueWonder(st2, civ2, city2.id, 'pyramid');
+  const item2 = city2.queue.find(x => x.kind === 'wonder' && x.id === 'pyramid');
+  ok(q2.ok && !!item2 && sites2.indexOf(item2.tile) >= 0, 'queueWonder without a tile auto-picks a legal site and records it');
+}
+{
+  const st = fresh('mech-0716-site-3'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  civ.gold = 500; civ.techs.push('masonry', 'writing', 'bronze');
+  const wl = C.WONDER_BY_ID.library, wg = C.WONDER_BY_ID.great_wall;
+  const site = makeWonderSite(st, civ, city, 'library');
+  st.tiles[site].terrain = 'hills';
+  ok(G.wonderSiteOk(st, civ, city, wl, site).ok && G.wonderSiteOk(st, civ, city, wg, site).ok, 'prepared hills tile is a legal site for two different wonders');
+  const q1 = G.queueWonder(st, civ, city.id, 'library', site);
+  ok(q1.ok, 'first wonder queues on the shared hills tile');
+  const other = makeWonderSite(st, civ, city, 'great_wall');
+  ok(other !== site && G.wonderSiteOk(st, civ, city, wg, other).ok, 'a distinct legal hills site exists for the second wonder');
+  const same = G.wonderSiteOk(st, civ, city, wg, site);
+  ok(!same.ok && /占用/.test(same.msg || ''), 'wonderSiteOk rejects a tile reserved by another wonder');
+  const q2 = G.queueWonder(st, civ, city.id, 'great_wall', site);
+  ok(!q2.ok && /占用/.test(q2.msg || ''), 'queueWonder rejects a tile reserved by another wonder');
+  const eng = G._internal.newArmy(st, civ.id, site, { engineer: true }); civ.gold = 500;
+  let er = G.buildRoad(st, civ, eng);
+  ok(!er.ok && /预留/.test(er.msg || ''), 'engineer cannot build a road on a reserved wonder tile');
+  city.prodStock = 9999; G._internal.processEconomy(st, civ);
+  ok(st.tiles[site].wonder === 'library' && city.wonders.indexOf('library') >= 0, 'first wonder completes on its tile');
+  const occ = G.wonderSiteOk(st, civ, city, wg, site);
+  ok(!occ.ok && /已有奇观/.test(occ.msg || ''), 'wonderSiteOk rejects a tile already occupied by a wonder');
+  const q3 = G.queueWonder(st, civ, city.id, 'great_wall', site);
+  ok(!q3.ok && /已有奇观/.test(q3.msg || ''), 'queueWonder rejects a tile already occupied by a wonder');
+  er = G.buildImprovement(st, civ, eng, 'farm');
+  ok(!er.ok && /已有奇观/.test(er.msg || ''), 'engineer cannot improve a wonder tile');
+  ok(city.wonders.indexOf('great_wall') < 0 && city.tiles.indexOf(site) >= 0, 'second wonder is not built on the same tile');
+}
+{
+  const st = fresh('mech-0716-site-migrate'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  const w = C.WONDER_BY_ID.pyramid;
+  makeWonderSite(st, civ, city, 'pyramid');
+  st.tiles.forEach(t => { if (t) delete t.wonder; });
+  city.wonders = ['pyramid'];
+  const expected = G.pickWonderSite(st, civ, city, w);
+  ok(expected >= 0 && city.tiles.indexOf(expected) >= 0, 'migration fixture has a legal target tile in the city territory');
+  G.migrateState(st);
+  ok(st.tiles[expected].wonder === 'pyramid' && city.tiles.indexOf(expected) >= 0,
+    'old-save migration places the wonder on a legal tile inside city.tiles');
+  ok(st.tiles.filter(t => t && t.wonder === 'pyramid').length === 1, 'migrated wonder is placed exactly once');
+  G.migrateState(st);
+  ok(st.tiles.filter(t => t && t.wonder === 'pyramid').length === 1, 'running migration again keeps the wonder on the same single tile');
+}
+// 43 0.7.16 建镇不可落在奇观已建成/已预约的格子
+{
+  const st = fresh('mech-0716-town-guard'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  civ.gold = 500; civ.techs.push('masonry');
+  // 同城领地外环（距城中心 2 格）选一格：改造成荒漠后既是合法建镇点，也是合法金字塔选址
+  let tile = -1;
+  for (const i of city.tiles) {
+    if (i === city.tile || M.tileDist(st, i, city.tile) !== 2) continue;
+    const t = st.tiles[i];
+    t.terrain = 'desert'; t.feature = null; t.improvement = null; t.wonder = null; t.owner = civ.id; t.cityId = city.id;
+    if (G.canFoundCity(st, civ.id, i, { kind: 'town' }) && G.wonderSiteOk(st, civ, city, C.WONDER_BY_ID.pyramid, i).ok) { tile = i; break; }
+  }
+  ok(tile >= 0 && G.canFoundCity(st, civ.id, tile, { kind: 'town' }) === true,
+    'town fixture: ring tile is town-legal before any wonder is queued or built');
+  const q = G.queueWonder(st, civ, city.id, 'pyramid', tile);
+  ok(q.ok && !st.tiles[tile].wonder && G.canFoundCity(st, civ.id, tile, { kind: 'town' }) === false,
+    'canFoundCity(town) rejects a tile reserved by a queued wonder');
+  city.prodStock = 9999; G._internal.processEconomy(st, civ);
+  ok(st.tiles[tile].wonder === 'pyramid' && G.canFoundCity(st, civ.id, tile, { kind: 'town' }) === false,
+    'canFoundCity(town) rejects a tile with a completed wonder');
+  const army = G._internal.newArmy(st, civ.id, tile, { settler: true });
+  const armyCount = st.armies.length, cityCount = civ.cities.length, tileCityId = st.tiles[tile].cityId;
+  const fr = G.foundCity(st, civ, army, { kind: 'town' });
+  ok(fr.ok === false && st.armies.indexOf(army) >= 0 && st.armies.length === armyCount && civ.cities.length === cityCount && st.tiles[tile].cityId === tileCityId,
+    'foundCity on a wonder tile fails without consuming the settler or founding a town');
+}
+
 if (process.env.STRESS) {
   let fails = 0, totalCaptures = 0;
   for (let i = 1; i <= 30; i++) {
@@ -1716,6 +1875,73 @@ if (process.env.STRESS) {
     } catch (e) { fails++; console.error('STRESS FAIL seed', i, e.stack.split('\n').slice(0, 4).join(' | ')); }
   }
   ok(fails === 0, 'stress: 30 seeds x 120 turns without exceptions (captures=' + totalCaptures + ')');
+}
+
+// 0.7.20 生产队列：生产力按队列各项权重分配（默认均分、可微调、0=暂停、完成后份额同年转给剩余项）
+{
+  const st = fresh('mech-prod-alloc'); const civ = st.civs[st.playerCiv]; const city = G.getCity(st, civ.capitalCityId);
+  city.queue.length = 0; city.prodStock = 0;
+  city.queue.push({ kind: 'settler', name: 'A', cost: 100000, progress: 0, weight: 1 });
+  city.queue.push({ kind: 'settler', name: 'B', cost: 100000, progress: 0, weight: 1 });
+  G._internal.processEconomy(st, civ);
+  let A = city.queue[0], B = city.queue[1];
+  ok(A.progress > 0 && Math.abs(A.progress - B.progress) < 1e-6, 'production queue: default weights split equally');
+  A.progress = 0; B.progress = 0; city.prodStock = 0; A.weight = 1; B.weight = 3;
+  G._internal.processEconomy(st, civ);
+  ok(A.progress > 0 && Math.abs(B.progress / A.progress - 3) < 1e-6, 'production queue: weights 1:3 split 1:3');
+  ok(G.setQueueWeight(st, civ, city.id, 1, 99).ok && B.weight === 9, 'production queue: setQueueWeight clamps to 9');
+  ok(G.equalizeQueueWeights(st, civ, city.id).ok && A.weight === 1 && B.weight === 1, 'production queue: equalize resets weights to 1');
+  A.progress = 0; B.progress = 0; A.weight = 1; B.weight = 0; city.prodStock = 0;
+  G._internal.processEconomy(st, civ);
+  ok(A.progress > 0 && B.progress === 0, 'production queue: zero weight pauses one item');
+  A.weight = 0; B.weight = 0; A.progress = 0; B.progress = 0; city.prodStock = 0;
+  G._internal.processEconomy(st, civ);
+  ok(A.progress === 0 && B.progress === 0 && city.prodStock > 0, 'production queue: all zero keeps production in city stock');
+  // 一项完成后，没花完的份额同一年按剩余项权重继续分配
+  city.queue.length = 0; city.prodStock = 100;
+  city.queue.push({ kind: 'settler', name: 'A', cost: 10, progress: 0, weight: 1 });
+  city.queue.push({ kind: 'settler', name: 'B', cost: 100000, progress: 0, weight: 1 });
+  const total = 100 + G.cityYields(st, civ, city).prod + (G.taskYield(st, civ).prodPerCity || 0);
+  G._internal.processEconomy(st, civ);
+  ok(city.queue.length === 1 && city.queue[0].name === 'B' &&
+     Math.abs(city.queue[0].progress - (total - 10)) < 1e-6, 'production queue: completed share is redistributed to remaining items in the same turn');
+  // 取消：已投入的生产力退回城市生产池
+  city.queue.length = 0; city.prodStock = 5;
+  city.queue.push({ kind: 'settler', name: 'C', cost: 50, progress: 37, weight: 1, paidGold: 10 });
+  ok(G.cancelQueue(st, civ, city.id, 0).ok && city.queue.length === 0 && city.prodStock === 42, 'production queue: cancel returns invested progress to city stock');
+  // 新入队项目默认权重 1、进度 0
+  civ.gold = 500; city.queue.length = 0;
+  ok(G.queueSettler(st, civ, city.id).ok, 'production queue: queueSettler works');
+  const ni = city.queue[0];
+  ok(ni.weight === 1 && ni.progress === 0, 'production queue: new items default to weight 1 / progress 0');
+  // 旧档迁移补齐字段
+  const st2 = fresh('mech-prod-mig'); const civ2 = st2.civs[st2.playerCiv]; const city2 = G.getCity(st2, civ2.capitalCityId);
+  city2.queue = [{ kind: 'settler', name: 'old', cost: 10 }];
+  G.migrateState(st2);
+  ok(city2.queue[0].weight === 1 && city2.queue[0].progress === 0, 'production queue: old save migration fills weight/progress');
+}
+
+// 0.7.21 B-012 同格（同城拆分出的）军团可免费合并；相邻仍消耗 1 行军力
+{
+  const st = fresh('mech-merge-same'); const civ = st.civs[st.playerCiv];
+  const cap = G.getCity(st, civ.capitalCityId);
+  const host = st.armies.find(a => a.owner === civ.id && !a.settler);
+  const tplId = civ.templates[0];
+  const b2 = G._internal.newArmy(st, civ.id, cap.tile);
+  b2.divisions.push({ tpl: tplId, strength: 100 });
+  const before = host.divisions.length, mp0 = host.mp;
+  const r1 = G.mergeIntoHost(st, civ.id, host.id, b2.id);
+  ok(r1.ok && host.divisions.length === before + 1 && !st.armies.find(a => a.id === b2.id) && host.mp === mp0,
+     'same-tile merge is free and keeps host MP');
+  const nb = M.neighborsOfTile(st, cap.tile).find(i => C.TERRAIN[st.tiles[i].terrain].pass && !G.cityCenterAt(st, i) && !st.armies.some(a => a.tile === i));
+  ok(nb !== undefined, 'found a free neighbor for adjacent merge test');
+  if (nb !== undefined) {
+    const c2 = G._internal.newArmy(st, civ.id, nb);
+    c2.divisions.push({ tpl: tplId, strength: 100 });
+    host.mp = 2;
+    const r2 = G.mergeIntoHost(st, civ.id, host.id, c2.id);
+    ok(r2.ok && host.mp === 1, 'adjacent merge still costs 1 MP', { ok: r2.ok, mp: host.mp });
+  }
 }
 
 console.log('mechanics tests done, passed:', passed);
