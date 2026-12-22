@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.request
@@ -118,7 +119,14 @@ class Browser:
 
     def click(self, selector, index=0):
         """Clicks via real mouse events at element center (works for SVG too)."""
-        js = """(function(){var els=document.querySelectorAll(%s);var el=els[%d];if(!el)return null;el.scrollIntoView({block:'center',inline:'nearest'});var r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()""" % (json.dumps(selector), index)
+        # 0.7.23 A：抽屉页签行已移除。旧脚本点页签时改走 LC.UI.openTab（等价于顶栏图标/更多菜单跳页）。
+        m = re.search(r'data-tab=["\']([a-z]+)["\']', selector)
+        if m and ('data-action="tab"' in selector or selector.lstrip().startswith('#tabs')):
+            ok = self.eval("(function(){ if (window.LC && LC.UI && LC.UI.openTab) { LC.UI.openTab(%s); return true; } return false; })()" % json.dumps(m.group(1)))
+            if ok:
+                time.sleep(0.25)
+                return
+        js = """(function(){var els=document.querySelectorAll(%s);var el=els[%d];if(!el)return null;if(el.closest&&el.closest('#side')&&window.LC&&LC.UI&&LC.UI.sideCollapsed){LC.UI.sideCollapsed=false;LC.UI.applySideState();}el.scrollIntoView({block:'center',inline:'nearest'});var r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()""" % (json.dumps(selector), index)
         pos = self.eval(js)
         if not pos:
             raise RuntimeError("element not found: " + selector)
@@ -145,5 +153,9 @@ class Browser:
             pass
         try:
             self.proc.terminate()
+            self.proc.wait(timeout=6)
         except Exception:
-            pass
+            try:
+                self.proc.kill()
+            except Exception:
+                pass

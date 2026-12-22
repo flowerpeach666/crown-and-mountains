@@ -120,6 +120,17 @@ try:
         check(fi.get('tile') == choice['tile'], '移动后 3D 镜头跟随到军团新格', fi)
         cam = mv.get('cam') or {}
         tgt = fi.get('target') or []
+        # 0.7.23：3D 视口改为全宽后软件渲染更慢，等缓动真正收敛（最多再等 4.8s）再比对
+        d3 = None
+        for _ in range(24):
+            if len(tgt) == 3 and len(cam.get('t') or []) == 3:
+                d3 = max(abs(cam['t'][k] - tgt[k]) for k in range(3))
+                if d3 < 0.25:
+                    break
+            time.sleep(0.2)
+            cam = b.eval("LC.Map3D._getCam ? LC.Map3D._getCam() : null") or {}
+            fi = b.eval("LC.Map3D._focusInfo ? LC.Map3D._focusInfo() : null") or {}
+            tgt = fi.get('target') or []
         if len(tgt) == 3 and len(cam.get('t') or []) == 3:
             d3 = max(abs(cam['t'][k] - tgt[k]) for k in range(3))
             check(d3 < 0.25, '跟随完成后镜头目标点贴近新格', {'camT': cam.get('t'), 'target': tgt, 'maxDiff': d3})

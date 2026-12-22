@@ -52,7 +52,7 @@ try:
     b.click('[data-action="guide-close"]')
     time.sleep(0.3)
     check(b.eval("document.getElementById('overlay').classList.contains('hidden')"), "指引关闭后进入主界面")
-    check(b.eval("document.querySelectorAll('#tabs .tab').length") == 9, "九个页签（含省份与国史）")
+    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length == 6 && !!document.querySelector('#topbar [data-action=\"pages-menu\"]')"), "抽屉不再有页签行；系统入口走顶栏 6 图标 + 更多")
     check(b.eval("LC.state.turn") == 1, "初始回合 1")
     check(b.eval("document.querySelectorAll('#mapLegend span').length") >= 9, "地图图例已填充")
     shot(b, "ui_game_city.png")

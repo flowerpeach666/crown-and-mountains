@@ -294,11 +294,15 @@
   R.clampView = function () {
     var st = LC.state; if (!st || !R.W) return;
     var b = R.mapBounds(st);
-    var mapW = (b.maxX - b.minX) * R.zoom, mapH = (b.maxY - b.minY) * R.zoom;
-    if (mapW <= R.W - 8) R.panX = R.W / 2 - R.zoom * (b.minX + b.maxX) / 2;
-    else R.panX = Math.min(80 - R.zoom * b.minX, Math.max(R.W - 80 - R.zoom * b.maxX, R.panX));
-    if (mapH <= R.H - 8) R.panY = R.H / 2 - R.zoom * (b.minY + b.maxY) / 2;
-    else R.panY = Math.min(80 - R.zoom * b.minY, Math.max(R.H - 80 - R.zoom * b.maxY, R.panY));
+    var z = R.zoom;
+    var mapW = (b.maxX - b.minX) * z, mapH = (b.maxY - b.minY) * z;
+    // 0.7.23 A-2：不再“小图强制居中”。滚轮始终以光标为锚点，边界只做两件事：
+    //   地图比视口小 → 整张图留在视口内（可在窗口内滑动）；地图比视口大 → 铺满视口不露底。
+    // 两段在 mapLen === viewport 处是同一个点，缩放/拖动跨过临界不会跳。
+    if (mapW <= R.W) R.panX = Math.max(-b.minX * z, Math.min(R.W - b.maxX * z, R.panX));
+    else R.panX = Math.max(R.W - b.maxX * z, Math.min(-b.minX * z, R.panX));
+    if (mapH <= R.H) R.panY = Math.max(-b.minY * z, Math.min(R.H - b.maxY * z, R.panY));
+    else R.panY = Math.max(R.H - b.maxY * z, Math.min(-b.minY * z, R.panY));
   };
   // 0.7.11 主 2D 地图放大到阈值自动进 3D（滚轮/按钮缩放走这里；3D 关闭后放大不会再立刻弹回，需先缩到 2.2 以下）
   function auto3DCheck() {

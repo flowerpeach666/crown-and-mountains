@@ -61,7 +61,7 @@ try:
       var fbDisp=getComputedStyle(fb).display;
       return {
         err:(document.getElementById('errlog').textContent||'').trim(),
-        tabs:q('#tabs .tab'), modes:q('#mapModes .mm'), on:q('#mapModes .mm.on'),
+        tabs:q('#tabs .tab'), moreBtn:q('#topbar [data-action="pages-menu"]'), modes:q('#mapModes .mm'), on:q('#mapModes .mm.on'),
         onMode: on ? on.getAttribute('data-mode') : null,
         legendSpans: leg ? leg.querySelectorAll('span').length : -1,
         legendText: leg ? leg.textContent : '',
@@ -76,7 +76,7 @@ try:
       };
     })()""")
     check(not info['err'], '页面无 JS 错误', info['err'][:300])
-    check(info['tabs'] == 9, '#tabs .tab 仍为 9 个', info['tabs'])
+    check(info['tabs'] == 0 and info['moreBtn'] == 1, '抽屉不再有 9 页签行；顶栏「更多」菜单在位', (info['tabs'], info['moreBtn']))
     check(info['modes'] == 5 and info['on'] == 1 and info['onMode'] == 'political', '地图模式栏 5 项且默认政治唯一高亮', info)
     check(info['legendSpans'] >= 14 and '可移动' in info['legendText'], '政治图例保持 >= 14 个 span', info['legendSpans'])
     check(info['navIcons'] == 6, '顶栏 6 个 goto-tab 图标导航', info['navIcons'])
@@ -91,17 +91,23 @@ try:
     check(info['mmSelftest'], 'LC.MapModes._selftest() 通过')
     check(info['renderMode'] == 'political', 'LC.Render 当前为 political', info['renderMode'])
 
+    # ---- 0.7.23 大地图主界面：默认地图全宽、抽屉收起、概览显示 ----
+    d0 = b.eval("({side:!!LC.UI.sideCollapsed, sideDisp:getComputedStyle(document.getElementById('side')).display, outDisp:getComputedStyle(document.getElementById('outliner')).display, mw:LC.Render.W})")
+    check(d0['side'] is True and d0['sideDisp'] == 'none' and d0['outDisp'] == 'block', '默认：右侧抽屉收起，概览显示（地图为视觉中心）', d0)
+
     # ---- goto-tab：不复制 [data-action="tab"]，但功能等价 ----
     b.click('[data-action="goto-tab"][data-tab="tech"]')
     time.sleep(0.3)
-    r = b.eval("({tab:LC.UI.tab, active:(document.querySelector('#tabs .tab.active')||{}).getAttribute?document.querySelector('#tabs .tab.active').getAttribute('data-tab'):null, onTitle:(document.querySelector('#topbar .navgroup .iconbtn.on')||{}).title||''})")
-    check(r['tab'] == 'tech' and r['active'] == 'tech' and r['onTitle'].startswith('科技'), '顶栏图标导航切到科技页并高亮', r)
+    r = b.eval("({tab:LC.UI.tab, head:(document.querySelector('#sideHead .side-title')||{}).textContent||'', onTitle:(document.querySelector('#topbar .navgroup .iconbtn.on')||{}).title||''})")
+    check(r['tab'] == 'tech' and r['head'].startswith('科技') and r['onTitle'].startswith('科技'), '顶栏图标导航切到科技页并高亮', r)
     b.click('[data-action="goto-tab"][data-tab="annals"]')
     time.sleep(0.3)
     check(b.eval("LC.UI.tab") == 'annals', '顶栏图标导航切到国史页')
-    b.click('[data-action="tab"][data-tab="city"]')
+    b.click('[data-action="pages-menu"]')
+    time.sleep(0.25)
+    b.click('#pagesMenu [data-action="open-tab"][data-tab="city"]')
     time.sleep(0.3)
-    check(b.eval("LC.UI.tab") == 'city', '侧栏页签切回城市页')
+    check(b.eval("LC.UI.tab") == 'city', '「更多」菜单切回城市页')
 
     # ---- 跟随开关（JS click，2D 下按钮不可见） ----
     f0 = b.eval("(function(){var el=document.querySelector('[data-action=\"toggle-follow\"]'); el.click(); return {f:LC.UI.followMove, ls:localStorage.getItem('wgsh_follow_move'), txt:el.textContent};})()")
@@ -123,7 +129,7 @@ try:
     check(o['sc'] is True and o['sideDisp'] == 'none', '侧栏收起（#side 隐藏）', o)
     check(o['outDisp'] == 'block' and o['secs'] >= 5 and o['rows'] >= 2, '收起后 #outliner 显示 5 个区块与真实行', {'secs': o['secs'], 'rows': o['rows']})
     check(o['civ'] in o['txt'] and '研究' in o['txt'] and '国策' in o['txt'] and ('军团' in o['txt']), '#outliner 含本国/军团/研究/国策', o['txt'][:200])
-    check(o['rw'] > rw0, '收起侧栏后地图变宽', (rw0, o['rw']))
+    check(o['rw'] == rw0, '抽屉收起后地图宽度不变（覆盖式抽屉，不再挤压地图）', (rw0, o['rw']))
     b.click('#outliner [data-action="toggle-side"]')
     time.sleep(0.5)
     o2 = b.eval("({sc:LC.UI.sideCollapsed, sideDisp:getComputedStyle(document.getElementById('side')).display, outDisp:getComputedStyle(document.getElementById('outliner')).display, rw:LC.Render.W})")
@@ -138,11 +144,11 @@ try:
         cpStats:document.querySelectorAll('#tabContent .cp-stats').length,
         hasDef:(tc.textContent||'').indexOf('城防')>=0,
         hasBuild:!!document.getElementById('cpBuild'), hasRecruit:!!document.getElementById('cpRecruit'),
-        hasProv:!!document.getElementById('cpProv'), tabsInTabs:document.querySelectorAll('#tabs .tab').length,
+        hasProv:!!document.getElementById('cpProv'), sideHead:!!document.querySelector('#sideHead .side-title'), tabsInTabs:document.querySelectorAll('#tabs .tab').length,
         scrollable: tc.scrollHeight > tc.clientHeight + 50};})()""")
     check(c0['tabs'] == 4 and c0['cpStats'] >= 1, '城市面板有 cp-tabs 4 项与 cp-stats', c0)
     check(c0['hasDef'] and c0['hasBuild'] and c0['hasRecruit'] and c0['hasProv'], '城市内容区块/锚点齐全（内容未隐藏）', c0)
-    check(c0['tabsInTabs'] == 9, '加子页签后 #tabs .tab 仍 9', c0['tabsInTabs'])
+    check(c0['sideHead'] and c0['tabsInTabs'] == 0, '城市面板仍在抽屉内（细页头在位、无页签行）', c0)
     b.click('[data-action="city-sub"][data-sub="build"]')
     time.sleep(0.8)
     c1 = b.eval("""(function(){var tc=document.getElementById('tabContent'); var on=document.querySelector('#tabContent .cp-tab.on');
@@ -196,12 +202,13 @@ try:
         modesVisible: !!(mr && mr.width>0 && mr.height>0),
         modeCount: document.querySelectorAll('#mapModes .mm').length,
         tabs: document.querySelectorAll('#tabs .tab').length,
+        moreBtn: document.querySelectorAll('#topbar [data-action="pages-menu"]').length,
         navVisible: (function(){var n=document.querySelector('#topbar .navgroup'); if(!n) return false; var q=n.getBoundingClientRect(); return q.width>0&&q.height>0;})()
       };})()""")
     check(g['topIsBtn'], '1024x600：3D 按钮中心仍是按钮本身（未被新面板盖住）', g)
     check(not g['overlap'], '1024x600：引导卡不与 3D 按钮重叠', g)
     check(g['modesVisible'] and g['modeCount'] == 5, '1024x600：地图模式栏可见 5 项', g)
-    check(g['navVisible'] and g['tabs'] == 9, '1024x600：顶栏图标导航可见且页签仍 9', g)
+    check(g['navVisible'] and g['tabs'] == 0 and g['moreBtn'] == 1, '1024x600：顶栏图标与「更多」可见、抽屉无页签行', g)
     err2 = b2.eval("(document.getElementById('errlog').textContent||'').trim()")
     check(not err2, '1024x600：无 JS 错误', err2[:300])
     b2.screenshot(os.path.join(SHOTS, 'eu_layout_1024x600.png'))

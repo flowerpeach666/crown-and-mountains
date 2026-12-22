@@ -36,6 +36,7 @@ def click(x, y, wait=0.35):
 def click_sel(sel, wait=0.35, js_fallback=False):
     """滚到元素可见处，用真实鼠标点元素中心；被遮挡且允许时退回 el.click()。返回命中方式。"""
     info = b.eval("""(function(){ var el=document.querySelector(%s); if(!el) return null;
+      if (el.closest && el.closest('#side') && window.LC && LC.UI && LC.UI.sideCollapsed) { LC.UI.sideCollapsed=false; LC.UI.applySideState(); }
       if (el.scrollIntoView) el.scrollIntoView({block:'center', inline:'nearest'});
       var r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
       var hit=document.elementFromPoint(x,y);

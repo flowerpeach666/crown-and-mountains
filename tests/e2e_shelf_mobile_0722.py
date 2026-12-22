@@ -74,8 +74,8 @@ try:
     opened = b.eval("""(function(){ LC.UI.handleMapClick(%s); return {side:LC.UI.sideCollapsed, city:LC.UI.selCity, army:LC.UI.selArmy, visible:(function(){var e=document.getElementById('side'); var r=e.getBoundingClientRect(); return r.width>0&&r.height>0;})()}; })()""" % json.dumps(st['cap']))
     time.sleep(0.35)
     check(opened.get('side') is False and (opened.get('city') is not None or opened.get('army') is not None) and opened.get('visible') is True, '手机竖屏：点选首都（城市/驻军）后侧栏自动展开', opened)
-    tabs = b.eval("document.querySelectorAll('#tabs .tab').length") or 0
-    check(tabs == 9, '手机竖屏：侧栏展开后 9 页签完整', tabs)
+    head = b.eval("({tabRow:document.querySelectorAll('#tabs .tab').length, head:!!document.querySelector('#sideHead .side-title')})") or {}
+    check(head.get('tabRow') == 0 and head.get('head'), '手机竖屏：抽屉无页签行，侧头/关闭在位', head)
     b.click('#sideToggle')
     time.sleep(0.35)
     closed = b.eval("({side:!!LC.UI.sideCollapsed, out:(function(){var e=document.getElementById('outliner'); return !!(e && e.offsetWidth>0);})()})")

@@ -11,10 +11,11 @@
   U.TAB_LIST = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
   U.skipSummary = false; U._floatOnce = null; U._lastTurnDeltas = null; U._tabFadePending = false;
   try { U.skipSummary = localStorage.getItem('wgs_skip_summary') === '1'; } catch (e) { /* 忽略 */ }
-  // 0.7.22：地图模式 / 概览侧栏 / 3D 跟随（视图偏好；侧栏不跨页记忆，避免隐藏 #tabs/#tabContent）
+  // 0.7.23：地图优先布局——右侧抽屉默认收起（地图全屏），概览常驻；点选/入口按需展开抽屉
   U.mapMode = U.mapMode || 'political';
   U._mapModesCollapsed = false;
-  U.sideCollapsed = false;
+  U.sideCollapsed = true;
+  U.pagesOpen = false;
   U.followMove = true;
   (function () {
     try {
@@ -25,7 +26,7 @@
       var fm0 = localStorage.getItem('wgsh_follow_move');
       if (fm0 === '0') U.followMove = false;
     } catch (e0) { /* file:// 下 localStorage 可能不可用 */ }
-    if (window.innerWidth <= 860) U.sideCollapsed = true;
+    U.sideCollapsed = true;
   })();
   U.sfx = function (name) {
     try { var a = LC.Indie && LC.Indie.audio; if (a && a.sfx && typeof a.sfx[name] === 'function') a.sfx[name](); } catch (e) { /* 忽略 */ }
@@ -288,15 +289,17 @@
     U.selTile = idx; U.selArmy = null; U.selArmies = []; U.selCity = null;
     var ownArmy = G.armiesAt(s, idx).filter(function (a) { return a.owner === civ.id; }).sort(function (a, b) { return (a.settler ? 1 : 0) - (b.settler ? 1 : 0); })[0];
     var center = G.cityCenterAt(s, idx);
-    if (ownArmy) { U.selArmy = ownArmy.id; U.selArmies = [ownArmy.id]; U.tab = 'army'; }
-    else if (center) { U.selCity = center.id; U.tab = 'city'; }
+    var openedByMap = false;
+    if (ownArmy) { U.selArmy = ownArmy.id; U.selArmies = [ownArmy.id]; U.tab = 'army'; openedByMap = true; }
+    else if (center) { U.selCity = center.id; U.tab = 'city'; openedByMap = true; }
     else {
       var tc = s.tiles[idx].cityId ? G.getCity(s, s.tiles[idx].cityId) : null;
       if (tc) { U.selCity = tc.id; }
       U.tab = 'city';
     }
     U.refreshReach();
-    if (window.innerWidth <= 860 && (U.selCity || U.selArmy)) U.sideCollapsed = false;
+    // 只有真的选中了城市中心/军团才展开抽屉；点普通地块只更新选中信息、不打断地图视野
+    if (openedByMap) U.sideCollapsed = false;
     U.render();
   };
 
@@ -435,13 +438,15 @@
     var id = armyId || U.selArmy;
     var a = (id ? G.getArmy(s, id) : null) || (U.selArmy && G.getArmy(s, U.selArmy)) || null;
     if (!a) return;
-    setTimeout(function () {
+    var fire = function () {
       if (!U.followMove || !(LC.Map3D && LC.Map3D.active && LC.Map3D.followTile)) return;
       var s2 = st(); if (!s2) return;
       var a2 = (id ? G.getArmy(s2, id) : null) || (U.selArmy && G.getArmy(s2, U.selArmy)) || null;
       if (!a2) return;
       try { LC.Map3D.followTile(a2.tile); } catch (e) { /* 3D 侧可选项 */ }
-    }, 60);
+    };
+    // 已在 3D 内：立即跟随（避免地图重绘占住主线程时 60ms 定时器被拖后）；否则等 3D 进入后再调用
+    if (LC.Map3D.active) fire(); else setTimeout(fire, 60);
   };
   U._modeInfo = function () {
     var leg = $('mapLegend'), out = $('outliner');
@@ -460,7 +465,7 @@
   U.render = function () {
     var s = st();
     if (!s) {
-      $('topbar').innerHTML = ''; $('tabs').innerHTML = ''; $('tabContent').innerHTML = ''; $('selHint').textContent = '';
+      $('topbar').innerHTML = ''; var sh0 = $('sideHead'); if (sh0) sh0.innerHTML = ''; $('tabContent').innerHTML = ''; $('selHint').textContent = '';
       U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
       var gc0 = $('guideCard'); if (gc0) { gc0.innerHTML = ''; gc0.style.display = 'none'; }
       U.renderMapModes(); U.renderLegend(); U.renderOutliner(); U.applySideState(); U.renderModeTag();
@@ -544,7 +549,7 @@
           '<span class="lab">' + esc(rr.seal) + '</span><b' + (rr.shortage ? ' class="red"' : '') + '>' + fmt(rr.stock) + '</b>' +
           '<span class="delta ' + (rr.net >= 0 ? 'pos' : 'neg') + '">' + (rr.net >= 0 ? '+' : '') + fmt(rr.net) + '</span></span>';
       }).join('');
-      stratRow = '<div class="tb-row tb-row-strat">' +
+      stratRow = '<div class="tb-row-strat">' +
         '<span class="small muted">战略物资</span>' + stChips +
         '<button class="btn ghost small" data-action="res-toggle">' + (U.resOpen ? '收起明细' : '展开明细') + '</button>' +
         '<button class="btn ghost small" data-action="res-ledger">资源账</button>' +
@@ -561,18 +566,22 @@
       ['army', '军团：编制、征募与主将', 'i-sword'],
       ['annals', '国史：历代国君、本朝编年与列国功业', 'i-scroll']
     ];
+    var pageDefs = [['city', '城市', '本国城邑与驻军'], ['prov', '省份', '总督 / 税率 / 军粮'], ['log', '纪事', '列国功业榜与编年']];
+    var pagesMenu = U.pagesOpen ? '<div id="pagesMenu" class="pages-menu"><div class="pages-title">更多</div>' +
+      pageDefs.map(function (pd) {
+        return '<button type="button" data-action="open-tab" data-tab="' + pd[0] + '" title="' + pd[2] + '">' + pd[1] + '<em>' + pd[2] + '</em></button>';
+      }).join('') + '</div>' : '';
     var navHtml = '<div class="navgroup">' + navDefs.map(function (nd) {
       return '<button type="button" class="iconbtn' + (U.tab === nd[0] ? ' on' : '') + '" data-action="goto-tab" data-tab="' + nd[0] + '" title="' + nd[1] + '"><svg class="ic" aria-hidden="true"><use href="#' + nd[2] + '"></use></svg></button>';
     }).join('') +
+      '<button type="button" class="iconbtn' + ((U.pagesOpen || ['city', 'prov', 'log'].indexOf(U.tab) >= 0) ? ' on' : '') + '" data-action="pages-menu" title="更多：城市、省份、纪事"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>' +
+      pagesMenu +
       '<button type="button" class="iconbtn" data-action="res-ledger" title="资源账：战略物资与军粮"><svg class="ic" aria-hidden="true"><use href="#i-gem"></use></svg></button>' +
       '<button type="button" class="iconbtn" id="sideToggle" data-action="toggle-side" title="概览：收起 / 展开右侧栏"><svg class="ic" aria-hidden="true"><use href="#i-terrain"></use></svg></button>' +
       '</div>';
-    var topHtml =
-      '<div class="tb-row">' +
-        '<div class="brand">' + crest + '<span class="logo">王冠与山河</span><span class="sub">第 ' + s.year + ' 年 · 第 ' + s.turn + ' 回合</span></div>' +
-        '<div class="tb-civ"><span class="dot" style="background:' + civ.color + '"></span><span class="name">' + esc(civ.name) + '</span>' +
-          '<span class="muted small">' + esc(civ.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) + '（' + ruler.age + '岁）' : '—') + '</span></div>' +
-        navHtml +
+    // 0.7.23：地图形主界面——顶栏压成「主行 + 细工具行」两行：主行=国名/资源/年份/入口/结束本年，工具行=菜单与战略物资
+    var toolsRow =
+      '<div class="tb-row tb-tools">' +
         '<div class="tb-menu">' +
           '<button class="btn ghost small" data-action="open-menu" title="暂停菜单与设置">菜单</button>' +
           '<button class="btn ghost small' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? ' sound-on' : '') + '" data-action="toggle-sfx" title="音效开关（设置里可调音量）">音效 ' + (LC.Indie && LC.Indie.settings && LC.Indie.settings.sfx > 0 ? '开' : '关') + '</button>' +
@@ -584,33 +593,41 @@
           '<button class="btn ghost small" data-action="export">导出</button>' +
           '<button class="btn ghost small" data-action="import">导入</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="tb-row tb-row-res">' +
+        stratRow +
+      '</div>';
+    var topHtml =
+      '<div class="tb-row tb-main">' +
+        '<div class="brand">' + crest + '<span class="logo">王冠与山河</span><span class="sub">第 ' + s.year + ' 年 · 第 ' + s.turn + ' 回合</span></div>' +
+        '<div class="tb-civ"><span class="dot" style="background:' + civ.color + '"></span><span class="name">' + esc(civ.name) + '</span>' +
+          '<span class="muted small">' + esc(civ.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) + '（' + ruler.age + '岁）' : '—') + '</span></div>' +
         '<div class="tb-res">' +
           '<div class="res-group">' + g1 + '</div>' +
-          '<i class="res-sep"></i>' +
           '<div class="res-group">' + g2 + '</div>' +
-          '<i class="res-sep"></i>' +
           '<div class="res-group">' +
             '<button class="btn ghost small" data-action="top-more" title="展开/收起次要数值">' + (moreOpen ? '收起' : '更多') + '</button>' +
             '<span class="tb-more" style="display:' + (moreOpen ? 'inline-flex' : 'none') + '">' + moreChips + '</span>' +
           '</div>' +
         '</div>' +
+        '<span class="tb-year">第 ' + s.year + ' 年 · 回合 ' + s.turn + ' / ' + C.MAX_TURNS + '</span>' +
+        navHtml +
         '<button id="endTurn" class="feel-pulse" data-action="end-turn" title="结束本年（空格），结算生产、科研、朝政与列国行动">结束本年 ▸</button>' +
-        '</div>' + stratRow;
+      '</div>' +
+      toolsRow;
     if (topHtml !== U._topHtmlCache) { tb.innerHTML = topHtml; U._topHtmlCache = topHtml; }
     U._floatOnce = null;
   };
 
+  // 0.7.23：抽屉里不再有 9 页签导航行；这里只渲染一个「当前页名 + 关闭」细条
   U.renderTabs = function () {
-    var tabs = U.TAB_LIST;
+    var el = $('sideHead'); if (!el) return;
     var s = st();
-    var html = tabs.map(function (t) {
-      var alert = '';
-      if (t[0] === 'focus' && s) { var c = player(); if (c && !c.focus) alert = ''; }
-      return '<button class="tab' + (U.tab === t[0] ? ' active' : '') + '" data-action="tab" data-tab="' + t[0] + '">' + t[1] + alert + '</button>';
-    }).join('');
-    if (html !== U._tabsHtmlCache) { $('tabs').innerHTML = html; U._tabsHtmlCache = html; }
+    var label = '';
+    for (var i = 0; i < U.TAB_LIST.length; i++) if (U.TAB_LIST[i][0] === U.tab) label = U.TAB_LIST[i][1];
+    if (U.tab === 'city' && U.selCity && s) { var c1 = G.getCity(s, U.selCity); if (c1) label = c1.name; }
+    if (U.tab === 'army' && U.selArmy && s) { var a1 = G.getArmy(s, U.selArmy); if (a1) label = G.armyName(s, a1); }
+    var html = '<span class="side-title">' + esc(label) + '</span>' +
+      '<button type="button" class="side-close" data-action="toggle-side" title="关闭抽屉（回到概览）">×</button>';
+    if (html !== U._tabsHtmlCache) { el.innerHTML = html; U._tabsHtmlCache = html; }
   };
 
   U.renderHint = function () {
@@ -647,6 +664,16 @@
       case 'log': return U.logHTML();
     }
     return '';
+  };
+  // 统一的页签跳转入口（顶栏图标 / 更多菜单 / 测试辅助调用）：打开抽屉并切页
+  U.openTab = function (tab) {
+    var ok = false;
+    for (var i = 0; i < U.TAB_LIST.length; i++) if (U.TAB_LIST[i][0] === tab) { ok = true; break; }
+    if (!ok) return false;
+    U.tab = tab; U.sideCollapsed = false; U.pagesOpen = false;
+    U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true;
+    U.render();
+    return true;
   };
   document.addEventListener('scroll', function (e) {
     if (e.target && e.target.id === 'tabContent') U._tabScroll = e.target.scrollTop;
@@ -746,7 +773,9 @@
     }
     if (!host) return;
     var hTarget = null;
-    if (step.tab && U.tab !== step.tab) hTarget = document.querySelector('[data-action="tab"][data-tab="' + step.tab + '"]');
+    // 0.7.23：新手引导要指向某个页签时，先把右侧抽屉打开（否则目标藏在收起的抽屉里）
+    if (step.tab && U.sideCollapsed) { U.sideCollapsed = false; U.applySideState(); }
+    if (step.tab && U.tab !== step.tab) hTarget = document.querySelector('[data-action="goto-tab"][data-tab="' + step.tab + '"]') || document.querySelector('[data-action="tab"][data-tab="' + step.tab + '"]');
     else if (step.target) hTarget = document.querySelector(step.target);
     if (hTarget !== U._guideTarget) {
       if (U._guideTarget) U._guideTarget.classList.remove('guide-hl');
@@ -1706,6 +1735,8 @@
     var own = s.log.filter(function (l) { return l.c === civ.id || l.k === 'system'; }).slice(-70).reverse();
     if (!own.length) h += '<div class="empty">尚无纪事。</div>';
     own.forEach(function (l) { h += '<div class="log-entry k-' + l.k + '"><span class="lt">' + l.t + '</span><span class="lx">' + esc(l.x) + '</span></div>'; });
+    // 0.7.23：纪事并入国史（列国功业榜 + 编年纪事）
+    h += '<div class="hr"></div>' + U.logHTML();
     return h;
   };
 
@@ -1861,7 +1892,9 @@
     var s = st(); var civ = s ? player() : null;
     switch (act) {
       case 'top-more': U.topMore = !U.topMore; U.render(); break;
-      case 'goto-tab': U.tab = el.dataset.tab; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); break;
+      case 'goto-tab': U.openTab(el.dataset.tab); break;
+      case 'pages-menu': U.pagesOpen = !U.pagesOpen; U.renderTop(); break;
+      case 'open-tab': U.openTab(el.dataset.tab); break;
       case 'map-mode': U.setMapMode(el.dataset.mode, { toast: true }); break;
       case 'mapmodes-toggle': U._mapModesCollapsed = !U._mapModesCollapsed;
         try { localStorage.setItem('mock_mapmodes_collapsed', U._mapModesCollapsed ? '1' : '0'); } catch (eMt) { /* 忽略 */ }
@@ -1878,12 +1911,17 @@
       case 'city-sub': U.citySub(el.dataset.sub); break;
       case 'toggle-3d': if (LC.Map3D) {
         if (!LC.Map3D.active && !LC.Map3D._keepCam) {
-          // 0.7.21 B-011：按钮进 3D 时对准 2D 当前视野中心（取不到则退到自己都城）
+          // 0.7.23：按钮进 3D 时，若 2D 视野中心不在己方/已探明区域，就退到自己都城（进场先看自家山河）
           try {
             var Rv3 = LC.Render, stv3 = LC.state, ft3 = -1;
             if (Rv3 && Rv3.tileFromPixel) ft3 = Rv3.tileFromPixel(Rv3.W / 2, Rv3.H / 2);
+            if (ft3 >= 0 && stv3) {
+              var tv3 = stv3.tiles[ft3], pv3 = stv3.civs[stv3.playerCiv];
+              var seen3 = !!(pv3 && pv3.seen && pv3.seen[ft3]);
+              if (!(tv3 && tv3.owner === stv3.playerCiv) && !seen3) ft3 = -1;
+            }
             if ((ft3 === undefined || ft3 === null || ft3 < 0) && stv3) {
-              var pv3 = stv3.civs[stv3.playerCiv], cv3 = pv3 && pv3.capitalCityId !== undefined ? LC.Game.getCity(stv3, pv3.capitalCityId) : null;
+              var pv3b = stv3.civs[stv3.playerCiv], cv3 = pv3b && pv3b.capitalCityId !== undefined ? LC.Game.getCity(stv3, pv3b.capitalCityId) : null;
               if (cv3) ft3 = cv3.tile;
             }
             if (ft3 !== undefined && ft3 !== null && ft3 >= 0) {
@@ -1898,7 +1936,7 @@
       case 'res-ledger': U.showResourceLedger(); break;
       case 'res-sell': U.after(G.sellStrategic(s, civ.id, el.dataset.res, Number(el.dataset.qty)), { good: true }); U.showResourceLedger(); break;
       case 'res-sell-output': U.after(G.sellStrategicOutput(s, civ.id, el.dataset.res, Number(el.dataset.qty)), { good: true }); U.showResourceLedger(); break;
-      case 'tab': U.tab = el.dataset.tab; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); break;
+      case 'tab': U.openTab(el.dataset.tab); break;
       case 'toggle-sfx': {
         var ia = LC.Indie && LC.Indie.audio;
         if (ia) { var on0 = ia.settings.sfx > 0; ia.settings.sfx = on0 ? 0 : 70; ia.applyGains(); ia.save(); U.toast('音效：' + (on0 ? '关' : '开')); U.render(); }
@@ -1924,7 +1962,7 @@
       case 'attack-form': U.pendingFormation = el.dataset.form || ''; if (U.showAttackPreview) U.showAttackPreview(); break;
       case 'battle-order': if (U.onBattleOrder) U.onBattleOrder(el.dataset.tactic); break;
       case 'war-levy': { var lv0 = G.emergencyLevy(s, civ); U.after(lv0, { good: true }); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
-      case 'war-diplo': U.closeOverlay(); U.tab = 'diplo'; U.render(); if (U.checkStates) U.checkStates(); break;
+      case 'war-diplo': U.closeOverlay(); U.tab = 'diplo'; U.sideCollapsed = false; U.render(); if (U.checkStates) U.checkStates(); break;
       case 'peace-accept': { var pr0 = G.answerPeaceOffer(s, Number(el.dataset.civ), true); U.after(pr0, { good: true }); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
       case 'peace-reject': { G.answerPeaceOffer(s, Number(el.dataset.civ), false); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
       case 'tribute-accept': { var tr0 = G.answerTribute(s, Number(el.dataset.civ), true); U.after(tr0, { good: true }); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
@@ -2036,7 +2074,7 @@
         }
         U.render(); break;
       }
-      case 'pick-city': U.selCity = el.dataset.id; var pc = G.getCity(s, U.selCity); if (pc) { U.selTile = pc.tile; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(pc.tile); } U.selArmy = null; U.tab = 'city'; U.refreshReach(); U.render(); break;
+      case 'pick-city': U.selCity = el.dataset.id; var pc = G.getCity(s, U.selCity); if (pc) { U.selTile = pc.tile; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(pc.tile); } U.selArmy = null; U.tab = 'city'; U.sideCollapsed = false; U.refreshReach(); U.render(); break;
       case 'city-list': U.selCity = null; U.render(); break;
       case 'queue-building': U.after(G.queueBuilding(s, civ, U.selCity, el.dataset.id), { good: true }); break;
       case 'queue-division': U.after(G.queueDivision(s, civ, U.selCity, el.dataset.tpl), { good: true }); break;
@@ -2064,10 +2102,10 @@
       case 'build-improvement': { var eng3 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildImprovement(s, civ, eng3, el.dataset.imp), { good: true }); break; }
       case 'town-spec': U.after(G.specializeTown(s, civ, U.selCity, el.dataset.spec), { good: true }); break;
       case 'upgrade-town': U.after(G.upgradeTown(s, civ, U.selCity), { good: true }); break;
-      case 'army-select': var as = G.getArmy(s, el.dataset.id); if (as) { U.selArmy = as.id; U.selTile = as.tile; U.selCity = null; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(as.tile); } U.tab = 'army'; U.refreshReach(); U.render(); break;
+      case 'army-select': var as = G.getArmy(s, el.dataset.id); if (as) { U.selArmy = as.id; U.selTile = as.tile; U.selCity = null; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(as.tile); } U.tab = 'army'; U.sideCollapsed = false; U.refreshReach(); U.render(); break;
       case 'select-army': {
         var sas = G.getArmy(s, el.dataset.id);
-        if (sas && sas.owner === civ.id) { U.selArmy = sas.id; U.selTile = sas.tile; U.selCity = null; U.tab = 'army'; U.refreshReach(); U.render(); }
+        if (sas && sas.owner === civ.id) { U.selArmy = sas.id; U.selTile = sas.tile; U.selCity = null; U.tab = 'army'; U.sideCollapsed = false; U.refreshReach(); U.render(); }
         break;
       }
       case 'army-order': if (U.selArmy === el.dataset.army) { U.orderMode = el.dataset.army; U.toast('请点击地图选择目标格（右键取消）', 'good'); U.render(); } break;
@@ -2317,7 +2355,7 @@
     if (U._guideTarget) { U._guideTarget.classList.remove('guide-hl'); U._guideTarget = null; }
     U.provView = null;
     U.pendingAttack = null; U.ceremonyShowing = false; U.orderMode = null; U.wonderMode = null;
-    U.sideCollapsed = window.innerWidth <= 860; U._outlinerHtmlCache = ''; U._legendHtmlCache = ''; U._mapModesHtmlCache = '';
+    U.sideCollapsed = true; U._outlinerHtmlCache = ''; U._legendHtmlCache = ''; U._mapModesHtmlCache = '';
     if (LC.Render) { LC.Render.hover = -1; LC.Render.zoom = 1; LC.Render.panX = 0; LC.Render.panY = 0; }
     var sc = $('tabContent'); if (sc) sc.scrollTop = 0;
     var tip = $('hoverTip'); if (tip) tip.classList.add('hidden');
@@ -2343,6 +2381,12 @@
       e.preventDefault();
       try { U.handleAction(el.dataset.action, el); } catch (err) { console.error(err); U.toast('操作出错：' + err.message, 'bad'); }
     });
+    document.addEventListener('click', function (e) {
+      if (!U.pagesOpen) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#pagesMenu') || t.closest('[data-action="pages-menu"]'))) return;
+      U.pagesOpen = false; U.renderTop();
+    }, true);
     document.addEventListener('change', function (e) {
       var el = e.target.closest ? e.target.closest('[data-change]') : null;
       if (!el) return;
@@ -2394,7 +2438,7 @@
       // 1~9：切换页签
       if (/^[1-9]$/.test(e.key) && U.TAB_LIST) {
         var tt = U.TAB_LIST[Number(e.key) - 1];
-        if (tt) { e.preventDefault(); U.tab = tt[0]; U._tabScroll = 0; U.tplEdit = null; U._tabFadePending = true; U.render(); U.sfx('page'); }
+        if (tt) { e.preventDefault(); U.openTab(tt[0]); U.sfx('page'); }
       }
     });
     var fi = $('fileImport');
