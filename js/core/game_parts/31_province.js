@@ -276,7 +276,70 @@
     }
     return c;
   }
-  function powerDetail(st, army, mode, tileIdx, enemyComp) {
+  // 0.7.23 地形契合：将才最高两项作战属性的地形倾向 × 编制适性占比 + 作战特质，攻防同加，封顶 +12%
+  var TERRAIN_FIT_STATS = {
+    martial: ['hills', 'pass', 'plateau', 'forest'],
+    intrigue: ['forest', 'hills', 'marsh', 'woodland'],
+    prowess: ['plains', 'grassland', 'desert', 'desert_plains']
+  };
+  var TERRAIN_FIT_UNITS = {
+    infantry: ['forest', 'hills', 'marsh', 'woodland'],
+    archer: ['forest', 'hills', 'plateau', 'woodland'],
+    cavalry: ['plains', 'grassland', 'desert', 'desert_plains'],
+    heavy: ['pass', 'hills', 'plateau']
+  };
+  function terrainFitShareOfComp(comp, terrain) {
+    var total = 0, fit = 0;
+    ALL_UNIT_ORDER.forEach(function (u) {
+      var n = comp && comp[u] ? comp[u] : 0;
+      total += n;
+      if (TERRAIN_FIT_UNITS[u] && TERRAIN_FIT_UNITS[u].indexOf(terrain) >= 0) fit += n;
+    });
+    return total > 0 ? fit / total : 0;
+  }
+  function terrainFitInfo(st, army, tileIdx) {
+    var out = { pct: 0, share: 0, terrain: '', leaderName: '', mainKey: null, mainVal: 0, mainMatch: false, secondKey: null, secondVal: 0, secondMatch: false, tie: false, trait: false };
+    if (!army) return out;
+    var ti = (tileIdx === undefined || tileIdx === null) ? army.tile : tileIdx;
+    var tile = st.tiles[ti]; if (!tile) return out;
+    var terrain = tile.terrain; out.terrain = terrain;
+    out.share = terrainFitShareOfComp(compOf(st, army), terrain);
+    var ch = army.leaderId ? getChar(st, army.leaderId) : null;
+    if (!ch || !ch.alive) return out;
+    out.leaderName = ch.name;
+    var cs = charStats(st, ch);
+    var rows = [
+      { key: 'martial', val: cs.martial },
+      { key: 'intrigue', val: cs.intrigue },
+      { key: 'prowess', val: cs.prowess }
+    ];
+    rows.sort(function (a, b) { return b.val - a.val; });
+    var top = rows.slice(0, 2);
+    out.mainKey = top[0].key; out.mainVal = top[0].val; out.mainMatch = TERRAIN_FIT_STATS[top[0].key].indexOf(terrain) >= 0;
+    out.secondKey = top[1].key; out.secondVal = top[1].val; out.secondMatch = TERRAIN_FIT_STATS[top[1].key].indexOf(terrain) >= 0;
+    out.tie = top[0].val === top[1].val;
+    var head = 0;
+    if (out.mainMatch) head += top[0].val * 0.01;
+    if (out.secondMatch) head += top[1].val * (out.tie ? 0.01 : 0.005);
+    out.trait = (ch.traits || []).some(function (tid) {
+      var tm = C.TRAITS[tid] && C.TRAITS[tid].mods;
+      return !!(tm && (tm.armyAtkPct > 0 || tm.armyDefPct > 0));
+    });
+    out.pct = (head > 0 && out.share > 0) ? Math.max(0, Math.min(0.12, head * out.share + (out.trait ? 0.02 : 0))) : 0;
+    return out;
+  }
+  function terrainFitTemplate(comp) {
+    var out = [];
+    if (!comp) return out;
+    Object.keys(C.TERRAIN).forEach(function (terr) {
+      var share = terrainFitShareOfComp(comp, terr);
+      if (share > 0) out.push({ terrain: terr, name: C.TERRAIN[terr].name, share: share });
+    });
+    out.sort(function (a, b) { return b.share - a.share; });
+    return out;
+  }
+  function powerDetail(st, army, mode, tileIdx, enemyComp, opts) {
+    army = estimateArmyVariant(army, opts);
     if (!army || !army.divisions.length) return { total: 0, base: 0, mult: 0, leaderPart: 0, cavMult: 1, riverMult: 1, counterAvg: 1, cavShare: 0, modPct: 0, flankMult: 1 };
     var atk = mode === 'atk';
     var ti = (tileIdx === undefined || tileIdx === null) ? army.tile : tileIdx;
@@ -288,7 +351,7 @@
     var supplyMult = supW.level === 1 ? 1 : (supW.level === 0.5 ? 0.93 : 0.85);
     var orgMult = 0.75 + 0.25 * Math.max(0, Math.min(100, army.org)) / 100;
     var moraleMult = 0.80 + 0.20 * Math.max(0, Math.min(100, army.morale)) / 100;
-    var base = 0, totW = 0, cavW = 0, counterW = 0;
+    var base = 0, baseRaw = 0, totW = 0, cavW = 0, counterW = 0;
     army.divisions.forEach(function (d) {
       var tpl = getTemplate(st, d.tpl); if (!tpl) return;
       var f = Math.max(0, d.strength) / 100;
@@ -296,22 +359,27 @@
         var n = tpl.comp[u] || 0; if (!n) return;
         var cf = counterFactor(u, enemyComp);
         var def = C.UNIT_TYPES[u];
+        baseRaw += (atk ? def.atk : def.def) * n * f;
         base += (atk ? def.atk : def.def) * n * f * cf;
         totW += n * f; counterW += n * f * cf;
         if (u === 'cavalry') cavW += n * f;
       });
     });
     var modPart = atk ? mods.armyAtkPct : mods.armyDefPct;
-    var leaderPart = 0;
+    var leaderPart = 0, leaderMartialPart = 0, leaderProwessPart = 0, leaderTraitPart = 0, leaderName = '';
     var ch = army.leaderId ? getChar(st, army.leaderId) : null;
     if (ch && ch.alive) {
       var s = charStats(st, ch);
-      leaderPart = s.martial * (atk ? 0.015 : 0.012) + s.prowess * (atk ? 0.006 : 0.004);
+      leaderName = ch.name;
+      leaderMartialPart = s.martial * (atk ? 0.015 : 0.012);
+      leaderProwessPart = s.prowess * (atk ? 0.006 : 0.004);
       if (!civ || ch.id !== civ.rulerId) {
         ch.traits.forEach(function (tid) {
-          var tm = C.TRAITS[tid].mods; if (tm) leaderPart += (atk ? (tm.armyAtkPct || 0) : (tm.armyDefPct || 0));
+          var tm = C.TRAITS[tid].mods;
+          if (tm) leaderTraitPart += (atk ? (tm.armyAtkPct || 0) : (tm.armyDefPct || 0));
         });
       }
+      leaderPart = leaderMartialPart + leaderProwessPart + leaderTraitPart;
     }
     var cavShare = totW > 0 ? cavW / totW : 0;
     var cavMult = 1;
@@ -336,26 +404,37 @@
       }
       flankMult = 1 + Math.min(0.24, fl * 0.08);
     }
+    var frontMult = 1, fortMult = 1, navyMult = 1, weatherMult = 1, weatherId = weatherAtTile(st, ti), weatherName = '';
     var mult = Math.max(0.2, 1 + modPart + leaderPart) * cavMult * riverMult * flankMult;
     mult *= supplyMult * orgMult * moraleMult;
     var frontBonus = 0;
-    if (!atk && civ && tileOnFrontline(st, civ.id, ti)) { mult *= 1.10; frontBonus = 0.10; }
-    if (!atk && tile.improvement === 'fort') mult *= 1.15;
+    if (!atk && civ && tileOnFrontline(st, civ.id, ti)) { mult *= 1.10; frontBonus = 0.10; frontMult = 1.10; }
+    if (!atk && tile.improvement === 'fort') { mult *= 1.15; fortMult = 1.15; }
     // 水师：在浅海作战（攻守）时每船 +5%，最多 +25%
-    if (tile.terrain === 'coast' && civ && (civ.navy || 0) > 0) mult *= 1 + Math.min(0.25, civ.navy * 0.05);
+    if (tile.terrain === 'coast' && civ && (civ.navy || 0) > 0) { navyMult = 1 + Math.min(0.25, civ.navy * 0.05); mult *= navyMult; }
     var armyLv = army.level || 1; var levelPct = Math.min(0.20, (armyLv - 1) * 0.05);
     mult *= 1 + levelPct;
-    var wtP = C.WEATHER_BY_ID[weatherAtTile(st, ti)];
+    var wtP = C.WEATHER_BY_ID[weatherId];
     if (wtP) {
-      if (atk && wtP.atkPct) mult *= 1 + wtP.atkPct;
-      if (!atk && wtP.defPct) mult *= 1 + wtP.defPct;
-      if (atk && wtP.cavPct) mult *= 1 + wtP.cavPct * cavShare;
+      weatherName = wtP.name;
+      if (atk) {
+        if (wtP.atkPct) weatherMult *= 1 + wtP.atkPct;
+        if (wtP.cavPct) weatherMult *= 1 + wtP.cavPct * cavShare;
+      } else if (wtP.defPct) {
+        weatherMult *= 1 + wtP.defPct;
+      }
+      mult *= weatherMult;
     }
+    var tf = terrainFitInfo(st, army, ti);
+    mult *= (1 + tf.pct);
     return {
-      total: base * mult, base: base, mult: mult, modPart: modPart, leaderPart: leaderPart,
+      total: base * mult, base: base, baseRaw: baseRaw, mult: mult, modPart: modPart, leaderPart: leaderPart,
+      leaderName: leaderName, leaderMartialPart: leaderMartialPart, leaderProwessPart: leaderProwessPart, leaderTraitPart: leaderTraitPart,
       cavMult: cavMult, riverMult: riverMult, counterAvg: totW > 0 ? counterW / totW : 1, cavShare: cavShare, modPct: modPart, flankMult: flankMult, levelPct: levelPct,
       supply: supW.level, supplyLabel: supW.label, supplyMult: supplyMult, orgMult: orgMult, moraleMult: moraleMult,
-      org: army.org, morale: army.morale, frontBonus: frontBonus
+      org: army.org, morale: army.morale, frontBonus: frontBonus, frontMult: frontMult, fortMult: fortMult, navyMult: navyMult,
+      weatherMult: weatherMult, weatherId: weatherId, weatherName: weatherName,
+      terrainFitPct: tf.pct, terrainFit: tf
     };
   }
   function armyPower(st, army, mode, tileIdx, enemyComp) {

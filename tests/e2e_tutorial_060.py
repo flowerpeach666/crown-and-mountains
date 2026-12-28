@@ -24,7 +24,7 @@ try:
     b.click('#topbar [data-action="tutorial-open"]'); time.sleep(0.3)
     title = b.eval("document.querySelector('.modal-title') ? document.querySelector('.modal-title').textContent : ''") or ''
     body = b.eval("document.querySelector('.modal-body') ? document.querySelector('.modal-body').textContent : ''") or ''
-    check('新手教程' in title and '是什么' in body and '有什么用' in body and '怎么用' in body, 'in-game tutorial modal shows what/why/how')
+    check('治国手册' in title and '是什么' in body and '有什么用' in body and '怎么用' in body, 'in-game tutorial modal shows what/why/how')
     idx0 = b.eval("LC.UI.tutorialIndex")
     b.click('.modal-actions [data-action="tutorial-next"]'); time.sleep(0.25)
     idx1 = b.eval("LC.UI.tutorialIndex")

@@ -30,8 +30,8 @@ PROFILES = {
     "vhigh": {"id": "vhigh", "base": "wide", "name": "全力高分", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 5},
     "veco": {"id": "veco", "base": "wide", "name": "全力商贸", "focusOrder": ["governance", "expansion", "culture", "military"], "techPref": "economy", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 0, "tradePolicy": "war", "allInTrade": True},
     "vcul": {"id": "vcul", "base": "culture", "name": "全力文教", "focusOrder": ["culture", "governance", "expansion", "military"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 0, "hardCapPerCity": 6, "alliance": True},
-    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True, "maxDiv": 26},
-    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 4, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "hardCapPerCity": 24, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True, "maxDiv": 26},
+    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True},
+    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True},
 }
 
 # 五局：每种胜利方式各一局，全力冲刺。
@@ -63,6 +63,24 @@ PLAY_JS = r"""
       return n;
     }
     function queuedSettlers(st, civ) { var n = 0; citiesOf(st, civ).forEach(function (c) { c.queue.forEach(function (q) { if (q.kind === 'settler') n++; }); }); return n; }
+    // 0.7.23 B-008：7 城 → 五建筑（粮仓/工坊/市集/兵营/城墙）→ 全面爆兵
+    var CORE_BUILDINGS = ['granary', 'workshop', 'market', 'barracks', 'walls'];
+    function coreCityCount(st, civ) {
+      return citiesOf(st, civ).filter(function (c) { return c.kind !== 'town'; }).length;
+    }
+    function allCitiesHaveCore(st, civ) {
+      var cs = citiesOf(st, civ).filter(function (c) { return c.kind !== 'town'; });
+      if (!cs.length) return false;
+      for (var i = 0; i < cs.length; i++) {
+        for (var j = 0; j < CORE_BUILDINGS.length; j++) if (cs[i].buildings.indexOf(CORE_BUILDINGS[j]) < 0) return false;
+      }
+      return true;
+    }
+    function corePhaseReady(st, civ, p) {
+      if (!p || !p.coreFirst) return true;
+      if (coreCityCount(st, civ) < (p.maxCities || 7)) return false;
+      return allCitiesHaveCore(st, civ);
+    }
     function minCityDist(st, a, b) {
       var best = 999;
       citiesOf(st, a).forEach(function (x) { citiesOf(st, b).forEach(function (y) { var d = M.tileDist(st, x.tile, y.tile); if (d < best) best = d; }); });
@@ -216,6 +234,16 @@ PLAY_JS = r"""
       if (civ.research) return;
       var ts = C.TECHS.filter(function (t) { return G.techAvailable(civ, t); });
       if (!ts.length) return;
+      if (p.coreFirst) {
+        // 五建筑的前置科技：兵营需青铜铸造、城墙需营造术
+        var needTech = ['bronze', 'masonry'];
+        for (var ct = 0; ct < needTech.length; ct++) {
+          if ((civ.techs || []).indexOf(needTech[ct]) < 0) {
+            var pickT = ts.filter(function (t) { return t.id === needTech[ct]; })[0];
+            if (pickT) { G.startResearch(st, civ, pickT.id); return; }
+          }
+        }
+      }
       ts.sort(function (a, b) { return scoreTech(b, p.techPref) - scoreTech(a, p.techPref); });
       G.startResearch(st, civ, ts[0].id);
     }
@@ -293,7 +321,7 @@ PLAY_JS = r"""
       return G.queueWonder(st, civ, city.id, ws[0].id).ok;
     }
     function cityTurn(st, civ, city, p) {
-      if (!city || city.owner !== civ.id || city.kind === 'town' || city.queue.length) return;
+      if (!city || city.owner !== civ.id || city.kind === 'town' || (city.queue.length && !p.queueRecruit)) return;
       function hasB(b) { return city.buildings.indexOf(b) >= 0; }
       var tpl = pickTpl(st, civ, p); var td = tpl ? LC.deriveTemplate(tpl.comp) : null;
       var divNow = totalDiv(st, civ) + queuedDiv(st, civ);
@@ -379,6 +407,21 @@ PLAY_JS = r"""
         if (buildOrder(['market', 'granary', 'workshop', 'library', 'temple', 'barracks', 'aqueduct', 'courthouse', 'university', 'guildhall', 'bank', 'port'])) return;
         if (divNow < cities.length * p.hardCapPerCity && recruit(0)) return;
       } else if (profBase(p) === 'conquest') {
+        if (p.coreFirst) {
+          // 0.7.23 B-008：爆铺到 7 城 → 每城粮仓/工坊/市集/兵营/城墙 → 全面爆兵
+          // 不设 maxDiv / 每城 hardCap 硬顶；多城可同时排队（queueRecruit）
+          var botC2 = (window.__bot = window.__bot || {});
+          if (setts + coreCityCount(st, civ) < p.maxCities && city.pop >= 4 && civ.gold >= 18 + 30) {
+            if (G.queueSettler(st, civ, city.id).ok) return;
+          }
+          if (!botC2.coreDone) {
+            if (buildOrder(CORE_BUILDINGS)) return;
+            if (corePhaseReady(st, civ, p)) botC2.coreDone = true;
+            else return; // 等前置科技（青铜铸造/营造术）或营造队列腾位
+          }
+          recruit(0);
+          return;
+        }
         if (divNow < cities.length * 7 + 3 && recruit(p.goldReserve)) return;
         if (setts + cities.length < p.maxCities && city.pop >= 4 && civ.gold >= 18 + 30) { if (G.queueSettler(st, civ, city.id).ok) return; }
         if (buildOrder(['barracks', 'workshop', 'market', 'granary', 'walls', 'aqueduct', 'courthouse', 'library', 'temple', 'university', 'guildhall', 'bank', 'port'])) return;
@@ -408,6 +451,14 @@ PLAY_JS = r"""
         if (!p.noPeace && dur >= 6 && (losing || dur >= 12)) G.tryPeace(st, civ.id, eid);
       });
       if (p.warMode !== 'conquer' || st.turn < p.warStartTurn) return;
+      if (p.coreFirst) {
+        // 宣战推迟到：7 城 + 每城五建筑完成（达成一次后不再回退，避免占领城拖住后续宣战）
+        var botD = (window.__bot = window.__bot || {});
+        if (!botD.coreDone) {
+          if (!corePhaseReady(st, civ, p)) return;
+          botD.coreDone = true;
+        }
+      }
       if (p.allInArmy) {
         if (!window.__armyReady || totalDiv(st, civ) < p.minDivToWar) return;
         if (p.sequentialWar) {

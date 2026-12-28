@@ -1944,5 +1944,33 @@ if (process.env.STRESS) {
   }
 }
 
+// 0.7.23 地形契合
+{
+  const st = fresh('mech-terrain-fit'); const civ = st.civs[st.playerCiv];
+  const mixId = civ.templates.find(id => st.templates[id].name === '步弓队');
+  const army = st.armies.find(a => a.owner === civ.id && !a.settler);
+  army.divisions[0].tpl = mixId;
+  const ti = army.tile;
+  st.tiles[ti].terrain = 'forest';
+  const ch = G._internal.makeChar(st, { civId: civ.id, age: 30, traits: 0 });
+  ch.stats = { martial: 8, intrigue: 7, prowess: 5, stewardship: 5, charisma: 5 };
+  army.leaderId = ch.id;
+  const f1 = G.terrainFitInfo(st, army, ti);
+  ok(f1.share === 1 && f1.mainKey === 'martial' && f1.mainMatch && f1.secondMatch && Math.abs(f1.pct - 0.115) < 1e-9,
+     'terrain fit: forest 步弓 with 武略8/智谋7 gives +11.5%', f1);
+  st.tiles[ti].terrain = 'marsh';
+  const f2 = G.terrainFitInfo(st, army, ti);
+  ok(Math.abs(f2.share - 2 / 3) < 1e-9 && Math.abs(f2.pct - (0.07 * 0.5 * 2 / 3)) < 1e-9,
+     'terrain fit: marsh counts only suited-unit share and secondary stat', f2);
+  st.tiles[ti].terrain = 'forest';
+  ch.stats.martial = 8; ch.stats.intrigue = 8; ch.stats.prowess = 5;
+  const f3 = G.terrainFitInfo(st, army, ti);
+  ok(f3.tie && Math.abs(f3.pct - 0.12) < 1e-9, 'terrain fit: tied top stats both count as main and cap at +12%', f3);
+  const pdFit = G.powerDetail(st, army, 'atk', ti, null);
+  ok(Math.abs(pdFit.terrainFitPct - 0.12) < 1e-9 && pdFit.terrainFitPct > 0, 'terrain fit: powerDetail includes the terrain fit factor', pdFit.terrainFitPct);
+  army.leaderId = null;
+  ok(G.terrainFitInfo(st, army, ti).pct === 0, 'terrain fit: no leader gives no bonus');
+}
+
 console.log('mechanics tests done, passed:', passed);
 function citiesCount(st, civ) { return civ.cities.length; }

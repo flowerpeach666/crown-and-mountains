@@ -40,6 +40,12 @@ if (process.env.B008_ATTACK) profile.attackThreshold = Number(process.env.B008_A
 if (process.env.B008_HUB === '0') profile.hubRecruit = false;
 if (process.env.B008_LIGHTCAV === '0') profile.lightCav = false;
 if (process.env.B008_WARMIN) profile.warMinDiv = Number(process.env.B008_WARMIN);
+if (process.env.B008_MINWAR) profile.minDivToWar = Number(process.env.B008_MINWAR);
+if (process.env.B008_WARSTART) profile.warStartTurn = Number(process.env.B008_WARSTART);
+if (process.env.B008_READYRATIO) profile.readyRatio = Number(process.env.B008_READYRATIO);
+if (process.env.B008_GARRISON) profile.garrisonDiv = Number(process.env.B008_GARRISON);
+if (process.env.B008_QUEUERECRUIT === '0') profile.queueRecruit = false;
+if (process.env.B008_COREFIRST === '0') profile.coreFirst = false;
 
 // Extract and install the same bot as tests/play_074_victory.py.
 const m = py.match(/PLAY_JS = r"""([\s\S]*?)"""/);
@@ -92,7 +98,7 @@ window.__playSetup(profile);
 // addLog trims st.log after 800 entries, so count every new entry as it appears.
 const seenLogs = new WeakSet();
 for (const l of st.log) seenLogs.add(l);
-const cum = { captures: 0, sieges: 0, battles: 0, playerSieges: 0, playerCaptures: 0, aiSiegesOnPlayer: 0 };
+const cum = { captures: 0, sieges: 0, battles: 0, playerSieges: 0, playerCaptures: 0, aiSiegesOnPlayer: 0, playerDeclares: 0, firstPlayerDeclare: null };
 function consumeLogs() {
   for (const l of st.log) {
     if (seenLogs.has(l)) continue;
@@ -104,6 +110,11 @@ function consumeLogs() {
     if (x.indexOf('【攻城】' + civ.name + '（') === 0) cum.playerSieges++;
     if (x.indexOf('【陷城】' + civ.name + '攻陷') === 0) cum.playerCaptures++;
     if (x.indexOf('【攻城】') === 0 && x.indexOf('强攻' + civ.name + '的') >= 0 && x.indexOf('【攻城】' + civ.name + '（') !== 0) cum.aiSiegesOnPlayer++;
+    const dm = x.match(/^【宣战】(.+?)向(.+?)宣战/);
+    if (dm && dm[1] === civ.name) {
+      cum.playerDeclares++;
+      if (!cum.firstPlayerDeclare) cum.firstPlayerDeclare = { year: l.t, target: dm[2] };
+    }
   }
 }
 
@@ -166,6 +177,12 @@ function snapshot() {
   const enemyArmyReachable = main ? st.armies.filter(a => a.owner !== civ.id && a.divisions.length && G.findPath(st, civ.id, main.tile, a.tile, {})).length : 0;
   return {
     turn: st.turn, year: st.year, cities: civ.cities.length, div: armies.reduce((n, a) => n + a.divisions.length, 0),
+    coreDone: !!(window.__bot && window.__bot.coreDone),
+    coreCities: (function () {
+      const bs = ['granary', 'workshop', 'market', 'barracks', 'walls'];
+      const cs = civ.cities.map(id => G.getCity(st, id)).filter(c => c && c.kind !== 'town');
+      return { total: cs.length, full: cs.filter(c => bs.every(b => c.buildings.indexOf(b) >= 0)).length };
+    })(),
     armies: armies.length, mainDiv: main ? main.divisions.length : 0, mainMp: main ? main.mp : null,
     mainTile: main ? main.tile : null, target: tg ? tg.name : null,
     tdist: (main && tg) ? M.tileDist(st, main.tile, tg.tile) : null,

@@ -1467,6 +1467,23 @@
     });
     return c;
   }
+  // 0.7.23 预估用：按候选主将/编制生成临时军团副本（纯计算，不改实际部队与存档）
+  // opts 可含 leaderId（含 null＝无主将）与 templateId（全军各队按该编制配比估算）
+  function estimateArmyVariant(army, opts) {
+    if (!army || !opts) return army;
+    var a = {};
+    Object.keys(army).forEach(function (k) { a[k] = army[k]; });
+    if (Object.prototype.hasOwnProperty.call(opts, 'leaderId')) a.leaderId = opts.leaderId;
+    if (opts.templateId !== undefined && opts.templateId !== null) {
+      a.divisions = (army.divisions || []).map(function (d) {
+        var nd = {};
+        Object.keys(d).forEach(function (k) { nd[k] = d[k]; });
+        nd.tpl = opts.templateId;
+        return nd;
+      });
+    }
+    return a;
+  }
   function addComp(target, source) { ALL_UNIT_ORDER.forEach(function (u) { if (source[u]) target[u] = (target[u] || 0) + source[u]; }); return target; }
   function counterFactor(u, enemyComp) {
     if (!enemyComp) return 1;
@@ -1855,7 +1872,70 @@
     }
     return c;
   }
-  function powerDetail(st, army, mode, tileIdx, enemyComp) {
+  // 0.7.23 地形契合：将才最高两项作战属性的地形倾向 × 编制适性占比 + 作战特质，攻防同加，封顶 +12%
+  var TERRAIN_FIT_STATS = {
+    martial: ['hills', 'pass', 'plateau', 'forest'],
+    intrigue: ['forest', 'hills', 'marsh', 'woodland'],
+    prowess: ['plains', 'grassland', 'desert', 'desert_plains']
+  };
+  var TERRAIN_FIT_UNITS = {
+    infantry: ['forest', 'hills', 'marsh', 'woodland'],
+    archer: ['forest', 'hills', 'plateau', 'woodland'],
+    cavalry: ['plains', 'grassland', 'desert', 'desert_plains'],
+    heavy: ['pass', 'hills', 'plateau']
+  };
+  function terrainFitShareOfComp(comp, terrain) {
+    var total = 0, fit = 0;
+    ALL_UNIT_ORDER.forEach(function (u) {
+      var n = comp && comp[u] ? comp[u] : 0;
+      total += n;
+      if (TERRAIN_FIT_UNITS[u] && TERRAIN_FIT_UNITS[u].indexOf(terrain) >= 0) fit += n;
+    });
+    return total > 0 ? fit / total : 0;
+  }
+  function terrainFitInfo(st, army, tileIdx) {
+    var out = { pct: 0, share: 0, terrain: '', leaderName: '', mainKey: null, mainVal: 0, mainMatch: false, secondKey: null, secondVal: 0, secondMatch: false, tie: false, trait: false };
+    if (!army) return out;
+    var ti = (tileIdx === undefined || tileIdx === null) ? army.tile : tileIdx;
+    var tile = st.tiles[ti]; if (!tile) return out;
+    var terrain = tile.terrain; out.terrain = terrain;
+    out.share = terrainFitShareOfComp(compOf(st, army), terrain);
+    var ch = army.leaderId ? getChar(st, army.leaderId) : null;
+    if (!ch || !ch.alive) return out;
+    out.leaderName = ch.name;
+    var cs = charStats(st, ch);
+    var rows = [
+      { key: 'martial', val: cs.martial },
+      { key: 'intrigue', val: cs.intrigue },
+      { key: 'prowess', val: cs.prowess }
+    ];
+    rows.sort(function (a, b) { return b.val - a.val; });
+    var top = rows.slice(0, 2);
+    out.mainKey = top[0].key; out.mainVal = top[0].val; out.mainMatch = TERRAIN_FIT_STATS[top[0].key].indexOf(terrain) >= 0;
+    out.secondKey = top[1].key; out.secondVal = top[1].val; out.secondMatch = TERRAIN_FIT_STATS[top[1].key].indexOf(terrain) >= 0;
+    out.tie = top[0].val === top[1].val;
+    var head = 0;
+    if (out.mainMatch) head += top[0].val * 0.01;
+    if (out.secondMatch) head += top[1].val * (out.tie ? 0.01 : 0.005);
+    out.trait = (ch.traits || []).some(function (tid) {
+      var tm = C.TRAITS[tid] && C.TRAITS[tid].mods;
+      return !!(tm && (tm.armyAtkPct > 0 || tm.armyDefPct > 0));
+    });
+    out.pct = (head > 0 && out.share > 0) ? Math.max(0, Math.min(0.12, head * out.share + (out.trait ? 0.02 : 0))) : 0;
+    return out;
+  }
+  function terrainFitTemplate(comp) {
+    var out = [];
+    if (!comp) return out;
+    Object.keys(C.TERRAIN).forEach(function (terr) {
+      var share = terrainFitShareOfComp(comp, terr);
+      if (share > 0) out.push({ terrain: terr, name: C.TERRAIN[terr].name, share: share });
+    });
+    out.sort(function (a, b) { return b.share - a.share; });
+    return out;
+  }
+  function powerDetail(st, army, mode, tileIdx, enemyComp, opts) {
+    army = estimateArmyVariant(army, opts);
     if (!army || !army.divisions.length) return { total: 0, base: 0, mult: 0, leaderPart: 0, cavMult: 1, riverMult: 1, counterAvg: 1, cavShare: 0, modPct: 0, flankMult: 1 };
     var atk = mode === 'atk';
     var ti = (tileIdx === undefined || tileIdx === null) ? army.tile : tileIdx;
@@ -1867,7 +1947,7 @@
     var supplyMult = supW.level === 1 ? 1 : (supW.level === 0.5 ? 0.93 : 0.85);
     var orgMult = 0.75 + 0.25 * Math.max(0, Math.min(100, army.org)) / 100;
     var moraleMult = 0.80 + 0.20 * Math.max(0, Math.min(100, army.morale)) / 100;
-    var base = 0, totW = 0, cavW = 0, counterW = 0;
+    var base = 0, baseRaw = 0, totW = 0, cavW = 0, counterW = 0;
     army.divisions.forEach(function (d) {
       var tpl = getTemplate(st, d.tpl); if (!tpl) return;
       var f = Math.max(0, d.strength) / 100;
@@ -1875,22 +1955,27 @@
         var n = tpl.comp[u] || 0; if (!n) return;
         var cf = counterFactor(u, enemyComp);
         var def = C.UNIT_TYPES[u];
+        baseRaw += (atk ? def.atk : def.def) * n * f;
         base += (atk ? def.atk : def.def) * n * f * cf;
         totW += n * f; counterW += n * f * cf;
         if (u === 'cavalry') cavW += n * f;
       });
     });
     var modPart = atk ? mods.armyAtkPct : mods.armyDefPct;
-    var leaderPart = 0;
+    var leaderPart = 0, leaderMartialPart = 0, leaderProwessPart = 0, leaderTraitPart = 0, leaderName = '';
     var ch = army.leaderId ? getChar(st, army.leaderId) : null;
     if (ch && ch.alive) {
       var s = charStats(st, ch);
-      leaderPart = s.martial * (atk ? 0.015 : 0.012) + s.prowess * (atk ? 0.006 : 0.004);
+      leaderName = ch.name;
+      leaderMartialPart = s.martial * (atk ? 0.015 : 0.012);
+      leaderProwessPart = s.prowess * (atk ? 0.006 : 0.004);
       if (!civ || ch.id !== civ.rulerId) {
         ch.traits.forEach(function (tid) {
-          var tm = C.TRAITS[tid].mods; if (tm) leaderPart += (atk ? (tm.armyAtkPct || 0) : (tm.armyDefPct || 0));
+          var tm = C.TRAITS[tid].mods;
+          if (tm) leaderTraitPart += (atk ? (tm.armyAtkPct || 0) : (tm.armyDefPct || 0));
         });
       }
+      leaderPart = leaderMartialPart + leaderProwessPart + leaderTraitPart;
     }
     var cavShare = totW > 0 ? cavW / totW : 0;
     var cavMult = 1;
@@ -1915,26 +2000,37 @@
       }
       flankMult = 1 + Math.min(0.24, fl * 0.08);
     }
+    var frontMult = 1, fortMult = 1, navyMult = 1, weatherMult = 1, weatherId = weatherAtTile(st, ti), weatherName = '';
     var mult = Math.max(0.2, 1 + modPart + leaderPart) * cavMult * riverMult * flankMult;
     mult *= supplyMult * orgMult * moraleMult;
     var frontBonus = 0;
-    if (!atk && civ && tileOnFrontline(st, civ.id, ti)) { mult *= 1.10; frontBonus = 0.10; }
-    if (!atk && tile.improvement === 'fort') mult *= 1.15;
+    if (!atk && civ && tileOnFrontline(st, civ.id, ti)) { mult *= 1.10; frontBonus = 0.10; frontMult = 1.10; }
+    if (!atk && tile.improvement === 'fort') { mult *= 1.15; fortMult = 1.15; }
     // 水师：在浅海作战（攻守）时每船 +5%，最多 +25%
-    if (tile.terrain === 'coast' && civ && (civ.navy || 0) > 0) mult *= 1 + Math.min(0.25, civ.navy * 0.05);
+    if (tile.terrain === 'coast' && civ && (civ.navy || 0) > 0) { navyMult = 1 + Math.min(0.25, civ.navy * 0.05); mult *= navyMult; }
     var armyLv = army.level || 1; var levelPct = Math.min(0.20, (armyLv - 1) * 0.05);
     mult *= 1 + levelPct;
-    var wtP = C.WEATHER_BY_ID[weatherAtTile(st, ti)];
+    var wtP = C.WEATHER_BY_ID[weatherId];
     if (wtP) {
-      if (atk && wtP.atkPct) mult *= 1 + wtP.atkPct;
-      if (!atk && wtP.defPct) mult *= 1 + wtP.defPct;
-      if (atk && wtP.cavPct) mult *= 1 + wtP.cavPct * cavShare;
+      weatherName = wtP.name;
+      if (atk) {
+        if (wtP.atkPct) weatherMult *= 1 + wtP.atkPct;
+        if (wtP.cavPct) weatherMult *= 1 + wtP.cavPct * cavShare;
+      } else if (wtP.defPct) {
+        weatherMult *= 1 + wtP.defPct;
+      }
+      mult *= weatherMult;
     }
+    var tf = terrainFitInfo(st, army, ti);
+    mult *= (1 + tf.pct);
     return {
-      total: base * mult, base: base, mult: mult, modPart: modPart, leaderPart: leaderPart,
+      total: base * mult, base: base, baseRaw: baseRaw, mult: mult, modPart: modPart, leaderPart: leaderPart,
+      leaderName: leaderName, leaderMartialPart: leaderMartialPart, leaderProwessPart: leaderProwessPart, leaderTraitPart: leaderTraitPart,
       cavMult: cavMult, riverMult: riverMult, counterAvg: totW > 0 ? counterW / totW : 1, cavShare: cavShare, modPct: modPart, flankMult: flankMult, levelPct: levelPct,
       supply: supW.level, supplyLabel: supW.label, supplyMult: supplyMult, orgMult: orgMult, moraleMult: moraleMult,
-      org: army.org, morale: army.morale, frontBonus: frontBonus
+      org: army.org, morale: army.morale, frontBonus: frontBonus, frontMult: frontMult, fortMult: fortMult, navyMult: navyMult,
+      weatherMult: weatherMult, weatherId: weatherId, weatherName: weatherName,
+      terrainFitPct: tf.pct, terrainFit: tf
     };
   }
   function armyPower(st, army, mode, tileIdx, enemyComp) {
@@ -2151,7 +2247,7 @@
       civ.rulerHistory.push({ charId: heir.id, name: heir.name, startYear: st.year, endYear: null, eulogy: null });
     }
     heir.crownedYear = st.year;
-    var msg = '【国丧】' + civ.name + '国君' + oldRuler.name + '薨，年' + oldRuler.age + '。' + heir.name + '即位' + (heir.age < 16 ? '（年幼，由朝臣辅政）' : '') + '。';
+    var msg = '【国丧】' + civ.name + '国君' + oldRuler.name + '去世，享年' + oldRuler.age + '岁。' + heir.name + '即位' + (heir.age < 16 ? '（年幼，由朝臣辅政）' : '') + '。';
     addLog(st, 'char', msg, civ.id);
     notify(st, civ.id, msg);
     if (civ.onRulerChanged) civ.onRulerChanged(oldRuler, heir);
@@ -3983,17 +4079,28 @@
   function detailForUI(d, effective) {
     if (!d) return null;
     return {
-      power: Math.round(effective), base: Math.round(d.base), modPct: d.modPart, leaderPct: d.leaderPart,
-      counterPct: d.counterAvg - 1, cavPct: d.cavMult - 1, riverPct: d.riverMult - 1, cavShare: d.cavShare, flankPct: (d.flankMult || 1) - 1, levelPct: d.levelPct || 0
+      power: Math.round(effective), base: Math.round(d.base), baseRaw: d.baseRaw !== undefined ? Math.round(d.baseRaw) : Math.round(d.base),
+      modPct: d.modPart, leaderPct: d.leaderPart || 0,
+      leaderName: d.leaderName || '', leaderMartialPart: d.leaderMartialPart || 0, leaderProwessPart: d.leaderProwessPart || 0, leaderTraitPart: d.leaderTraitPart || 0,
+      counterPct: d.counterAvg - 1, cavPct: d.cavMult - 1, riverPct: d.riverMult - 1, cavShare: d.cavShare, flankPct: (d.flankMult || 1) - 1, levelPct: d.levelPct || 0,
+      supply: d.supply, supplyLabel: d.supplyLabel || '', supplyMult: d.supplyMult !== undefined ? d.supplyMult : 1,
+      orgMult: d.orgMult !== undefined ? d.orgMult : 1, moraleMult: d.moraleMult !== undefined ? d.moraleMult : 1,
+      org: d.org, morale: d.morale, frontMult: d.frontMult !== undefined ? d.frontMult : 1, fortMult: d.fortMult !== undefined ? d.fortMult : 1,
+      navyMult: d.navyMult !== undefined ? d.navyMult : 1, weatherMult: d.weatherMult !== undefined ? d.weatherMult : 1,
+      weatherId: d.weatherId || '', weatherName: d.weatherName || '', frontBonus: d.frontBonus || 0,
+      terrainFitPct: d.terrainFitPct || 0, terrainFit: d.terrainFit || null
     };
   }
-  // 战前评估（不改状态、不耗 MP）：返回战力拆解、预计胜率；tacticId 为即将采用的战术
-  function previewAttack(st, civId, armyId, targetIdx, tacticId) {
+  // 战前评估（不改状态、不耗 MP）：返回战力拆解、预计胜率；tacticId 为即将采用的战术，formationId 为当前阵型（按野战主力阶段估算）
+  // opts（可选，纯预估）：{ leaderId: 候选主将 / null, templateId: 候选编制 }，用于换将/换编制的差额模拟
+  function previewAttack(st, civId, armyId, targetIdx, tacticId, formationId, opts) {
     var army = getArmy(st, armyId);
     if (!army || army.owner !== civId) return { ok: false, msg: '军团不存在' };
     if (army.settler) return { ok: false, msg: '拓荒队不能作战' };
+    var simArmy = estimateArmyVariant(army, opts);
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
-    var cavShare = cavShareOf(st, army);
+    var fm = (C.FORMATION_BY_ID && C.FORMATION_BY_ID[formationId]) || null;
+    var cavShare = cavShareOf(st, simArmy);
     if (tactic.needCav && cavShare < tactic.needCav) return { ok: false, msg: '「' + tactic.name + '」需骑军占比≥' + Math.round(tactic.needCav * 100) + '%' };
     var tt = st.tiles[targetIdx], ter = C.TERRAIN[tt.terrain];
     var city = cityCenterAt(st, targetIdx);
@@ -4013,10 +4120,10 @@
       var defCiv = getCiv(st, city.owner);
       var defCompAll = {};
       st.armies.forEach(function (x) { if (x.tile === targetIdx && x.owner === city.owner && !x.settler) addComp(defCompAll, compOf(st, x)); });
-      var cd = cityDefense(st, defCiv, city, compOf(st, army));
-      var attD = powerDetail(st, army, 'atk', city.tile, defCompAll);
+      var cd = cityDefense(st, defCiv, city, compOf(st, simArmy));
+      var attD = powerDetail(st, simArmy, 'atk', city.tile, defCompAll);
       var attMods = getMods(st, getCiv(st, civId));
-      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul;
+      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
       if (civId === -1) A *= 0.9;
       if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((getCiv(st, civId) && getCiv(st, civId).navy) || 0) * 0.04);
       var D = cd.total;
@@ -4028,13 +4135,13 @@
         city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length }
       };
     }
-    if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, army, 'atk', targetIdx, {}), armyPower(st, army, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
-    var attComp = compOf(st, army), defComp = compOf(st, targetArmy);
-    var attD2 = powerDetail(st, army, 'atk', targetIdx, defComp);
+    if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, simArmy, 'atk', targetIdx, {}), armyPower(st, simArmy, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
+    var attComp = compOf(st, simArmy), defComp = compOf(st, targetArmy);
+    var attD2 = powerDetail(st, simArmy, 'atk', targetIdx, defComp);
     var defD2 = powerDetail(st, targetArmy, 'def', targetIdx, attComp);
-    var A2 = attD2.total * tactic.atkMul; if (civId === -1) A2 *= 0.9;
+    var A2 = attD2.total * tactic.atkMul * (fm ? fm.atk[1] : 1); if (civId === -1) A2 *= 0.9;
     var terrainMult = tactic.ignoreTerrain ? 1 : (1 + (ter.def || 0) / 100);
-    var D2 = defD2.total * terrainMult;
+    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1);
     return {
       ok: true, kind: 'field', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def, terrainIgnored: !!tactic.ignoreTerrain,
       targetName: armyName(st, targetArmy), winProb: estimateWin(A2, D2), dmgIfWin: 0,
@@ -4933,6 +5040,7 @@
     civName: civName, getRuler: getRuler, getHeir: getHeir, getChildren: getChildren, getCourtiers: getCourtiers,
     charStats: charStats, getMods: getMods, templateAvailable: templateAvailable, deriveTemplate: LC.deriveTemplate,
     cityYields: cityYields, civIncome: civIncome, cityDefense: cityDefense, armyPower: armyPower, powerDetail: powerDetail,
+    terrainFitInfo: terrainFitInfo, terrainFitTemplate: terrainFitTemplate, terrainFitShareOfComp: terrainFitShareOfComp, TERRAIN_FIT_STATS: TERRAIN_FIT_STATS, TERRAIN_FIT_UNITS: TERRAIN_FIT_UNITS,
     maxArmyMP: maxArmyMP, cavShareOf: cavShareOf, compOf: compOf, armyName: armyName, armiesAt: armiesAt, civMilitaryPower: civMilitaryPower,
     startFocus: startFocus, focusState: focusState, blockedByExcl: blockedByExcl, reqMet: reqMet,
     startResearch: startResearch, techAvailable: techAvailable, allocateResearch: allocateResearch,

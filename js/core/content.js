@@ -196,42 +196,42 @@
 
   // 科技四纪元。mods 为累积百分比修正（0.1 = +10%），instant 为完成时一次性奖励
   var TECHS = [
-    { id: 'navigation', name: '航海术', era: 2, cost: 55, req: ['masonry'], mods: { goldPct: 0.05 }, desc: '造船航海之术。金收 +5%，解锁战船与运输船（需先在临海城建港口）；陆军也可涉渡大河（多耗 2 行军力）。' },
-    { id: 'seafaring',  name: '远洋术', era: 3, cost: 75, req: ['navigation'], mods: { goldPct: 0.05 }, desc: '罗盘牵星，涉彼重洋。金收 +5%，水师可驶入深海格。' },
+    { id: 'navigation', name: '航海术', era: 2, cost: 55, req: ['masonry'], mods: { goldPct: 0.05 }, desc: '造船和航海的技术。金收 +5%，解锁战船与运输船（需先在临海城建港口）；陆军也可涉渡大河（多耗 2 行军力）。' },
+    { id: 'seafaring',  name: '远洋术', era: 3, cost: 75, req: ['navigation'], mods: { goldPct: 0.05 }, desc: '用罗盘导航，横渡远洋。金收 +5%，水师可驶入深海格。' },
     // 第一纪元 · 萌芽
     { id: 'agriculture', name: '农耕术', era: 1, cost: 25, req: [], mods: { foodPct: 0.10 }, desc: '选育良种，推广轮作。粮食产出 +10%。' },
     { id: 'writing',     name: '文字',   era: 1, cost: 30, req: [], mods: { sciPct: 0.10 }, unlock: ['library'], desc: '结绳记事变为刻写文书。科研 +10%，解锁学宫。' },
-    { id: 'bronze',      name: '青铜铸造', era: 1, cost: 30, req: [], mods: { armyAtkPct: 0.08 }, unlock: ['barracks'], desc: '熔铜为兵。陆军攻击 +8%，解锁兵营。' },
-    { id: 'rites',       name: '礼制',   era: 1, cost: 30, req: [], mods: { culturePct: 0.10 }, unlock: ['temple'], desc: '定尊卑、明祭祀。文化 +10%，解锁神庙。' },
-    { id: 'currency',    name: '铸币',   era: 1, cost: 35, req: [], mods: { goldPct: 0.10 }, desc: '统一币制，商旅称便。金收 +10%。' },
+    { id: 'bronze',      name: '青铜铸造', era: 1, cost: 30, req: [], mods: { armyAtkPct: 0.08 }, unlock: ['barracks'], desc: '用铜铸造兵器。陆军攻击 +8%，解锁兵营。' },
+    { id: 'rites',       name: '礼制',   era: 1, cost: 30, req: [], mods: { culturePct: 0.10 }, unlock: ['temple'], desc: '定下等级礼数，明确祭祀制度。文化 +10%，解锁神庙。' },
+    { id: 'currency',    name: '铸币',   era: 1, cost: 35, req: [], mods: { goldPct: 0.10 }, desc: '统一货币，商旅方便。金收 +10%。' },
     // 第二纪元 · 古典
-    { id: 'riding',      name: '骑术',   era: 2, cost: 55, req: ['bronze'], mods: { armyAtkPct: 0.05 }, unlock: ['cavalry'], desc: '驯马备鞍，编练骑队。攻击 +5%，解锁骑兵。' },
-    { id: 'irrigation',  name: '灌溉',   era: 2, cost: 60, req: ['agriculture'], mods: { foodPct: 0.10, growthPct: 0.10 }, unlock: ['aqueduct'], desc: '开渠引水。粮食 +10%、增长 +10%，解锁水渠。' },
-    { id: 'masonry',     name: '营造术', era: 2, cost: 60, req: ['bronze'], mods: { prodPct: 0.10, cityDefPct: 0.10 }, unlock: ['walls'], desc: '版筑夯土，城郭益固。生产 +10%、城防 +10%，解锁城墙。' },
-    { id: 'iron',        name: '铁器',   era: 2, cost: 70, req: ['bronze'], mods: { armyAtkPct: 0.10, prodPct: 0.05 }, unlock: ['heavy'], desc: '熟铁锻打，农具兵器俱利。攻击 +10%、生产 +5%，解锁重甲步卒。' },
-    { id: 'bureaucracy', name: '官僚制', era: 2, cost: 75, req: ['writing'], mods: { goldPct: 0.12 }, instant: { stability: 5 }, unlock: ['courthouse'], desc: '设官分职，考课黜陟。金收 +12%，解锁官署。' },
-    { id: 'philosophy',  name: '百家争鸣', era: 2, cost: 75, req: ['writing', 'rites'], mods: { sciPct: 0.15, culturePct: 0.10 }, desc: '处士横议，学派并起。科研 +15%、文化 +10%。' },
+    { id: 'riding',      name: '骑术',   era: 2, cost: 55, req: ['bronze'], mods: { armyAtkPct: 0.05 }, unlock: ['cavalry'], desc: '训练战马、配好马鞍，组建骑兵部队。攻击 +5%，解锁骑兵。' },
+    { id: 'irrigation',  name: '灌溉',   era: 2, cost: 60, req: ['agriculture'], mods: { foodPct: 0.10, growthPct: 0.10 }, unlock: ['aqueduct'], desc: '开凿渠道引水。粮食 +10%、增长 +10%，解锁水渠。' },
+    { id: 'masonry',     name: '营造术', era: 2, cost: 60, req: ['bronze'], mods: { prodPct: 0.10, cityDefPct: 0.10 }, unlock: ['walls'], desc: '用夯土筑墙，城池更加坚固。生产 +10%、城防 +10%，解锁城墙。' },
+    { id: 'iron',        name: '铁器',   era: 2, cost: 70, req: ['bronze'], mods: { armyAtkPct: 0.10, prodPct: 0.05 }, unlock: ['heavy'], desc: '锻打熟铁，农具和兵器都更锋利。攻击 +10%、生产 +5%，解锁重甲步卒。' },
+    { id: 'bureaucracy', name: '官僚制', era: 2, cost: 75, req: ['writing'], mods: { goldPct: 0.12 }, instant: { stability: 5 }, unlock: ['courthouse'], desc: '设置官职、划分职责，按考核升降官员。金收 +12%，解锁官署。' },
+    { id: 'philosophy',  name: '百家争鸣', era: 2, cost: 75, req: ['writing', 'rites'], mods: { sciPct: 0.15, culturePct: 0.10 }, desc: '在野学者纷纷议论，各学派兴起。科研 +15%、文化 +10%。' },
     // 第三纪元 · 封建
-    { id: 'engineering', name: '攻城术', era: 3, cost: 110, req: ['masonry', 'iron'], mods: { siegePct: 0.20 }, desc: '云梯、冲车、投石之具。攻城伤害 +20%。' },
-    { id: 'guilds',      name: '行会',   era: 3, cost: 110, req: ['currency', 'bureaucracy'], mods: { goldPct: 0.15, prodPct: 0.10 }, unlock: ['guildhall'], desc: '匠户结社，百工竞巧。金收 +15%、生产 +10%，解锁行会公所。' },
-    { id: 'stirrups',    name: '马镫',   era: 3, cost: 115, req: ['riding', 'iron'], mods: { armyAtkPct: 0.12 }, desc: '双镫既具，马上挥击自如。陆军攻击 +12%。' },
-    { id: 'academy',     name: '书院',   era: 3, cost: 115, req: ['philosophy', 'bureaucracy'], mods: { sciPct: 0.15 }, unlock: ['university'], desc: '聚徒讲学，藏书刻经。科研 +15%，解锁太学。' },
-    { id: 'banking',     name: '银行',   era: 3, cost: 130, req: ['guilds'], mods: { goldPct: 0.15 }, unlock: ['bank'], desc: '汇兑、放贷、生息。金收 +15%，解锁钱庄。' },
-    { id: 'strategy',    name: '兵法',   era: 3, cost: 110, req: ['iron'], mods: { armyDefPct: 0.12, cityDefPct: 0.10 }, desc: '兵者诡道，先为不可胜。陆军防御 +12%、城防 +10%。' },
+    { id: 'engineering', name: '攻城术', era: 3, cost: 110, req: ['masonry', 'iron'], mods: { siegePct: 0.20 }, desc: '云梯、冲车、投石机等攻城器械。攻城伤害 +20%。' },
+    { id: 'guilds',      name: '行会',   era: 3, cost: 110, req: ['currency', 'bureaucracy'], mods: { goldPct: 0.15, prodPct: 0.10 }, unlock: ['guildhall'], desc: '工匠结成行会，百工争相钻研技艺。金收 +15%、生产 +10%，解锁行会公所。' },
+    { id: 'stirrups',    name: '马镫',   era: 3, cost: 115, req: ['riding', 'iron'], mods: { armyAtkPct: 0.12 }, desc: '马镫装好，骑在马上挥击自如。陆军攻击 +12%。' },
+    { id: 'academy',     name: '书院',   era: 3, cost: 115, req: ['philosophy', 'bureaucracy'], mods: { sciPct: 0.15 }, unlock: ['university'], desc: '招收学生讲学，收藏书籍、刻印经书。科研 +15%，解锁太学。' },
+    { id: 'banking',     name: '银行',   era: 3, cost: 130, req: ['guilds'], mods: { goldPct: 0.15 }, unlock: ['bank'], desc: '办理汇兑、放贷、收息。金收 +15%，解锁钱庄。' },
+    { id: 'strategy',    name: '兵法',   era: 3, cost: 110, req: ['iron'], mods: { armyDefPct: 0.12, cityDefPct: 0.10 }, desc: '用兵讲究诡诈，先让自己立于不败之地。陆军防御 +12%、城防 +10%。' },
     // 第四纪元 · 盛世
-    { id: 'printing',    name: '印刷术', era: 4, cost: 190, req: ['academy'], mods: { sciPct: 0.20, culturePct: 0.15 }, desc: '雕版既成，典籍流布。科研 +20%、文化 +15%。' },
-    { id: 'gunpowder',   name: '火药',   era: 4, cost: 200, req: ['engineering', 'strategy'], mods: { armyAtkPct: 0.15 }, desc: '硝石硫黄，震天动地。陆军攻击 +15%。' },
-    { id: 'exam',        name: '科举取士', era: 4, cost: 190, req: ['academy', 'bureaucracy'], mods: { sciPct: 0.10, goldPct: 0.10 }, instant: { manpower: 20, stability: 5 }, desc: '以文取士，寒门可进。科研 +10%、金收 +10%。' },
-    { id: 'nationalism', name: '家国一体', era: 4, cost: 200, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '编户与国同休，耕战一体。人力 +20%、防御 +10%。' },
+    { id: 'printing',    name: '印刷术', era: 4, cost: 190, req: ['academy'], mods: { sciPct: 0.20, culturePct: 0.15 }, desc: '雕版制成，典籍得以广泛流传。科研 +20%、文化 +15%。' },
+    { id: 'gunpowder',   name: '火药',   era: 4, cost: 200, req: ['engineering', 'strategy'], mods: { armyAtkPct: 0.15 }, desc: '硝石和硫黄，威力震动天地。陆军攻击 +15%。' },
+    { id: 'exam',        name: '科举取士', era: 4, cost: 190, req: ['academy', 'bureaucracy'], mods: { sciPct: 0.10, goldPct: 0.10 }, instant: { manpower: 20, stability: 5 }, desc: '按才学选拔官员，寒门子弟也能出头。科研 +10%、金收 +10%。' },
+    { id: 'nationalism', name: '家国一体', era: 4, cost: 200, req: ['stirrups', 'exam'], mods: { manpowerPct: 0.20, armyDefPct: 0.10 }, instant: { stability: 8 }, desc: '登记在册的百姓与国家共命运，耕种和作战合一。人力 +20%、防御 +10%。' },
     // 第五纪元 · 鼎盛（0.7.3 后期科技：让第 100～200 年仍有可研究项目）
-    { id: 'papermoney',  name: '交子纸币', era: 5, cost: 160, req: ['banking', 'printing'], mods: { goldPct: 0.15, sciPct: 0.05 }, instant: { prestige: 10 }, desc: '以纸代钱，汇兑通行。金收 +15%、科研 +5%，威望 +10。' },
-    { id: 'astronomy',   name: '天文历法', era: 5, cost: 160, req: ['academy', 'printing'], mods: { sciPct: 0.15, foodPct: 0.08 }, desc: '观象授时，历法渐密。科研 +15%、粮食 +8%。' },
+    { id: 'papermoney',  name: '交子纸币', era: 5, cost: 160, req: ['banking', 'printing'], mods: { goldPct: 0.15, sciPct: 0.05 }, instant: { prestige: 10 }, desc: '用纸币代替金属货币，汇兑通行。金收 +15%、科研 +5%，威望 +10。' },
+    { id: 'astronomy',   name: '天文历法', era: 5, cost: 160, req: ['academy', 'printing'], mods: { sciPct: 0.15, foodPct: 0.08 }, desc: '观测天象确定季节，历法越来越精密。科研 +15%、粮食 +8%。' },
     { id: 'cannon',      name: '火炮',     era: 5, cost: 170, req: ['gunpowder', 'iron'], mods: { armyAtkPct: 0.10, siegePct: 0.20 }, desc: '铸炮攻城的利器。陆军攻击 +10%、攻城伤害 +20%。' },
-    { id: 'standing_army', name: '常备新军', era: 5, cost: 170, req: ['nationalism', 'gunpowder'], mods: { armyDefPct: 0.12, manpowerPct: 0.10 }, instant: { manpower: 30 }, desc: '募练新军，衣粮足备。防御 +12%、人力 +10%，立得 30 人力。' },
-    { id: 'agronomy',    name: '农书水利', era: 5, cost: 160, req: ['irrigation', 'printing'], mods: { foodPct: 0.15, growthPct: 0.08 }, desc: '刊行农书，广修陂塘。粮食 +15%、人口增长 +8%。' },
+    { id: 'standing_army', name: '常备新军', era: 5, cost: 170, req: ['nationalism', 'gunpowder'], mods: { armyDefPct: 0.12, manpowerPct: 0.10 }, instant: { manpower: 30 }, desc: '招募训练新军，衣物粮食齐备。防御 +12%、人力 +10%，立得 30 人力。' },
+    { id: 'agronomy',    name: '农书水利', era: 5, cost: 160, req: ['irrigation', 'printing'], mods: { foodPct: 0.15, growthPct: 0.08 }, desc: '刊印农书，广泛修建水塘。粮食 +15%、人口增长 +8%。' },
     { id: 'code_law',    name: '成文法典', era: 5, cost: 160, req: ['exam', 'bureaucracy'], mods: { goldPct: 0.10, prodPct: 0.08 }, instant: { stability: 6 }, desc: '律令颁行天下。金收 +10%、生产 +8%，稳定 +6。' },
-    { id: 'porcelain',   name: '名窑工艺', era: 5, cost: 160, req: ['guilds', 'printing'], mods: { goldPct: 0.15, culturePct: 0.10 }, desc: '窑火不熄，器成天下。金收 +15%、文化 +10%。' },
-    { id: 'medicine',    name: '医典本草', era: 5, cost: 160, req: ['academy', 'irrigation'], mods: { growthPct: 0.12, manpowerPct: 0.10 }, desc: '编修医典，普施药方。人口增长 +12%、人力 +10%。' }
+    { id: 'porcelain',   name: '名窑工艺', era: 5, cost: 160, req: ['guilds', 'printing'], mods: { goldPct: 0.15, culturePct: 0.10 }, desc: '窑火整夜不熄，瓷器销往天下。金收 +15%、文化 +10%。' },
+    { id: 'medicine',    name: '医典本草', era: 5, cost: 160, req: ['academy', 'irrigation'], mods: { growthPct: 0.12, manpowerPct: 0.10 }, desc: '编修医书，推广药方。人口增长 +12%、人力 +10%。' }
   ];
   var ERA_NAMES = { 1: '第一纪元 · 萌芽', 2: '第二纪元 · 古典', 3: '第三纪元 · 封建', 4: '第四纪元 · 盛世', 5: '第五纪元 · 鼎盛' };
   // 0.5.1：科技成本曲线后移（不再 60～100 年点满；早期保持便宜，后期更重）
@@ -256,80 +256,80 @@
       id: 'governance', name: '内政', color: '#c9a45c',
       nodes: [
         { id: 'g1', tier: 1, name: '编户齐民', cost: 3, req: [], mods: { manpowerPct: 0.15 }, desc: '清查户口，登记丁壮。人力增长 +15%。' },
-        { id: 'g2', tier: 2, name: '劝课农桑', cost: 3, req: ['g1'], mods: { foodPct: 0.10, growthPct: 0.05 }, desc: '郡守岁课农桑。粮食 +10%、人口增长 +5%。' },
-        { id: 'g3a', tier: 3, name: '轻徭薄赋', cost: 4, req: ['g2'], excl: ['g3b'], mods: { growthPct: 0.15, foodPct: 0.05 }, instant: { stability: 5 }, desc: '与民休息。增长 +15%、粮食 +5%，稳定 +5。' },
-        { id: 'g3b', tier: 3, name: '盐铁官营', cost: 4, req: ['g2'], excl: ['g3a'], mods: { goldPct: 0.15, prodPct: 0.05 }, instant: { stability: -3 }, desc: '官收官卖。金收 +15%、生产 +5%，稳定 -3。' },
-        { id: 'g4', tier: 4, name: '兴修水利', cost: 4, req: [], reqAny: ['g3a', 'g3b'], mods: { foodPct: 0.10, growthPct: 0.10 }, desc: '浚河筑陂，旱涝有备。粮食 +10%、增长 +10%。' },
-        { id: 'g5', tier: 5, name: '变法图强', cost: 5, req: ['g4'], excl: ['r2', 't2'], mods: { sciPct: 0.10, goldPct: 0.10, prodPct: 0.10 }, desc: '更法立制，富国强兵。科研、金收、生产各 +10%。' },
-        { id: 'g6', tier: 6, name: '官制革新', cost: 6, req: ['g5'], mods: { sciPct: 0.08, goldPct: 0.08, prodPct: 0.08 }, instant: { stability: 5 }, desc: '厘定官制，考课责实。科研、金收、生产各 +8%，稳定 +5。' },
-        { id: 'g7', tier: 7, name: '百年基业', cost: 8, req: ['g6'], mods: { foodPct: 0.12, growthPct: 0.08, goldPct: 0.10 }, instant: { prestige: 20 }, desc: '仓廪充实，府库有余。粮食 +12%、增长 +8%、金收 +10%，威望 +20。' },
+        { id: 'g2', tier: 2, name: '劝课农桑', cost: 3, req: ['g1'], mods: { foodPct: 0.10, growthPct: 0.05 }, desc: '郡守每年督促农桑。粮食 +10%、人口增长 +5%。' },
+        { id: 'g3a', tier: 3, name: '轻徭薄赋', cost: 4, req: ['g2'], excl: ['g3b'], mods: { growthPct: 0.15, foodPct: 0.05 }, instant: { stability: 5 }, desc: '让百姓休养生息。增长 +15%、粮食 +5%，稳定 +5。' },
+        { id: 'g3b', tier: 3, name: '盐铁官营', cost: 4, req: ['g2'], excl: ['g3a'], mods: { goldPct: 0.15, prodPct: 0.05 }, instant: { stability: -3 }, desc: '由政府收购并专卖。金收 +15%、生产 +5%，稳定 -3。' },
+        { id: 'g4', tier: 4, name: '兴修水利', cost: 4, req: [], reqAny: ['g3a', 'g3b'], mods: { foodPct: 0.10, growthPct: 0.10 }, desc: '疏浚河道、修筑水塘，旱涝都有准备。粮食 +10%、增长 +10%。' },
+        { id: 'g5', tier: 5, name: '变法图强', cost: 5, req: ['g4'], excl: ['r2', 't2'], mods: { sciPct: 0.10, goldPct: 0.10, prodPct: 0.10 }, desc: '改革法令、建立制度，富国强兵。科研、金收、生产各 +10%。' },
+        { id: 'g6', tier: 6, name: '官制革新', cost: 6, req: ['g5'], mods: { sciPct: 0.08, goldPct: 0.08, prodPct: 0.08 }, instant: { stability: 5 }, desc: '整顿官制，按实绩考核官吏。科研、金收、生产各 +8%，稳定 +5。' },
+        { id: 'g7', tier: 7, name: '百年基业', cost: 8, req: ['g6'], mods: { foodPct: 0.12, growthPct: 0.08, goldPct: 0.10 }, instant: { prestige: 20 }, desc: '粮仓充实，国库有余钱。粮食 +12%、增长 +8%、金收 +10%，威望 +20。' },
         { id: 'g8', tier: 8, name: '政通人和', cost: 12, req: ['g7'], mods: { goldPct: 0.12, prodPct: 0.12, growthPct: 0.10 }, instant: { stability: 8, prestige: 25 }, desc: '（后期国策）政令畅通，百姓安乐。金收、生产各 +12%、增长 +10%，稳定 +8，威望 +25。' }
       ]
     },
     {
       id: 'military', name: '军事', color: '#c0584b',
       nodes: [
-        { id: 'm1', tier: 1, name: '什伍之制', cost: 3, req: [], mods: { armyDefPct: 0.10, manpowerPct: 0.05 }, desc: '五人为伍，十人为什。防御 +10%、人力 +5%。' },
-        { id: 'm2', tier: 2, name: '常备军制', cost: 3, req: ['m1'], mods: { armyAtkPct: 0.10, manpowerPct: 0.10 }, instant: { manpower: 15 }, desc: '募兵为业，训练有素。攻击 +10%、人力 +10%，立得 15 人力。' },
-        { id: 'm3a', tier: 3, name: '铁骑纵横', cost: 4, req: ['m2'], excl: ['m3b'], mods: { armyAtkPct: 0.15 }, instant: { prestige: 8 }, desc: '以骑制胜。攻击 +15%，威望 +8。' },
-        { id: 'm3b', tier: 3, name: '坚壁清野', cost: 4, req: ['m2'], excl: ['m3a'], mods: { armyDefPct: 0.15, cityDefPct: 0.15 }, desc: '深沟高垒。防御 +15%、城防 +15%。' },
-        { id: 'm4', tier: 4, name: '军功爵制', cost: 4, req: [], reqAny: ['m3a', 'm3b'], mods: { armyAtkPct: 0.10 }, instant: { prestige: 12, stability: -3 }, desc: '斩首授爵，士卒用命。攻击 +10%，威望 +12，稳定 -3。' },
+        { id: 'm1', tier: 1, name: '什伍之制', cost: 3, req: [], mods: { armyDefPct: 0.10, manpowerPct: 0.05 }, desc: '五人编成一伍，十人编成一什。防御 +10%、人力 +5%。' },
+        { id: 'm2', tier: 2, name: '常备军制', cost: 3, req: ['m1'], mods: { armyAtkPct: 0.10, manpowerPct: 0.10 }, instant: { manpower: 15 }, desc: '招募职业士兵，常年训练。攻击 +10%、人力 +10%，立得 15 人力。' },
+        { id: 'm3a', tier: 3, name: '铁骑纵横', cost: 4, req: ['m2'], excl: ['m3b'], mods: { armyAtkPct: 0.15 }, instant: { prestige: 8 }, desc: '靠骑兵取胜。攻击 +15%，威望 +8。' },
+        { id: 'm3b', tier: 3, name: '坚壁清野', cost: 4, req: ['m2'], excl: ['m3a'], mods: { armyDefPct: 0.15, cityDefPct: 0.15 }, desc: '挖深沟、筑高墙。防御 +15%、城防 +15%。' },
+        { id: 'm4', tier: 4, name: '军功爵制', cost: 4, req: [], reqAny: ['m3a', 'm3b'], mods: { armyAtkPct: 0.10 }, instant: { prestige: 12, stability: -3 }, desc: '按斩获敌人首级授予爵位，士兵愿意拼命。攻击 +10%，威望 +12，稳定 -3。' },
         { id: 'm5', tier: 5, name: '帝国陆军', cost: 5, req: ['m4'], mods: { armyAtkPct: 0.15, armyDefPct: 0.10 }, instant: { manpower: 30 }, desc: '车步骑俱备，号令统一。攻击 +15%、防御 +10%，立得 30 人力。' },
-        { id: 'm6', tier: 6, name: '参谋本部', cost: 7, req: ['m5'], mods: { armyAtkPct: 0.12, armyDefPct: 0.08 }, instant: { manpower: 15 }, desc: '运筹帷幄，节制诸军。攻击 +12%、防御 +8%，立得 15 人力。' },
-        { id: 'm7', tier: 7, name: '举国动员', cost: 9, req: ['m6'], mods: { manpowerPct: 0.20, armyAtkPct: 0.10, armyDefPct: 0.08 }, instant: { manpower: 40 }, desc: '全民皆兵，举国同仇。人力 +20%、攻击 +10%、防御 +8%，立得 40 人力。' },
-        { id: 'm8', tier: 8, name: '天下强军', cost: 12, req: ['m7'], mods: { armyAtkPct: 0.12, armyDefPct: 0.10, manpowerPct: 0.10 }, instant: { prestige: 20, manpower: 30 }, desc: '（后期国策）兵甲甲于列国。攻击 +12%、防御 +10%、人力 +10%，威望 +20，立得 30 人力。' }
+        { id: 'm6', tier: 6, name: '参谋本部', cost: 7, req: ['m5'], mods: { armyAtkPct: 0.12, armyDefPct: 0.08 }, instant: { manpower: 15 }, desc: '在帐中谋划，统一指挥各路军队。攻击 +12%、防御 +8%，立得 15 人力。' },
+        { id: 'm7', tier: 7, name: '举国动员', cost: 9, req: ['m6'], mods: { manpowerPct: 0.20, armyAtkPct: 0.10, armyDefPct: 0.08 }, instant: { manpower: 40 }, desc: '全民皆兵，举国上下同仇敌忾。人力 +20%、攻击 +10%、防御 +8%，立得 40 人力。' },
+        { id: 'm8', tier: 8, name: '天下强军', cost: 12, req: ['m7'], mods: { armyAtkPct: 0.12, armyDefPct: 0.10, manpowerPct: 0.10 }, instant: { prestige: 20, manpower: 30 }, desc: '（后期国策）军队装备列国第一。攻击 +12%、防御 +10%、人力 +10%，威望 +20，立得 30 人力。' }
       ]
     },
     {
       id: 'culture', name: '文教', color: '#5b8bb8',
       nodes: [
-        { id: 'c1', tier: 1, name: '设学宫', cost: 3, req: [], mods: { sciPct: 0.10 }, desc: '建学宫，聚生徒。科研 +10%。' },
-        { id: 'c2', tier: 2, name: '察举贤才', cost: 3, req: ['c1'], mods: { sciPct: 0.05, culturePct: 0.05 }, instant: { stability: 3 }, desc: '乡举里选，贤者在位。科研、文化各 +5%，稳定 +3。' },
-        { id: 'c3a', tier: 3, name: '独尊一学', cost: 4, req: ['c2'], excl: ['c3b'], mods: { sciPct: 0.15 }, instant: { stability: 6 }, desc: '罢黜异说，定于一尊。科研 +15%，稳定 +6。' },
-        { id: 'c3b', tier: 3, name: '百家争鸣', cost: 4, req: ['c2'], excl: ['c3a'], mods: { culturePct: 0.20, sciPct: 0.10 }, desc: '广开言路，学派并兴。文化 +20%、科研 +10%。' },
-        { id: 'c4', tier: 4, name: '编修史书', cost: 4, req: [], reqAny: ['c3a', 'c3b'], mods: { culturePct: 0.15 }, instant: { prestige: 10, stability: 3 }, desc: '立史馆，修国史。文化 +15%，威望 +10，稳定 +3。' },
-        { id: 'c5', tier: 5, name: '文治昌明', cost: 5, req: ['c4'], mods: { sciPct: 0.15, culturePct: 0.15 }, instant: { stability: 5 }, desc: '礼乐兴，教化行。科研、文化各 +15%，稳定 +5。' },
-        { id: 'c6', tier: 6, name: '礼乐制度', cost: 7, req: ['c5'], policySlots: 2, mods: { culturePct: 0.20, sciPct: 0.08 }, instant: { stability: 5, prestige: 10 }, desc: '制礼作乐，教化四方。文化 +20%、科研 +8%；政策卡槽 +2，稳定 +5，威望 +10。' },
-        { id: 'c7', tier: 7, name: '文明昌盛', cost: 9, req: ['c6'], mods: { culturePct: 0.25, sciPct: 0.10 }, instant: { prestige: 20 }, desc: '典章文物，甲于天下。文化 +25%、科研 +10%，威望 +20。' },
-        { id: 'c8', tier: 8, name: '万世文教', cost: 12, req: ['c7'], mods: { culturePct: 0.15, sciPct: 0.10, growthPct: 0.05 }, instant: { culture: 80, prestige: 20 }, desc: '（后期国策）教化远播，文脉不绝。文化 +15%、科研 +10%、增长 +5%，立得 80 文化，威望 +20。' }
+        { id: 'c1', tier: 1, name: '设学宫', cost: 3, req: [], mods: { sciPct: 0.10 }, desc: '建立学宫，招收学生。科研 +10%。' },
+        { id: 'c2', tier: 2, name: '察举贤才', cost: 3, req: ['c1'], mods: { sciPct: 0.05, culturePct: 0.05 }, instant: { stability: 3 }, desc: '由地方推举，让贤能的人做官。科研、文化各 +5%，稳定 +3。' },
+        { id: 'c3a', tier: 3, name: '独尊一学', cost: 4, req: ['c2'], excl: ['c3b'], mods: { sciPct: 0.15 }, instant: { stability: 6 }, desc: '压制不同学说，只尊一家。科研 +15%，稳定 +6。' },
+        { id: 'c3b', tier: 3, name: '百家争鸣', cost: 4, req: ['c2'], excl: ['c3a'], mods: { culturePct: 0.20, sciPct: 0.10 }, desc: '让人愿意说话，让各家学派兴起。文化 +20%、科研 +10%。' },
+        { id: 'c4', tier: 4, name: '编修史书', cost: 4, req: [], reqAny: ['c3a', 'c3b'], mods: { culturePct: 0.15 }, instant: { prestige: 10, stability: 3 }, desc: '设立史馆，编修国史。文化 +15%，威望 +10，稳定 +3。' },
+        { id: 'c5', tier: 5, name: '文治昌明', cost: 5, req: ['c4'], mods: { sciPct: 0.15, culturePct: 0.15 }, instant: { stability: 5 }, desc: '礼乐兴起，教化推行。科研、文化各 +15%，稳定 +5。' },
+        { id: 'c6', tier: 6, name: '礼乐制度', cost: 7, req: ['c5'], policySlots: 2, mods: { culturePct: 0.20, sciPct: 0.08 }, instant: { stability: 5, prestige: 10 }, desc: '制定礼乐，向四方推行教化。文化 +20%、科研 +8%；政策卡槽 +2，稳定 +5，威望 +10。' },
+        { id: 'c7', tier: 7, name: '文明昌盛', cost: 9, req: ['c6'], mods: { culturePct: 0.25, sciPct: 0.10 }, instant: { prestige: 20 }, desc: '典章制度和文化成就，列国第一。文化 +25%、科研 +10%，威望 +20。' },
+        { id: 'c8', tier: 8, name: '万世文教', cost: 12, req: ['c7'], mods: { culturePct: 0.15, sciPct: 0.10, growthPct: 0.05 }, instant: { culture: 80, prestige: 20 }, desc: '（后期国策）教化传得很远，文脉不断。文化 +15%、科研 +10%、增长 +5%，立得 80 文化，威望 +20。' }
       ]
     },
     {
       id: 'expansion', name: '霸业', color: '#9878bd',
       nodes: [
-        { id: 'e1', tier: 1, name: '屯田戍边', cost: 3, req: [], mods: { foodPct: 0.05, manpowerPct: 0.10 }, desc: '兵农合一，边地自给。粮食 +5%、人力 +10%。' },
-        { id: 'e2', tier: 2, name: '远交近攻', cost: 3, req: ['e1'], mods: { giftBonus: 0.50 }, instant: { prestige: 5 }, desc: '结远邻而攻近敌。赠礼效果 +50%，威望 +5。' },
-        { id: 'e3a', tier: 3, name: '开疆拓土', cost: 4, req: ['e2'], excl: ['e3b'], mods: { armyAtkPct: 0.10 }, instant: { manpower: 20 }, desc: '以攻为守。攻击 +10%，立得 20 人力。' },
-        { id: 'e3b', tier: 3, name: '守成之主', cost: 4, req: ['e2'], excl: ['e3a'], mods: { growthPct: 0.10, prodPct: 0.10 }, instant: { stability: 6 }, desc: '固本培元。增长 +10%、生产 +10%，稳定 +6。' },
-        { id: 'e4', tier: 4, name: '四方来朝', cost: 4, req: [], reqAny: ['e3a', 'e3b'], mods: { goldPct: 0.10, culturePct: 0.10 }, instant: { prestige: 20 }, desc: '威德远播。金收、文化各 +10%，威望 +20。' },
-        { id: 'e5', tier: 5, name: '天下共主', cost: 6, req: ['e4'], excl: ['d2'], mods: { armyAtkPct: 0.10, armyDefPct: 0.10, sciPct: 0.10, goldPct: 0.10 }, instant: { prestige: 30 }, desc: '九合诸侯，一匡天下。四维各 +10%，威望 +30。' },
-        { id: 'e6', tier: 6, name: '郡县天下', cost: 7, req: ['e5'], mods: { goldPct: 0.10, prodPct: 0.10, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '车同轨、书同文。金收、生产各 +10%，文化 +8%，威望 +10。' },
-        { id: 'e7', tier: 7, name: '万国来朝', cost: 9, req: ['e6'], mods: { goldPct: 0.12, culturePct: 0.12, giftBonus: 0.30 }, instant: { prestige: 30 }, desc: '四夷宾服，万国来朝。金收、文化各 +12%，赠礼效果 +30%，威望 +30。' },
-        { id: 'e8', tier: 8, name: '四海一家', cost: 12, req: ['e7'], mods: { goldPct: 0.10, prodPct: 0.08, culturePct: 0.10, giftBonus: 0.20 }, instant: { prestige: 30 }, desc: '（后期国策）天下一家，四海同风。金收 +10%、生产 +8%、文化 +10%，赠礼效果 +20%，威望 +30。' }
+        { id: 'e1', tier: 1, name: '屯田戍边', cost: 3, req: [], mods: { foodPct: 0.05, manpowerPct: 0.10 }, desc: '士兵战时打仗、闲时种田，边地自给自足。粮食 +5%、人力 +10%。' },
+        { id: 'e2', tier: 2, name: '远交近攻', cost: 3, req: ['e1'], mods: { giftBonus: 0.50 }, instant: { prestige: 5 }, desc: '结交远方的邻国，进攻近处的敌人。赠礼效果 +50%，威望 +5。' },
+        { id: 'e3a', tier: 3, name: '开疆拓土', cost: 4, req: ['e2'], excl: ['e3b'], mods: { armyAtkPct: 0.10 }, instant: { manpower: 20 }, desc: '用进攻代替防守。攻击 +10%，立得 20 人力。' },
+        { id: 'e3b', tier: 3, name: '守成之主', cost: 4, req: ['e2'], excl: ['e3a'], mods: { growthPct: 0.10, prodPct: 0.10 }, instant: { stability: 6 }, desc: '巩固根本。增长 +10%、生产 +10%，稳定 +6。' },
+        { id: 'e4', tier: 4, name: '四方来朝', cost: 4, req: [], reqAny: ['e3a', 'e3b'], mods: { goldPct: 0.10, culturePct: 0.10 }, instant: { prestige: 20 }, desc: '威望和恩德传向远方。金收、文化各 +10%，威望 +20。' },
+        { id: 'e5', tier: 5, name: '天下共主', cost: 6, req: ['e4'], excl: ['d2'], mods: { armyAtkPct: 0.10, armyDefPct: 0.10, sciPct: 0.10, goldPct: 0.10 }, instant: { prestige: 30 }, desc: '多次会合诸侯，扶正天下秩序。四维各 +10%，威望 +30。' },
+        { id: 'e6', tier: 6, name: '郡县天下', cost: 7, req: ['e5'], mods: { goldPct: 0.10, prodPct: 0.10, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '统一车轨，统一文字。金收、生产各 +10%，文化 +8%，威望 +10。' },
+        { id: 'e7', tier: 7, name: '万国来朝', cost: 9, req: ['e6'], mods: { goldPct: 0.12, culturePct: 0.12, giftBonus: 0.30 }, instant: { prestige: 30 }, desc: '周边各部归服，各国前来朝见。金收、文化各 +12%，赠礼效果 +30%，威望 +30。' },
+        { id: 'e8', tier: 8, name: '四海一家', cost: 12, req: ['e7'], mods: { goldPct: 0.10, prodPct: 0.08, culturePct: 0.10, giftBonus: 0.20 }, instant: { prestige: 30 }, desc: '（后期国策）天下一家，四海风俗相同。金收 +10%、生产 +8%、文化 +10%，赠礼效果 +20%，威望 +30。' }
       ]
     },
     {
       id: 'reform', name: '法家 · 变法', color: '#b07a4a',
       nodes: [
-        { id: 'r1', tier: 1, name: '刑名之学', cost: 3, req: [], mods: { sciPct: 0.05, goldPct: 0.05 }, desc: '明定法令，综核名实。科研、金收各 +5%。' },
-        { id: 'r2', tier: 2, name: '富国强兵', cost: 4, req: ['r1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, armyAtkPct: 0.05 }, desc: '以法致富，以法强兵。金收 +10%、生产 +5%、攻击 +5%。与内政「变法图强」互斥。' },
-        { id: 'r3', tier: 3, name: '令行禁止', cost: 6, req: ['r2'], mods: { goldPct: 0.10, prodPct: 0.10, armyDefPct: 0.06 }, instant: { stability: 5 }, desc: '（支线后期）法立而令行。金收、生产各 +10%、防御 +6%，稳定 +5。' }
+        { id: 'r1', tier: 1, name: '刑名之学', cost: 3, req: [], mods: { sciPct: 0.05, goldPct: 0.05 }, desc: '明确法令，按实际政绩核对名声。科研、金收各 +5%。' },
+        { id: 'r2', tier: 2, name: '富国强兵', cost: 4, req: ['r1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, armyAtkPct: 0.05 }, desc: '靠法令富国，靠法令强军。金收 +10%、生产 +5%、攻击 +5%。与内政「变法图强」互斥。' },
+        { id: 'r3', tier: 3, name: '令行禁止', cost: 6, req: ['r2'], mods: { goldPct: 0.10, prodPct: 0.10, armyDefPct: 0.06 }, instant: { stability: 5 }, desc: '（支线后期）法令立下，就能推行。金收、生产各 +10%、防御 +6%，稳定 +5。' }
       ]
     },
     {
       id: 'diplomacy', name: '纵横 · 邦交', color: '#7f8fbd',
       nodes: [
-        { id: 'd1', tier: 1, name: '合纵连横', cost: 3, req: [], mods: { giftBonus: 0.25, culturePct: 0.03 }, desc: '结盟而制敌。赠礼效果 +25%，文化 +3%。' },
-        { id: 'd2', tier: 2, name: '纵横捭阖', cost: 4, req: ['d1'], excl: ['e5'], mods: { giftBonus: 0.50, goldPct: 0.05, culturePct: 0.05 }, instant: { prestige: 15 }, desc: '一怒而诸侯惧，安居而天下熄。赠礼效果 +50%，金收、文化各 +5%，威望 +15。与霸业「天下共主」互斥。' },
-        { id: 'd3', tier: 3, name: '纵横天下', cost: 6, req: ['d2'], mods: { giftBonus: 0.30, goldPct: 0.08, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '（支线后期）纵横之士，游说列国。赠礼效果 +30%，金收、文化各 +8%，威望 +10。' }
+        { id: 'd1', tier: 1, name: '合纵连横', cost: 3, req: [], mods: { giftBonus: 0.25, culturePct: 0.03 }, desc: '靠结盟牵制敌人。赠礼效果 +25%，文化 +3%。' },
+        { id: 'd2', tier: 2, name: '纵横捭阖', cost: 4, req: ['d1'], excl: ['e5'], mods: { giftBonus: 0.50, goldPct: 0.05, culturePct: 0.05 }, instant: { prestige: 15 }, desc: '一发怒诸侯都害怕，一安定天下就太平。赠礼效果 +50%，金收、文化各 +5%，威望 +15。与霸业「天下共主」互斥。' },
+        { id: 'd3', tier: 3, name: '纵横天下', cost: 6, req: ['d2'], mods: { giftBonus: 0.30, goldPct: 0.08, culturePct: 0.08 }, instant: { prestige: 10 }, desc: '（支线后期）靠游说列国的纵横家。赠礼效果 +30%，金收、文化各 +8%，威望 +10。' }
       ]
     },
     {
       id: 'commerce', name: '货殖 · 商工', color: '#c9a25c',
       nodes: [
-        { id: 't1', tier: 1, name: '通商惠工', cost: 3, req: [], mods: { goldPct: 0.05, prodPct: 0.03 }, desc: '关市无扰，百工乐业。金收 +5%、生产 +3%。' },
-        { id: 't2', tier: 2, name: '平准均输', cost: 4, req: ['t1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, growthPct: 0.03 }, desc: '均输平准，财货流通。金收 +10%、生产 +5%、增长 +3%。与内政「变法图强」互斥。' },
-        { id: 't3', tier: 3, name: '百业俱兴', cost: 6, req: ['t2'], mods: { goldPct: 0.12, prodPct: 0.08, growthPct: 0.05 }, instant: { gold: 50 }, desc: '（支线后期）商工并盛。金收 +12%、生产 +8%、增长 +5%，立得 50 金。' }
+        { id: 't1', tier: 1, name: '通商惠工', cost: 3, req: [], mods: { goldPct: 0.05, prodPct: 0.03 }, desc: '关卡集市不设阻碍，百工安心生产。金收 +5%、生产 +3%。' },
+        { id: 't2', tier: 2, name: '平准均输', cost: 4, req: ['t1'], excl: ['g5'], mods: { goldPct: 0.10, prodPct: 0.05, growthPct: 0.03 }, desc: '由国家调节运输和物价，让货物流通。金收 +10%、生产 +5%、增长 +3%。与内政「变法图强」互斥。' },
+        { id: 't3', tier: 3, name: '百业俱兴', cost: 6, req: ['t2'], mods: { goldPct: 0.12, prodPct: 0.08, growthPct: 0.05 }, instant: { gold: 50 }, desc: '（支线后期）商业和手工业一起兴旺。金收 +12%、生产 +8%、增长 +5%，立得 50 金。' }
       ]
     }
   ];
@@ -341,24 +341,24 @@
       nodes: [
         { id: 'ro1', tier: 1, name: '军团大道', cost: 3, req: [], mods: { armyDefPct: 0.08, goldPct: 0.05 }, desc: '条条大路通罗马。防御 +8%、金收 +5%。' },
         { id: 'ro2', tier: 2, name: '内海舰队', cost: 4, req: ['ro1'], mods: { goldPct: 0.10, armyAtkPct: 0.05 }, desc: '我们的海。金收 +10%、攻击 +5%。' },
-        { id: 'ro3', tier: 3, name: '罗马和平', cost: 5, req: ['ro2'], mods: { culturePct: 0.15, sciPct: 0.05 }, instant: { prestige: 20, stability: 5 }, desc: '条条大路皆通法治。文化 +15%、科研 +5%，威望 +20、稳定 +5。' }
+        { id: 'ro3', tier: 3, name: '罗马和平', cost: 5, req: ['ro2'], mods: { culturePct: 0.15, sciPct: 0.05 }, instant: { prestige: 20, stability: 5 }, desc: '条条大路都通向法治。文化 +15%、科研 +5%，威望 +20、稳定 +5。' }
       ]
     },
     {
       id: 'flavor_egypt', name: '埃及 · 尼罗河的赠礼', color: '#c9a45c', flavor: true, cond: 'egypt',
       condDesc: '拥有至少 3 座城市，且领有 1 处「粮仓之地」战略点',
       nodes: [
-        { id: 'eg1', tier: 1, name: '灌溉工程', cost: 3, req: [], mods: { foodPct: 0.15, growthPct: 0.08 }, desc: '引水灌田。粮食 +15%、增长 +8%。' },
-        { id: 'eg2', tier: 2, name: '金字塔群', cost: 4, req: ['eg1'], mods: { culturePct: 0.15 }, instant: { prestige: 15 }, desc: '事死如生。文化 +15%、威望 +15。' },
-        { id: 'eg3', tier: 3, name: '法老粮仓', cost: 5, req: ['eg2'], mods: { growthPct: 0.12, foodPct: 0.10 }, instant: { manpower: 20 }, desc: '七年丰年、七年荒年皆有所备。增长 +12%、粮食 +10%，立得 20 人力。' }
+        { id: 'eg1', tier: 1, name: '灌溉工程', cost: 3, req: [], mods: { foodPct: 0.15, growthPct: 0.08 }, desc: '引水灌溉农田。粮食 +15%、增长 +8%。' },
+        { id: 'eg2', tier: 2, name: '金字塔群', cost: 4, req: ['eg1'], mods: { culturePct: 0.15 }, instant: { prestige: 15 }, desc: '对待死者如同生前。文化 +15%、威望 +15。' },
+        { id: 'eg3', tier: 3, name: '法老粮仓', cost: 5, req: ['eg2'], mods: { growthPct: 0.12, foodPct: 0.10 }, instant: { manpower: 20 }, desc: '七年丰年、七年荒年都有储备。增长 +12%、粮食 +10%，立得 20 人力。' }
       ]
     },
     {
       id: 'flavor_han', name: '华夏 · 礼乐天下', color: '#b0503f', flavor: true, cond: 'han',
       condDesc: '已研究至少 5 项科技，且建成至少 1 座学宫或图书馆等文教建筑',
       nodes: [
-        { id: 'ha1', tier: 1, name: '史官制度', cost: 3, req: [], mods: { sciPct: 0.10, culturePct: 0.08 }, desc: '左史记言，右史记事。科研 +10%、文化 +8%。' },
-        { id: 'ha2', tier: 2, name: '郡县制', cost: 4, req: ['ha1'], mods: { goldPct: 0.10, prodPct: 0.10 }, desc: '海内为郡县。金收 +10%、生产 +10%。' },
+        { id: 'ha1', tier: 1, name: '史官制度', cost: 3, req: [], mods: { sciPct: 0.10, culturePct: 0.08 }, desc: '左史记下言论，右史记下事件。科研 +10%、文化 +8%。' },
+        { id: 'ha2', tier: 2, name: '郡县制', cost: 4, req: ['ha1'], mods: { goldPct: 0.10, prodPct: 0.10 }, desc: '把全国划为郡县。金收 +10%、生产 +10%。' },
         { id: 'ha3', tier: 3, name: '天下秩序', cost: 5, req: ['ha2'], mods: { sciPct: 0.05, culturePct: 0.05 }, instant: { prestige: 25, stability: 5 }, desc: '书同文，车同轨。科研、文化各 +5%，威望 +25、稳定 +5。' }
       ]
     }
@@ -379,33 +379,33 @@
   });
 
   var TRAITS = {
-    brave:      { id: 'brave',      name: '勇武',   desc: '临阵不退。勇武+3、武略+2，所率军队攻击+5%。', stats: { prowess: 3, martial: 2 }, mods: { armyAtkPct: 0.05 } },
-    calm:       { id: 'calm',       name: '沉稳',   desc: '老成持重。治国+2、魅力+1，生产+4%、增长+3%。', stats: { stewardship: 2, charisma: 1 }, mods: { prodPct: 0.04, growthPct: 0.03 } },
-    cruel:      { id: 'cruel',      name: '暴虐',   desc: '严刑峻法。智谋+3，攻击+10%、金收+8%。', stats: { intrigue: 3 }, mods: { armyAtkPct: 0.10, goldPct: 0.08 } },
-    benevolent: { id: 'benevolent', name: '仁厚',   desc: '宽以待民。魅力+3、增长+10%、粮食+5%。', stats: { charisma: 3 }, mods: { growthPct: 0.10, foodPct: 0.05 } },
-    suspicious: { id: 'suspicious', name: '多疑',   desc: '草木皆兵。智谋+3、科研+5%、防御+4%。', stats: { intrigue: 3 }, mods: { sciPct: 0.05, armyDefPct: 0.04 } },
-    scholar:    { id: 'scholar',    name: '博学',   desc: '旁通百家。治国+2、智谋+1，科研+10%。', stats: { stewardship: 2, intrigue: 1 }, mods: { sciPct: 0.10 } },
-    strategist: { id: 'strategist', name: '战略家', desc: '知彼知己。武略+3、武艺+2，防御+10%、攻击+5%。', stats: { martial: 3, prowess: 2 }, mods: { armyDefPct: 0.10, armyAtkPct: 0.05 } },
-    orator:     { id: 'orator',     name: '辩才',   desc: '折冲樽俎。魅力+3，赠礼效果+50%。', stats: { charisma: 3 }, mods: { giftBonus: 0.5 } },
-    greedy:     { id: 'greedy',     name: '贪婪',   desc: '聚敛无度。治国+2，金收+12%（缺陷：贪墨之名）。', stats: { stewardship: 2 }, mods: { goldPct: 0.12 } },
-    pious:      { id: 'pious',      name: '虔敬',   desc: '敬天法祖。魅力+2、治国+2，文化+10%。', stats: { charisma: 2, stewardship: 2 }, mods: { culturePct: 0.10 } },
+    brave:      { id: 'brave',      name: '勇武',   desc: '带头冲锋，绝不后退。勇武+3、武略+2，所率军队攻击+5%。', stats: { prowess: 3, martial: 2 }, mods: { armyAtkPct: 0.05 } },
+    calm:       { id: 'calm',       name: '沉稳',   desc: '遇事稳重。治国+2、魅力+1，生产+4%、增长+3%。', stats: { stewardship: 2, charisma: 1 }, mods: { prodPct: 0.04, growthPct: 0.03 } },
+    cruel:      { id: 'cruel',      name: '暴虐',   desc: '靠严刑立威。智谋+3，攻击+10%、金收+8%。', stats: { intrigue: 3 }, mods: { armyAtkPct: 0.10, goldPct: 0.08 } },
+    benevolent: { id: 'benevolent', name: '仁厚',   desc: '对百姓宽厚。魅力+3、增长+10%、粮食+5%。', stats: { charisma: 3 }, mods: { growthPct: 0.10, foodPct: 0.05 } },
+    suspicious: { id: 'suspicious', name: '多疑',   desc: '对谁都提防。智谋+3、科研+5%、防御+4%。', stats: { intrigue: 3 }, mods: { sciPct: 0.05, armyDefPct: 0.04 } },
+    scholar:    { id: 'scholar',    name: '博学',   desc: '博览群书。治国+2、智谋+1，科研+10%。', stats: { stewardship: 2, intrigue: 1 }, mods: { sciPct: 0.10 } },
+    strategist: { id: 'strategist', name: '战略家', desc: '了解敌我。武略+3、武艺+2，防御+10%、攻击+5%。', stats: { martial: 3, prowess: 2 }, mods: { armyDefPct: 0.10, armyAtkPct: 0.05 } },
+    orator:     { id: 'orator',     name: '辩才',   desc: '擅长在谈判桌上取胜。魅力+3，赠礼效果+50%。', stats: { charisma: 3 }, mods: { giftBonus: 0.5 } },
+    greedy:     { id: 'greedy',     name: '贪婪',   desc: '搜刮钱财没有节制。治国+2，金收+12%（缺陷：贪墨之名）。', stats: { stewardship: 2 }, mods: { goldPct: 0.12 } },
+    pious:      { id: 'pious',      name: '虔敬',   desc: '敬重上天，按时祭祀祖先。魅力+2、治国+2，文化+10%。', stats: { charisma: 2, stewardship: 2 }, mods: { culturePct: 0.10 } },
     quick:      { id: 'quick',      name: '机敏',   desc: '善于应变。智谋+2、武略+1，攻击+4%、防御+3%。', stats: { intrigue: 2, martial: 1 }, mods: { armyAtkPct: 0.04, armyDefPct: 0.03 } },
-    diligent:   { id: 'diligent',   name: '勤勉',   desc: '事必躬亲。治国+3，生产+8%。', stats: { stewardship: 3 }, mods: { prodPct: 0.08 } },
+    diligent:   { id: 'diligent',   name: '勤勉',   desc: '凡事亲自过问。治国+3，生产+8%。', stats: { stewardship: 3 }, mods: { prodPct: 0.08 } },
     just:       { id: 'just',       name: '公正',   desc: '赏罚分明。魅力+2、治国+2，增长+5%、金收+5%。', stats: { charisma: 2, stewardship: 2 }, mods: { growthPct: 0.05, goldPct: 0.05 } },
-    wrathful:   { id: 'wrathful',   name: '暴烈',   desc: '雷霆之怒。武略+2、武艺+1，攻击+10%。', stats: { martial: 2, prowess: 1 }, mods: { armyAtkPct: 0.10 } },
-    craven:     { id: 'craven',     name: '怯懦',   desc: '临阵畏缩。武艺-2、武略-1（缺陷，可换点数）。', stats: { prowess: -2, martial: -1 } },
+    wrathful:   { id: 'wrathful',   name: '暴烈',   desc: '脾气暴烈。武略+2、武艺+1，攻击+10%。', stats: { martial: 2, prowess: 1 }, mods: { armyAtkPct: 0.10 } },
+    craven:     { id: 'craven',     name: '怯懦',   desc: '一上阵就怯场。武艺-2、武略-1（缺陷，可换点数）。', stats: { prowess: -2, martial: -1 } },
     sickly:     { id: 'sickly',     name: '体弱',   desc: '不耐劳苦。武艺-2、武略-1，科研+5%（缺陷，可换点数）。', stats: { prowess: -2, martial: -1 }, mods: { sciPct: 0.05 } },
-    gp_general:  { id: 'gp_general',  name: '万人敌',   desc: '一代名将，所向披靡。武略+3、勇武+2，陆军攻击 +8%、防御 +5%。', stats: { martial: 3, prowess: 2 }, mods: { armyAtkPct: 0.08, armyDefPct: 0.05 } },
-    gp_merchant: { id: 'gp_merchant', name: '陶朱之才', desc: '货殖通神。治国+3、智谋+1，金收 +10%、赠礼效果 +10%。', stats: { stewardship: 3, intrigue: 1 }, mods: { goldPct: 0.10, giftBonus: 0.10 } },
+    gp_general:  { id: 'gp_general',  name: '万人敌',   desc: '一代名将，打到哪里赢到哪里。武略+3、勇武+2，陆军攻击 +8%、防御 +5%。', stats: { martial: 3, prowess: 2 }, mods: { armyAtkPct: 0.08, armyDefPct: 0.05 } },
+    gp_merchant: { id: 'gp_merchant', name: '陶朱之才', desc: '经商的天才。治国+3、智谋+1，金收 +10%、赠礼效果 +10%。', stats: { stewardship: 3, intrigue: 1 }, mods: { goldPct: 0.10, giftBonus: 0.10 } },
     gp_writer:   { id: 'gp_writer',   name: '文采风流', desc: '文章传世。魅力+2、智谋+2，文化 +12%、科研 +5%。', stats: { charisma: 2, intrigue: 2 }, mods: { culturePct: 0.12, sciPct: 0.05 } },
-    gp_engineer: { id: 'gp_engineer', name: '匠心独运', desc: '营造如神。治国+3，生产 +10%、城防 +5%。', stats: { stewardship: 3 }, mods: { prodPct: 0.10, cityDefPct: 0.05 } }
+    gp_engineer: { id: 'gp_engineer', name: '匠心独运', desc: '营造技艺出神入化。治国+3，生产 +10%、城防 +5%。', stats: { stewardship: 3 }, mods: { prodPct: 0.10, cityDefPct: 0.05 } }
   };
   var TRAIT_IDS = Object.keys(TRAITS);
   // 0.5.4 伟人：文化/奇观/商贸/战功里程碑授予；1 个独特特质 + 1 个主动能力。
   var GREAT_PEOPLE = {
     writer: {
       id: 'writer', name: '文豪', trait: 'gp_writer', trigger: { cultureEarned: 2000 },
-      desc: '以文章教化天下。',
+      desc: '用文章影响天下。',
       ability: { id: 'masterpiece', name: '传世之作', desc: '立即获得 60 文化和 5 威望。', cd: 5 }
     },
     engineer: {
@@ -415,37 +415,37 @@
     },
     merchant: {
       id: 'merchant', name: '大商', trait: 'gp_merchant', trigger: { tech: 'banking', activeRoutes: 3, sharePct: 40 },
-      desc: '通有无，权贵贱，富甲一方。',
+      desc: '互通有无、调节物价，富甲一方。',
       ability: { id: 'windfall', name: '奇货可居', desc: '立即获得一笔金收（按当前商路规模）。', cd: 5 }
     },
     general: {
       id: 'general', name: '名将', trait: 'gp_general', trigger: { battleWins: 5 },
-      desc: '临阵决胜，威震邻邦。',
+      desc: '在战场上决出胜负，威名震动邻国。',
       ability: { id: 'drill', name: '沙场点兵', desc: '须先拜将；所率军团获得 30 点经验。', cd: 5 }
     }
   };
   // 0.5.4 轻量宗教：5 个教派/学派择一；神庙产信仰；信仰换 5 年神眷。
   var RELIGIONS = {
-    heaven:    { id: 'heaven', name: '敬天教', desc: '敬天畏命，重农安民。', mods: { growthPct: 0.02, culturePct: 0.02 }, favor: { name: '风调雨顺', cost: 40, duration: 5, mods: { foodPct: 0.10, growthPct: 0.06 } } },
-    ancestors: { id: 'ancestors', name: '祖先崇拜', desc: '慎终追远，宗族相保。', mods: { armyDefPct: 0.02, growthPct: 0.02 }, favor: { name: '祖灵庇佑', cost: 40, duration: 5, mods: { armyAtkPct: 0.06, armyDefPct: 0.06, manpowerPct: 0.10 } } },
-    scholars:  { id: 'scholars', name: '文庙学统', desc: '尊师重道，以学化民。', mods: { sciPct: 0.03, culturePct: 0.02 }, favor: { name: '文运昌盛', cost: 40, duration: 5, mods: { sciPct: 0.08, culturePct: 0.06 } } },
+    heaven:    { id: 'heaven', name: '敬天教', desc: '敬畏天命，重视农业、安定百姓。', mods: { growthPct: 0.02, culturePct: 0.02 }, favor: { name: '风调雨顺', cost: 40, duration: 5, mods: { foodPct: 0.10, growthPct: 0.06 } } },
+    ancestors: { id: 'ancestors', name: '祖先崇拜', desc: '郑重办理丧祭、追念先人，宗族互相扶持。', mods: { armyDefPct: 0.02, growthPct: 0.02 }, favor: { name: '祖灵庇佑', cost: 40, duration: 5, mods: { armyAtkPct: 0.06, armyDefPct: 0.06, manpowerPct: 0.10 } } },
+    scholars:  { id: 'scholars', name: '文庙学统', desc: '尊敬师长、重视学问，用教育感化百姓。', mods: { sciPct: 0.03, culturePct: 0.02 }, favor: { name: '文运昌盛', cost: 40, duration: 5, mods: { sciPct: 0.08, culturePct: 0.06 } } },
     nature:    { id: 'nature', name: '山川信仰', desc: '依山傍水，敬奉自然。', mods: { foodPct: 0.03 }, favor: { name: '山川丰年', cost: 40, duration: 5, mods: { foodPct: 0.12, growthPct: 0.06 } } },
-    merchants: { id: 'merchants', name: '财神商道', desc: '通商逐利，财货流通。', mods: { goldPct: 0.03 }, favor: { name: '财源广进', cost: 40, duration: 5, mods: { goldPct: 0.10, prodPct: 0.05 } } }
+    merchants: { id: 'merchants', name: '财神商道', desc: '通商赚钱，让货物流通。', mods: { goldPct: 0.03 }, favor: { name: '财源广进', cost: 40, duration: 5, mods: { goldPct: 0.10, prodPct: 0.05 } } }
   };
   var RELIGION_IDS = Object.keys(RELIGIONS);
   // 0.5.3 政策卡：用文化研习并放入卡槽；基础 8 槽，国策「礼乐制度」完成后 +2 槽。
   var POLICY_CARDS = [
-    { id: 'light_tax', name: '轻徭薄赋', cost: 30, mods: { goldPct: 0.04, growthPct: 0.03 }, desc: '与民休息。金收 +4%、人口增长 +3%。' },
-    { id: 'farm_policy', name: '劝农桑', cost: 35, mods: { foodPct: 0.06, growthPct: 0.03 }, desc: '重农固本。粮食 +6%、人口增长 +3%。' },
-    { id: 'craft_policy', name: '百工之政', cost: 45, mods: { prodPct: 0.05, goldPct: 0.03 }, desc: '百工竞巧。生产 +5%、金收 +3%。' },
-    { id: 'scholar_policy', name: '崇文兴学', cost: 40, mods: { sciPct: 0.05, culturePct: 0.04 }, desc: '尊师重道。科研 +5%、文化 +4%。' },
-    { id: 'rites_policy', name: '礼乐教化', cost: 35, mods: { culturePct: 0.07 }, desc: '礼乐兴邦。文化 +7%。' },
-    { id: 'law_policy', name: '明法慎刑', cost: 45, mods: { armyDefPct: 0.03, goldPct: 0.03 }, desc: '法度严明。陆军防御 +3%、金收 +3%。' },
-    { id: 'army_policy', name: '强兵之法', cost: 40, mods: { armyAtkPct: 0.04, armyDefPct: 0.03 }, desc: '治军经武。陆军攻击 +4%、防御 +3%。' },
-    { id: 'maritime_policy', name: '漕运海贸', cost: 50, mods: { goldPct: 0.06 }, desc: '通江达海。金收 +6%。' },
+    { id: 'light_tax', name: '轻徭薄赋', cost: 30, mods: { goldPct: 0.04, growthPct: 0.03 }, desc: '让百姓休养生息。金收 +4%、人口增长 +3%。' },
+    { id: 'farm_policy', name: '劝农桑', cost: 35, mods: { foodPct: 0.06, growthPct: 0.03 }, desc: '重视农业，巩固根本。粮食 +6%、人口增长 +3%。' },
+    { id: 'craft_policy', name: '百工之政', cost: 45, mods: { prodPct: 0.05, goldPct: 0.03 }, desc: '百工争相钻研技艺。生产 +5%、金收 +3%。' },
+    { id: 'scholar_policy', name: '崇文兴学', cost: 40, mods: { sciPct: 0.05, culturePct: 0.04 }, desc: '尊敬师长、重视学问。科研 +5%、文化 +4%。' },
+    { id: 'rites_policy', name: '礼乐教化', cost: 35, mods: { culturePct: 0.07 }, desc: '用礼乐治理国家。文化 +7%。' },
+    { id: 'law_policy', name: '明法慎刑', cost: 45, mods: { armyDefPct: 0.03, goldPct: 0.03 }, desc: '法令严明。陆军防御 +3%、金收 +3%。' },
+    { id: 'army_policy', name: '强兵之法', cost: 40, mods: { armyAtkPct: 0.04, armyDefPct: 0.03 }, desc: '整顿军队，经营武备。陆军攻击 +4%、防御 +3%。' },
+    { id: 'maritime_policy', name: '漕运海贸', cost: 50, mods: { goldPct: 0.06 }, desc: '打通内河和海上航路。金收 +6%。' },
     { id: 'academy_policy', name: '兴学养士', cost: 55, mods: { sciPct: 0.07 }, desc: '广设学馆。科研 +7%。' },
-    { id: 'charity_policy', name: '赈灾济民', cost: 35, mods: { foodPct: 0.03, growthPct: 0.05 }, desc: '仓廪有备。粮食 +3%、人口增长 +5%。' },
-    { id: 'envoy_policy', name: '遣使通好', cost: 40, mods: { giftBonus: 0.15, culturePct: 0.03 }, desc: '折冲樽俎。赠礼效果 +15%、文化 +3%。' },
+    { id: 'charity_policy', name: '赈灾济民', cost: 35, mods: { foodPct: 0.03, growthPct: 0.05 }, desc: '粮仓有储备。粮食 +3%、人口增长 +5%。' },
+    { id: 'envoy_policy', name: '遣使通好', cost: 40, mods: { giftBonus: 0.15, culturePct: 0.03 }, desc: '擅长在谈判桌上取胜。赠礼效果 +15%、文化 +3%。' },
     { id: 'reform_policy', name: '军制改革', cost: 60, mods: { armyAtkPct: 0.06, armyDefPct: 0.04 }, desc: '整顿军制。陆军攻击 +6%、防御 +4%。' }
   ];
   var POLICY_BY_ID = {};
@@ -454,26 +454,26 @@
   // 0.5.3 开局词条：每次开局滚 10 条（白 4 / 蓝 3 / 紫 2 / 金 1），取 2 正 1 负为「本局天命词条」。
   var QUALITY_NAMES = { white: '白', blue: '蓝', purple: '紫', gold: '金' };
   var OPENING_TRAITS = [
-    { id: 'w_brave', name: '勇武', quality: 'white', polarity: 'pos', mods: { armyAtkPct: 0.03 }, desc: '士卒乐战，陆军攻击 +3%。' },
-    { id: 'w_thrifty', name: '节俭', quality: 'white', polarity: 'pos', mods: { goldPct: 0.02 }, desc: '用度有节，金收 +2%。' },
-    { id: 'w_diligent', name: '勤勉', quality: 'white', polarity: 'pos', mods: { prodPct: 0.02 }, desc: '百务不怠，生产 +2%。' },
-    { id: 'w_craven', name: '怯懦', quality: 'white', polarity: 'neg', mods: { armyDefPct: -0.03 }, desc: '临阵畏缩，防御 -3%。' },
-    { id: 'w_sickly', name: '体弱', quality: 'white', polarity: 'neg', mods: { manpowerPct: -0.03 }, desc: '不耐劳苦，人力增长 -3%。' },
-    { id: 'w_greedy', name: '贪婪', quality: 'white', polarity: 'neg', mods: { growthPct: -0.02, goldPct: 0.02 }, desc: '聚敛无度，增长 -2%、金收 +2%。' },
-    { id: 'b_scholar', name: '博学', quality: 'blue', polarity: 'pos', mods: { sciPct: 0.04 }, desc: '旁通典籍，科研 +4%。' },
-    { id: 'b_orator', name: '善辩', quality: 'blue', polarity: 'pos', mods: { giftBonus: 0.10 }, desc: '辞令敏捷，赠礼效果 +10%。' },
-    { id: 'b_just', name: '公正', quality: 'blue', polarity: 'pos', mods: { growthPct: 0.03 }, desc: '刑罚平允，增长 +3%。' },
-    { id: 'b_suspicious', name: '多疑', quality: 'blue', polarity: 'neg', mods: { giftBonus: -0.10 }, desc: '猜忌群臣，赠礼效果 -10%。' },
-    { id: 'b_lazy', name: '怠惰', quality: 'blue', polarity: 'neg', mods: { prodPct: -0.04 }, desc: '政事废弛，生产 -4%。' },
-    { id: 'p_strategist', name: '知兵', quality: 'purple', polarity: 'pos', mods: { armyAtkPct: 0.03, armyDefPct: 0.04 }, desc: '知彼知己，陆军攻击 +3%、防御 +4%。' },
-    { id: 'p_administrator', name: '理财', quality: 'purple', polarity: 'pos', mods: { goldPct: 0.05 }, desc: '善于度支，金收 +5%。' },
-    { id: 'p_pious', name: '虔敬', quality: 'purple', polarity: 'pos', mods: { culturePct: 0.05 }, desc: '敬天法祖，文化 +5%。' },
-    { id: 'p_cruel', name: '暴虐', quality: 'purple', polarity: 'neg', mods: { growthPct: -0.04, armyAtkPct: 0.02 }, desc: '严刑峻法，增长 -4%、攻击 +2%。' },
-    { id: 'p_paranoid', name: '猜忌', quality: 'purple', polarity: 'neg', mods: { sciPct: -0.03, armyDefPct: 0.02 }, desc: '内耗才智，科研 -3%、防御 +2%。' },
-    { id: 'g_unifier', name: '天命所归', quality: 'gold', polarity: 'pos', mods: { goldPct: 0.08, culturePct: 0.08 }, desc: '众望所归，金收、文化各 +8%。' },
-    { id: 'g_sage', name: '圣王之资', quality: 'gold', polarity: 'pos', mods: { sciPct: 0.08, culturePct: 0.06 }, desc: '天纵之圣，科研 +8%、文化 +6%。' },
-    { id: 'g_conqueror', name: '征服之才', quality: 'gold', polarity: 'pos', mods: { armyAtkPct: 0.08, armyDefPct: 0.04 }, desc: '雄才大略，陆军攻击 +8%、防御 +4%。' },
-    { id: 'g_tyrant', name: '暴君之相', quality: 'gold', polarity: 'neg', mods: { armyAtkPct: 0.06, growthPct: -0.06, culturePct: -0.04 }, desc: '以力服人，攻击 +6%，增长 -6%、文化 -4%。' }
+    { id: 'w_brave', name: '勇武', quality: 'white', polarity: 'pos', mods: { armyAtkPct: 0.03 }, desc: '士兵愿意打仗，陆军攻击 +3%。' },
+    { id: 'w_thrifty', name: '节俭', quality: 'white', polarity: 'pos', mods: { goldPct: 0.02 }, desc: '花钱有节制，金收 +2%。' },
+    { id: 'w_diligent', name: '勤勉', quality: 'white', polarity: 'pos', mods: { prodPct: 0.02 }, desc: '各样事务都不懈怠，生产 +2%。' },
+    { id: 'w_craven', name: '怯懦', quality: 'white', polarity: 'neg', mods: { armyDefPct: -0.03 }, desc: '一上阵就退缩，防御 -3%。' },
+    { id: 'w_sickly', name: '体弱', quality: 'white', polarity: 'neg', mods: { manpowerPct: -0.03 }, desc: '吃不了苦，人力增长 -3%。' },
+    { id: 'w_greedy', name: '贪婪', quality: 'white', polarity: 'neg', mods: { growthPct: -0.02, goldPct: 0.02 }, desc: '搜刮钱财没有节制，增长 -2%、金收 +2%。' },
+    { id: 'b_scholar', name: '博学', quality: 'blue', polarity: 'pos', mods: { sciPct: 0.04 }, desc: '读遍各家典籍，科研 +4%。' },
+    { id: 'b_orator', name: '善辩', quality: 'blue', polarity: 'pos', mods: { giftBonus: 0.10 }, desc: '口才好，赠礼效果 +10%。' },
+    { id: 'b_just', name: '公正', quality: 'blue', polarity: 'pos', mods: { growthPct: 0.03 }, desc: '刑罚公正，增长 +3%。' },
+    { id: 'b_suspicious', name: '多疑', quality: 'blue', polarity: 'neg', mods: { giftBonus: -0.10 }, desc: '猜疑群臣，赠礼效果 -10%。' },
+    { id: 'b_lazy', name: '怠惰', quality: 'blue', polarity: 'neg', mods: { prodPct: -0.04 }, desc: '政务荒废，生产 -4%。' },
+    { id: 'p_strategist', name: '知兵', quality: 'purple', polarity: 'pos', mods: { armyAtkPct: 0.03, armyDefPct: 0.04 }, desc: '了解敌我，陆军攻击 +3%、防御 +4%。' },
+    { id: 'p_administrator', name: '理财', quality: 'purple', polarity: 'pos', mods: { goldPct: 0.05 }, desc: '善于理财，金收 +5%。' },
+    { id: 'p_pious', name: '虔敬', quality: 'purple', polarity: 'pos', mods: { culturePct: 0.05 }, desc: '敬重上天、按时祭祀祖先，文化 +5%。' },
+    { id: 'p_cruel', name: '暴虐', quality: 'purple', polarity: 'neg', mods: { growthPct: -0.04, armyAtkPct: 0.02 }, desc: '靠严刑立威，增长 -4%、攻击 +2%。' },
+    { id: 'p_paranoid', name: '猜忌', quality: 'purple', polarity: 'neg', mods: { sciPct: -0.03, armyDefPct: 0.02 }, desc: '把聪明才智耗在内斗上，科研 -3%、防御 +2%。' },
+    { id: 'g_unifier', name: '天命所归', quality: 'gold', polarity: 'pos', mods: { goldPct: 0.08, culturePct: 0.08 }, desc: '人心所向，金收、文化各 +8%。' },
+    { id: 'g_sage', name: '圣王之资', quality: 'gold', polarity: 'pos', mods: { sciPct: 0.08, culturePct: 0.06 }, desc: '天生聪慧过人，科研 +8%、文化 +6%。' },
+    { id: 'g_conqueror', name: '征服之才', quality: 'gold', polarity: 'pos', mods: { armyAtkPct: 0.08, armyDefPct: 0.04 }, desc: '才干出众，陆军攻击 +8%、防御 +4%。' },
+    { id: 'g_tyrant', name: '暴君之相', quality: 'gold', polarity: 'neg', mods: { armyAtkPct: 0.06, growthPct: -0.06, culturePct: -0.04 }, desc: '靠武力压服别人，攻击 +6%，增长 -6%、文化 -4%。' }
   ];
   var OPENING_BY_ID = {};
   OPENING_TRAITS.forEach(function (t) { OPENING_BY_ID[t.id] = t; });
@@ -487,801 +487,3394 @@
   var OFFICE_IDS = ['marshal', 'chancellor'];
 
   // 事件库：when 为触发条件，choices 二选一或三选一；带 stat/dc 的选项按成功率判定
+  // 文案风格：编年史体（A：天灾/收成/祥瑞/制度）· 统治者视角（B：宫廷/继承/阴谋，用“你”）· 战报与新闻体（C：战争/外交/动员）
   var EVENTS = [
     {
-      id: 'drought', title: '大旱蝗灾', when: { minTurn: 2 },
-      text: '今岁大旱，赤地千里，蝗群蔽日。郡县急报如雪片飞入宫中，仓廪告急，流民塞道。',
-      choices: [
-        { label: '开仓赈济', effects: { gold: -25, stability: 6, prestige: 2 }, result: '粮车出关，饥民扶老携幼跪于道旁。朝野称颂君上仁德。' },
-        { label: '祈禳于社', stat: 'charisma', dc: 7,
-          success: { text: '君上亲登社坛，斋戒三日，国人感其诚，人心稍定。', effects: { stability: 7, prestige: 2 } },
-          failure: { text: '祭礼未毕而风沙骤起，百姓窃语君上失德，人心愈乱。', effects: { stability: -4, prestige: -2 } } },
-        { label: '加赋于民', effects: { gold: 20, stability: -8 }, result: '府库稍充，而怨声载道。里巷之间已有童谣讥讽。' }
+      "id": "drought",
+      "title": "大旱蝗灾",
+      "when": {
+        "minTurn": 2
+      },
+      "text": "开春之后，滴雨未落。田地晒裂，蝗虫从西边压过来，遮住了日头。各郡的告急文书堆满御案：粮仓见底，流民已经堵死了官道。",
+      "choices": [
+        {
+          "label": "开仓赈济",
+          "effects": {
+            "gold": -25,
+            "stability": 6,
+            "prestige": 2
+          },
+          "result": "粮车出了城。饥民扶着老人、牵着孩子跪在路旁。朝野上下都称颂国君的仁德。"
+        },
+        {
+          "label": "祭天祈雨",
+          "stat": "charisma",
+          "dc": 7,
+          "success": {
+            "text": "你登坛斋戒三天。百姓念你的诚心，人心稍稍安定。",
+            "effects": {
+              "stability": 7,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "祭礼还没完，风沙就卷了起来。百姓私下议论你失德，人心更乱了。",
+            "effects": {
+              "stability": -4,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "加征赋税",
+          "effects": {
+            "gold": 20,
+            "stability": -8
+          },
+          "result": "国库宽裕了些，民间却骂声不断。街巷里已经有人编童谣讽刺朝廷。"
+        }
       ]
     },
     {
-      id: 'envoy', title: '邻邦来聘', once: false, when: { minTurn: 3 },
-      text: '{other}遣使来聘，献玉璧一双，言辞间探问我国虚实。',
-      choices: [
-        { label: '厚礼相待', effects: { gold: -15, relationsAll: 8, prestige: 2 }, result: '宾主尽欢，使者归国后盛称君上宽厚。' },
-        { label: '薄礼应付', effects: { relationsAll: 2 }, result: '使者面色微沉，礼节性地告辞。' },
-        { label: '扣押来使', effects: { relationsAll: -12, prestige: 3, gold: 10 }, result: '君上命人收押来使，搜出其行囊中的地图与密信。列国闻之侧目。' }
+      "id": "envoy",
+      "title": "邻邦来聘",
+      "once": false,
+      "when": {
+        "minTurn": 3
+      },
+      "text": "{other}的使团进了都城，带来一对玉璧。酒席上，使臣的话说得很客气，问的却是我军的数目和粮仓的存粮。",
+      "choices": [
+        {
+          "label": "厚礼相待",
+          "effects": {
+            "gold": -15,
+            "relationsAll": 8,
+            "prestige": 2
+          },
+          "result": "宾主尽欢。使臣回国后，逢人便说国君宽厚。"
+        },
+        {
+          "label": "薄礼应付",
+          "effects": {
+            "relationsAll": 2
+          },
+          "result": "使臣脸色沉了下来，按礼节告辞，回去的路上没再多说一句话。"
+        },
+        {
+          "label": "扣押来使",
+          "effects": {
+            "relationsAll": -12,
+            "prestige": 3,
+            "gold": 10
+          },
+          "result": "你命人拿下使臣，从他的行囊里搜出了我国的地图和密信。列国闻讯侧目。"
+        }
       ]
     },
     {
-      id: 'border_general', title: '边将请战', once: false, when: { atWar: true, minTurn: 3 },
-      text: '边关急书：前线将士士气正盛，诸将请战，愿以一月为期，破敌于国门之外。',
-      choices: [
-        { label: '亲往犒军', effects: { gold: -15, stability: 3, prestige: 4, courtOpinion: 3 }, result: '君上亲至军营，赐酒杀牛。士卒欢呼动地，请战之声更炽。' },
-        { label: '令其固守', effects: { stability: 2, manpower: 4 }, result: '诸将虽有不甘，仍遵令深沟高垒。' },
-        { label: '遣使督战', stat: 'martial', dc: 8,
-          success: { text: '君上遣使持节督战，诸将奋勇，斩获颇多。', effects: { prestige: 8, manpower: 5 } },
-          failure: { text: '使者催战太急，诸将轻进遇伏，损兵折将。', effects: { stability: -4, prestige: -3, manpower: -8 } } }
+      "id": "border_general",
+      "title": "边将请战",
+      "once": false,
+      "when": {
+        "atWar": true,
+        "minTurn": 3
+      },
+      "text": "边关急报：前线士气正盛，诸将联名请战。他们只要一个月，说要把敌军赶出边境。",
+      "choices": [
+        {
+          "label": "亲往犒军",
+          "effects": {
+            "gold": -15,
+            "stability": 3,
+            "prestige": 4,
+            "courtOpinion": 3
+          },
+          "result": "你亲自到了军营，赐酒宰牛。士卒欢呼，请战的声音更高了。"
+        },
+        {
+          "label": "令其固守",
+          "effects": {
+            "stability": 2,
+            "manpower": 4
+          },
+          "result": "诸将心有不甘，还是遵令挖深沟、筑高垒，守住了阵线。"
+        },
+        {
+          "label": "遣使督战",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "使者持节督战，诸将奋勇争先，斩获颇多。",
+            "effects": {
+              "prestige": 8,
+              "manpower": 5
+            }
+          },
+          "failure": {
+            "text": "使者催得太急，诸将轻率冒进，中了埋伏，损兵折将。",
+            "effects": {
+              "stability": -4,
+              "prestige": -3,
+              "manpower": -8
+            }
+          }
+        }
       ]
     },
     {
-      id: 'wanderer', title: '游侠来投', once: false, when: { minTurn: 2 },
-      text: '有游侠负剑至都门，自言能开两石之弓、熟谙兵势，愿为君上效死。',
-      choices: [
-        { label: '校场试艺', stat: 'prowess', dc: 8,
-          success: { text: '游侠连发三箭皆中靶心，又舞剑如飞。君上大悦，厚加礼聘。', effects: { addCourtier: 'martial', prestige: 3, courtOpinion: 2 } },
-          failure: { text: '游侠弓弦忽断，面红耳赤，讪讪而去。旁观众人窃笑。', effects: { prestige: -2, gold: -5 } } },
-        { label: '以礼相待', effects: { gold: -10, addCourtier: 'martial', courtOpinion: 2 }, result: '君上不问出身，授其职事。游侠感激，愿以死相报。' },
-        { label: '谢而不纳', effects: { courtOpinion: -2 }, result: '游侠长叹一声，转身没入人群。' }
+      "id": "wanderer",
+      "title": "游侠来投",
+      "once": false,
+      "when": {
+        "minTurn": 2
+      },
+      "text": "一个背着剑的男人站在宫门外。他说自己能拉开两石的硬弓，熟悉兵法，愿意为你效死。",
+      "choices": [
+        {
+          "label": "校场试艺",
+          "stat": "prowess",
+          "dc": 8,
+          "success": {
+            "text": "他连发三箭，箭箭正中靶心，舞起剑来也快得像一阵风。你大喜，重金聘下。",
+            "effects": {
+              "addCourtier": "martial",
+              "prestige": 3,
+              "courtOpinion": 2
+            }
+          },
+          "failure": {
+            "text": "弓弦突然崩断，他满脸通红，讪讪地走了。围观的人忍不住发笑。",
+            "effects": {
+              "prestige": -2,
+              "gold": -5
+            }
+          }
+        },
+        {
+          "label": "以礼相待",
+          "effects": {
+            "gold": -10,
+            "addCourtier": "martial",
+            "courtOpinion": 2
+          },
+          "result": "你没有问他的出身，直接给了差事。他感激不尽，说愿以死相报。"
+        },
+        {
+          "label": "婉言谢绝",
+          "effects": {
+            "courtOpinion": -2
+          },
+          "result": "他长叹一声，转身没入人群。"
+        }
       ]
     },
     {
-      id: 'succession_question', title: '宗室问嗣', once: false, when: { minCities: 2, minTurn: 5 },
-      text: '宗室诸老于宴上问及储位，言辞恳切，目光却在诸公子之间来回打量。',
-      choices: [
-        { label: '立长子以安人心', effects: { stability: 5, courtOpinion: -2 }, result: '席间一时静默。立长之名已出，纵有不服者也只能咽回酒里。' },
-        { label: '言“立贤不立长”', stat: 'charisma', dc: 8,
-          success: { text: '君上侃侃而谈，诸老频频颔首，储位之争暂且按下。', effects: { courtOpinion: 6, stability: 2, prestige: 2 } },
-          failure: { text: '一位宗老当场拂袖，席间议论纷纷，人心浮动。', effects: { courtOpinion: -6, stability: -3 } } },
-        { label: '拂衣而去', effects: { prestige: 2, courtOpinion: -3 }, result: '君上掷杯而起。诸老面面相觑，俯首送驾。' }
+      "id": "succession_question",
+      "title": "宗室问嗣",
+      "once": false,
+      "when": {
+        "minCities": 2,
+        "minTurn": 5
+      },
+      "text": "家宴上，宗室的老人们问起了储君的人选。话说得很恳切，眼睛却在你几个儿子之间来回打量。",
+      "choices": [
+        {
+          "label": "立长子以安人心",
+          "effects": {
+            "stability": 5,
+            "courtOpinion": -2
+          },
+          "result": "席间静了下来。立长的话已经出口，就算有人不服，也只能把话咽回酒里。"
+        },
+        {
+          "label": "说“立贤不立长”",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你从容答来，老人们频频点头，储位之争暂时压了下去。",
+            "effects": {
+              "courtOpinion": 6,
+              "stability": 2,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "一位宗老当场拂袖离席。席间议论纷纷，人心浮动。",
+            "effects": {
+              "courtOpinion": -6,
+              "stability": -3
+            }
+          }
+        },
+        {
+          "label": "拂袖而去",
+          "effects": {
+            "prestige": 2,
+            "courtOpinion": -3
+          },
+          "result": "你摔了杯子起身。老人们面面相觑，低头送你出门。"
+        }
       ]
     },
     {
-      id: 'merchant_gift', title: '富商献宝', once: false, when: { goldMin: 25, minTurn: 3 },
-      text: '都中巨贾捧来一匣珠玉，称愿输财助国，只求君上一句许诺。',
-      choices: [
-        { label: '收下献礼', effects: { gold: 25, prestige: -3, courtOpinion: -3 }, result: '珠玉入库，而“君上爱货”的风声也随之传开。' },
-        { label: '却而不受', effects: { prestige: 4, courtOpinion: 2 }, result: '君上笑而却之：“国用自有常度。”商人惶恐而退，朝野称廉。' },
-        { label: '收礼而许以爵', effects: { gold: 30, stability: -4, courtOpinion: -4, prestige: -2 }, result: '商人叩首而去，坊间议论君上卖爵鬻名。' }
+      "id": "merchant_gift",
+      "title": "富商献宝",
+      "once": false,
+      "when": {
+        "goldMin": 25,
+        "minTurn": 3
+      },
+      "text": "都城的富商捧着一匣珠玉进宫，说愿意出钱报国，只求你一句话。",
+      "choices": [
+        {
+          "label": "收下献礼",
+          "effects": {
+            "gold": 25,
+            "prestige": -3,
+            "courtOpinion": -3
+          },
+          "result": "珠玉进了库房，“国君爱财”的风声也跟着传遍了都城。"
+        },
+        {
+          "label": "婉言谢绝",
+          "effects": {
+            "prestige": 4,
+            "courtOpinion": 2
+          },
+          "result": "你笑了笑，把匣子推回去：“国库自有定数。”商人惶恐退下，朝野都赞你清廉。"
+        },
+        {
+          "label": "收礼并许他爵位",
+          "effects": {
+            "gold": 30,
+            "stability": -4,
+            "courtOpinion": -4,
+            "prestige": -2
+          },
+          "result": "商人叩头谢恩而去。坊间很快传开：朝廷在卖爵位。"
+        }
       ]
     },
     {
-      id: 'scholar_book', title: '布衣著书', once: false, when: { minTurn: 5 },
-      text: '有布衣著书立说，讲学于市井，一时从者如云，声闻诸侯。',
-      choices: [
-        { label: '厚币征召', effects: { gold: -20, addCourtier: 'stewardship', prestige: 4, sci: 30 }, result: '学者入朝，讲论治国之道，群臣屏息而听。' },
-        { label: '亲往问道', stat: 'intrigue', dc: 8,
-          success: { text: '君上与学者论难竟日，归来叹服，命人录其书于简册。', effects: { sci: 40, culture: 10, prestige: 2 } },
-          failure: { text: '学者所论玄远，君上半途不能应对，拂袖还宫。学者抚须微笑。', effects: { prestige: -2, culture: 5 } } },
-        { label: '禁其书', effects: { stability: 3, sci: -10, culture: -5, prestige: -2 }, result: '郡吏收其书版，市面上再无人敢谈新学。' }
+      "id": "scholar_book",
+      "title": "布衣著书",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "都城里有个平民学者著书讲学，听他讲课的人挤满了巷子，名声一直传到邻国。",
+      "choices": [
+        {
+          "label": "重金征召",
+          "effects": {
+            "gold": -20,
+            "addCourtier": "stewardship",
+            "prestige": 4,
+            "sci": 30
+          },
+          "result": "学者进了朝堂，讲论治国之道，群臣屏息听着。"
+        },
+        {
+          "label": "亲自登门请教",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你和他辩论了一整天，回来连声叹服，命人把他的书抄录成册。",
+            "effects": {
+              "sci": 40,
+              "culture": 10,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "他讲得太深，你跟到一半接不上话，拂袖回宫。学者捻着胡子微笑。",
+            "effects": {
+              "prestige": -2,
+              "culture": 5
+            }
+          }
+        },
+        {
+          "label": "查禁其书",
+          "effects": {
+            "stability": 3,
+            "sci": -10,
+            "culture": -5,
+            "prestige": -2
+          },
+          "result": "郡吏收走了书版。市面上再没有人敢谈新学。"
+        }
       ]
     },
     {
-      id: 'foreign_trade', title: '外邦商旅', once: false, when: { minTurn: 4 },
-      text: '西来商旅结队入市，带来毛褐、良马与琉璃，也带来厚利与眼红。',
-      choices: [
-        { label: '开关互市', effects: { gold: 15, relationsAll: 4, culture: 4 }, result: '市廛烟火更盛，异域之物渐入寻常人家。' },
-        { label: '课以重税', effects: { gold: 30, relationsAll: -6 }, result: '税吏日夜守关，商队怨声载道。' },
-        { label: '闭境绝商', effects: { gold: -8, stability: 2, culture: -3 }, result: '关卡封闭，市面顿时冷清不少。' }
+      "id": "foreign_trade",
+      "title": "外邦商旅",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "西边的商队进了城，带来毛布、良马和琉璃。市面热闹起来，官员们看得眼红。",
+      "choices": [
+        {
+          "label": "开关通商",
+          "effects": {
+            "gold": 15,
+            "relationsAll": 4,
+            "culture": 4
+          },
+          "result": "集市上的烟火气更浓了，异域的东西渐渐进了寻常人家。"
+        },
+        {
+          "label": "课以重税",
+          "effects": {
+            "gold": 30,
+            "relationsAll": -6
+          },
+          "result": "税吏日夜守关，商队骂声不绝。"
+        },
+        {
+          "label": "关闭边境",
+          "effects": {
+            "gold": -8,
+            "stability": 2,
+            "culture": -3
+          },
+          "result": "关口封了，市面很快冷清下来。"
+        }
       ]
     },
     {
-      id: 'court_banquet', title: '岁末大宴', once: false, when: { minTurn: 3 },
-      text: '岁晏，群臣请举大宴。宫中计吏低声禀报府库近况。',
-      choices: [
-        { label: '大宴群臣，与民同乐', effects: { gold: -20, courtOpinion: 8, stability: 2 }, result: '灯火彻夜，酒香十里。群臣醉归，犹称君上恩厚。' },
-        { label: '从简操办', effects: { gold: -5, courtOpinion: -2, stability: 1 }, result: '一盏清酒，两碟素肴。群臣口称俭德，心下各有思量。' },
-        { label: '令群臣自备酒宴', effects: { gold: 8, courtOpinion: -6, prestige: -2 }, result: '诏令一出，席间笑语立时稀疏。' }
+      "id": "court_banquet",
+      "title": "岁末大宴",
+      "once": false,
+      "when": {
+        "minTurn": 3
+      },
+      "text": "到了年底，群臣请旨办一场大宴。管账的官员低声向你禀报了国库的情况。",
+      "choices": [
+        {
+          "label": "大宴群臣，与民同乐",
+          "effects": {
+            "gold": -20,
+            "courtOpinion": 8,
+            "stability": 2
+          },
+          "result": "灯火亮了一整夜，酒香飘出十里。群臣醉着回去，嘴里还念你的恩典。"
+        },
+        {
+          "label": "从简操办",
+          "effects": {
+            "gold": -5,
+            "courtOpinion": -2,
+            "stability": 1
+          },
+          "result": "一壶清酒，两碟素菜。群臣口称节俭，心里各有盘算。"
+        },
+        {
+          "label": "令群臣自备酒宴",
+          "effects": {
+            "gold": 8,
+            "courtOpinion": -6,
+            "prestige": -2
+          },
+          "result": "旨意一下，席间的笑声立刻少了大半。"
+        }
       ]
     },
     {
-      id: 'assassin', title: '刺客夜至', once: false, when: { minTurn: 5 },
-      text: '夜半，寝殿檐上有黑影一闪。卫士尚在十步之外。',
-      choices: [
-        { label: '拔剑自御', stat: 'prowess', dc: 9,
-          success: { text: '君上侧身避过致命一击，反手将刺客刺倒。卫士赶来时，只余廊下血迹。', effects: { prestige: 8, stability: 3, courtOpinion: 3 } },
-          failure: { text: '刺客一击划破君上臂膀，越墙而遁。宫中大索三日，人心惶惶。', effects: { stability: -5, prestige: -3, gold: -10 } } },
-        { label: '呼卫士擒之', stat: 'martial', dc: 8,
-          success: { text: '卫士一拥而上，刺客被乱戟按住，当场服毒自尽。', effects: { stability: 3, prestige: 2 } },
-          failure: { text: '卫士赶到时刺客已遁走，只截下一截带血的衣角。', effects: { stability: -4, prestige: -2 } } },
-        { label: '悬赏购其主谋', effects: { gold: -25, stability: 2, courtOpinion: 1 }, result: '重金之下，线索渐明，幕后之人却已先一步遁走。风雨欲来。' }
+      "id": "assassin",
+      "title": "刺客夜至",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "半夜，寝殿的屋檐上有人影一闪。卫士还在十步之外。",
+      "choices": [
+        {
+          "label": "拔剑自卫",
+          "stat": "prowess",
+          "dc": 9,
+          "success": {
+            "text": "你侧身避开致命一击，反手把刺客刺倒。卫士赶到时，廊下只剩一滩血。",
+            "effects": {
+              "prestige": 8,
+              "stability": 3,
+              "courtOpinion": 3
+            }
+          },
+          "failure": {
+            "text": "刺客一刀划破你的手臂，翻墙逃走。宫中搜了三天，人人自危。",
+            "effects": {
+              "stability": -5,
+              "prestige": -3,
+              "gold": -10
+            }
+          }
+        },
+        {
+          "label": "喊卫士拿下",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "卫士一拥而上，把刺客按在地上。他当场服毒自尽。",
+            "effects": {
+              "stability": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "卫士赶到时人已经跑了，只扯下一截带血的衣角。",
+            "effects": {
+              "stability": -4,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "悬赏追查主谋",
+          "effects": {
+            "gold": -25,
+            "stability": 2,
+            "courtOpinion": 1
+          },
+          "result": "重金之下线索渐渐清晰，幕后的人却早一步跑了。风雨将至。"
+        }
       ]
     },
     {
-      id: 'water_dispute', title: '属邑争水', once: false, when: { minCities: 2, minTurn: 4 },
-      text: '两邑为灌溉之水争讼数月，几乎械斗。士绅联名上书，请君上亲断。',
-      choices: [
-        { label: '亲往断案', stat: 'stewardship', dc: 8,
-          success: { text: '君上勘渠定界，两邑皆服，称其明断。', effects: { stability: 6, courtOpinion: 4, prestige: 3 } },
-          failure: { text: '两邑各执一词，君上所断反被一方指为偏袒，讼事愈烈。', effects: { stability: -3, courtOpinion: -3 } } },
-        { label: '令地方自决', effects: { stability: -2, gold: 5 }, result: '公文批回，两邑自行协商。县吏从中抽了点油水。' },
-        { label: '偏袒大都', effects: { stability: -3, gold: 8, courtOpinion: 2 }, result: '上游大户得水，下游小邑愤愤不平。' }
+      "id": "water_dispute",
+      "title": "属邑争水",
+      "once": false,
+      "when": {
+        "minCities": 2,
+        "minTurn": 4
+      },
+      "text": "两个属邑为灌溉的水源打了几个月官司，差点动起手来。当地士绅联名上书，请求朝廷裁决。",
+      "choices": [
+        {
+          "label": "亲自前往断案",
+          "stat": "stewardship",
+          "dc": 8,
+          "success": {
+            "text": "你勘察了水渠，划定了界线，两邑都服，称你断得明白。",
+            "effects": {
+              "stability": 6,
+              "courtOpinion": 4,
+              "prestige": 3
+            }
+          },
+          "failure": {
+            "text": "两邑各执一词，你的裁决被一方指为偏袒，争得更凶了。",
+            "effects": {
+              "stability": -3,
+              "courtOpinion": -3
+            }
+          }
+        },
+        {
+          "label": "令地方自决",
+          "effects": {
+            "stability": -2,
+            "gold": 5
+          },
+          "result": "公文批了回去，两邑自行商量。县吏趁机捞了一笔。"
+        },
+        {
+          "label": "偏袒大邑",
+          "effects": {
+            "stability": -3,
+            "gold": 8,
+            "courtOpinion": 2
+          },
+          "result": "上游的大户得了水，下游的小邑愤愤不平。"
+        }
       ]
     },
     {
-      id: 'plague', title: '瘟疫流行', once: false, when: { minTurn: 8 },
-      text: '大疫起于市井，旬日之间蔓延数邑。药石罔效，死者日以百计。',
-      choices: [
-        { label: '分置病坊，往来隔断', effects: { gold: -20, manpower: -8, stability: 2, sci: 10 }, result: '官设病坊，出入有禁。疫势渐缓，然街巷十室九空。' },
-        { label: '祷于神庙', stat: 'charisma', dc: 8,
-          success: { text: '君上率群臣祷于神庙，民心稍安，疫势竟也渐退。', effects: { stability: 4, prestige: 2 } },
-          failure: { text: '祭礼过后，疫情反炽，里巷传言君上德薄。', effects: { manpower: -15, stability: -6, prestige: -2 } } },
-        { label: '讳疫不报', effects: { stability: -8, manpower: -12, prestige: -4 }, result: '官府讳莫如深，市井流言四起，死者相枕于道。' }
+      "id": "plague",
+      "title": "瘟疫流行",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "瘟疫从街市里起来，十来天就传遍几座城。药石无效，每天死上百人。",
+      "choices": [
+        {
+          "label": "分设病坊，隔离往来",
+          "effects": {
+            "gold": -20,
+            "manpower": -8,
+            "stability": 2,
+            "sci": 10
+          },
+          "result": "官府设了病坊，出入都有限制。疫情慢慢缓了下来，但街巷里十户九空。"
+        },
+        {
+          "label": "到神庙祈祷",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你带着群臣在神庙祷告，民心稍安，疫情竟也渐渐退了。",
+            "effects": {
+              "stability": 4,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "祭礼过后，疫情反而更凶。街巷里传言你德行不够。",
+            "effects": {
+              "manpower": -15,
+              "stability": -6,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "隐瞒疫情不报",
+          "effects": {
+            "stability": -8,
+            "manpower": -12,
+            "prestige": -4
+          },
+          "result": "官府闭口不谈，流言却在市井里炸开了。死者相枕于道。"
+        }
       ]
     },
     {
-      id: 'enemy_tribute', title: '敌国索贡', once: false, when: { minTurn: 6, notAtWar: true },
-      text: '{other}遣使至，言辞倨傲，索要金帛，名曰“通好之礼”。',
-      choices: [
-        { label: '严词拒绝', effects: { relationsAll: -8, prestige: 4, stability: 1 }, result: '君上掷还国书。使者面如土色，狼狈而归。' },
-        { label: '纳贡求和', effects: { gold: -30, relationsAll: 8, prestige: -5 }, result: '金帛出关，使者满意而归。群臣低头，无人敢迎君上目光。' },
-        { label: '扣留使者', effects: { gold: 5, relationsAll: -15, prestige: 2 }, result: '使团被扣，列国哗然。' }
+      "id": "enemy_tribute",
+      "title": "敌国索贡",
+      "once": false,
+      "when": {
+        "minTurn": 6,
+        "notAtWar": true
+      },
+      "text": "{other}的使臣到了，口气傲慢，开口就要金银绸缎，名义上叫做“通好”。",
+      "choices": [
+        {
+          "label": "严词拒绝",
+          "effects": {
+            "relationsAll": -8,
+            "prestige": 4,
+            "stability": 1
+          },
+          "result": "你把国书掷了回去。使臣面如土色，狼狈而归。"
+        },
+        {
+          "label": "纳贡求和",
+          "effects": {
+            "gold": -30,
+            "relationsAll": 8,
+            "prestige": -5
+          },
+          "result": "金银出了关，使臣满意而归。群臣低着头，没人敢迎你的目光。"
+        },
+        {
+          "label": "扣留使臣",
+          "effects": {
+            "gold": 5,
+            "relationsAll": -15,
+            "prestige": 2
+          },
+          "result": "使团被扣下，列国一片哗然。"
+        }
       ]
     },
     {
-      id: 'auspicious', title: '祥瑞现世', once: false, when: { minTurn: 3 },
-      text: '郡上言白鹿见于山林，又有嘉禾一茎九穗。百官称贺，请上尊号。',
-      choices: [
-        { label: '大赦天下', effects: { stability: 5, gold: -10, courtOpinion: 3 }, result: '诏书一下，狱中欢声雷动，市井皆称君上宽仁。' },
-        { label: '祭天纪瑞', effects: { gold: -15, prestige: 6, stability: 2 }, result: '君上率百官祭天，改元之议随之而起。' },
-        { label: '斥为虚妄', effects: { sci: 20, prestige: -2, stability: -2 }, result: '君上曰：“嘉禾白鹿，何补于民？”儒生失望，方士噤声。' }
+      "id": "auspicious",
+      "title": "祥瑞现世",
+      "once": false,
+      "when": {
+        "minTurn": 3
+      },
+      "text": "郡里上报：山中出现白鹿，又有稻禾一根茎上结了九穗。百官道贺，请你加尊号。",
+      "choices": [
+        {
+          "label": "大赦天下",
+          "effects": {
+            "stability": 5,
+            "gold": -10,
+            "courtOpinion": 3
+          },
+          "result": "诏书一下，牢里欢声雷动，市井都称你宽仁。"
+        },
+        {
+          "label": "祭天记下祥瑞",
+          "effects": {
+            "gold": -15,
+            "prestige": 6,
+            "stability": 2
+          },
+          "result": "你率百官祭天，朝中随即有人提起了改元的事。"
+        },
+        {
+          "label": "斥为虚妄",
+          "effects": {
+            "sci": 20,
+            "prestige": -2,
+            "stability": -2
+          },
+          "result": "你说：“白鹿和嘉禾，能让百姓吃饱吗？”儒生失望，方士噤声。"
+        }
       ]
     },
     {
-      id: 'general_volunteer', title: '勇将请缨', once: false, when: { minTurn: 4 },
-      text: '校场大阅，一员偏将连破三人，按剑请命，愿率一军为君上开疆。',
-      choices: [
-        { label: '拔擢为将', effects: { courtOpinion: 2, addCourtier: 'martial', prestige: 3 }, result: '偏将单膝跪地，声如洪钟：“末将愿为君上效死！”' },
-        { label: '令其比试决胜', stat: 'martial', dc: 8,
-          success: { text: '君上亲试其能，偏将心服口服，从此愿效犬马之劳。', effects: { addCourtier: 'martial', prestige: 5, manpower: 5 } },
-          failure: { text: '偏将出手不知轻重，君上险些落败，场面一时尴尬。', effects: { prestige: -2, addCourtier: 'martial' } } },
-        { label: '厚赐金帛遣归', effects: { gold: -10, courtOpinion: 1 }, result: '偏将捧金而退，眼中颇有失落。' }
+      "id": "general_volunteer",
+      "title": "勇将请缨",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "校场大阅，一名偏将连挑三人。他按剑请命：愿率一军，为主公拓土开疆。",
+      "choices": [
+        {
+          "label": "提拔为将",
+          "effects": {
+            "courtOpinion": 2,
+            "addCourtier": "martial",
+            "prestige": 3
+          },
+          "result": "偏将单膝跪地，声如洪钟：“末将愿为主公效死！”"
+        },
+        {
+          "label": "令他当场比试",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "你亲自试了他的本事。他输得心服口服，从此愿效犬马之劳。",
+            "effects": {
+              "addCourtier": "martial",
+              "prestige": 5,
+              "manpower": 5
+            }
+          },
+          "failure": {
+            "text": "他出手没轻没重，你险些落败，场面一时尴尬。",
+            "effects": {
+              "prestige": -2,
+              "addCourtier": "martial"
+            }
+          }
+        },
+        {
+          "label": "厚赐金帛遣回",
+          "effects": {
+            "gold": -10,
+            "courtOpinion": 1
+          },
+          "result": "他捧着赏金退下，眼里明显有些失落。"
+        }
       ]
     },
     {
-      id: 'trade_route', title: '商路断绝', once: false, when: { minTurn: 6 },
-      text: '往岁通商大道为山洪所毁，商队绕行险径，货值大损。',
-      choices: [
-        { label: '拨金修路', effects: { gold: -15, stability: 2, sci: 10 }, result: '数月之后大道重通，车马复来。' },
-        { label: '改走他道', effects: { sci: 10, stability: -1 }, result: '新道绕远而险，行商叫苦不迭。' },
-        { label: '重征关税以补损失', effects: { gold: 20, stability: -4 }, result: '关税一加再加，商队纷纷改投别国。' }
+      "id": "trade_route",
+      "title": "商路断绝",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "往年通商的大道被山洪冲毁，商队只能绕行险路，货物损失惨重。",
+      "choices": [
+        {
+          "label": "拨金修路",
+          "effects": {
+            "gold": -15,
+            "stability": 2,
+            "sci": 10
+          },
+          "result": "几个月后大道重新通行，车马又来了。"
+        },
+        {
+          "label": "改走别的路",
+          "effects": {
+            "sci": 10,
+            "stability": -1
+          },
+          "result": "新路又远又险，行商叫苦不迭。"
+        },
+        {
+          "label": "加征关税弥补损失",
+          "effects": {
+            "gold": 20,
+            "stability": -4
+          },
+          "result": "关税一加再加，商队纷纷转去了别国。"
+        }
       ]
     },
     {
-      id: 'old_minister', title: '老臣致仕', once: false, when: { minTurn: 10 },
-      text: '老臣须发皆白，上表请骸骨归乡。其执掌机要多年，门生故吏遍布朝堂。',
-      choices: [
-        { label: '厚赐荣归', effects: { gold: -20, courtOpinion: 6, prestige: 3 }, result: '君上亲送出都门，赐车马田宅。老臣涕泣再拜而去。' },
-        { label: '再三挽留', stat: 'charisma', dc: 8,
-          success: { text: '君上执其手曰：“国不可一日无卿。”老臣感泣，暂留任事。', effects: { courtOpinion: 5, stability: 2 } },
-          failure: { text: '老臣去意已决，君上挽留不成，反显朝廷恋栈。', effects: { courtOpinion: -2, prestige: -2 } } },
-        { label: '允其归田', effects: { courtOpinion: 2, prestige: 2, stability: 1 }, result: '诏书温言允准。老臣辞朝之日，门生故吏相送者塞道。' }
+      "id": "old_minister",
+      "title": "老臣致仕",
+      "once": false,
+      "when": {
+        "minTurn": 10
+      },
+      "text": "老臣须发全白，上表请求辞官回乡。他掌管机要多年，门生故旧遍布朝堂。",
+      "choices": [
+        {
+          "label": "厚赐荣归",
+          "effects": {
+            "gold": -20,
+            "courtOpinion": 6,
+            "prestige": 3
+          },
+          "result": "你亲自送他到城门外，赐车马田宅。老臣流泪拜别。"
+        },
+        {
+          "label": "再三挽留",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你握着他的手说：“朝中一日也少不了你。”老臣感动落泪，答应暂留。",
+            "effects": {
+              "courtOpinion": 5,
+              "stability": 2
+            }
+          },
+          "failure": {
+            "text": "他去意已决，你挽留不成，反倒显得朝廷贪恋旧人。",
+            "effects": {
+              "courtOpinion": -2,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "准其归乡",
+          "effects": {
+            "courtOpinion": 2,
+            "prestige": 2,
+            "stability": 1
+          },
+          "result": "诏书温言批准。他离朝那天，门生故吏挤满了送行的路。"
+        }
       ]
     },
     {
-      id: 'hungry_mob', title: '饥民聚啸', once: false, when: { minTurn: 7 },
-      text: '外郡饥民数千聚于山泽，为首者自号“均平将军”，郡兵不敢进。',
-      choices: [
-        { label: '招抚为兵', effects: { manpower: 15, gold: -15, stability: 3 }, result: '诏书许其自新，饥民解甲就食。军营里多了几千张嘴。' },
-        { label: '发兵剿捕', stat: 'martial', dc: 8,
-          success: { text: '郡兵夜袭其营，首恶授首，余众溃散。', effects: { stability: 4, prestige: 3 } },
-          failure: { text: '官兵进山反中埋伏，损兵折将，乱民声势更盛。', effects: { stability: -6, manpower: -8, prestige: -3 } } },
-        { label: '置之不理', effects: { stability: -7 }, result: '奏章被压在案底。月余之后，乱民已破一县。' }
+      "id": "hungry_mob",
+      "title": "饥民聚啸",
+      "once": false,
+      "when": {
+        "minTurn": 7
+      },
+      "text": "外郡数千饥民聚在山泽之间，为首的自称“均平将军”。郡兵不敢进山。",
+      "choices": [
+        {
+          "label": "招抚为兵",
+          "effects": {
+            "manpower": 15,
+            "gold": -15,
+            "stability": 3
+          },
+          "result": "诏书许他们自新，饥民放下武器领粮。军营里一下多了几千张嘴。"
+        },
+        {
+          "label": "发兵清剿",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "郡兵夜袭其营，为首者被斩，余众四散。",
+            "effects": {
+              "stability": 4,
+              "prestige": 3
+            }
+          },
+          "failure": {
+            "text": "官兵进山中了埋伏，损兵折将，乱民声势更大了。",
+            "effects": {
+              "stability": -6,
+              "manpower": -8,
+              "prestige": -3
+            }
+          }
+        },
+        {
+          "label": "置之不理",
+          "effects": {
+            "stability": -7
+          },
+          "result": "奏章被压在案底。一个多月后，乱民已经攻破了一个县。"
+        }
       ]
     },
     {
-      id: 'enemy_defector', title: '敌将请降', once: false, when: { atWar: true, minTurn: 5 },
-      text: '敌国一将遣密使来，自言愿举城来降，只求君上保全其部曲。',
-      choices: [
-        { label: '纳降厚待', stat: 'intrigue', dc: 8,
-          success: { text: '来将果然举城归附，君上厚加封赏，敌国震动。', effects: { prestige: 10, gold: 20, addCourtier: 'martial', relationsAll: -3 } },
-          failure: { text: '所谓归降原是诈降，君上折兵损财，贻笑列国。', effects: { gold: -15, prestige: -6, manpower: -5 } } },
-        { label: '斩使明志', effects: { prestige: 4, stability: 2 }, result: '使者首级悬于辕门。敌军闻之，知君上不可轻辱。' },
-        { label: '假意应允', stat: 'intrigue', dc: 9,
-          success: { text: '君上表面许以高官，暗地设伏，尽收其众。', effects: { gold: 30, prestige: 6, addCourtier: 'intrigue' } },
-          failure: { text: '计谋泄露，敌将大怒，反以我军虚实告之其主。', effects: { prestige: -3, stability: -2 } } }
+      "id": "enemy_defector",
+      "title": "敌将请降",
+      "once": false,
+      "when": {
+        "atWar": true,
+        "minTurn": 5
+      },
+      "text": "敌国一名将领派密使来，说愿意献城投降，只求你保全他的部下。",
+      "choices": [
+        {
+          "label": "厚待降将",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "来将果然献城归附。你厚加封赏，敌国震动。",
+            "effects": {
+              "prestige": 10,
+              "gold": 20,
+              "addCourtier": "martial",
+              "relationsAll": -3
+            }
+          },
+          "failure": {
+            "text": "所谓归降原来是诈降。你折兵损财，成了列国的笑柄。",
+            "effects": {
+              "gold": -15,
+              "prestige": -6,
+              "manpower": -5
+            }
+          }
+        },
+        {
+          "label": "斩使明志",
+          "effects": {
+            "prestige": 4,
+            "stability": 2
+          },
+          "result": "使者的头挂在了辕门外。敌军听说后，知道你不是好欺负的。"
+        },
+        {
+          "label": "假意应允",
+          "stat": "intrigue",
+          "dc": 9,
+          "success": {
+            "text": "你表面许他高官，暗中设下埋伏，把他的部众全收了过来。",
+            "effects": {
+              "gold": 30,
+              "prestige": 6,
+              "addCourtier": "intrigue"
+            }
+          },
+          "failure": {
+            "text": "计谋泄漏。敌将大怒，反过来把我们的虚实全告诉了国君。",
+            "effects": {
+              "prestige": -3,
+              "stability": -2
+            }
+          }
+        }
       ]
     },
     {
-      id: 'tax_survey', title: '清丈田亩', once: false, when: { minTurn: 8 },
-      text: '计吏奏：豪右隐匿田亩者甚众，国课日削。若清丈田亩，岁入可增，恐触世家。',
-      choices: [
-        { label: '厉行清丈', stat: 'stewardship', dc: 8,
-          success: { text: '君上遣廉吏分道清丈，隐匿之田尽出，府库为之一充。', effects: { gold: 35, stability: -2, courtOpinion: -3 } },
-          failure: { text: '清丈之令为豪右所沮，吏胥借机勒索，民间怨声载道。', effects: { gold: -5, stability: -6, courtOpinion: -2 } } },
-        { label: '先拿几个大户开刀', effects: { gold: 15, stability: -3, courtOpinion: -4 }, result: '几家豪右一夜之间被籍没，余者噤若寒蝉，纷纷补缴。' },
-        { label: '暂且搁置', effects: { courtOpinion: 3 }, result: '君上按下奏章。世家松了口气，府库却依旧空瘪。' }
+      "id": "tax_survey",
+      "title": "清丈田亩",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "计吏上奏：豪强隐匿田亩的人很多，国家税收一年比一年少。清丈田亩能增加收入，却会得罪世家。",
+      "choices": [
+        {
+          "label": "厉行清丈",
+          "stat": "stewardship",
+          "dc": 8,
+          "success": {
+            "text": "你派清廉的官吏分路清丈，隐田全部查出，国库为之一充。",
+            "effects": {
+              "gold": 35,
+              "stability": -2,
+              "courtOpinion": -3
+            }
+          },
+          "failure": {
+            "text": "清丈令被豪强阻挠，吏胥趁机勒索，民间怨声载道。",
+            "effects": {
+              "gold": -5,
+              "stability": -6,
+              "courtOpinion": -2
+            }
+          }
+        },
+        {
+          "label": "先拿几个大户开刀",
+          "effects": {
+            "gold": 15,
+            "stability": -3,
+            "courtOpinion": -4
+          },
+          "result": "几家豪强一夜之间被抄没，其余的人噤若寒蝉，纷纷补缴。"
+        },
+        {
+          "label": "暂且搁置",
+          "effects": {
+            "courtOpinion": 3
+          },
+          "result": "你按下奏章。世家松了一口气，国库依旧空瘪。"
+        }
       ]
     },
     {
-      id: 'refugees', title: '边民内附', once: false, when: { minTurn: 8 },
-      text: '邻境战乱，边民扶老携幼求入我境，日以千计。',
-      choices: [
-        { label: '收为编户', effects: { manpower: 20, stability: -2 }, result: '官府授田给种，数年之后，这些人便成了编户齐民。' },
-        { label: '遣返其土', effects: { prestige: 3, relationsAll: 4 }, result: '边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。' },
-        { label: '厚给粮米，听其去留', effects: { gold: -20, prestige: 5, relationsAll: 5, manpower: 5 }, result: '君上命开粥棚于关外。消息传开，来投者更多了。' }
+      "id": "refugees",
+      "title": "边民内附",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "邻国战乱，边民扶老携幼请求入境，每天来上千人。",
+      "choices": [
+        {
+          "label": "收为编户",
+          "effects": {
+            "manpower": 20,
+            "stability": -2
+          },
+          "result": "官府分了田地、给了种子。几年之后，这些人就成了登记在册的百姓。"
+        },
+        {
+          "label": "遣返回乡",
+          "effects": {
+            "prestige": 3,
+            "relationsAll": 4
+          },
+          "result": "边吏用兵驱赶，哭声震野。列国称你守礼，边民从此不敢再来。"
+        },
+        {
+          "label": "厚给粮米，听其去留",
+          "effects": {
+            "gold": -20,
+            "prestige": 5,
+            "relationsAll": 5,
+            "manpower": 5
+          },
+          "result": "你在关外开了粥棚。消息传开，来投的人更多了。"
+        }
       ]
     },
     {
-      id: 'eunuch', title: '近侍弄权', once: false, when: { minTurn: 10 },
-      text: '近侍恃宠而骄，交通外官，鬻卖官爵达数十人。谏官请诛之。',
-      choices: [
-        { label: '下狱究治', effects: { stability: 4, courtOpinion: 4, prestige: 3, gold: 10 }, result: '近侍下狱，抄出金帛无数。朝野称快，宫中人皆屏息。' },
-        { label: '斥其小过，留用', effects: { courtOpinion: -4, gold: 15 }, result: '君上只薄责数语。近侍伏地谢恩，转脸笑纳了下一笔贿金。' },
-        { label: '令其自请致仕', stat: 'intrigue', dc: 8,
-          success: { text: '君上以言语相敲，近侍惊惧，自请骸骨以去。', effects: { courtOpinion: 3, stability: 2 } },
-          failure: { text: '近侍反咬一口，谏官反被贬斥，朝中一时钳口。', effects: { courtOpinion: -6, stability: -3 } } }
+      "id": "eunuch",
+      "title": "近侍弄权",
+      "once": false,
+      "when": {
+        "minTurn": 10
+      },
+      "text": "近侍仗着你的宠信骄横起来，勾结外官，卖出去的官爵有几十个。谏官请求处死他。",
+      "choices": [
+        {
+          "label": "下狱查办",
+          "effects": {
+            "stability": 4,
+            "courtOpinion": 4,
+            "prestige": 3,
+            "gold": 10
+          },
+          "result": "近侍下了狱，抄出的金银无数。朝野称快，宫里的人连大气都不敢出。"
+        },
+        {
+          "label": "斥责小过，留用",
+          "effects": {
+            "courtOpinion": -4,
+            "gold": 15
+          },
+          "result": "你只薄责几句。他伏地谢恩，转头又笑着收下了下一笔贿金。"
+        },
+        {
+          "label": "逼他主动告老",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你话里带刺地敲打了几句，近侍惊惧，自己请求告老还乡。",
+            "effects": {
+              "courtOpinion": 3,
+              "stability": 2
+            }
+          },
+          "failure": {
+            "text": "他反咬一口，谏官反倒被贬。朝中一时没人敢开口。",
+            "effects": {
+              "courtOpinion": -6,
+              "stability": -3
+            }
+          }
+        }
       ]
     },
     {
-      id: 'bountiful', title: '丰年', once: false, when: { minTurn: 4 },
-      text: '风调雨顺，五谷丰登，仓廪皆满。里社鼓乐相庆。',
-      choices: [
-        { label: '减租一年', effects: { gold: -10, stability: 7, prestige: 3 }, result: '诏令减租，百姓欢呼，田间地头皆传君上德政。' },
-        { label: '广积粮储', effects: { stability: 4, manpower: 6 }, result: '新粮入仓，军民皆以为安。' },
-        { label: '设宴庆贺', effects: { gold: -12, prestige: 4, courtOpinion: 3 }, result: '笙歌达旦，君上与民同乐。' }
+      "id": "bountiful",
+      "title": "丰年",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "风调雨顺，五谷丰登，粮仓都装满了。乡间敲锣打鼓庆祝。",
+      "choices": [
+        {
+          "label": "减免一年租税",
+          "effects": {
+            "gold": -10,
+            "stability": 7,
+            "prestige": 3
+          },
+          "result": "诏令减租，百姓欢呼，田间地头都在传你的德政。"
+        },
+        {
+          "label": "广积粮储",
+          "effects": {
+            "stability": 4,
+            "manpower": 6
+          },
+          "result": "新粮入了仓。军民心里都踏实了。"
+        },
+        {
+          "label": "设宴庆贺",
+          "effects": {
+            "gold": -12,
+            "prestige": 4,
+            "courtOpinion": 3
+          },
+          "result": "丝竹响了一夜，你与民同乐。"
+        }
       ]
     },
     {
-      id: 'empty_treasury', title: '用度浩繁', once: false, when: { minTurn: 6 },
-      text: '司库奏：府库将罄，百官俸禄几不能支。朝堂上目光齐刷刷落在君上身上。',
-      choices: [
-        { label: '向富户借贷', effects: { gold: 25, stability: -3, courtOpinion: -2 }, result: '富户们笑着借出钱来，利息写得比借据还长。' },
-        { label: '裁撤冗员', effects: { gold: 10, stability: -2, courtOpinion: -3, sci: 5 }, result: '一批闲散官吏被遣归乡里，官署里顿时清净了许多。' },
-        { label: '增税', effects: { gold: 15, stability: -6 }, result: '税令一下，市井间骂声不绝。' }
+      "id": "empty_treasury",
+      "title": "用度浩繁",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "司库上奏：国库就要见底，百官俸禄几乎发不出来。朝堂上，所有人的目光齐刷刷落在你身上。",
+      "choices": [
+        {
+          "label": "向富户借贷",
+          "effects": {
+            "gold": 25,
+            "stability": -3,
+            "courtOpinion": -2
+          },
+          "result": "富户们笑着借出钱来，利息写得比借据还长。"
+        },
+        {
+          "label": "裁撤冗员",
+          "effects": {
+            "gold": 10,
+            "stability": -2,
+            "courtOpinion": -3,
+            "sci": 5
+          },
+          "result": "一批闲散官吏被遣回乡下，官署一下清静了许多。"
+        },
+        {
+          "label": "增税",
+          "effects": {
+            "gold": 15,
+            "stability": -6
+          },
+          "result": "税令一下，市井里骂声不绝。"
+        }
       ]
     },
     {
-      id: 'heir_study', title: '择师教子', once: false, when: { minTurn: 4 },
-      text: '太傅奏请为宗室子弟择师。{ruler}沉吟片刻，问群臣有何教法。',
-      choices: [
-        { label: '严师督课，诵读经史', effects: { sci: 20, stability: 2 }, result: '书声自东宫传出，太傅手持戒尺，宗室子弟再无人敢逃学。' },
-        { label: '令其随军历练', effects: { manpower: 10, prestige: 2 }, result: '少年披甲随军，虽晒得黝黑，眉目间却多了几分英气。' },
-        { label: '任其所好，不加拘束', effects: { courtOpinion: 4 }, result: '宗室子弟或射猎、或弄弦，倒与诸臣子弟混得烂熟。' }
+      "id": "heir_study",
+      "title": "择师教子",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "太傅奏请为宗室子弟挑选老师。{ruler}沉吟片刻，问群臣该怎么教。",
+      "choices": [
+        {
+          "label": "严师督课，诵读经史",
+          "effects": {
+            "sci": 20,
+            "stability": 2
+          },
+          "result": "东宫里传出读书声。太傅手持戒尺，再没有宗室子弟敢逃学。"
+        },
+        {
+          "label": "随军历练",
+          "effects": {
+            "manpower": 10,
+            "prestige": 2
+          },
+          "result": "少年披甲随军，晒得黝黑，眉目间却多了几分英气。"
+        },
+        {
+          "label": "任其所好",
+          "effects": {
+            "courtOpinion": 4
+          },
+          "result": "宗室子弟或打猎，或弹琴，倒和群臣的孩子混得很熟。"
+        }
       ]
     },
     {
-      id: 'lean_years', title: '连年歉收', once: false, when: { minTurn: 5 },
-      text: '去岁薄收，今春又少雨，乡间已有卖儿鬻女者。郡守告急文书堆满案头。',
-      choices: [
-        { label: '开仓赈济', effects: { gold: -20, stability: 5 }, result: '粥棚沿官道一字排开，饥民捧着热粥，哭谢君恩。' },
-        { label: '兴修水利，以工代赈', effects: { gold: -30, sci: 20, stability: 2 }, result: '沟渠开挖，饥民得食，工地上号子声传出十里。' },
-        { label: '听天由命', effects: { stability: -5 }, result: '郡县奏报一日三至，坊间流言渐起。' }
+      "id": "lean_years",
+      "title": "连年歉收",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "去年收成不好，今年春天又少雨。乡下已经有人卖儿卖女。郡守的告急文书堆满了案头。",
+      "choices": [
+        {
+          "label": "开仓赈济",
+          "effects": {
+            "gold": -20,
+            "stability": 5
+          },
+          "result": "粥棚沿官道一字排开。饥民捧着热粥，哭着谢恩。"
+        },
+        {
+          "label": "兴修水利，以工代赈",
+          "effects": {
+            "gold": -30,
+            "sci": 20,
+            "stability": 2
+          },
+          "result": "沟渠开了工，饥民有了饭吃，工地上的号子声传出十里。"
+        },
+        {
+          "label": "听天由命",
+          "effects": {
+            "stability": -5
+          },
+          "result": "郡县的奏报一天来三回，坊间流言渐起。"
+        }
       ]
     },
     {
-      id: 'rival_insult', title: '敌使无礼', once: false, when: { notAtWar: true, minTurn: 5 },
-      text: '{other}使臣入朝，言辞倨傲，竟当殿问起我国兵甲几何、仓廪几许。',
-      choices: [
-        { label: '怒斥来使', effects: { prestige: 4, relationsAll: -6 }, result: '君上掷杯于地，使臣面如土色。列国闻之，或敬或惧。' },
-        { label: '一笑置之', stat: 'charisma', dc: 7,
-          success: { text: '君上笑而不答，反以妙语相讽。使者词穷，归国后盛称君上气度。', effects: { relationsAll: 5, prestige: 2 } },
-          failure: { text: '君上言语失据，被使者抓住话柄。朝臣低头掩面，颇为难堪。', effects: { prestige: -2 } } },
-        { label: '厚赠遣还', effects: { gold: -15, relationsAll: 6 }, result: '使者满载而归，临行时倒多了几分客气。' }
+      "id": "rival_insult",
+      "title": "敌使无礼",
+      "once": false,
+      "when": {
+        "notAtWar": true,
+        "minTurn": 5
+      },
+      "text": "{other}的使臣进宫，当着满朝文武问你：贵国还有多少兵？粮仓还剩多少粮？",
+      "choices": [
+        {
+          "label": "怒斥来使",
+          "effects": {
+            "prestige": 4,
+            "relationsAll": -6
+          },
+          "result": "你把杯子摔在地上，使臣面如土色。列国听说后，有的敬你，有的怕你。"
+        },
+        {
+          "label": "一笑置之",
+          "stat": "charisma",
+          "dc": 7,
+          "success": {
+            "text": "你笑着不答，反用几句机锋刺了回去。使臣词穷，回国后盛赞你的气度。",
+            "effects": {
+              "relationsAll": 5,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "你话说得失了分寸，被使臣抓住把柄。朝臣低头掩面，颇为难堪。",
+            "effects": {
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "厚赠遣还",
+          "effects": {
+            "gold": -15,
+            "relationsAll": 6
+          },
+          "result": "使臣满载而归，临走时客气了不少。"
+        }
       ]
     },
     {
-      id: 'lantern_festival', title: '上元灯会', once: false, when: { minTurn: 3 },
-      text: '上元将至，都中父老请开灯会，连日张灯结彩。计吏却在一旁低声提醒开销。',
-      choices: [
-        { label: '与民同乐', effects: { gold: -10, stability: 5, courtOpinion: 2 }, result: '满城灯火如昼，百姓携幼扶老，笑语盈街。' },
-        { label: '大操大办，以彰国威', effects: { gold: -20, prestige: 5 }, result: '宫灯高百尺，邻国商人惊叹不已。府库却又瘪了几分。' },
-        { label: '禁止铺张', effects: { gold: 5, stability: -2 }, result: '灯会停办，街巷冷清。有孩童在门后小声嘟囔。' }
+      "id": "lantern_festival",
+      "title": "上元灯会",
+      "once": false,
+      "when": {
+        "minTurn": 3
+      },
+      "text": "上元节快到了，都城的父老请求办灯会，连日照得满城通明。计吏在一旁小声提醒开销。",
+      "choices": [
+        {
+          "label": "与民同乐",
+          "effects": {
+            "gold": -10,
+            "stability": 5,
+            "courtOpinion": 2
+          },
+          "result": "满城灯火如昼，百姓扶老携幼，笑声响彻街巷。"
+        },
+        {
+          "label": "大操大办，以彰国威",
+          "effects": {
+            "gold": -20,
+            "prestige": 5
+          },
+          "result": "宫灯高挂百尺，邻国商人看得惊叹。国库却又瘪了几分。"
+        },
+        {
+          "label": "禁止铺张",
+          "effects": {
+            "gold": 5,
+            "stability": -2
+          },
+          "result": "灯会停办，街巷冷清。有孩子在门后小声嘟囔。"
+        }
       ]
     },
     {
-      id: 'royal_marriage', title: '宗女和亲', once: false, when: { notAtWar: true, minCities: 3, minTurn: 8 },
-      text: '{other}遣使为世子请婚，愿以宗女结两国之好。宗室诸老议论纷纷。',
-      choices: [
-        { label: '许嫁邻邦', effects: { relationsAll: 12, prestige: 2 }, result: '送亲车队绵延十里，两国边境的烽燧也冷清了下来。' },
-        { label: '留于宗室', effects: { courtOpinion: 3, stability: 2 }, result: '宗女留在都中，宗室诸老松了口气。' },
-        { label: '择良婿于朝臣', stat: 'charisma', dc: 8,
-          success: { text: '君上从朝臣子弟中择得良婿，宗女欢喜，朝野称颂。', effects: { courtOpinion: 6, prestige: 2 } },
-          failure: { text: '择婿之事闹得满城风雨，几家争婚不成，反生嫌隙。', effects: { prestige: -2, courtOpinion: -2 } } }
+      "id": "royal_marriage",
+      "title": "宗女和亲",
+      "once": false,
+      "when": {
+        "notAtWar": true,
+        "minCities": 3,
+        "minTurn": 8
+      },
+      "text": "{other}派使臣来为世子求婚，愿以宗女结两国之好。宗室的老人们议论纷纷。",
+      "choices": [
+        {
+          "label": "许嫁邻邦",
+          "effects": {
+            "relationsAll": 12,
+            "prestige": 2
+          },
+          "result": "送亲的车队绵延十里。两国边境的烽火也冷清了下来。"
+        },
+        {
+          "label": "留在宗室",
+          "effects": {
+            "courtOpinion": 3,
+            "stability": 2
+          },
+          "result": "宗女留在了都城，宗室的老人们松了一口气。"
+        },
+        {
+          "label": "从朝臣中择婿",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你选了朝臣子弟中的良才，宗女欢喜，朝野称颂。",
+            "effects": {
+              "courtOpinion": 6,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "择婿的事闹得满城风雨，几家争婚不成，反倒结了怨。",
+            "effects": {
+              "prestige": -2,
+              "courtOpinion": -2
+            }
+          }
+        }
       ]
     },
     {
-      id: 'proud_general', title: '大将恃功', once: false, when: { minTurn: 6 },
-      text: '大将{courtier}恃功而骄，席间言语多有不逊，又广纳门客、私蓄甲士。朝中已有弹章。',
-      choices: [
-        { label: '加官进爵以安其心', effects: { gold: -15, courtOpinion: 5, prestige: 2 }, result: '君上亲赐金印，{courtier}伏地谢恩，神色却看不出多少恭谨。' },
-        { label: '召还闲居', stat: 'intrigue', dc: 8,
-          success: { text: '君上以荣衔召还，{courtier}的交椅还没坐热，就被架空了起来。', effects: { courtOpinion: 2, stability: 3 } },
-          failure: { text: '召还令下，{courtier}称病不朝，其党羽四处串联，朝堂暗流涌动。', effects: { courtOpinion: -5, stability: -4 } } },
-        { label: '设宴安抚', effects: { gold: -10, stability: 3, courtOpinion: 2 }, result: '酒过三巡，君上执其手言笑甚欢。{courtier}酒醒之后，倒也收敛了几分。' }
+      "id": "proud_general",
+      "title": "大将恃功",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "大将{courtier}仗着战功骄横起来，酒席上说话没遮拦，又广招门客、私养甲士。弹劾的奏章已经递了上来。",
+      "choices": [
+        {
+          "label": "加官进爵以安其心",
+          "effects": {
+            "gold": -15,
+            "courtOpinion": 5,
+            "prestige": 2
+          },
+          "result": "你亲手赐了金印。{courtier}伏地谢恩，脸上却看不出多少恭敬。"
+        },
+        {
+          "label": "召还闲居",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你给了他一个荣誉头衔把他调回。{courtier}位子还没坐热，就被架空了。",
+            "effects": {
+              "courtOpinion": 2,
+              "stability": 3
+            }
+          },
+          "failure": {
+            "text": "召还令一下，{courtier}称病不上朝，党羽四处串联，朝堂暗流涌动。",
+            "effects": {
+              "courtOpinion": -5,
+              "stability": -4
+            }
+          }
+        },
+        {
+          "label": "设宴安抚",
+          "effects": {
+            "gold": -10,
+            "stability": 3,
+            "courtOpinion": 2
+          },
+          "result": "酒过三巡，你拉着他的手说笑。{courtier}酒醒之后，倒也收敛了几分。"
+        }
       ]
     },
     {
-      id: 'border_market', title: '边市初开', once: false, when: { minTurn: 4 },
-      text: '边关互市初开，胡商云集，牛马、毛皮、盐茶堆积如山。关吏请示章程。',
-      choices: [
-        { label: '许民自由贸易', effects: { gold: 20, relationsAll: 4 }, result: '边城一月之内多了三家酒楼、两座马市，关吏数钱数得手软。' },
-        { label: '严加稽查', effects: { stability: 2, gold: 10 }, result: '货物一一过秤，商队怨声载道，税收却一文不少。' },
-        { label: '重税盘剥', effects: { gold: 30, stability: -4 }, result: '关税翻了一番，商队纷纷绕道，边城很快冷清下来。' }
+      "id": "border_market",
+      "title": "边市初开",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "边关互市刚开，胡商云集。牛马、毛皮、盐茶堆得像山一样。关吏请示该怎么办。",
+      "choices": [
+        {
+          "label": "听任百姓自由贸易",
+          "effects": {
+            "gold": 20,
+            "relationsAll": 4
+          },
+          "result": "边城一个月内多了三家酒楼、两座马市。关吏数钱数得手软。"
+        },
+        {
+          "label": "严加稽查",
+          "effects": {
+            "stability": 2,
+            "gold": 10
+          },
+          "result": "货物一一过秤，商队怨声载道，税收却一文不少。"
+        },
+        {
+          "label": "重税盘剥",
+          "effects": {
+            "gold": 30,
+            "stability": -4
+          },
+          "result": "关税翻了一倍，商队纷纷绕路，边城很快冷清下来。"
+        }
       ]
     },
     {
-      id: 'artisan_court', title: '巧匠入宫', once: false, when: { minTurn: 5 },
-      text: '有巧匠自荐入宫，能造机关木鸟、连弩百步，又善营建楼阁。',
-      choices: [
-        { label: '令造宫室', effects: { gold: -25, prestige: 6 }, result: '台阁巍峨，飞檐斗拱。列国使臣来朝，无不仰头赞叹。' },
-        { label: '令造军械', effects: { gold: -15, sci: 20 }, result: '新弩发到军中，连老兵都试射再三，啧啧称奇。' },
-        { label: '厚赐遣归', effects: { gold: -5, courtOpinion: 1 }, result: '巧匠带着赏钱回乡，临行前留下两卷图纸。' }
+      "id": "artisan_court",
+      "title": "巧匠入宫",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "有个巧匠自荐入宫，说能造机关木鸟、百步连弩，还会建楼阁。",
+      "choices": [
+        {
+          "label": "令他造宫室",
+          "effects": {
+            "gold": -25,
+            "prestige": 6
+          },
+          "result": "台阁巍峨，飞檐斗拱。列国使臣来朝，无不抬头赞叹。"
+        },
+        {
+          "label": "令他造军械",
+          "effects": {
+            "gold": -15,
+            "sci": 20
+          },
+          "result": "新弩发到军中，连老兵都试射了三遍，啧啧称奇。"
+        },
+        {
+          "label": "厚赐遣归",
+          "effects": {
+            "gold": -5,
+            "courtOpinion": 1
+          },
+          "result": "他带着赏钱回乡，临走前留下两卷图纸。"
+        }
       ]
     },
     {
-      id: 'levy_mutiny', title: '征役哗变', once: false, when: { atWar: true, minTurn: 4 },
-      text: '连月征发民夫转运粮草，郡县怨声载道。今日有数百役夫持械冲入县衙，为首者振臂高呼。',
-      choices: [
-        { label: '犒赏安抚', effects: { gold: -20, stability: 4 }, result: '酒肉送到工地，为首者被推举出来领赏，一场风波就此平息。' },
-        { label: '严厉镇压', stat: 'martial', dc: 8,
-          success: { text: '郡兵连夜围捕，为首者尽数拿下，余众散去。', effects: { stability: 3, manpower: -5 } },
-          failure: { text: '官军反被乱民击退，消息传开，邻县也有样学样。', effects: { stability: -7, manpower: -5 } } },
-        { label: '减免徭役', effects: { gold: -10, stability: 5 }, result: '诏书一下，役夫们放下器械，三三两两散了。' }
+      "id": "levy_mutiny",
+      "title": "征役哗变",
+      "once": false,
+      "when": {
+        "atWar": true,
+        "minTurn": 4
+      },
+      "text": "连月征民夫转运粮草，郡县怨声载道。今天有几百役夫拿着家伙冲进县衙，为首的高声吆喝。",
+      "choices": [
+        {
+          "label": "犒赏安抚",
+          "effects": {
+            "gold": -20,
+            "stability": 4
+          },
+          "result": "酒肉送到工地，为首的被推出来领赏，一场风波就此平息。"
+        },
+        {
+          "label": "严厉镇压",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "郡兵连夜围捕，为首的全部拿下，余众散去。",
+            "effects": {
+              "stability": 3,
+              "manpower": -5
+            }
+          },
+          "failure": {
+            "text": "官军反被乱民打退。消息传开，邻县也开始效仿。",
+            "effects": {
+              "stability": -7,
+              "manpower": -5
+            }
+          }
+        },
+        {
+          "label": "减免徭役",
+          "effects": {
+            "gold": -10,
+            "stability": 5
+          },
+          "result": "诏书一下，役夫们放下家伙，三三两两散了。"
+        }
       ]
     },
     {
-      id: 'old_dream', title: '老臣梦谏', once: false, when: { minTurn: 6 },
-      text: '老臣{courtier}入见，称昨夜梦到先君持简书立于阶下，特来进谏。',
-      choices: [
-        { label: '敛容纳其言', effects: { sci: 15, stability: 3 }, result: '君上命人记下谏言。老臣退下时，背脊竟挺直了几分。' },
-        { label: '令其详述梦境', effects: { culture: 8, courtOpinion: 2 }, result: '老臣讲得眉飞色舞，君上听得入神，竟误了午膳。' },
-        { label: '不以为意', effects: { courtOpinion: -3 }, result: '君上摆摆手。老臣长叹一声，退到殿外，站了很久。' }
+      "id": "old_dream",
+      "title": "老臣梦谏",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "老臣{courtier}求见，说昨夜梦见先君拿着一卷简书站在台阶下，特意来进谏。",
+      "choices": [
+        {
+          "label": "收敛神色，听他说完",
+          "effects": {
+            "sci": 15,
+            "stability": 3
+          },
+          "result": "你命人记下谏言。老臣退下时，背脊竟挺直了几分。"
+        },
+        {
+          "label": "命他详说梦境",
+          "effects": {
+            "culture": 8,
+            "courtOpinion": 2
+          },
+          "result": "老臣讲得眉飞色舞，你听得入神，连午饭都误了。"
+        },
+        {
+          "label": "不以为意",
+          "effects": {
+            "courtOpinion": -3
+          },
+          "result": "你摆了摆手。老臣长叹一声退到殿外，站了很久。"
+        }
       ]
     },
     {
-      id: 'border_raid', title: '边患骤起', once: false, when: { minTurn: 6 },
-      text: '边塞急报：境外游骑越过界碑，焚毁两处亭障，掠走牛马数百。',
-      choices: [
-        { label: '遣将御之', stat: 'martial', dc: 8,
-          success: { text: '边将率轻骑追击百里，夺回牛马，斩获甚众。', effects: { prestige: 6, manpower: 5 } },
-          failure: { text: '官军中了埋伏，狼狈退回，边地人心惶惶。', effects: { stability: -4, gold: -15 } } },
-        { label: '坚壁清野', effects: { gold: -10, stability: 2 }, result: '边民迁入堡寨，游骑无所得，转了两圈便退了。' },
-        { label: '遣使议和', effects: { gold: -20, relationsAll: 4, prestige: -4 }, result: '使臣带着金帛出塞，边地暂时安静下来。朝中却有人骂君上软弱。' }
+      "id": "border_raid",
+      "title": "边患骤起",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "边塞急报：境外游骑越过界碑，烧了两处哨卡，抢走牛马数百头。",
+      "choices": [
+        {
+          "label": "遣将迎击",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "边将率轻骑追出百里，夺回牛马，斩获甚众。",
+            "effects": {
+              "prestige": 6,
+              "manpower": 5
+            }
+          },
+          "failure": {
+            "text": "官军中了埋伏，狼狈退回，边地人心惶惶。",
+            "effects": {
+              "stability": -4,
+              "gold": -15
+            }
+          }
+        },
+        {
+          "label": "坚壁清野",
+          "effects": {
+            "gold": -10,
+            "stability": 2
+          },
+          "result": "边民迁入堡寨，游骑抢不到东西，转了两圈就退了。"
+        },
+        {
+          "label": "遣使议和",
+          "effects": {
+            "gold": -20,
+            "relationsAll": 4,
+            "prestige": -4
+          },
+          "result": "使臣带着金银绸缎出了塞，边境暂时安静。朝中却有人骂你软弱。"
+        }
       ]
     },
     {
-      id: 'scholar_debate', title: '儒法之争', once: false, when: { minTurn: 7 },
-      text: '朝堂之上，儒生与法吏各执一词：一曰以德化民，一曰以法治国，争得面红耳赤。',
-      choices: [
-        { label: '尊儒术', effects: { sci: 15, stability: 3 }, result: '学宫之中书声琅琅，儒生们欢欣鼓舞，法吏则在一旁冷眼旁观。' },
-        { label: '重法度', effects: { gold: 15, courtOpinion: -4 }, result: '律令重新张贴于各城门，胥吏腰杆硬了起来。' },
-        { label: '兼采并用', stat: 'intrigue', dc: 8,
-          success: { text: '君上曰：“马上得天下，不可马上治之。”儒法皆有所得，朝堂一时称颂。', effects: { sci: 20, culture: 5 } },
-          failure: { text: '君上折中两可，两边都不满意。退朝后仍是各说各话。', effects: { courtOpinion: -4 } } }
+      "id": "scholar_debate",
+      "title": "儒法之争",
+      "once": false,
+      "when": {
+        "minTurn": 7
+      },
+      "text": "朝堂上，儒生和法吏各执一词：一个说以德化民，一个说以法治国，争得面红耳赤。",
+      "choices": [
+        {
+          "label": "尊崇儒术",
+          "effects": {
+            "sci": 15,
+            "stability": 3
+          },
+          "result": "学宫里书声琅琅，儒生欢欣鼓舞，法吏冷眼旁观。"
+        },
+        {
+          "label": "重用法度",
+          "effects": {
+            "gold": 15,
+            "courtOpinion": -4
+          },
+          "result": "律令重新贴到各城门，胥吏挺直了腰杆。"
+        },
+        {
+          "label": "兼采并用",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你说：“马上得天下，不能马上治天下。”儒法两派各有所得，朝堂一时称颂。",
+            "effects": {
+              "sci": 20,
+              "culture": 5
+            }
+          },
+          "failure": {
+            "text": "你两头都不得罪，两头都不满意。退朝后还是各说各话。",
+            "effects": {
+              "courtOpinion": -4
+            }
+          }
+        }
       ]
     },
     {
-      id: 'worthy_visit', title: '贤士来投', once: false, when: { minTurn: 8 },
-      text: '有贤士自远方来，一介布衣，却纵论天下形势如指掌。门吏不知该不该通报。',
-      choices: [
-        { label: '厚礼相待，留为谋主', effects: { gold: -15, addCourtier: 'intrigue', prestige: 3 }, result: '贤士入幕，接连上了三封书，篇篇切中时弊。' },
-        { label: '延入军中，以观其能', effects: { addCourtier: 'martial', prestige: 2 }, result: '贤士一到军营，便与士卒同食同住，竟毫不怯场。' },
-        { label: '婉言谢绝', effects: { prestige: -2 }, result: '贤士笑而不语，转身去了邻国。没过多久，邻国便重用了他。' }
+      "id": "worthy_visit",
+      "title": "贤士来投",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "一位贤士从远方来，一身布衣，却把天下形势讲得清清楚楚。门吏拿不准该不该通报。",
+      "choices": [
+        {
+          "label": "厚礼相待，留为谋主",
+          "effects": {
+            "gold": -15,
+            "addCourtier": "intrigue",
+            "prestige": 3
+          },
+          "result": "贤士入了幕府，连上三封书信，篇篇切中时弊。"
+        },
+        {
+          "label": "让他入军历练",
+          "effects": {
+            "addCourtier": "martial",
+            "prestige": 2
+          },
+          "result": "贤士一到军营就和士卒同吃同住，一点也不怯场。"
+        },
+        {
+          "label": "婉言谢绝",
+          "effects": {
+            "prestige": -2
+          },
+          "result": "贤士笑而不语，转身去了邻国。没过多久，邻国就重用了他。"
+        }
       ]
     },
     {
-      id: 'sweet_spring', title: '甘泉出于地', once: false, when: { minTurn: 4 },
-      text: '城南忽有清泉涌出，水味甘洌，父老相传此乃国运将兴之兆。',
-      choices: [
-        { label: '凿池引水，灌溉民田', effects: { gold: -20, sci: 10, stability: 4 }, result: '清渠绕城而过，两岸禾苗油绿，百姓都说这是君上带来的福气。' },
-        { label: '建祠祭祀', effects: { gold: -10, culture: 6, stability: 3 }, result: '祠中香火不绝，来往行人都要驻足拜上一拜。' },
-        { label: '令人验之', effects: { sci: 20 }, result: '太史取水化验，说是地脉贯通之故。君上下令将泉水引入园圃。' }
+      "id": "sweet_spring",
+      "title": "甘泉出于地",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "城南忽然涌出一眼清泉，水味甘甜。父老相传，这是国运将兴的征兆。",
+      "choices": [
+        {
+          "label": "凿池引水，灌溉民田",
+          "effects": {
+            "gold": -20,
+            "sci": 10,
+            "stability": 4
+          },
+          "result": "清渠绕城而过，两岸禾苗绿得发亮。百姓都说这是你带来的福气。"
+        },
+        {
+          "label": "建祠祭祀",
+          "effects": {
+            "gold": -10,
+            "culture": 6,
+            "stability": 3
+          },
+          "result": "祠中香火不绝，路过的人都要停下来拜一拜。"
+        },
+        {
+          "label": "令人查验",
+          "effects": {
+            "sci": 20
+          },
+          "result": "太史取了水样查验，说是地脉贯通。你下令把泉水引进园圃。"
+        }
       ]
     },
     {
-      id: 'ruler_dream', title: '君上梦兆', once: false, when: { minTurn: 5 },
-      text: '夜半，君上梦见大河断流、群鸟北飞。醒来时，窗外星斗满天。',
-      choices: [
-        { label: '召太史解梦', effects: { sci: 10, stability: 2 }, result: '太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。' },
-        { label: '祷于宗庙', effects: { gold: -10, courtOpinion: 2, stability: 3 }, result: '君上素服祭于宗庙，诸臣陪祭，礼成而天色微明。' },
-        { label: '不以为意', effects: { prestige: 1 }, result: '君上笑道：“梦由心生，何足怪也。”照常临朝。' }
+      "id": "ruler_dream",
+      "title": "国君的梦兆",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "夜里，你梦见大河断流，鸟群一路向北飞去。醒来时，窗外满天星斗。",
+      "choices": [
+        {
+          "label": "召太史解梦",
+          "effects": {
+            "sci": 10,
+            "stability": 2
+          },
+          "result": "太史翻遍古书，说这梦主“去旧布新”。你沉吟了很久。"
+        },
+        {
+          "label": "到宗庙祈祷",
+          "effects": {
+            "gold": -10,
+            "courtOpinion": 2,
+            "stability": 3
+          },
+          "result": "你穿着素服祭于宗庙，诸臣陪祭。礼成时天刚蒙蒙亮。"
+        },
+        {
+          "label": "不以为意",
+          "effects": {
+            "prestige": 1
+          },
+          "result": "你笑道：“梦由心生，有什么好奇怪。”照常临朝。"
+        }
       ]
     },
     {
-      id: 'old_veteran', title: '老兵上书', once: false, when: { minTurn: 7 },
-      text: '一名退役老兵于阙下上书，言边关旧事，字迹歪斜，却句句沉痛。',
-      choices: [
-        { label: '召见，问边关事', effects: { prestige: 4, manpower: 5 }, result: '老兵跛足入殿，讲到阵亡的同袍，几度哽咽。君上命人记下他所言。' },
-        { label: '厚赐遣归', effects: { gold: -10, courtOpinion: 3 }, result: '老兵捧着赏钱，朝宫门拜了三拜，一瘸一拐地走了。' },
-        { label: '留书不留人', effects: { courtOpinion: -3, sci: 5 }, result: '书生抄下书信送进军机处，此后便再无下文。' }
+      "id": "old_veteran",
+      "title": "老兵上书",
+      "once": false,
+      "when": {
+        "minTurn": 7
+      },
+      "text": "一名退役老兵在宫门下上书，讲边关旧事。字迹歪歪斜斜，却句句沉痛。",
+      "choices": [
+        {
+          "label": "召见，问边关事",
+          "effects": {
+            "prestige": 4,
+            "manpower": 5
+          },
+          "result": "老兵跛着脚进殿，讲到阵亡的同袍，几次哽咽。你命人把他说的记了下来。"
+        },
+        {
+          "label": "厚赐遣归",
+          "effects": {
+            "gold": -10,
+            "courtOpinion": 3
+          },
+          "result": "老兵捧着赏钱，朝宫门拜了三拜，一瘸一拐地走了。"
+        },
+        {
+          "label": "留书不留人",
+          "effects": {
+            "courtOpinion": -3,
+            "sci": 5
+          },
+          "result": "文书抄了一份送进军机处，此后便再没有下文。"
+        }
       ]
     },
     {
-      id: 'flood_relief', title: '大河涨水', once: false, when: { minTurn: 6 },
-      text: '连日大雨，大河涨水漫过堤岸，沿河田庐尽没。灾民扶老携幼，聚于城下。',
-      choices: [
-        { label: '发帑赈灾，修筑长堤', effects: { gold: -25, stability: 5 }, result: '新堤告成，灾民领粮还乡；沿河父老立碑记之。' },
-        { label: '以工代赈，疏浚河道', effects: { gold: -15, sci: 15, stability: 2 }, result: '数千灾民上堤挑土，河工之法也因此精进了不少。' },
-        { label: '力有不及，听之任之', effects: { stability: -5, manpower: -5 }, result: '洪水退去后，沿河村落十室九空。' }
+      "id": "flood_relief",
+      "title": "大河涨水",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "连日大雨，大河水位漫过堤岸，沿河房屋田地尽被淹没。灾民扶老携幼聚在城下。",
+      "choices": [
+        {
+          "label": "发帑赈灾，修筑长堤",
+          "effects": {
+            "gold": -25,
+            "stability": 5
+          },
+          "result": "新堤筑成，灾民领粮还乡。沿河父老立碑记下了这件事。"
+        },
+        {
+          "label": "以工代赈，疏浚河道",
+          "effects": {
+            "gold": -15,
+            "sci": 15,
+            "stability": 2
+          },
+          "result": "几千灾民上堤挑土，河工的法子也因此精进了不少。"
+        },
+        {
+          "label": "力有不及，听之任之",
+          "effects": {
+            "stability": -5,
+            "manpower": -5
+          },
+          "result": "洪水退后，沿河村落十户九空。"
+        }
       ]
     },
     {
-      id: 'comet_omen', title: '彗星犯帝座', once: false, when: { minTurn: 5 },
-      text: '夜有彗星出于东方，尾长数丈，太史夜观星象，面有忧色。坊间已有人私下议论。',
-      choices: [
-        { label: '下诏罪己，减膳撤乐', effects: { prestige: -2, stability: 5, courtOpinion: 2 }, result: '诏书一下，朝野称颂君上敬天爱民，流言渐息。' },
-        { label: '命太史详察星象', effects: { sci: 20 }, result: '太史日夜观测，竟推算出下次彗星回归之期，朝中传为奇谈。' },
-        { label: '禁民妄言天象', effects: { stability: -3, courtOpinion: -2 }, result: '禁令难堵众口，市井间反而传得更凶。' }
+      "id": "comet_omen",
+      "title": "彗星犯帝座",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "夜里，彗星从东方升起，尾部长达数丈。太史夜观星象，面露忧色。坊间已经有人私下议论。",
+      "choices": [
+        {
+          "label": "下诏自责，减膳撤乐",
+          "effects": {
+            "prestige": -2,
+            "stability": 5,
+            "courtOpinion": 2
+          },
+          "result": "诏书一下，朝野称颂你敬天爱民，流言渐渐平息。"
+        },
+        {
+          "label": "命太史详查星象",
+          "effects": {
+            "sci": 20
+          },
+          "result": "太史日夜观测，竟推算出了彗星下次回归的日期，朝中传为奇谈。"
+        },
+        {
+          "label": "禁止议论天象",
+          "effects": {
+            "stability": -3,
+            "courtOpinion": -2
+          },
+          "result": "禁令堵不住众口，市井里反而传得更凶了。"
+        }
       ]
     },
     {
-      id: 'wandering_scholar', title: '游学士子', once: false, when: { minTurn: 4 },
-      text: '有游学士子数人负笈来都，言谈间颇有见识，却苦无门路求见君上。',
-      choices: [
-        { label: '设馆留之，厚给廪饩', effects: { gold: -10, culture: 8, sci: 10 }, result: '学馆之中论辩之声不绝，都中士风为之一振。' },
-        { label: '令其上书言事', effects: { sci: 22 }, result: '数篇策论呈上，其中几条切中时弊，君上命人抄录备览。' },
-        { label: '遣之归乡', effects: { prestige: -1 }, result: '士子们收拾书箱离去，临行前在城门口题了几句诗。' }
+      "id": "wandering_scholar",
+      "title": "游学士子",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "几个游学士子背着书箱来到都城，言谈颇有见识，却苦于没有门路见到国君。",
+      "choices": [
+        {
+          "label": "设馆留人，厚给食宿",
+          "effects": {
+            "gold": -10,
+            "culture": 8,
+            "sci": 10
+          },
+          "result": "学馆里论辩声不绝，都城的读书风气为之一振。"
+        },
+        {
+          "label": "令其上书言事",
+          "effects": {
+            "sci": 22
+          },
+          "result": "几篇策论呈了上来，其中几条切中时弊。你命人抄录备览。"
+        },
+        {
+          "label": "遣返归乡",
+          "effects": {
+            "prestige": -1
+          },
+          "result": "士子们收拾书箱离开，临行在城门上题了几句诗。"
+        }
       ]
     },
     {
-      id: 'market_fraud', title: '市井诈伪', once: false, when: { minTurn: 5 },
-      text: '都中市肆屡有伪币假货，商旅苦之；捕吏拿了几个市井无赖，却牵出背后有豪强庇护。',
-      choices: [
-        { label: '严刑峻法，整顿市肆', effects: { gold: 10, stability: 2, courtOpinion: -2 }, result: '数名市豪伏法，市面顿时清静，只是豪族子弟暗中颇有怨言。' },
-        { label: '设市署，定度量衡', effects: { gold: -10, sci: 12, stability: 3 }, result: '新铸的权、尺发到各市，商旅称便。' },
-        { label: '罚金了事', effects: { gold: 20, stability: -3 }, result: '罚金入库，豪强交了钱，假货照旧上市。' }
+      "id": "market_fraud",
+      "title": "市井诈伪",
+      "once": false,
+      "when": {
+        "minTurn": 5
+      },
+      "text": "都城市面上屡屡出现假币和假货，商旅不堪其扰。捕吏抓了几个无赖，却牵扯出背后有豪强撑腰。",
+      "choices": [
+        {
+          "label": "严刑峻法，整顿市肆",
+          "effects": {
+            "gold": 10,
+            "stability": 2,
+            "courtOpinion": -2
+          },
+          "result": "几个市霸伏法，市面顿时清静。豪族子弟却在暗中骂骂咧咧。"
+        },
+        {
+          "label": "设市署，统一度量衡",
+          "effects": {
+            "gold": -10,
+            "sci": 12,
+            "stability": 3
+          },
+          "result": "新铸的秤砣和尺子发到各市，商旅拍手称便。"
+        },
+        {
+          "label": "罚钱了事",
+          "effects": {
+            "gold": 20,
+            "stability": -3
+          },
+          "result": "罚金入了库，豪强交了钱，假货照旧上市。"
+        }
       ]
     },
     {
-      id: 'camp_feast', title: '军中宴饮', once: false, when: { atWar: true, minTurn: 4 },
-      text: '前线捷报未至，军中却传来消息：有将领连日置酒高会，士卒颇有怨言。',
-      choices: [
-        { label: '遣使责问，申明军纪', effects: { prestige: 2, stability: 2 }, result: '使者持节至军，诸将敛容听命，酒宴自此而罢。' },
-        { label: '犒赏三军，以安其心', effects: { gold: -20, manpower: 8 }, result: '美酒肥羊送到营中，士卒欢呼，士气复振。' },
-        { label: '佯作不知', effects: { prestige: -2, stability: -2 }, result: '军中议论纷纷，说朝中无人管束。' }
+      "id": "camp_feast",
+      "title": "军中宴饮",
+      "once": false,
+      "when": {
+        "atWar": true,
+        "minTurn": 4
+      },
+      "text": "前线还没有捷报，军中先传来消息：有将领连日摆酒宴饮，士卒怨言不少。",
+      "choices": [
+        {
+          "label": "遣使责问，申明军纪",
+          "effects": {
+            "prestige": 2,
+            "stability": 2
+          },
+          "result": "使者持节到军，诸将收敛神色听令，酒宴就此停了。"
+        },
+        {
+          "label": "犒赏三军，以安其心",
+          "effects": {
+            "gold": -20,
+            "manpower": 8
+          },
+          "result": "美酒肥羊送到营中，士卒欢呼，士气恢复。"
+        },
+        {
+          "label": "假装不知",
+          "effects": {
+            "prestige": -2,
+            "stability": -2
+          },
+          "result": "军中议论纷纷，说朝廷根本不管。"
+        }
       ]
     },
     {
-      id: 'widow_estate', title: '寡妇争产', once: false, when: { minTurn: 6 },
-      text: '有豪族家主新丧，遗孀与族老为田产对簿公堂，族人各执一词，官司打到御前。',
-      choices: [
-        { label: '依法断归遗孀', effects: { stability: 3, courtOpinion: -3 }, result: '判词一下，弱者可依，豪族却大为不满。' },
-        { label: '令族中公议', effects: { courtOpinion: 3, stability: -1 }, result: '族老们议了半月，最后各退一步，官司不了了之。' },
-        { label: '没入官田', effects: { gold: 15, courtOpinion: -4, stability: 1 }, result: '田产充公，府库多了一笔进项，士族背地里骂君上贪财。' }
+      "id": "widow_estate",
+      "title": "寡妇争产",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "一个豪族的家主刚去世，遗孀和族老为田产对簿公堂，族人各执一词，官司一直打到御前。",
+      "choices": [
+        {
+          "label": "依法判归遗孀",
+          "effects": {
+            "stability": 3,
+            "courtOpinion": -3
+          },
+          "result": "判词一下，弱者有了依靠，豪族却大为不满。"
+        },
+        {
+          "label": "令族中公议",
+          "effects": {
+            "courtOpinion": 3,
+            "stability": -1
+          },
+          "result": "族老们议了半个月，最后各退一步，官司不了了之。"
+        },
+        {
+          "label": "没收为官田",
+          "effects": {
+            "gold": 15,
+            "courtOpinion": -4,
+            "stability": 1
+          },
+          "result": "田产充公，国库多了一笔进项，士族背地里骂你贪财。"
+        }
       ]
     },
     {
-      id: 'autumn_hunt', title: '秋狝大典', once: false, when: { minTurn: 4 },
-      text: '秋高马肥，有司请循旧例举行秋狩。宗室与武将们都跃跃欲试。',
-      choices: [
-        { label: '亲率群臣出猎', effects: { gold: -10, prestige: 4, courtOpinion: 2 }, result: '君上弯弓射鹿，群臣山呼，宗室子弟也得了场热闹。' },
-        { label: '命宗室代行', effects: { courtOpinion: 4, stability: 1 }, result: '宗室子弟在猎场上争相表现，倒也扬了国威。' },
-        { label: '罢猎，以省民力', effects: { gold: 5, courtOpinion: -2, stability: 2 }, result: '诏罢秋狩，百姓称善，武将们却有些扫兴。' }
+      "id": "autumn_hunt",
+      "title": "秋狝大典",
+      "once": false,
+      "when": {
+        "minTurn": 4
+      },
+      "text": "秋高马肥，有司奏请照旧例举行秋猎。宗室和武将们都跃跃欲试。",
+      "choices": [
+        {
+          "label": "亲率群臣出猎",
+          "effects": {
+            "gold": -10,
+            "prestige": 4,
+            "courtOpinion": 2
+          },
+          "result": "你弯弓射中一头鹿，群臣山呼。宗室子弟也凑了场热闹。"
+        },
+        {
+          "label": "命宗室代行",
+          "effects": {
+            "courtOpinion": 4,
+            "stability": 1
+          },
+          "result": "宗室子弟在猎场上争相表现，倒也算扬了国威。"
+        },
+        {
+          "label": "取消秋猎，节省民力",
+          "effects": {
+            "gold": 5,
+            "courtOpinion": -2,
+            "stability": 2
+          },
+          "result": "诏令罢猎，百姓称好，武将们却有些扫兴。"
+        }
       ]
     },
     {
-      id: 'attendant_power', title: '近侍弄权', once: false, when: { minTurn: 7 },
-      text: '有近侍内臣倚仗君宠，在外招权纳贿，朝臣侧目，却少有人敢言。',
-      choices: [
-        { label: '交有司查办', stat: 'intrigue', dc: 8,
-          success: { text: '君上密令有司查实其罪，近侍伏诛，朝纲为之一肃。', effects: { courtOpinion: 5, stability: 3 } },
-          failure: { text: '查办之令走漏风声，近侍销毁账册，反咬举报者一口。', effects: { courtOpinion: -3, stability: -3 } } },
-        { label: '当面申饬，留用', effects: { courtOpinion: 1, stability: 1 }, result: '近侍叩首谢罪，一时收敛，只是私下里结交更广了。' },
-        { label: '不闻不问', effects: { courtOpinion: -4, gold: 10 }, result: '近侍送来一份厚礼，君上收下了，朝臣们把话咽回了肚里。' }
+      "id": "attendant_power",
+      "title": "近侍弄权",
+      "once": false,
+      "when": {
+        "minTurn": 7
+      },
+      "text": "有近侍内臣仗着你的宠信，在外招权纳贿。朝臣侧目，却很少有人敢开口。",
+      "choices": [
+        {
+          "label": "交有司查办",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你密令有司查实罪证，近侍被处死，朝纲为之一肃。",
+            "effects": {
+              "courtOpinion": 5,
+              "stability": 3
+            }
+          },
+          "failure": {
+            "text": "风声走漏，近侍销毁账册，反咬举报的人一口。",
+            "effects": {
+              "courtOpinion": -3,
+              "stability": -3
+            }
+          }
+        },
+        {
+          "label": "当面训斥，留用",
+          "effects": {
+            "courtOpinion": 1,
+            "stability": 1
+          },
+          "result": "近侍叩首请罪，一时收敛，私下里结交的人却更多了。"
+        },
+        {
+          "label": "不闻不问",
+          "effects": {
+            "courtOpinion": -4,
+            "gold": 10
+          },
+          "result": "近侍送来一份厚礼，你收下了。朝臣们把话咽回了肚里。"
+        }
       ]
     },
     {
-      id: 'enemy_peace', title: '敌国请成', once: false, when: { atWar: true, minTurn: 5 },
-      text: '有敌国密使入见，言两国兵连祸结，愿纳金帛以求罢兵，请君上三思。',
-      choices: [
-        { label: '受其金帛，休兵息民', effects: { gold: 25, prestige: -2, stability: 3 }, result: '金帛入库，边境暂时安静下来；武将们却说这是养虎遗患。' },
-        { label: '拒之，誓不两立', effects: { prestige: 3, stability: -2 }, result: '密使被逐出境外，军中闻讯，士气为之一振。' },
-        { label: '佯许而缓兵', stat: 'intrigue', dc: 8,
-          success: { text: '君上假意许和，暗中调兵遣将，敌国果然松懈。', effects: { prestige: 2, manpower: 8 } },
-          failure: { text: '缓兵之计被敌国看破，密使回去后，边关反而吃紧。', effects: { prestige: -3, stability: -2 } } }
+      "id": "enemy_peace",
+      "title": "敌国请成",
+      "once": false,
+      "when": {
+        "atWar": true,
+        "minTurn": 5
+      },
+      "text": "敌国密使求见，说两国打下去两败俱伤，愿献金银绸缎求和。请你三思。",
+      "choices": [
+        {
+          "label": "受其金帛，休兵息民",
+          "effects": {
+            "gold": 25,
+            "prestige": -2,
+            "stability": 3
+          },
+          "result": "金银入库，边境暂时安静。武将们却说这是放虎归山。"
+        },
+        {
+          "label": "拒之，誓不两立",
+          "effects": {
+            "prestige": 3,
+            "stability": -2
+          },
+          "result": "密使被逐出境外。军中听说后，士气为之一振。"
+        },
+        {
+          "label": "假意应允，暗中缓兵",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你假意许和，暗中调兵遣将。敌国果然松懈了。",
+            "effects": {
+              "prestige": 2,
+              "manpower": 8
+            }
+          },
+          "failure": {
+            "text": "缓兵之计被看破。密使回去后，边关反而更紧了。",
+            "effects": {
+              "prestige": -3,
+              "stability": -2
+            }
+          }
+        }
       ]
     },
     {
-      id: 'dike_breach', title: '河堤告急', once: false, when: { minTurn: 8 },
-      text: '大河沿岸的堤防年久失修，郡守急报：再不抢修，汛期一到恐有决口之虞。',
-      choices: [
-        { label: '征发民夫，加筑新堤', effects: { gold: -20, stability: 3, sci: 10 }, result: '新堤比旧堤高出一丈，沿河百姓夜里终于能睡个安稳觉。' },
-        { label: '迁移沿河村舍', effects: { gold: -10, stability: 2 }, result: '村舍迁到高处，田亩却荒了不少。' },
-        { label: '府库吃紧，暂缓', effects: { stability: -2 }, result: '郡守叹着气退下，回去把告示又贴了一遍。' }
+      "id": "dike_breach",
+      "title": "河堤告急",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "急报：大河沿岸的堤防年久失修。郡守警告，再不抢修，汛期一到随时可能决口。",
+      "choices": [
+        {
+          "label": "征发民夫，加筑新堤",
+          "effects": {
+            "gold": -20,
+            "stability": 3,
+            "sci": 10
+          },
+          "result": "新堤比旧堤高出一丈。沿河百姓夜里终于能睡个安稳觉。"
+        },
+        {
+          "label": "迁移沿河村舍",
+          "effects": {
+            "gold": -10,
+            "stability": 2
+          },
+          "result": "村子迁到了高处，田地却荒了不少。"
+        },
+        {
+          "label": "府库吃紧，暂缓",
+          "effects": {
+            "stability": -2
+          },
+          "result": "郡守叹着气退下，回去又把告示贴了一遍。"
+        }
       ]
     },
     {
-      id: 'recommend_talent', title: '察举贤才', once: false, when: { minTurn: 8 },
-      text: '又逢察举之年，各郡推举贤良方正，朝中缺人主事，君上命人将名册呈上。',
-      choices: [
-        { label: '亲策于殿，择优录用', effects: { addCourtier: 'stewardship', prestige: 2, sci: 8 }, result: '一名对策出众的寒门士子被留在朝中，诸臣颇感意外。' },
-        { label: '简拔一将才', effects: { addCourtier: 'martial', prestige: 2 }, result: '一人论兵法如流，君上大喜，当即留作武臣。' },
-        { label: '名录留中不发', effects: { courtOpinion: -2 }, result: '名册压在案头，荐才的郡守等不到回音，慢慢也就没了下文。' }
+      "id": "recommend_talent",
+      "title": "察举贤才",
+      "once": false,
+      "when": {
+        "minTurn": 8
+      },
+      "text": "又到察举之年，各郡推举贤良方正。朝中正缺人主事，你命人把名册呈上来。",
+      "choices": [
+        {
+          "label": "在殿上亲自策问，择优录用",
+          "effects": {
+            "addCourtier": "stewardship",
+            "prestige": 2,
+            "sci": 8
+          },
+          "result": "一名对策出众的寒门士子被留在了朝中。诸臣颇感意外。"
+        },
+        {
+          "label": "选拔一名将才",
+          "effects": {
+            "addCourtier": "martial",
+            "prestige": 2
+          },
+          "result": "一人论兵法滔滔不绝。你大喜，当即留作武将。"
+        },
+        {
+          "label": "名册搁置不发",
+          "effects": {
+            "courtOpinion": -2
+          },
+          "result": "名册压在案头。荐才的郡守等不到回音，慢慢也就没了下文。"
+        }
       ]
     },
     {
-      id: 'draft_temple_fire', title: '太庙雷火', once: false, when: { minTurn: 6 },
-      text: '夜雷击太庙，正殿梁柱起火，虽经扑救，先祖牌位已毁其半。宗正免冠请罪，朝野议论纷纷，皆看{ruler}如何处置。',
-      choices: [
-        { label: '素服罪己，亲往祭告', stat: 'charisma', dc: 8,
-          success: { text: '君上素服避殿，亲捧残牌告于太庙，言辞恳切。群臣感泣，都中浮言渐息。', effects: { stability: 5, prestige: 3, courtOpinion: 3 } },
-          failure: { text: '祭告未毕，余烬复燃，观者哗然。君上虽自责，众人却疑天意未回。', effects: { stability: -5, prestige: -3 } } },
-        { label: '密查火因，究其怠慢', stat: 'intrigue', dc: 8,
-          success: { text: '查出庙祝多年侵修庙之资，粮木皆以次充好。君上命斩首恶，清点账册，舆情为之一转。', effects: { stability: 4, courtOpinion: 4, prestige: 2 } },
-          failure: { text: '查来查去，只拿住两个守夜小吏。宗室反指君上借火立威，太庙内外人心愈疑。', effects: { stability: -3, courtOpinion: -4 } } },
-        { label: '拨金重修，命宗正督工', effects: { gold: -25, stability: 2, prestige: 1 }, result: '新木自远方运来，工匠昼夜赶工。宗正虽受了申饬，到底把差事办得妥帖。' }
+      "id": "draft_temple_fire",
+      "title": "太庙雷火",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "夜里雷击太庙，正殿梁柱起火。虽经扑救，先祖牌位已烧毁一半。宗正摘冠请罪，朝野议论纷纷，都在看{ruler}怎么处置。",
+      "choices": [
+        {
+          "label": "素服自责，亲往祭告",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你换上素服避居偏殿，亲手捧着残牌告于太庙，言辞恳切。群臣感动落泪，都中的流言渐渐平息。",
+            "effects": {
+              "stability": 5,
+              "prestige": 3,
+              "courtOpinion": 3
+            }
+          },
+          "failure": {
+            "text": "祭告还没结束，余烬又烧了起来，围观的人一片哗然。你虽然自责，众人却怀疑天意没有回转。",
+            "effects": {
+              "stability": -5,
+              "prestige": -3
+            }
+          }
+        },
+        {
+          "label": "密查火因，追究失职",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "查出庙祝多年侵吞修缮费用，粮木都以次充好。你下令斩首恶、清账册，舆论为之一转。",
+            "effects": {
+              "stability": 4,
+              "courtOpinion": 4,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "查来查去，只拿住两个守夜小吏。宗室反指你借火灾立威，太庙内外人心更疑。",
+            "effects": {
+              "stability": -3,
+              "courtOpinion": -4
+            }
+          }
+        },
+        {
+          "label": "拨金重修，命宗正督工",
+          "effects": {
+            "gold": -25,
+            "stability": 2,
+            "prestige": 1
+          },
+          "result": "新木从远方运来，工匠昼夜赶工。宗正虽然受了训斥，差事到底办得妥当。"
+        }
       ]
     },
     {
-      id: 'draft_ledger_fraud', title: '上计虚报', once: false, when: { minTurn: 8, minCities: 2 },
-      text: '岁终上计，{courtier}核对郡国簿册，见户口骤增而垦田未加，疑有郡守虚报政绩、侵挪赋税。',
-      choices: [
-        { label: '亲核簿籍，逐郡钩考', stat: 'stewardship', dc: 9,
-          success: { text: '君上连夜核验户版田册，虚报之数无所遁形。数名郡守下狱，追回钱粮甚众。', effects: { gold: 20, stability: 4, courtOpinion: 3, prestige: 2 } },
-          failure: { text: '簿册堆积如山，君上考至天明，反被巧吏以旧例蒙混。郡国闻之，愈发轻视朝廷。', effects: { stability: -3, courtOpinion: -2, gold: -5 } } },
-        { label: '遣绣衣使者暗访', stat: 'intrigue', dc: 8,
-          success: { text: '使者伪作商旅入郡，查得郡守私增口赋、以大秤收粮。罪证既明，朝野肃然。', effects: { gold: 15, stability: 3, prestige: 2 } },
-          failure: { text: '使者车马太盛，未入郡界已被察觉。郡守连夜改账，反上表称使者扰民。', effects: { stability: -2, courtOpinion: -3 } } },
-        { label: '下诏申饬，令其自纠', effects: { stability: 1, courtOpinion: -1 }, result: '诏书措辞温和，各郡回文也都是“并无此弊”。此事便暂且搁下。' }
+      "id": "draft_ledger_fraud",
+      "title": "上计虚报",
+      "once": false,
+      "when": {
+        "minTurn": 8,
+        "minCities": 2
+      },
+      "text": "岁终上计，{courtier}核对郡国簿册，发现户口突然增加，垦田却没有多。他怀疑有郡守虚报政绩、侵吞赋税。",
+      "choices": [
+        {
+          "label": "亲自核对簿籍，逐郡追查",
+          "stat": "stewardship",
+          "dc": 9,
+          "success": {
+            "text": "你连夜核验户版田册，虚报的数字无所遁形。数名郡守下狱，追回钱粮甚多。",
+            "effects": {
+              "gold": 20,
+              "stability": 4,
+              "courtOpinion": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "簿册堆得像山，你查到天亮，反被老吏用旧例蒙了过去。郡国听说后，更加轻视朝廷。",
+            "effects": {
+              "stability": -3,
+              "courtOpinion": -2,
+              "gold": -5
+            }
+          }
+        },
+        {
+          "label": "派绣衣使者暗访",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "使者扮作商旅入郡，查出郡守私加口赋、大秤收粮。罪证确凿，朝野肃然。",
+            "effects": {
+              "gold": 15,
+              "stability": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "使者的车马太招摇，还没进郡界就被察觉。郡守连夜改账，反倒上表称使者扰民。",
+            "effects": {
+              "stability": -2,
+              "courtOpinion": -3
+            }
+          }
+        },
+        {
+          "label": "下诏申斥，令其自查",
+          "effects": {
+            "stability": 1,
+            "courtOpinion": -1
+          },
+          "result": "诏书措辞温和，各郡回文也都是“并无此弊”。这件事就暂且搁下了。"
+        }
       ]
     },
     {
-      id: 'draft_grain_convoy', title: '漕粮漂没', once: false, when: { minTurn: 7, notAtWar: true, minCities: 2 },
-      text: '漕船行至三门滩，遇风浪打翻十余艘，京仓急缺三月之粮。押运官却言船只超载，是仓吏私货所致。',
-      choices: [
-        { label: '亲勘漕渠，重定运法', stat: 'stewardship', dc: 8,
-          success: { text: '君上沿渠勘查，改分船次、定吃水之限，又命沿岸置救生小艇。漕运渐复，京仓转危为安。', effects: { gold: -10, stability: 4, sci: 10 } },
-          failure: { text: '新法条条下来，押运与仓吏互相推诿。粮船仍滞滩上，京仓告急如故。', effects: { gold: -10, stability: -3, courtOpinion: -2 } } },
-        { label: '锁拿押运，根究私货', stat: 'intrigue', dc: 8,
-          success: { text: '审讯之下，押运官供出私货账目及同谋仓吏。追赃入库，漕丁拍手称快。', effects: { gold: 15, stability: 2, prestige: 2 } },
-          failure: { text: '押运官在狱中暴毙，账册也缺了数页。线索断在这里，漕吏们反倒人人自危。', effects: { stability: -2, courtOpinion: -2 } } },
-        { label: '遣使告籴于邻邦', effects: { gold: -18, stability: 2, relationsAll: -2 }, result: '{other}虽允借粮，却将粮价抬了三成。京师安稳了，人情却欠下了。' }
+      "id": "draft_grain_convoy",
+      "title": "漕粮漂没",
+      "once": false,
+      "when": {
+        "minTurn": 7,
+        "notAtWar": true,
+        "minCities": 2
+      },
+      "text": "漕船行至三门滩遇风浪，翻了十余艘。京仓一下缺了三个月的粮。押运官却说船是超载，那些私货是仓吏夹带的。",
+      "choices": [
+        {
+          "label": "亲勘漕渠，重定运法",
+          "stat": "stewardship",
+          "dc": 8,
+          "success": {
+            "text": "你沿渠勘查，改分船次、定吃水上限，又命沿岸备下救生小艇。漕运渐渐恢复，京仓转危为安。",
+            "effects": {
+              "gold": -10,
+              "stability": 4,
+              "sci": 10
+            }
+          },
+          "failure": {
+            "text": "新法条条下来，押运和仓吏互相推诿。粮船仍滞在滩上，京仓照样告急。",
+            "effects": {
+              "gold": -10,
+              "stability": -3,
+              "courtOpinion": -2
+            }
+          }
+        },
+        {
+          "label": "锁拿押运官，追查私货",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "审讯之下，押运官供出私货账目和同谋的仓吏。追赃入库，漕丁拍手称快。",
+            "effects": {
+              "gold": 15,
+              "stability": 2,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "押运官在狱中暴毙，账册也缺了几页。线索断在这里，漕吏们反倒人人自危。",
+            "effects": {
+              "stability": -2,
+              "courtOpinion": -2
+            }
+          }
+        },
+        {
+          "label": "遣使向邻邦买粮",
+          "effects": {
+            "gold": -18,
+            "stability": 2,
+            "relationsAll": -2
+          },
+          "result": "{other}虽然答应借粮，却把粮价抬了三成。京师安稳了，人情却欠下了。"
+        }
       ]
     },
     {
-      id: 'draft_clan_feud', title: '两宗争爵', once: false, when: { minTurn: 6, minCities: 2 },
-      text: '老侯薨逝，无嫡子。长房与次房各执一份旧牒，皆称当袭其爵，两家子弟已在府前持械相向。',
-      choices: [
-        { label: '援引礼法，当廷决之', stat: 'stewardship', dc: 8,
-          success: { text: '君上取宗谱与律令对读，一纸判词说得两房哑口无言。爵归长房，次房虽恨，也无从再争。', effects: { stability: 4, courtOpinion: 3, prestige: 2 } },
-          failure: { text: '礼法条文互相龃龉，君上所断反落人口实。两房各自上诉，争爵之事愈演愈烈。', effects: { stability: -4, courtOpinion: -3 } } },
-        { label: '密查旧牒真伪', stat: 'intrigue', dc: 8,
-          success: { text: '旧牒纸墨崭新，印泥却已干裂。伪证当廷揭破，次房主谋俯首认罪，爵位之争遂定。', effects: { stability: 3, courtOpinion: 4 } },
-          failure: { text: '两份旧牒竟都查不出破绽，反是查案之人收了两家不少“程仪”。宗室窃笑，朝议哗然。', effects: { courtOpinion: -4, prestige: -2 } } },
-        { label: '两房皆黜，别择贤者承爵', effects: { stability: -2, prestige: 1, courtOpinion: -2 }, result: '两房都失了爵，各自回家怄气。旁人却说君上趁火打劫，收回了侯国实权。' }
+      "id": "draft_clan_feud",
+      "title": "两宗争爵",
+      "once": false,
+      "when": {
+        "minTurn": 6,
+        "minCities": 2
+      },
+      "text": "老侯去世，没有嫡子。长房和次房各拿一份旧文书，都说该自己袭爵。两家的子弟已经拿着兵器堵在府门前。",
+      "choices": [
+        {
+          "label": "援引礼法，当廷裁决",
+          "stat": "stewardship",
+          "dc": 8,
+          "success": {
+            "text": "你取来宗谱和律令逐条对照，一纸判词说得两房哑口无言。爵位归了长房，次房再恨也无从争起。",
+            "effects": {
+              "stability": 4,
+              "courtOpinion": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "礼法条文互相矛盾，你的裁决反落人口实。两房各自上诉，争得更凶了。",
+            "effects": {
+              "stability": -4,
+              "courtOpinion": -3
+            }
+          }
+        },
+        {
+          "label": "密查旧文书真伪",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "旧文书的纸墨崭新，印泥却已经干裂。伪证当廷揭破，次房主谋俯首认罪，爵位之争就此定了。",
+            "effects": {
+              "stability": 3,
+              "courtOpinion": 4
+            }
+          },
+          "failure": {
+            "text": "两份旧文书竟然都查不出破绽，反而是查案的人收了两家不少好处。宗室窃笑，朝议哗然。",
+            "effects": {
+              "courtOpinion": -4,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "两房都废，另择贤者承爵",
+          "effects": {
+            "stability": -2,
+            "prestige": 1,
+            "courtOpinion": -2
+          },
+          "result": "两房都丢了爵位，各自回家生闷气。旁人都说你是趁火打劫，收回了侯国的实权。"
+        }
       ]
     },
     {
-      id: 'draft_calendar_reform', title: '太史改历', once: false, when: { minTurn: 9, notAtWar: true },
-      text: '太史令夜观星象，言现行历法岁差渐显，节气已错三日，请诏天下更定新历。守旧诸儒闻之，纷纷上书反对。',
-      choices: [
-        { label: '设观星台，验测三年', stat: 'stewardship', dc: 9,
-          success: { text: '新历以实测为本，日月交食一一应验。历成颁行，农时得准，诸儒再无话可说。', effects: { sci: 40, culture: 10, prestige: 3, gold: -15 } },
-          failure: { text: '三年之约未满，观星台毁于暴雨。旧历未改，新历难产，朝中只多了一桩互相攻讦的公案。', effects: { gold: -15, prestige: -3, courtOpinion: -2 } } },
-        { label: '召儒老辩难于明堂', stat: 'charisma', dc: 8,
-          success: { text: '君上端坐明堂，听双方历数至日落。儒老终为君上持论所服，愿共订新历。', effects: { sci: 25, culture: 8, courtOpinion: 4 } },
-          failure: { text: '辩至激烈处，一位老儒拂袖指君上“变乱天时”。史官低头记录，朝堂一时难堪。', effects: { courtOpinion: -4, sci: 10 } } },
-        { label: '仍循旧历，以安人心', effects: { stability: 2, sci: -5, culture: -2 }, result: '旧历照颁，太史令默默收起星图。观星台上的灯，从此暗了一盏。' }
+      "id": "draft_calendar_reform",
+      "title": "太史改历",
+      "once": false,
+      "when": {
+        "minTurn": 9,
+        "notAtWar": true
+      },
+      "text": "太史令夜观星象，说现行历法的误差越来越大，节气已经错了三天，请下诏改用新历。守旧的儒生听说后，纷纷上书反对。",
+      "choices": [
+        {
+          "label": "设观星台，实测三年",
+          "stat": "stewardship",
+          "dc": 9,
+          "success": {
+            "text": "新历以实测为本，日月食一一应验。历成颁行，农时得准，儒生再没有话说。",
+            "effects": {
+              "sci": 40,
+              "culture": 10,
+              "prestige": 3,
+              "gold": -15
+            }
+          },
+          "failure": {
+            "text": "三年之约还没满，观星台就毁于暴雨。旧历未改，新历难产，朝中只多了一桩互相攻讦的公案。",
+            "effects": {
+              "gold": -15,
+              "prestige": -3,
+              "courtOpinion": -2
+            }
+          }
+        },
+        {
+          "label": "召儒老于明堂辩论",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你在明堂端坐，听双方一直辩到日落。儒老最终被你说服，愿意一起修订新历。",
+            "effects": {
+              "sci": 25,
+              "culture": 8,
+              "courtOpinion": 4
+            }
+          },
+          "failure": {
+            "text": "辩到激烈处，一位老儒拂袖指着你，骂你“变乱天时”。史官低头记录，朝堂一时难堪。",
+            "effects": {
+              "courtOpinion": -4,
+              "sci": 10
+            }
+          }
+        },
+        {
+          "label": "仍用旧历，以安人心",
+          "effects": {
+            "stability": 2,
+            "sci": -5,
+            "culture": -2
+          },
+          "result": "旧历照旧颁行。太史令默默收起星图，观星台上的灯从此暗了一盏。"
+        }
       ]
     },
     {
-      id: 'draft_exiled_prince', title: '流亡公子来奔', once: false, when: { minTurn: 7, notAtWar: true },
-      text: '{other}公子因嗣位之争出奔，携随从数人夜叩边关，愿以客卿之身留居我国。守将不敢擅专，飞书请命。',
-      choices: [
-        { label: '大开城门，以客礼待之', stat: 'charisma', dc: 8,
-          success: { text: '君上亲迎于城门，赐宅第、车马。公子感激涕零，列国士人闻之，皆称君上好贤。', effects: { prestige: 4, addCourtier: 'intrigue', relationsAll: 2, courtOpinion: 2 } },
-          failure: { text: '接待之礼逾制，朝臣议论纷纷；{other}又遣使责问。公子成了烫手山芋，君上悔之晚矣。', effects: { relationsAll: -5, courtOpinion: -3, prestige: -2 } } },
-        { label: '先试其才，再定去留', stat: 'intrigue', dc: 8,
-          success: { text: '君上与公子议论国事，探得其熟知故国山川险要。留之既可制衡{other}，又可备咨询，可谓一举两得。', effects: { prestige: 3, addCourtier: 'martial', relationsAll: -2 } },
-          failure: { text: '公子看出君上试探之意，言辞滴水不漏，却透出几分轻慢。宾主尽欢而散，什么也没有谈成。', effects: { courtOpinion: -1, prestige: -1 } } },
-        { label: '赠金遣送出境', effects: { gold: -8, relationsAll: 3, prestige: -1 }, result: '公子收下盘缠，朝边关外走了。{other}闻讯遣使致谢，朝中却有士人叹息失去一条门路。' }
+      "id": "draft_exiled_prince",
+      "title": "流亡公子来奔",
+      "once": false,
+      "when": {
+        "minTurn": 7,
+        "notAtWar": true
+      },
+      "text": "{other}的公子因争夺继承权失败出逃，带着几个随从夜里叫开了边关，说愿以客卿身份留在我国。守将不敢做主，飞书请示。",
+      "choices": [
+        {
+          "label": "大开城门，以客礼相待",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你亲自在城门迎接，赐宅第车马。公子感激涕零，列国士人听说了，都称你好贤。",
+            "effects": {
+              "prestige": 4,
+              "addCourtier": "intrigue",
+              "relationsAll": 2,
+              "courtOpinion": 2
+            }
+          },
+          "failure": {
+            "text": "接待的礼节超过了规制，朝臣议论纷纷；{other}又派使者来责问。公子成了烫手山芋，你后悔也晚了。",
+            "effects": {
+              "relationsAll": -5,
+              "courtOpinion": -3,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "先试其才，再定去留",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你和公子谈论国事，探出他熟知故国山川险要。留下他既可制衡{other}，又能随时咨询，一举两得。",
+            "effects": {
+              "prestige": 3,
+              "addCourtier": "martial",
+              "relationsAll": -2
+            }
+          },
+          "failure": {
+            "text": "公子看出你在试探，答得滴水不漏，却透出几分轻慢。宾主尽欢而散，什么也没谈成。",
+            "effects": {
+              "courtOpinion": -1,
+              "prestige": -1
+            }
+          }
+        },
+        {
+          "label": "赠金遣送出境",
+          "effects": {
+            "gold": -8,
+            "relationsAll": 3,
+            "prestige": -1
+          },
+          "result": "公子收下盘缠，朝关外走了。{other}听说后派使者来道谢，朝中却有士人叹息失去一条门路。"
+        }
       ]
     },
     {
-      id: 'draft_satirical_ballad', title: '市井童谣', once: false, when: { minTurn: 6 },
-      text: '都中忽传童谣，讥讽君上“金修宫苑，粟少民仓”。小儿沿街拍手而歌，听者相视而笑。',
-      choices: [
-        { label: '缉查谣源，按律严治', stat: 'intrigue', dc: 8,
-          success: { text: '缇骑循声查至一间茶肆，拿住编词的落第士子。谣言源头既断，市面上渐渐无人再提。', effects: { stability: 3, courtOpinion: 2, prestige: -1 } },
-          failure: { text: '抓了几名传谣小贩，童谣反倒传得更快。谣言改头换面，连宫里都有人会哼两句。', effects: { stability: -4, courtOpinion: -2, prestige: -2 } } },
-        { label: '微服入巷，听其所歌', stat: 'charisma', dc: 8,
-          success: { text: '君上换衣出宫，坐在茶棚里把歌听完，回宫便减免了今岁宫苑用度。百姓不知来客是谁，却见谣言渐渐变了颂词。', effects: { gold: -10, stability: 5, prestige: 3, courtOpinion: 2 } },
-          failure: { text: '君上才入巷口，便被眼尖的门吏认出。百姓呼啦一下散尽，歌没听全，倒是“君上禁言”的新谣传开了。', effects: { stability: -3, prestige: -3 } } },
-        { label: '令乐府采其声，改词而歌', effects: { culture: 5, stability: 1, prestige: -1 }, result: '新词写的是五谷丰登。小儿们唱得很熟，只是偶尔还会漏出两句旧调。' }
+      "id": "draft_satirical_ballad",
+      "title": "市井童谣",
+      "once": false,
+      "when": {
+        "minTurn": 6
+      },
+      "text": "都城里忽然传起一首童谣，讽刺你“金修宫苑，粟少民仓”。小孩沿街拍手唱着，听的人相视一笑。",
+      "choices": [
+        {
+          "label": "追查源头，按律严治",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "缇骑循声查到一间茶肆，拿住了编词的落第士子。源头一断，市面上渐渐没人再提。",
+            "effects": {
+              "stability": 3,
+              "courtOpinion": 2,
+              "prestige": -1
+            }
+          },
+          "failure": {
+            "text": "抓了几个传谣的小贩，童谣反倒传得更快。歌谣改了词，连宫里都有人会哼两句。",
+            "effects": {
+              "stability": -4,
+              "courtOpinion": -2,
+              "prestige": -2
+            }
+          }
+        },
+        {
+          "label": "微服入巷，听其所歌",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你换了衣服出宫，坐在茶棚里把歌听完，回宫就减了今年宫苑的开支。百姓不知道来客是谁，只见谣言渐渐变成了颂词。",
+            "effects": {
+              "gold": -10,
+              "stability": 5,
+              "prestige": 3,
+              "courtOpinion": 2
+            }
+          },
+          "failure": {
+            "text": "你刚进巷口，就被眼尖的门吏认了出来。百姓一哄而散，歌没听全，“国君禁言”的新谣言倒传开了。",
+            "effects": {
+              "stability": -3,
+              "prestige": -3
+            }
+          }
+        },
+        {
+          "label": "令乐府采其曲，改词而歌",
+          "effects": {
+            "culture": 5,
+            "stability": 1,
+            "prestige": -1
+          },
+          "result": "新词写的是五谷丰登。小孩们唱得很熟，只是偶尔还会漏出两句旧调。"
+        }
       ]
     },
     {
-      id: 'draft_prisoner_ransom', title: '俘囚议赎', once: false, when: { minTurn: 5, atWar: true },
-      text: '大军新擒敌国贵戚数人，敌国闻讯，遣使愿以金帛赎回。营中将士却请斩俘祭旗，以寒敌胆。',
-      choices: [
-        { label: '佯作许赎，密探敌情', stat: 'intrigue', dc: 8,
-          success: { text: '君上许其来赎，却借交接之机扣住来使，尽得敌营粮道虚实。俘囚未归，军情已明。', effects: { stability: 2, prestige: 3, manpower: 5 } },
-          failure: { text: '敌使察觉有诈，割须换服而逃。赎金分文未见，敌国反将计就计，放出假消息。', effects: { prestige: -3, courtOpinion: -2 } } },
-        { label: '当众校阅，示以军威', stat: 'martial', dc: 8,
-          success: { text: '君上亲临营中阅兵，戈甲耀日，鼓声震地。敌使归报后，敌军士气为之一挫。', effects: { prestige: 5, courtOpinion: 3 } },
-          failure: { text: '校阅时忽降大雨，军阵散乱，旗帜倒伏。敌使看在眼里，回去后敌军气焰反增。', effects: { prestige: -4, stability: -2 } } },
-        { label: '受金还俘，以充军资', effects: { gold: 25, manpower: 2, prestige: -2, courtOpinion: -2 }, result: '赎金入库，俘囚出营。军中将士望着他们远去的背影，愤愤地吐了口唾沫。' }
+      "id": "draft_prisoner_ransom",
+      "title": "俘囚议赎",
+      "once": false,
+      "when": {
+        "minTurn": 5,
+        "atWar": true
+      },
+      "text": "大军新擒了敌国几名贵戚。敌国派人来谈赎金，营中将士却请求斩俘祭旗，震慑敌军。",
+      "choices": [
+        {
+          "label": "假意许赎，密探敌情",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你答应让他们来赎，却借交接之机扣下来使，摸清了敌营粮道的虚实。俘虏没回去，军情已经到手。",
+            "effects": {
+              "stability": 2,
+              "prestige": 3,
+              "manpower": 5
+            }
+          },
+          "failure": {
+            "text": "敌使察觉有诈，割了胡子换了衣服逃走了。赎金分文未见，敌国反倒将计就计放出了假消息。",
+            "effects": {
+              "prestige": -3,
+              "courtOpinion": -2
+            }
+          }
+        },
+        {
+          "label": "当众阅兵，示以军威",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "你亲临营中阅兵，戈甲耀日，鼓声震地。敌使回去一报，敌军士气为之一挫。",
+            "effects": {
+              "prestige": 5,
+              "courtOpinion": 3
+            }
+          },
+          "failure": {
+            "text": "阅兵时忽然下起大雨，军阵散乱，旗帜倒伏。敌使看在眼里，回去后敌军气焰反而更盛。",
+            "effects": {
+              "prestige": -4,
+              "stability": -2
+            }
+          }
+        },
+        {
+          "label": "收下赎金，放还俘虏",
+          "effects": {
+            "gold": 25,
+            "manpower": 2,
+            "prestige": -2,
+            "courtOpinion": -2
+          },
+          "result": "赎金入库，俘虏出营。军中将士望着他们远去的背影，愤愤地吐了口唾沫。"
+        }
+      ]
+    },
+    {
+      "id": "late_plague",
+      "title": "大疫流行",
+      "when": {
+        "minTurn": 141
+      },
+      "text": "瘟疫从郡县里起来，一个月内蔓延数座城。街巷关门闭户，医生不够用。郡守飞章告急，请国君裁断。",
+      "choices": [
+        {
+          "label": "开仓施药",
+          "effects": {
+            "gold": -40,
+            "stability": 5,
+            "prestige": 2
+          },
+          "result": "药材发到了里巷，疫情稍稍缓解。百姓扶着老人、牵着孩子，朝宫门的方向跪拜。"
+        },
+        {
+          "label": "封城禁行",
+          "effects": {
+            "gold": 10,
+            "stability": -4,
+            "manpower": -12
+          },
+          "result": "商旅断绝。疫情虽然稍止，市面已是一片萧条。"
+        },
+        {
+          "label": "亲祷于社",
+          "stat": "charisma",
+          "dc": 9,
+          "success": {
+            "text": "你斋戒后到社坛祈祷，百姓感念你的诚心，人心稍定，疫情渐渐退了。",
+            "effects": {
+              "stability": 6,
+              "prestige": 4,
+              "manpower": -4
+            }
+          },
+          "failure": {
+            "text": "祷礼还没结束，疫报却越来越急。百姓私下议论你失德，人心更乱。",
+            "effects": {
+              "stability": -7,
+              "prestige": -3,
+              "manpower": -8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "late_famine",
+      "title": "赤地千里",
+      "when": {
+        "minTurn": 142
+      },
+      "text": "连年大旱，河渠断流，粮价飞涨。流民塞满了道路，边郡已经有人聚众起事。",
+      "choices": [
+        {
+          "label": "开仓赈饥",
+          "effects": {
+            "gold": -35,
+            "stability": 6,
+            "prestige": 2
+          },
+          "result": "粮车出了关，粥棚一座接一座。流民吃上了饭，道路渐渐安稳下来。"
+        },
+        {
+          "label": "招募流民为兵",
+          "effects": {
+            "gold": -15,
+            "manpower": 12,
+            "stability": -3
+          },
+          "result": "青壮应募入伍，老弱依旧倒在路旁。军营满了，乡里却少了耕田的人。"
+        },
+        {
+          "label": "遣使劝农",
+          "stat": "stewardship",
+          "dc": 9,
+          "success": {
+            "text": "使者巡行郡县，督促修塘，借种劝耕。来年已经能看见复苏的希望。",
+            "effects": {
+              "stability": 4,
+              "sci": 12,
+              "manpower": 4
+            }
+          },
+          "failure": {
+            "text": "使者所到之处，郡县虚报垦田，赈粮被层层中饱。灾情未减，民怨反而更重。",
+            "effects": {
+              "stability": -5,
+              "gold": -10
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "late_powerful_minister",
+      "title": "权臣秉政",
+      "when": {
+        "minTurn": 143
+      },
+      "text": "相国掌权多年，门生故吏遍布朝野，近日又私下联络了边将。朝中议论纷纷，都说相权太重。",
+      "choices": [
+        {
+          "label": "明升暗降",
+          "effects": {
+            "prestige": 2,
+            "stability": 2,
+            "courtOpinion": -3
+          },
+          "result": "相国拜为太傅，名位尊崇，实权却一点点移走。他的党羽心知肚明，没人敢开口。"
+        },
+        {
+          "label": "密查其党羽",
+          "stat": "intrigue",
+          "dc": 9,
+          "success": {
+            "text": "绣衣使者夜里送来奏章，相国结党的情形败露。你收了他的印绶，朝野肃然。",
+            "effects": {
+              "prestige": 5,
+              "stability": 4,
+              "courtOpinion": 2
+            }
+          },
+          "failure": {
+            "text": "密查走漏了风声。相国反以“清君侧”为名聚集兵马，朝堂一时剑拔弩张。",
+            "effects": {
+              "stability": -5,
+              "prestige": -4
+            }
+          }
+        },
+        {
+          "label": "结为姻亲",
+          "effects": {
+            "gold": -25,
+            "stability": 4,
+            "courtOpinion": 5,
+            "prestige": -2
+          },
+          "result": "宗室女嫁进了相府，两家结了亲。权臣暂且收手，你的威望却少了三分。"
+        }
+      ]
+    },
+    {
+      "id": "late_succession",
+      "title": "储位之争",
+      "when": {
+        "minTurn": 144
+      },
+      "text": "储君一天天长大，几个王子却各自结交朝臣，后宫暗流涌动。有近臣私下请你早定名分，以安国本。",
+      "choices": [
+        {
+          "label": "立长以定名分",
+          "effects": {
+            "stability": 4,
+            "prestige": 2
+          },
+          "result": "诏书一下，长幼有序，群臣山呼。王子们虽有不甘心，也只能低头。"
+        },
+        {
+          "label": "择贤而立方为社稷",
+          "stat": "stewardship",
+          "dc": 9,
+          "success": {
+            "text": "你考较了几个儿子，立了其中最贤明的。朝野都服你的公道，国本安定下来。",
+            "effects": {
+              "stability": 6,
+              "sci": 10,
+              "courtOpinion": 3
+            }
+          },
+          "failure": {
+            "text": "择贤的说法一出，王子们争相结党，朝堂分裂得比从前更厉害。",
+            "effects": {
+              "stability": -6,
+              "courtOpinion": -4
+            }
+          }
+        },
+        {
+          "label": "密察诸子",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你暗中派心腹观察儿子们的行止，摸清了实情，选对了人。",
+            "effects": {
+              "prestige": 3,
+              "stability": 3,
+              "addCourtier": "intrigue"
+            }
+          },
+          "failure": {
+            "text": "密察的事被儿子们知道了。他们各自藏起行迹，反过来在你面前互相攻击。",
+            "effects": {
+              "stability": -4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "late_fiscal",
+      "title": "府库告急",
+      "when": {
+        "minTurn": 145
+      },
+      "text": "连年用兵，国库入不敷出。年底赏赐就要发下去，度支报告金银绸缎不够。群臣请你增税或者削减开支。",
+      "choices": [
+        {
+          "label": "加征赋税",
+          "effects": {
+            "gold": 45,
+            "stability": -7
+          },
+          "result": "诏令加征田赋，国库稍宽。乡间街巷已经开始传出骂声。"
+        },
+        {
+          "label": "裁撤冗官",
+          "effects": {
+            "gold": 25,
+            "stability": 1,
+            "courtOpinion": -5
+          },
+          "result": "一批闲散衙门被裁，省下不少俸禄。被裁的人四处诉苦，朝中怨气渐生。"
+        },
+        {
+          "label": "向富户借贷",
+          "effects": {
+            "gold": 35,
+            "prestige": -3,
+            "stability": -2
+          },
+          "result": "你向豪商大族借钱，许以厚利。国库暂时缓过来了，市井却议论你受制于人。"
+        }
+      ]
+    },
+    {
+      "id": "late_army_unrest",
+      "title": "军中怨望",
+      "when": {
+        "minTurn": 146,
+        "atWar": true
+      },
+      "text": "边军长期戍守，军饷已经欠了几个月。营中怨言不断，诸将怕生变故，紧急上报都城。",
+      "choices": [
+        {
+          "label": "犒赏三军",
+          "effects": {
+            "gold": -35,
+            "stability": 2,
+            "prestige": 3
+          },
+          "result": "酒肉进营，士卒欢呼。边将趁势整顿军纪，军心稍定。"
+        },
+        {
+          "label": "严查克扣",
+          "stat": "intrigue",
+          "dc": 9,
+          "success": {
+            "text": "军资舞弊的案子被彻底查清，贪吏伏法，欠饷补发。军中欢声雷动。",
+            "effects": {
+              "gold": 12,
+              "stability": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "案件牵连太广，将校个人人自危，营中流言反而更多了。",
+            "effects": {
+              "stability": -5,
+              "prestige": -3
+            }
+          }
+        },
+        {
+          "label": "亲巡军营",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "你亲自到营中，脱下外衣和士卒一起吃饭。三军感动落泪，愿为你死战。",
+            "effects": {
+              "prestige": 5,
+              "stability": 2
+            }
+          },
+          "failure": {
+            "text": "你巡营的时候，有士卒当众鼓噪。护卫急忙护你回宫，军心更加浮动。",
+            "effects": {
+              "prestige": -3,
+              "stability": -4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "late_border_raid",
+      "title": "边患大起",
+      "when": {
+        "minTurn": 147
+      },
+      "text": "北境急报：胡骑数万越过边塞，烧哨卡、抢人畜。边将请求增兵，朝中主战主和争得不可开交。",
+      "choices": [
+        {
+          "label": "发兵逐北",
+          "stat": "martial",
+          "dc": 9,
+          "success": {
+            "text": "大军出塞，连战连捷，胡骑远遁。边地百姓焚香相迎。",
+            "effects": {
+              "prestige": 8,
+              "stability": 3,
+              "manpower": -8
+            }
+          },
+          "failure": {
+            "text": "轻敌深入，被胡骑诱入包围。粮道被断，边军损兵折将退回。",
+            "effects": {
+              "prestige": -5,
+              "stability": -4,
+              "gold": -20
+            }
+          }
+        },
+        {
+          "label": "固守边塞",
+          "effects": {
+            "gold": -10,
+            "manpower": -3,
+            "stability": 2
+          },
+          "result": "边军收拢入堡，挖深沟、筑高墙。胡骑抢不到东西，只好退走。"
+        },
+        {
+          "label": "遣使议和",
+          "effects": {
+            "gold": -25,
+            "prestige": -2,
+            "stability": 3
+          },
+          "result": "使者带着金银绸缎出塞，胡酋答应讲和退兵。边境暂时安静，主战的人愤愤不平。"
+        }
+      ]
+    },
+    {
+      "id": "late_heresy",
+      "title": "妖言惑众",
+      "when": {
+        "minTurn": 148
+      },
+      "text": "有方士鼓吹“天变将至”，聚了几千信徒，街巷争相传他的话。有司请求查禁，士人里竟然也有人替他说话。",
+      "choices": [
+        {
+          "label": "查禁其书",
+          "effects": {
+            "stability": 4,
+            "culture": -6,
+            "sci": -5
+          },
+          "result": "官军查封经卷，方士逃走。街巷安静下来，士人却私下藏起了抄本。"
+        },
+        {
+          "label": "广开言路",
+          "effects": {
+            "culture": 8,
+            "sci": 8,
+            "stability": -3
+          },
+          "result": "你下诏不治言者之罪。一时学派并起，议论纷纷，朝野秩序反而显得松散。"
+        },
+        {
+          "label": "亲试其术",
+          "stat": "intrigue",
+          "dc": 8,
+          "success": {
+            "text": "你召方士进宫，当面试他的法术，戳穿了他的骗局。士人称快，流言自息。",
+            "effects": {
+              "prestige": 4,
+              "culture": 6,
+              "stability": 2
+            }
+          },
+          "failure": {
+            "text": "方士巧言诡辩，反借被你召见大造声势。城中信他的人更多了。",
+            "effects": {
+              "prestige": -3,
+              "stability": -5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "late_corruption",
+      "title": "贪墨大案",
+      "when": {
+        "minTurn": 149
+      },
+      "text": "御史弹劾一名尚书贪污军资，牵连十多名郡守。案卷堆得像山，朝野侧目，有人请求严办，有人请求安定。",
+      "choices": [
+        {
+          "label": "彻查到底",
+          "stat": "intrigue",
+          "dc": 9,
+          "success": {
+            "text": "案卷全部查清，赃款入库，涉案者一一论罪。朝野震动，百官肃然。",
+            "effects": {
+              "gold": 30,
+              "prestige": 5,
+              "stability": 4,
+              "courtOpinion": -2
+            }
+          },
+          "failure": {
+            "text": "查得越深，牵连越广。朝臣人人自危，政务反倒停了下来。",
+            "effects": {
+              "stability": -4,
+              "courtOpinion": -5
+            }
+          }
+        },
+        {
+          "label": "只诛首恶",
+          "effects": {
+            "stability": 3,
+            "prestige": 2,
+            "courtOpinion": -1
+          },
+          "result": "尚书弃市，其余的人贬官。朝野称快，也有人暗暗松了一口气。"
+        },
+        {
+          "label": "留中不发",
+          "effects": {
+            "gold": 10,
+            "stability": -4,
+            "courtOpinion": 2
+          },
+          "result": "奏章被压了下来，风头渐渐过去。被弹劾的人感激涕零，御史却称病闭门不出。"
+        }
+      ]
+    },
+    {
+      "id": "late_old_guard",
+      "title": "元老持旧",
+      "when": {
+        "minTurn": 150
+      },
+      "text": "开国元老还在朝的有几个人，守着旧制，屡次阻挠新法。今年又有老臣在朝堂上力争，说“祖宗之法不可变”。",
+      "choices": [
+        {
+          "label": "尊以虚位",
+          "effects": {
+            "prestige": 2,
+            "stability": 3,
+            "courtOpinion": 2
+          },
+          "result": "你加了俸禄，尊他为“国老”，不让他参与机务。老臣体面还在，新法得以推行。"
+        },
+        {
+          "label": "新旧并听",
+          "stat": "stewardship",
+          "dc": 9,
+          "success": {
+            "text": "你命老臣和新进一起议事，择善而从。朝堂一时和衷共济。",
+            "effects": {
+              "sci": 10,
+              "stability": 3,
+              "prestige": 2
+            }
+          },
+          "failure": {
+            "text": "新旧两派争辩了一整天，政令早上发出晚上就改，百官无所适从。",
+            "effects": {
+              "stability": -4,
+              "courtOpinion": -3
+            }
+          }
+        },
+        {
+          "label": "明正典刑",
+          "effects": {
+            "stability": 2,
+            "prestige": 3,
+            "courtOpinion": -5,
+            "manpower": -2
+          },
+          "result": "老臣下狱，新法再没人掣肘。朝中老成持重的人却从此不敢开口。"
+        }
+      ]
+    },
+    {
+      "id": "trait_brave",
+      "title": "勇武之君",
+      "when": {
+        "rulerTrait": "brave",
+        "minTurn": 3
+      },
+      "text": "你素来以勇武闻名。近日校场新铸了兵器，诸将请你亲临阅视，给三军做个表率。",
+      "choices": [
+        {
+          "label": "亲临校场",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "你弯弓射柳，三箭全中。三军欢呼，士气大振。",
+            "effects": {
+              "prestige": 4,
+              "stability": 2,
+              "manpower": 4
+            }
+          },
+          "failure": {
+            "text": "你试弓时弓弦崩断伤了手指，诸将急忙遮掩。校场上的笑声压都压不住。",
+            "effects": {
+              "prestige": -2,
+              "stability": -2
+            }
+          }
+        },
+        {
+          "label": "命将练兵",
+          "effects": {
+            "gold": -10,
+            "manpower": 5,
+            "prestige": 1
+          },
+          "result": "诸将得令，日夜操演。校场上的杀声，你在宫里都能听见。"
+        }
+      ]
+    },
+    {
+      "id": "trait_benevolent",
+      "title": "仁厚之君",
+      "when": {
+        "rulerTrait": "benevolent",
+        "minTurn": 3
+      },
+      "text": "郡县上报今年收成不好。你一向以仁厚出名，朝臣都在看你打算怎么办。",
+      "choices": [
+        {
+          "label": "减免今年赋税",
+          "effects": {
+            "gold": -20,
+            "stability": 5,
+            "prestige": 2
+          },
+          "result": "诏书一下，乡里奔走相告。国库少了一笔进项，百姓多了几分从容。"
+        },
+        {
+          "label": "开仓赈贫",
+          "effects": {
+            "gold": -15,
+            "stability": 4,
+            "culture": 3
+          },
+          "result": "粥棚设在四门，老弱都吃上了饭。士人写歌记述，名声传到列国。"
+        }
+      ]
+    },
+    {
+      "id": "trait_scholar",
+      "title": "博学之君",
+      "when": {
+        "rulerTrait": "scholar",
+        "minTurn": 3
+      },
+      "text": "你平日博览群书。近日得到一部失传的古籍，士林都想一睹为快，太学博士请你示下。",
+      "choices": [
+        {
+          "label": "开筵讲学",
+          "effects": {
+            "gold": -10,
+            "culture": 8,
+            "sci": 15
+          },
+          "result": "你讲了一整天经书，听的人忘了疲倦。太学生把竹简抄了一遍又一遍。"
+        },
+        {
+          "label": "下诏搜求遗书",
+          "effects": {
+            "gold": -15,
+            "sci": 20,
+            "culture": 5
+          },
+          "result": "郡县遍访藏书人家，残缺的书卷陆续送进了京城。"
+        }
+      ]
+    },
+    {
+      "id": "trait_strategist",
+      "title": "知兵之君",
+      "when": {
+        "rulerTrait": "strategist",
+        "minTurn": 3
+      },
+      "text": "你素来熟悉兵事。边将新呈上阵图请你裁决；朝中也有文臣担心你过于崇尚武力。",
+      "choices": [
+        {
+          "label": "校阅三军",
+          "stat": "martial",
+          "dc": 8,
+          "success": {
+            "text": "你登台指挥，阵势变化像手臂指挥手指一样自如。边将叹服，士卒用命。",
+            "effects": {
+              "prestige": 4,
+              "manpower": 5
+            }
+          },
+          "failure": {
+            "text": "校阅时令旗错乱，两营撞在一起，军阵一时大乱。你脸色铁青。",
+            "effects": {
+              "prestige": -3,
+              "gold": -10
+            }
+          }
+        },
+        {
+          "label": "修订兵书",
+          "effects": {
+            "sci": 15,
+            "prestige": 2
+          },
+          "result": "你取历代战例删繁就简，编成新书。边将得到后，如获至宝。"
+        }
+      ]
+    },
+    {
+      "id": "trait_orator",
+      "title": "辩才之君",
+      "when": {
+        "rulerTrait": "orator",
+        "minTurn": 3
+      },
+      "text": "你口才敏捷，列国使节中不少人慕名而来。近日几国使臣同时入朝，朝堂上好不热闹。",
+      "choices": [
+        {
+          "label": "遣使列国",
+          "effects": {
+            "gold": -10,
+            "relationsAll": 6,
+            "prestige": 2
+          },
+          "result": "使者分赴各国，带着你亲笔写的信。各国国君读罢，各有思量。"
+        },
+        {
+          "label": "设坛盟会",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你登坛陈辞，各国使臣为之动容，争相缔约。",
+            "effects": {
+              "relationsAll": 8,
+              "prestige": 4
+            }
+          },
+          "failure": {
+            "text": "你的话虽然说得漂亮，诸国使臣却各怀心思。盟约没成，人就纷纷告辞了。",
+            "effects": {
+              "prestige": -2,
+              "relationsAll": -3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trait_pious",
+      "title": "虔敬之君",
+      "when": {
+        "rulerTrait": "pious",
+        "minTurn": 3
+      },
+      "text": "你敬天法祖，四时祭祀从不懈怠。今年宗庙要举行大祭，礼官请你定仪节。",
+      "choices": [
+        {
+          "label": "大祭宗庙",
+          "effects": {
+            "gold": -15,
+            "stability": 4,
+            "culture": 6
+          },
+          "result": "钟鼓齐鸣，香烟缭绕。百姓观礼，都感念你的敬慎。"
+        },
+        {
+          "label": "斋戒祈年",
+          "stat": "charisma",
+          "dc": 8,
+          "success": {
+            "text": "你斋戒三天，祷于宗庙。这一年风调雨顺，百姓都说你至诚。",
+            "effects": {
+              "stability": 5,
+              "culture": 5
+            }
+          },
+          "failure": {
+            "text": "斋戒中你偶感风寒。礼官惶恐，民间也有了闲话。",
+            "effects": {
+              "stability": -3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trait_cruel",
+      "title": "暴虐之君",
+      "when": {
+        "rulerTrait": "cruel",
+        "minTurn": 3
+      },
+      "text": "你一向以严刑峻法闻名。近来狱中囚犯过多，廷尉请你裁决，朝臣却颇有微词。",
+      "choices": [
+        {
+          "label": "严刑立威",
+          "effects": {
+            "stability": 2,
+            "prestige": 2,
+            "culture": -3
+          },
+          "result": "诏令一下，路上挤满了刑徒。市井一时噤声，士林却私下议论。"
+        },
+        {
+          "label": "宽刑安民",
+          "effects": {
+            "stability": 3,
+            "culture": 2,
+            "prestige": -1
+          },
+          "result": "你忽然下了一道宽诏，释放轻罪囚徒。百姓感念这意外的仁德，朝中酷吏却面面相觑。"
+        }
+      ]
+    },
+    {
+      "id": "trait_greedy",
+      "title": "贪婪之君",
+      "when": {
+        "rulerTrait": "greedy",
+        "minTurn": 3
+      },
+      "text": "你一向喜欢聚敛，国库一天天充实，民间却怨言不少。近日掌计的官员奏报，商税又增了不少。",
+      "choices": [
+        {
+          "label": "加征商税",
+          "effects": {
+            "gold": 22,
+            "stability": -3
+          },
+          "result": "关卡市税又加一成。国库添了新帛，市井里却多了几声咒骂。"
+        },
+        {
+          "label": "罢贡省费",
+          "effects": {
+            "gold": -10,
+            "stability": 3,
+            "courtOpinion": 2
+          },
+          "result": "你忽然免了四时贡献。朝臣和百姓都愣了一下，随即交口称颂。"
+        }
       ]
     }
   ];
-  // 0.5.1 后期危机事件：第 80 年之后才会进入事件池（once 默认只出现一次）
-  var LATE_EVENTS = [
-    {
-      id: 'late_plague', title: '大疫流行', when: { minTurn: 141 },
-      text: '大疫起于郡县，旬月之间蔓延数城。里巷闭户，医者不足，郡守飞章告急，请君上裁断。',
-      choices: [
-        { label: '开仓施药', effects: { gold: -40, stability: 5, prestige: 2 }, result: '药饵遍及闾里，疫势稍缓。百姓扶老携幼，望宫门而拜。' },
-        { label: '封城禁行', effects: { gold: 10, stability: -4, manpower: -12 }, result: '商旅断绝，疫虽稍止，市井已是一片萧条。' },
-        { label: '亲祷于社', stat: 'charisma', dc: 9,
-          success: { text: '君上斋戒祷于社坛，国人感其诚，人心稍定，疫势渐退。', effects: { stability: 6, prestige: 4, manpower: -4 } },
-          failure: { text: '祷礼未毕而疫报愈急，百姓窃语君上失德，人心愈乱。', effects: { stability: -7, prestige: -3, manpower: -8 } } }
-      ]
-    },
-    {
-      id: 'late_famine', title: '赤地千里', when: { minTurn: 142 },
-      text: '连岁亢旱，河渠断流，粟价腾贵。流民载道，边郡已有啸聚者。',
-      choices: [
-        { label: '开仓赈饥', effects: { gold: -35, stability: 6, prestige: 2 }, result: '粮车出关，粥棚相接。流民得食，道路渐安。' },
-        { label: '募流民为兵', effects: { gold: -15, manpower: 12, stability: -3 }, result: '青壮应募入伍，老弱仍在道旁。军营渐满，乡里却少了耕夫。' },
-        { label: '遣使劝农', stat: 'stewardship', dc: 9,
-          success: { text: '使者巡行郡县，督修陂塘，贷种劝耕，来年已有复苏之望。', effects: { stability: 4, sci: 12, manpower: 4 } },
-          failure: { text: '使者所至，郡县虚报垦田，赈粮中饱。灾情未减，民怨反增。', effects: { stability: -5, gold: -10 } } }
-      ]
-    },
-    {
-      id: 'late_powerful_minister', title: '权臣秉政', when: { minTurn: 143 },
-      text: '相国久掌枢机，门生故吏遍于朝野，近日又私纳边将。朝中议论纷纷，皆言相权太重。',
-      choices: [
-        { label: '明升暗降', effects: { prestige: 2, stability: 2, courtOpinion: -3 }, result: '相国拜太傅，名位尊崇，实权渐移。其党羽心知肚明，却无人敢言。' },
-        { label: '密查其党', stat: 'intrigue', dc: 9,
-          success: { text: '绣衣使者夜发奏章，相国结党之状尽露。君上收其印绶，朝野肃然。', effects: { prestige: 5, stability: 4, courtOpinion: 2 } },
-          failure: { text: '密查走漏风声，相国反以“清君侧”为名聚兵。朝堂一时剑拔弩张。', effects: { stability: -5, prestige: -4 } } },
-        { label: '结以姻亲', effects: { gold: -25, stability: 4, courtOpinion: 5, prestige: -2 }, result: '宗室女下嫁相门，两家结为姻亲。权臣暂且敛手，君上却失了三分威势。' }
-      ]
-    },
-    {
-      id: 'late_succession', title: '储位之争', when: { minTurn: 144 },
-      text: '储君年渐长，而诸子各结朝臣，宫闱之内暗流涌动。有近臣密请早定名分，以安国本。',
-      choices: [
-        { label: '立长以定名分', effects: { stability: 4, prestige: 2 }, result: '诏书既下，长幼有序，群臣山呼。诸子虽有人不服，也只能俯首。' },
-        { label: '择贤而立方为社稷', stat: 'stewardship', dc: 9,
-          success: { text: '君上考较诸子，择其贤者而立之。朝野服其公，国本遂安。', effects: { stability: 6, sci: 10, courtOpinion: 3 } },
-          failure: { text: '择贤之议一出，诸子争相结党，朝堂分裂，反而更甚从前。', effects: { stability: -6, courtOpinion: -4 } } },
-        { label: '密察诸子', stat: 'intrigue', dc: 8,
-          success: { text: '君上暗遣心腹察诸子行止，得其实情，选用得其人。', effects: { prestige: 3, stability: 3, addCourtier: 'intrigue' } },
-          failure: { text: '密察之事为诸子所知，各自藏匿行迹，反在君前互相攻讦。', effects: { stability: -4 } } }
-      ]
-    },
-    {
-      id: 'late_fiscal', title: '府库告急', when: { minTurn: 145 },
-      text: '府库连年用兵，入不敷出。岁末赏赉将发，度支称金帛不足，群臣请增赋或裁费。',
-      choices: [
-        { label: '加赋于民', effects: { gold: 45, stability: -7 }, result: '诏加田赋，府库稍充。乡间里巷却已传开怨声。' },
-        { label: '裁撤冗官', effects: { gold: 25, stability: 1, courtOpinion: -5 }, result: '一批闲曹被裁，省下不少俸禄。被裁者四处诉苦，朝中怨气渐生。' },
-        { label: '借富室之资', effects: { gold: 35, prestige: -3, stability: -2 }, result: '君上向豪商大族借金，许以厚利。府库暂济，市井却议论君上受制于人。' }
-      ]
-    },
-    {
-      id: 'late_army_unrest', title: '军中怨望', when: { minTurn: 146, atWar: true },
-      text: '边军久戍，粮饷已欠数月。军中有怨言，诸将恐生变，急报入都。',
-      choices: [
-        { label: '犒赏三军', effects: { gold: -35, stability: 2, prestige: 3 }, result: '酒肉入营，士卒欢呼。边将趁势整军，军心稍定。' },
-        { label: '严查克扣', stat: 'intrigue', dc: 9,
-          success: { text: '军资舞弊之案尽发，贪吏伏法，欠饷补发。军中欢声雷动。', effects: { gold: 12, stability: 3, prestige: 2 } },
-          failure: { text: '查案牵连甚广，军中将校人人自危，营中流言更盛。', effects: { stability: -5, prestige: -3 } } },
-        { label: '亲巡军营', stat: 'martial', dc: 8,
-          success: { text: '君上亲至营中，解衣推食，与士卒同食。三军感泣，愿为君上死战。', effects: { prestige: 5, stability: 2 } },
-          failure: { text: '君上巡营时，有士卒当众鼓噪。护卫急护驾而回，军心愈显浮动。', effects: { prestige: -3, stability: -4 } } }
-      ]
-    },
-    {
-      id: 'late_border_raid', title: '边患大起', when: { minTurn: 147 },
-      text: '北境边报：胡骑数万越塞而入，焚亭障、掠人畜。边将请益兵，朝中主战主和两议未决。',
-      choices: [
-        { label: '发兵逐北', stat: 'martial', dc: 9,
-          success: { text: '大军出塞，连战皆捷，胡骑远遁。边地百姓焚香相迎。', effects: { prestige: 8, stability: 3, manpower: -8 } },
-          failure: { text: '轻敌深入，反为胡骑所诱。粮道被断，边军损兵折将而回。', effects: { prestige: -5, stability: -4, gold: -20 } } },
-        { label: '固守边塞', effects: { gold: -10, manpower: -3, stability: 2 }, result: '边军收拢入堡，深沟高垒。胡骑掠无所获，遂引去。' },
-        { label: '遣使议和', effects: { gold: -25, prestige: -2, stability: 3 }, result: '使者携金帛出塞，胡酋许和而去。边地暂安，朝中主战者愤愤不平。' }
-      ]
-    },
-    {
-      id: 'late_heresy', title: '妖言惑众', when: { minTurn: 148 },
-      text: '有方士倡言“天变将至”，聚徒数千，闾里争奉其言。有司请禁，士林亦有为其张目者。',
-      choices: [
-        { label: '禁毁其书', effects: { stability: 4, culture: -6, sci: -5 }, result: '官军查封经卷，方士遁走。街巷安静下来，士林却私下藏起抄本。' },
-        { label: '广开言路', effects: { culture: 8, sci: 8, stability: -3 }, result: '君上下诏不罪言者。一时学派并起，清议纷纷，朝野秩序反显松散。' },
-        { label: '亲试其术', stat: 'intrigue', dc: 8,
-          success: { text: '君上召方士入宫，当面试其术，破其虚妄。士林称快，流言自息。', effects: { prestige: 4, culture: 6, stability: 2 } },
-          failure: { text: '方士言辞诡辩，反借君上召见大张其势。城中信者更多。', effects: { prestige: -3, stability: -5 } } }
-      ]
-    },
-    {
-      id: 'late_corruption', title: '贪墨大案', when: { minTurn: 149 },
-      text: '御史劾奏一部尚书贪墨军资，牵连郡守十余人。案牍如山，朝野侧目，或请严办，或请安定。',
-      choices: [
-        { label: '彻查到底', stat: 'intrigue', dc: 9,
-          success: { text: '案牍尽发，赃金入府库，涉案者一一论罪。朝野震动，百官肃然。', effects: { gold: 30, prestige: 5, stability: 4, courtOpinion: -2 } },
-          failure: { text: '查案愈深，牵连愈广，朝臣人人自危，反使政务停摆。', effects: { stability: -4, courtOpinion: -5 } } },
-        { label: '只诛首恶', effects: { stability: 3, prestige: 2, courtOpinion: -1 }, result: '尚书弃市，余者贬谪。朝野称快，亦有人暗松一口气。' },
-        { label: '留中不发', effects: { gold: 10, stability: -4, courtOpinion: 2 }, result: '奏章留中，风头渐过。被劾者感激涕零，御史却闭门称病。' }
-      ]
-    },
-    {
-      id: 'late_old_guard', title: '元老持旧', when: { minTurn: 150 },
-      text: '开国元老尚在朝者数人，颇持旧制，屡沮新法。今岁又有老臣当廷力争，称“祖宗之法不可变”。',
-      choices: [
-        { label: '尊以虚位', effects: { prestige: 2, stability: 3, courtOpinion: 2 }, result: '君上益其俸禄，尊以“国老”之名，而不使预机务。老臣体面犹存，新法得行。' },
-        { label: '新旧并听', stat: 'stewardship', dc: 9,
-          success: { text: '君上命老臣与新进同议政事，择善而从。朝堂一时和衷共济。', effects: { sci: 10, stability: 3, prestige: 2 } },
-          failure: { text: '新旧两党争辩终日，政令朝出夕改，百官无所适从。', effects: { stability: -4, courtOpinion: -3 } } },
-        { label: '明正典刑', effects: { stability: 2, prestige: 3, courtOpinion: -5, manpower: -2 }, result: '老臣下狱，新法再无掣肘。朝中老成之士却自此噤若寒蝉。' }
-      ]
-    }
-  ];
-  // 0.5.3 词条事件树：由国君性格词条触发，共 8 个新事件
-  var TRAIT_EVENTS = [
-    { id: 'trait_brave', title: '勇武之君', when: { rulerTrait: 'brave', minTurn: 3 },
-      text: '君上素以勇武闻名。近日校场新铸兵器，诸将请君上亲临阅视，以示三军。',
-      choices: [
-        { label: '亲临校场', stat: 'martial', dc: 8,
-          success: { text: '君上弯弓射柳，三发皆中。三军欢呼，士气大振。', effects: { prestige: 4, stability: 2, manpower: 4 } },
-          failure: { text: '君上试弓时弦断伤指，诸将急忙遮掩。校场上的笑声压都压不住。', effects: { prestige: -2, stability: -2 } } },
-        { label: '命将练兵', effects: { gold: -10, manpower: 5, prestige: 1 }, result: '诸将得令，日夜操演。校场杀声阵阵，君上在宫中也能听见。' }
-      ]
-    },
-    { id: 'trait_benevolent', title: '仁厚之君', when: { rulerTrait: 'benevolent', minTurn: 3 },
-      text: '郡县奏报今岁收成不丰。君上素以仁厚著称，朝臣皆观望君上如何处置。',
-      choices: [
-        { label: '减免今岁赋税', effects: { gold: -20, stability: 5, prestige: 2 }, result: '诏书一下，乡里奔走相告。府库少了一笔进项，百姓多了几分从容。' },
-        { label: '开仓赈贫', effects: { gold: -15, stability: 4, culture: 3 }, result: '粥棚设于四门，老弱得食。士人作歌记之，声传列国。' }
-      ]
-    },
-    { id: 'trait_scholar', title: '博学之君', when: { rulerTrait: 'scholar', minTurn: 3 },
-      text: '君上平日博览群书，近日得一部失传古籍，士林皆想一观。太学博士请君上示下。',
-      choices: [
-        { label: '开筵讲学', effects: { gold: -10, culture: 8, sci: 15 }, result: '君上讲经终日，听者忘倦。太学生把竹简抄了一遍又一遍。' },
-        { label: '诏求遗书', effects: { gold: -15, sci: 20, culture: 5 }, result: '郡县遍访藏书之家，残编断简陆续送入京师。' }
-      ]
-    },
-    { id: 'trait_strategist', title: '知兵之君', when: { rulerTrait: 'strategist', minTurn: 3 },
-      text: '君上素知兵事。边将新呈阵图，请君上裁示；朝中也有文臣担心君上过于尚武。',
-      choices: [
-        { label: '校阅三军', stat: 'martial', dc: 8,
-          success: { text: '君上登台指麾，阵势变化如臂使指。边将叹服，士卒用命。', effects: { prestige: 4, manpower: 5 } },
-          failure: { text: '校阅时令旗错乱，两营相撞，军阵一时大乱。君上脸色铁青。', effects: { prestige: -3, gold: -10 } } },
-        { label: '修订兵书', effects: { sci: 15, prestige: 2 }, result: '君上取历代战例，删繁就简，编成新书。边将得之，如获至宝。' }
-      ]
-    },
-    { id: 'trait_orator', title: '辩才之君', when: { rulerTrait: 'orator', minTurn: 3 },
-      text: '君上辞令敏捷，列国使节多有慕名而来者。近日数国使臣同时入朝，朝堂上好不热闹。',
-      choices: [
-        { label: '遣使列国', effects: { gold: -10, relationsAll: 6, prestige: 2 }, result: '使者分赴列国，携君上亲笔书信。诸国国君读罢，各有思量。' },
-        { label: '设坛盟会', stat: 'charisma', dc: 8,
-          success: { text: '君上登坛陈辞，诸国使臣为之动容，争相缔约。', effects: { relationsAll: 8, prestige: 4 } },
-          failure: { text: '君上言辞虽壮，诸国使臣却各怀心思，盟约未成便纷纷辞归。', effects: { prestige: -2, relationsAll: -3 } } }
-      ]
-    },
-    { id: 'trait_pious', title: '虔敬之君', when: { rulerTrait: 'pious', minTurn: 3 },
-      text: '君上敬天法祖，四时祭祀从不懈怠。今岁宗庙将行大祭，礼官请君上定仪节。',
-      choices: [
-        { label: '大祭宗庙', effects: { gold: -15, stability: 4, culture: 6 }, result: '钟鼓齐鸣，香烟缭绕。百姓观礼，皆感君上敬慎。' },
-        { label: '斋戒祈年', stat: 'charisma', dc: 8,
-          success: { text: '君上斋戒三日，祷于宗庙。是岁风雨调和，国人皆称君上至诚。', effects: { stability: 5, culture: 5 } },
-          failure: { text: '斋戒之中君上偶感风寒，礼官惶恐，民间也有了闲话。', effects: { stability: -3 } } }
-      ]
-    },
-    { id: 'trait_cruel', title: '暴虐之君', when: { rulerTrait: 'cruel', minTurn: 3 },
-      text: '君上素以严刑峻法闻名。近日狱中囚犯过多，廷尉请君上裁决，朝臣却多有微词。',
-      choices: [
-        { label: '严刑立威', effects: { stability: 2, prestige: 2, culture: -3 }, result: '诏令既下，刑徒塞道。市井一时噤声，士林却私下议论。' },
-        { label: '宽刑安民', effects: { stability: 3, culture: 2, prestige: -1 }, result: '君上忽降宽诏，释放轻罪囚徒。百姓感其意外之仁，朝中酷吏却面面相觑。' }
-      ]
-    },
-    { id: 'trait_greedy', title: '贪婪之君', when: { rulerTrait: 'greedy', minTurn: 3 },
-      text: '君上素好聚敛，府库日丰而民间颇有怨言。近日掌计之臣奏报，商税又增了不少。',
-      choices: [
-        { label: '加征商税', effects: { gold: 22, stability: -3 }, result: '关市之税又加一成。府库添了新帛，市井却多了几声咒骂。' },
-        { label: '罢贡省费', effects: { gold: -10, stability: 3, courtOpinion: 2 }, result: '君上忽罢四时贡献，朝臣与百姓都愣了一愣，继而交口称颂。' }
-      ]
-    }
-  ];
+
+  // 0.5.1 后期危机事件、0.5.3 词条事件树：已并入上面的 EVENTS，统一维护
+  var LATE_EVENTS = [];
+  var TRAIT_EVENTS = [];
+
   // ---------- 0.6.3-fix 五时代 · 危机 · 时代评定（君主特质 / 国家精神）----------
   var ERA_LENGTH = 40, ERA_COUNT = 5;
   // 时代评定池：君主特质（个人，随君主；只进 TRAITS 查找表，不进随机特质池）
@@ -1353,66 +3946,342 @@
 
   // 每时代两次危机（每 20 年一次；第 1 次在时代中段，第 2 次在时代末并与时代评定同一回合）
   var ERA_CRISES = [
-    { id: 'crisis_kp_1', crisis: true, title: '开篇 · 春荒', text: '新朝初立，仓廪未实。开春青黄不接，郡县飞书告急，流民已聚于城外。',
-      choices: [
-        { label: '开仓赈济', effects: { gold: -20, stability: 5, prestige: 1 }, result: '粮车出城，饥民得食。朝野都记住了新君的第一道恩令。' },
-        { label: '令富户出粟', effects: { gold: 10, stability: -4 }, result: '豪强怨声载道，流民却暂得一口粥。' },
-        { label: '遣使劝农', effects: { sci: 6, stability: 2 }, result: '使者巡行阡陌，督修沟渠，田畴里渐渐又有了人声。' }
-      ] },
-    { id: 'crisis_kp_2', crisis: true, title: '开篇 · 群盗并起', text: '山泽之间群盗并起，商旅不通，郡兵屡剿屡散。',
-      choices: [
-        { label: '发兵征剿', effects: { gold: -18, stability: 4, prestige: 2 }, result: '官军荡平山寨，道路复通，只是府库又空了一截。' },
-        { label: '招安为首者', effects: { gold: -8, stability: 2, manpower: 6 }, result: '盗首受印归降，部众编入行伍；乡里仍有隐忧。' },
-        { label: '只守城邑', effects: { stability: -3, gold: 6 }, result: '盗众掠了乡野便退，城中安稳，乡民却暗暗心寒。' }
-      ] },
-    { id: 'crisis_qm_1', crisis: true, title: '启蒙 · 百家争鸣', text: '学派蜂起，士人聚于都下争论治国之道，朝中也分成了几派。',
-      choices: [
-        { label: '立学宫取士', effects: { gold: -20, sci: 14, culture: 8 }, result: '学宫落成，诸子各吐其说，国中学术为之一新。' },
-        { label: '独尊一说', effects: { stability: 6, culture: -4 }, result: '朝廷定于一尊，议论渐息，士人却各有去留。' },
-        { label: '听其自便', effects: { culture: 8, stability: -2 }, result: '不设禁令，市井之间辩声不绝。' }
-      ] },
-    { id: 'crisis_qm_2', crisis: true, title: '启蒙 · 盐铁之议', text: '盐铁利厚，朝议纷纷：官营则利归国库，私营则商贾富而民便。',
-      choices: [
-        { label: '收归官营', effects: { gold: 26, stability: -3 }, result: '盐铁之利尽入府库，市井间已有怨言。' },
-        { label: '听民私营', effects: { gold: 8, stability: 3 }, result: '商贾欢欣，抽分入税，府库也添了几分进项。' },
-        { label: '官民分营', effects: { gold: 14, sci: 4, stability: 1 }, result: '官营一半，民营一半，两边都说得过去。' }
-      ] },
-    { id: 'crisis_fz_1', crisis: true, title: '发展 · 大水决堤', text: '连日暴雨，大河决堤，田庐漂没，流民载道。',
-      choices: [
-        { label: '征夫筑堤', effects: { gold: -30, stability: 4, prestige: 2 }, result: '万人上堤，水势渐退。百姓称颂，府库吃紧。' },
-        { label: '开仓抚流民', effects: { gold: -18, stability: 5 }, result: '粥棚沿街摆开，饿殍渐少，士气稍定。' },
-        { label: '徙民就食', effects: { gold: -8, manpower: 8, stability: -2 }, result: '灾民北徙，他乡添了人手，故土却空了一片。' }
-      ] },
-    { id: 'crisis_fz_2', crisis: true, title: '发展 · 权臣当道', text: '朝中重臣久居枢要，门生遍于郡县，君上之令有时竟出不了宫门。',
-      choices: [
-        { label: '收回权柄', effects: { stability: -4, prestige: 4, courtOpinion: -6 }, result: '权臣交印归第，朝堂一夜之间静了下来。' },
-        { label: '与之共治', effects: { gold: 8, sci: 6, stability: 2 }, result: '君相同心，政务顺畅，只是君权又添了一层阴影。' },
-        { label: '外放边郡', effects: { prestige: 1, stability: 1 }, result: '以边任远之，朝中党羽一时失了首领。' }
-      ] },
-    { id: 'crisis_zb_1', crisis: true, title: '争霸 · 邻邦挑衅', text: '邻国陈兵边境，遣使索地，言辞倨傲，列国都在看着我国的反应。',
-      choices: [
-        { label: '强兵拒之', effects: { gold: -22, prestige: 4, stability: 2 }, result: '边军列阵，来使无功而返，列国闻之侧目。' },
-        { label: '割地求和', effects: { stability: -3, prestige: -4, gold: 6 }, result: '使者携地券而归，举国上下都觉得抬不起头。' },
-        { label: '合纵求援', effects: { gold: -10, relationsAll: 6 }, result: '书信遍走列国，有几家愿意为我国的边疆说一句话了。' }
-      ] },
-    { id: 'crisis_zb_2', crisis: true, title: '争霸 · 合纵连横', text: '列国之间使者往来不绝，或相约攻守，或互相窥探。',
-      choices: [
-        { label: '重金结盟', effects: { gold: -24, relationsAll: 10 }, result: '盟约既成，列国都知道了我国的钱袋与立场。' },
-        { label: '静观其变', effects: { stability: 2, prestige: -1 }, result: '君上按兵不动，静待列国自己先乱起来。' },
-        { label: '散布流言', effects: { prestige: 3, relationsAll: -6 }, result: '流言在列国宫廷里扎了根，谁也不知道下一个信谁。' }
-      ] },
-    { id: 'crisis_zz_1', crisis: true, title: '终章 · 边关大战', text: '边境烽烟大起，敌国主力尽出，一场会战已在所难免。',
-      choices: [
-        { label: '倾国迎战', effects: { gold: -30, prestige: 6, stability: 2 }, result: '大军尽出，边关旌旗蔽日，胜负已在一战之间。' },
-        { label: '凭城固守', effects: { gold: -12, stability: 4, prestige: 1 }, result: '诸城坚壁清野，敌军顿于坚城之下。' },
-        { label: '遣使议和', effects: { gold: -16, prestige: -3, stability: 3 }, result: '和议既成，边关暂息兵戈，列国各有评说。' }
-      ] },
-    { id: 'crisis_zz_2', crisis: true, title: '终章 · 储位之危', text: '诸子争位，朝中各有拥戴，储君之位悬而未决，人心浮动。',
-      choices: [
-        { label: '早立太子', effects: { stability: 6, prestige: 2, courtOpinion: -4 }, result: '储位既定，朝堂稍安，失意者却已生异心。' },
-        { label: '暂缓其事', effects: { stability: -3, culture: 4 }, result: '君上对此事闭口不言，暗流仍在宫墙下涌动。' },
-        { label: '令诸子历练', effects: { sci: 8, culture: 6, stability: -2 }, result: '诸子分赴郡县，各有建树，也各有党羽。' }
-      ] }
+    {
+      "id": "crisis_kp_1",
+      "crisis": true,
+      "title": "开篇 · 春荒",
+      "text": "新朝刚立，粮仓还是空的。开春青黄不接，各郡飞书告急，流民已经聚在城外。",
+      "choices": [
+        {
+          "label": "开仓赈济",
+          "effects": {
+            "gold": -20,
+            "stability": 5,
+            "prestige": 1
+          },
+          "result": "粮车出了城，饥民吃上了饭。朝野都记住了新君的第一道恩令。"
+        },
+        {
+          "label": "令富户出粟",
+          "effects": {
+            "gold": 10,
+            "stability": -4
+          },
+          "result": "豪强怨声载道，流民却暂时有了一口粥。"
+        },
+        {
+          "label": "遣使劝农",
+          "effects": {
+            "sci": 6,
+            "stability": 2
+          },
+          "result": "使者走遍田埂，督促修渠。田地里渐渐又有了人声。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_kp_2",
+      "crisis": true,
+      "title": "开篇 · 群盗并起",
+      "text": "山泽之间盗匪四起，商路不通。郡兵围剿了几次，每次都只抓到些散兵游勇。",
+      "choices": [
+        {
+          "label": "发兵征剿",
+          "effects": {
+            "gold": -18,
+            "stability": 4,
+            "prestige": 2
+          },
+          "result": "官军荡平山寨，道路恢复通行。只是国库又空了一截。"
+        },
+        {
+          "label": "招安为首者",
+          "effects": {
+            "gold": -8,
+            "stability": 2,
+            "manpower": 6
+          },
+          "result": "匪首受了印信归降，部众编入行伍。乡里仍有隐忧。"
+        },
+        {
+          "label": "只守城邑",
+          "effects": {
+            "stability": -3,
+            "gold": 6
+          },
+          "result": "盗匪抢完乡野就退了。城里安稳，乡民却暗暗心寒。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_qm_1",
+      "crisis": true,
+      "title": "启蒙 · 百家争鸣",
+      "text": "学派蜂起，士人聚在都城争论治国之道，朝中也分成了几派。",
+      "choices": [
+        {
+          "label": "立学宫取士",
+          "effects": {
+            "gold": -20,
+            "sci": 14,
+            "culture": 8
+          },
+          "result": "学宫落成，诸子各抒己见，国内学术为之一新。"
+        },
+        {
+          "label": "独尊一说",
+          "effects": {
+            "stability": 6,
+            "culture": -4
+          },
+          "result": "朝廷定于一尊，议论渐渐平息，士人却各有去留。"
+        },
+        {
+          "label": "听其自便",
+          "effects": {
+            "culture": 8,
+            "stability": -2
+          },
+          "result": "不设禁令，市井里辩声不绝。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_qm_2",
+      "crisis": true,
+      "title": "启蒙 · 盐铁之议",
+      "text": "盐铁利润丰厚，朝中议论纷纷：官营，钱进国库；私营，商人发财、百姓也方便。",
+      "choices": [
+        {
+          "label": "收归官营",
+          "effects": {
+            "gold": 26,
+            "stability": -3
+          },
+          "result": "盐铁之利尽入国库，市井间已经有了怨言。"
+        },
+        {
+          "label": "听任私营",
+          "effects": {
+            "gold": 8,
+            "stability": 3
+          },
+          "result": "商人欢欣鼓舞，抽税入库，国库也添了几分进项。"
+        },
+        {
+          "label": "官民分营",
+          "effects": {
+            "gold": 14,
+            "sci": 4,
+            "stability": 1
+          },
+          "result": "官营一半，民营一半，两边都说得过去。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_fz_1",
+      "crisis": true,
+      "title": "发展 · 大水决堤",
+      "text": "连日暴雨，大河决堤。田地房屋被冲走，流民挤满了道路。",
+      "choices": [
+        {
+          "label": "征夫筑堤",
+          "effects": {
+            "gold": -30,
+            "stability": 4,
+            "prestige": 2
+          },
+          "result": "上万人上了堤，水势渐渐退去。百姓称颂，国库吃紧。"
+        },
+        {
+          "label": "开仓安置流民",
+          "effects": {
+            "gold": -18,
+            "stability": 5
+          },
+          "result": "粥棚沿街摆开，饿死的人少了，士气稍定。"
+        },
+        {
+          "label": "迁徙灾民就食",
+          "effects": {
+            "gold": -8,
+            "manpower": 8,
+            "stability": -2
+          },
+          "result": "灾民北迁，他乡多了人手，故土却空了一片。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_fz_2",
+      "crisis": true,
+      "title": "发展 · 权臣当道",
+      "text": "朝中重臣久居要职，门生遍布郡县。有时你的命令竟出不了宫门。",
+      "choices": [
+        {
+          "label": "收回权柄",
+          "effects": {
+            "stability": -4,
+            "prestige": 4,
+            "courtOpinion": -6
+          },
+          "result": "权臣交印回家，朝堂一夜之间安静下来。"
+        },
+        {
+          "label": "与他共治",
+          "effects": {
+            "gold": 8,
+            "sci": 6,
+            "stability": 2
+          },
+          "result": "君臣同心，政务顺畅。只是君权上又多了一层阴影。"
+        },
+        {
+          "label": "外放边郡",
+          "effects": {
+            "prestige": 1,
+            "stability": 1
+          },
+          "result": "把他调到边远地方，朝中的党羽一时没了首领。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_zb_1",
+      "crisis": true,
+      "title": "争霸 · 邻邦挑衅",
+      "text": "邻国陈兵边境，派使者来要地盘，话说得极为傲慢。列国都在看我国怎么回应。",
+      "choices": [
+        {
+          "label": "强兵拒之",
+          "effects": {
+            "gold": -22,
+            "prestige": 4,
+            "stability": 2
+          },
+          "result": "边军列阵，来使无功而返。列国听说后侧目。"
+        },
+        {
+          "label": "割地求和",
+          "effects": {
+            "stability": -3,
+            "prestige": -4,
+            "gold": 6
+          },
+          "result": "使者带着地契回去，举国上下都觉得抬不起头。"
+        },
+        {
+          "label": "合纵求援",
+          "effects": {
+            "gold": -10,
+            "relationsAll": 6
+          },
+          "result": "书信送遍列国，有几家愿意为我国的边疆说一句话了。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_zb_2",
+      "crisis": true,
+      "title": "争霸 · 合纵连横",
+      "text": "列国之间使者往来不绝，有的相约攻守，有的互相试探。",
+      "choices": [
+        {
+          "label": "重金结盟",
+          "effects": {
+            "gold": -24,
+            "relationsAll": 10
+          },
+          "result": "盟约既成，列国都知道了我国钱袋的深浅和立场。"
+        },
+        {
+          "label": "静观其变",
+          "effects": {
+            "stability": 2,
+            "prestige": -1
+          },
+          "result": "你按兵不动，等列国自己先乱起来。"
+        },
+        {
+          "label": "散布流言",
+          "effects": {
+            "prestige": 3,
+            "relationsAll": -6
+          },
+          "result": "流言在列国宫廷里扎了根，谁也不知道下一个该信谁。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_zz_1",
+      "crisis": true,
+      "title": "终章 · 边关大战",
+      "text": "边境烽烟大起，敌国主力尽出。一场会战已经躲不掉了。",
+      "choices": [
+        {
+          "label": "倾国迎战",
+          "effects": {
+            "gold": -30,
+            "prestige": 6,
+            "stability": 2
+          },
+          "result": "大军尽出，边关旌旗蔽日。胜负全在一战之间。"
+        },
+        {
+          "label": "凭城固守",
+          "effects": {
+            "gold": -12,
+            "stability": 4,
+            "prestige": 1
+          },
+          "result": "诸城坚壁清野，敌军被挡在坚城之下。"
+        },
+        {
+          "label": "遣使议和",
+          "effects": {
+            "gold": -16,
+            "prestige": -3,
+            "stability": 3
+          },
+          "result": "和议达成，边关暂时停兵。列国各有评说。"
+        }
+      ]
+    },
+    {
+      "id": "crisis_zz_2",
+      "crisis": true,
+      "title": "终章 · 储位之危",
+      "text": "几个儿子争位，朝中各有拥戴的人。储君之位悬而未决，人心浮动。",
+      "choices": [
+        {
+          "label": "早立太子",
+          "effects": {
+            "stability": 6,
+            "prestige": 2,
+            "courtOpinion": -4
+          },
+          "result": "储位既定，朝堂稍安。失意的人却已经生了异心。"
+        },
+        {
+          "label": "暂缓其事",
+          "effects": {
+            "stability": -3,
+            "culture": 4
+          },
+          "result": "你对这件事闭口不谈，暗流还在宫墙下涌动。"
+        },
+        {
+          "label": "令诸子历练",
+          "effects": {
+            "sci": 8,
+            "culture": 6,
+            "stability": -2
+          },
+          "result": "儿子们分赴郡县，各有建树，也各有党羽。"
+        }
+      ]
+    }
   ];
   EVENTS = EVENTS.concat(LATE_EVENTS).concat(TRAIT_EVENTS).concat(ERA_CRISES);
   var EVENT_BY_ID = {};
@@ -1432,24 +4301,24 @@
   // 0.5.1 胜利类型。经济/文化先留接口（enabled:false），0.5.2/0.5.3 再启用。
   var VICTORY_ORDER = ['unification', 'domination', 'highScore', 'economic', 'culture'];
   var VICTORY_TYPES = {
-    unification: { id: 'unification', name: '一统胜利', title: '四海宾服', enabled: true, desc: '灭尽列国，天下混一。', narr: '史官曰：自起兵以来，削平群雄，混一天下，功盖当世。' },
-    domination: { id: 'domination', name: '统治胜利', title: '天下共主', enabled: true, desc: '控制所有国家的原始首都。', narr: '史官曰：列国旧都尽入版图，诸侯虽在，已无宗庙可依。君上可谓天下共主。' },
-    highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 200 年结算时分数列国第一。', narr: '史官曰：立国二百年，内修法度，外定疆场，终以列国第一之绩比肩前代盛世。' },
-    economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '第 81 年起（发展时代）才结算：贸易份额 ≥40%、顺差 > 8、活跃商路 ≥4 条并保持 5 年（份额/年限/顺差阈值可在商贸面板调整）。', narr: '史官曰：商路四通，府库充盈。列国货殖之利，半入我朝；不烦一兵而富强甲于天下。' },
-    culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '第 81 年起（发展时代）才结算：全图 60% 以上的城市认可我国文化、文化影响力份额 ≥25%、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官曰：礼乐既兴，文教四播。列国士民仰望风教，如众星之拱北辰；不必以兵车相加，而天下自化。' }
+    unification: { id: 'unification', name: '一统胜利', title: '四海宾服', enabled: true, desc: '灭尽列国，天下混一。', narr: '史官记：从起兵那一天算起，一个个对手倒下，直到天下只剩一个名字。这份功业，当世无人能比。' },
+    domination: { id: 'domination', name: '统治胜利', title: '天下共主', enabled: true, desc: '控制所有国家的原始首都。', narr: '史官记：列国的旧都一座座落入版图。诸侯还在，却已经没有宗庙可以回去。你成了天下的共主。' },
+    highScore: { id: 'highScore', name: '高分结局', title: '盛世 · 列国第一', enabled: true, desc: '第 200 年结算时分数列国第一。', narr: '史官记：立国二百年，对内整肃法度，对外定下疆界。终局时，这个国家排在列国第一，足以比肩前代的盛世。' },
+    economic: { id: 'economic', name: '经济胜利', title: '商路帝国', enabled: true, desc: '第 81 年起（发展时代）才结算：贸易份额 ≥40%、顺差 > 8、活跃商路 ≥4 条并保持 5 年（份额/年限/顺差阈值可在商贸面板调整）。', narr: '史官记：商路四通八达，国库充实。列国做生意的利润，有一半流进了我国；没动一兵一卒，就已经富甲天下。' },
+    culture: { id: 'culture', name: '文化胜利', title: '文明灯塔', enabled: true, desc: '第 81 年起（发展时代）才结算：全图 60% 以上的城市认可我国文化、文化影响力份额 ≥25%、拥有至少 2 座世界奇观并保持 5 年。', narr: '史官记：礼乐兴起，文教传向四方。列国的士人百姓仰望我国的风教，像群星环绕北极；不必动用兵车，天下自然归附。' }
   };
   // 0.6.3-fix 五时代（各 40 年，总 200 年）：开篇 / 启蒙 / 发展 / 争霸 / 终章；每 40 年末做「时代评定」。
   var ERA_STAGES = [
     { id: 'kaipian', name: '开篇', goal: '第 1–40 年：站稳脚跟，建城、劝农、立制度（第 40 年末时代评定）', event: {
-      title: '时代 · 开篇', text: '列国初立，四野未辟。开篇四十年，当务之急是筑城、劝农、立制度，让社稷先站稳脚跟。' } },
+      title: '时代 · 开篇', text: '列国刚刚立起来，四野还是荒地。开篇四十年，最要紧的是筑城、劝农、立制度，先让国家站稳脚跟。' } },
     { id: 'qimeng', name: '启蒙', goal: '第 41–80 年：兴学、通商、变法（第 80 年末时代评定）', event: {
-      title: '时代 · 启蒙', text: '仓廪渐实，士人始兴。启蒙四十年，学问、律法与商路将决定谁能走得更远。' } },
+      title: '时代 · 启蒙', text: '粮仓渐渐充实，读书人开始活跃。启蒙四十年，学问、律法和商路，将决定谁走得更远。' } },
     { id: 'fazhan', name: '发展', goal: '第 81–120 年：充实国力、经营四方（第 120 年末时代评定）', event: {
       title: '时代 · 发展', text: '府库既盈，兵甲渐备。发展四十年，正是筑城、通商、扩军、结盟的好时候。' } },
     { id: 'zhengba', name: '争霸', goal: '第 121–160 年：列国争雄，图谋霸业（第 160 年末时代评定）', event: {
-      title: '时代 · 争霸', text: '列国之间已无缓冲。争霸四十年，或扩土强兵，或凭文教经济胜人；百五十年后，天下大势将定。' } },
+      title: '时代 · 争霸', text: '列国之间已经没有缓冲的余地。争霸四十年，可以扩土强兵，也可以靠文教和经济取胜；一百五十年后，天下大势就会定下来。' } },
     { id: 'zhongzhang', name: '终章', goal: '第 161–200 年：终局之战，第 200 年结算列国最高分', event: {
-      title: '时代 · 终章', text: '百年经营，终章开启。最后四十年，是收官、定鼎，还是被后来者超越，全看君上。' } }
+      title: '时代 · 终章', text: '百年经营，到了终章。最后四十年，是收官、定鼎，还是被后来者超越，全看你了。' } }
   ];
   var ECONOMIC_VICTORY = { sharePct: 40, holdYears: 5, minSurplus: 8, minRoutes: 4, minYear: 81 };
   var CULTURE_VICTORY = { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2, minYear: 81 };

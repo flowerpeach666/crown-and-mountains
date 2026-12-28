@@ -16,7 +16,32 @@
   };
   U.closeOverlay = function () {
     var ov = $('overlay'); if (!ov) return;
-    ov.classList.add('hidden'); ov.innerHTML = ''; U.afterEvent = null; U._helpFromStart = false;
+    ov.classList.add('hidden'); ov.innerHTML = ''; U.afterEvent = null; U._helpFromStart = false; U._manualFromStart = null;
+  };
+  // 0.7.23 治国手册：开局指引 / 系统教程 / 完整规则 合为一个弹窗，旧入口仍保留
+  U.manualTabsHTML = function (tab) {
+    var tabs = [['guide', '开局指引'], ['tutorial', '系统教程'], ['rules', '完整规则']];
+    var h = '<div class="manual-tabs">';
+    tabs.forEach(function (t) {
+      h += '<button type="button" class="manual-tab' + (t[0] === tab ? ' on' : '') + '" data-action="manual-tab" data-mtab="' + t[0] + '">' + t[1] + '</button>';
+    });
+    return h + '</div>';
+  };
+  U.showManualShell = function (tab, body, actions, closeAction) {
+    U._manualTab = tab;
+    U.showModal({
+      title: '治国手册', sub: '开局指引 / 系统教程 / 完整规则', body: U.manualTabsHTML(tab) + body,
+      actions: actions, closable: true, closeAction: closeAction || 'help-close'
+    });
+  };
+  U.showManual = function (tab, id) {
+    if (tab === 'tutorial') return U.showTutorial(id || (C.TUTORIAL && C.TUTORIAL[U.tutorialIndex] ? C.TUTORIAL[U.tutorialIndex].id : 'intro'));
+    if (tab === 'rules') return U.showHelp();
+    return U.showGuide();
+  };
+  U._manualEnter = function () {
+    if (U._manualFromStart === undefined || U._manualFromStart === null) U._manualFromStart = (!LC.state) && !!(document.querySelector('#overlay .start-screen'));
+    U._helpFromStart = !!U._manualFromStart;
   };
   U.showModal = function (o) {
     var ov = $('overlay');
@@ -70,7 +95,7 @@
       '<div class="start-screen">' +
         '<div class="start-title">王冠与山河</div>' +
         '<div class="start-sub">历 史 推 演 沙 盒 · 原 型 0.5 · 战 争 与 微 操</div>' +
-        '<div class="start-blurb">一片程序生成的大陆，五个新兴之国。你将成为其中一国之君，在 <b>120 年</b>里经营城邑、点选国策、编练军团、驾驭朝堂、周旋列国——' +
+        '<div class="start-blurb">一片程序生成的大陆，五个新兴之国。你将成为其中一国之君，在 <b>200 年</b>里经营城邑、点选国策、编练军团、驾驭朝堂、周旋列国——' +
           '既有<b>《文明》</b>式的城市与科技，也有<b>《钢铁雄心》</b>式的国策树与军团编制，<b>《十字军之王》</b>式的朝堂、特质与随机判定，还有<b>《骑马与砍杀》</b>式的国君亲征、俘将索赎与流寇清剿。</div>' +
         '<div class="seed-row"><label for="seedInput">世界种子</label><input id="seedInput" type="text" maxlength="24" value="' + esc(U.previewSeed) + '" spellcheck="false"><button class="btn" data-action="gen-world">生成新世界</button><span class="small muted">同一种子必得同一世界 · 换一批 = 换种子</span></div>' +
         '<div class="seed-row" style="margin-top:-6px"><label>地图尺度</label>' + Object.keys(LC.Map.SIZES).map(function (k) {
@@ -106,6 +131,7 @@
     }).join('');
   };
   U.showTutorial = function (id) {
+    U._manualEnter();
     var list = C.TUTORIAL || [];
     var idx = 0;
     for (var i = 0; i < list.length; i++) if (list[i].id === id) { idx = i; break; }
@@ -128,12 +154,12 @@
     var actions = '<button class="btn ghost small" data-action="tutorial-prev"' + (idx === 0 ? ' disabled' : '') + '>上一节</button>' +
       '<button class="btn gold small" data-action="tutorial-next"' + (idx === list.length - 1 ? ' disabled' : '') + '>下一节</button>' +
       '<button class="btn ghost small" data-action="modal-close">关闭</button>';
-    U.showModal({ title: '新手教程', sub: '每个系统是什么、有什么用', body: body, actions: actions, closable: true });
+    U.showManualShell('tutorial', body, actions, 'modal-close');
   };
 
   // ---------- 帮助 / 指引 ----------
   U.showHelp = function () {
-    U._helpFromStart = !!document.querySelector('#overlay .start-screen');
+    U._manualEnter();
     var body =
       '<div class="sub-title" style="margin-top:0">目标</div>' +
       '<div class="result-text small">立国后推演至第 200 年，按城市、疆域、人口、科技、国策、奇观、威望、文化、金库等评功业。胜利路径：<b>统治</b>（所有原始首都）、<b>一统</b>（灭尽列国）、<b>高分</b>（200 年列国第一）、<b>经济</b>（贸易份额 40% + 顺差 > 8 + 活跃商路 ≥4 + 保持 5 年，阈值可调）、<b>文化</b>（全图 60% 城市认可我国文化 + 文化影响力份额 ≥25% + 2 座奇观 + 保持 5 年；经济/文化均须第 81 年起结算）；胜利后可继续沙盒。也可在「纪事」页提前评定。</div>' +
@@ -149,7 +175,7 @@
       '</ul>' +
       '<div class="sub-title">每年可做的事</div>' +
       '<ul class="notice-list">' +
-        '<li><b>城市</b>：选建筑或编制征募（征募即扣金与人力，生产完成后在本地成军）；拓荒队 25 金 + 30 生产。</li>' +
+        '<li><b>城市</b>：选建筑或编制征募（征募即扣金与人力，生产完成后在本地成军）；拓荒队 18 金 + 26 生产。</li>' +
         '<li><b>国策</b>：点亮起的节点开始推行，每年 +1 进度。同层互斥项一旦选定，另一项永久锁死。</li>' +
         '<li><b>军团</b>：改编制、点选军团、指派主将（国君可亲征）；征募在「城市」页进行。</li>' +
         '<li><b>工程队与驰道</b>：城市页可组建工程队（15金+20生产）。选中工程队后可在军团页：修<b>驰道</b>（8金，进入此格少耗 1 行军力）、<b>架桥</b>（小河 10 金、大河 25 金且需营造术，耗工程队行动力；可过大河且渡河进攻免减益）、修<b>农田/牧场/矿场/林场/堡垒</b>（8～12金，须在本国领地，每格一种；普通牧场限普通平原/草原，沙漠平原与荒漠不可修；堡垒使驻守军队防御 +15%）。改良产出在该格被城市工作时计入。</li>' +
@@ -181,7 +207,7 @@
       '</ul>' +
       '<div class="sub-title">时代、危机与奇观</div>' +
       '<ul class="notice-list">' +
-        '<li>时代按 开拓→争霸→一统→盛世 推进；顶栏「下一目标」常驻。第 80 年后进入后期危机事件池；科技/国策成本曲线后移，不鼓励前期点满。</li>' +
+        '<li>时代按 开拓→争霸→一统→盛世 推进；顶栏「本年」显示当前最优先的建议，点开「本年要点」可看时代目标与最该做的三件事。第 80 年后进入后期危机事件池；科技/国策成本曲线后移，不鼓励前期点满。</li>' +
         '<li>世界奇观全图唯一、先建成者得；失落后进入「夺回/超越」目标并获得文化替代。顶栏「更多」可展开威望、军力、水师、天时与分数等次要数值。</li>' +
         '<li><b>开局引导</b>：前五回合城市页会列出五项任务（国策、科研、朝堂任事、择教、通商），完成奖励 30 金 + 5 威望。</li>' +
       '</ul>' +
@@ -191,6 +217,7 @@
         '<li><b>兵种克制</b>：步兵克骑（×1.30）、重甲克步（×1.25）；骑兵克弓（×1.35）但被步兵/重甲克制；弓手克步（×1.20）。按敌军兵种占比加权。</li>' +
         '<li><b>地形</b>：丘陵 +35%、森林 +25%、关隘 +45%、冻土 +10%、平原 +5%、沙漠平原 +0% 守方防御；骑兵在普通平原/草原/荒漠/沙漠平原 +25%×骑军占比，在森林/丘陵 −30%，在关隘 −35%。荒漠少粮、冻土贫瘠；沙漠平原可通行，但普通牧场只能修在普通平原或草原。</li>' +
         '<li><b>骑兵机动</b>：军团行军力 = 最慢兵种行军力 + 骑军占比×2（四舍五入）。纯骑军 6 点，骑步弓混编 4 点，纯步 3 点。地形行军消耗 1～2，渡小河再 +1。</li>' +
+        '<li><b>地形契合</b>：主将按武略/智谋/勇武取最高两项定地形倾向（武略→丘陵/关隘/高原/森林；智谋→森林/丘陵/湿地/疏林；勇武→平原/草原/荒漠/沙漠平原；并列都按主）。匹配当前地形时主属性每点 +1%、第二属性每点 +0.5%，乘编制适性占比（步→森林/丘陵/沼泽/疏林；弓→森林/丘陵/高原/疏林；骑→平原/草原/荒漠/沙漠平原；重→关隘/丘陵/高原）；带攻防修正的作战特质再 +2 个百分点；总封顶 +12%，攻防同加。野战、攻城攻守同规则，AI 同用。</li>' +
         '<li><b>战术</b>：稳守（攻 ×0.95、自损 ×0.8）、突击（攻 ×1.10、自损 ×1.1、破城伤害 +10%）、包抄（需骑军≥25%，攻 ×1.18 且无视守方地形防御）。</li>' +
         '<li><b>攻城</b>：攻方（含攻城术、战术）与「城防基础 + 城内驻军」比较；胜则削减城防，城防归零破城，败则折兵。城防每回合自动修复 10。</li>' +
         '<li><b>战略点</b>：铁矿（生产 +6%）、牧马地（人力 +8%）、盐场（金收 +8%）、粮仓之地（粮食 +8%）、文脉之地（科研 +8%、文化 +5%）；领有即生效，地块另有产出加成。关隘/渡口归谁所有也带来小加成。</li>' +
@@ -200,20 +227,25 @@
       '<div class="sub-title">存读档</div>' +
       '<ul class="notice-list"><li>「存档/读档」用浏览器本地存档（自动存档在每年结束时更新）；「导出」生成 JSON 文件可分享，对方在开始界面「导入存档」即可续玩。</li></ul>' +
       '<div class="note">本作当前为单机原型：不连服务器、不依赖联网资源，整包即开即玩。</div>';
-    U.showModal({
-      title: '玩法说明', sub: '王冠与山河 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.22'), body: body, closable: true, closeAction: 'help-close', cls: '',
-      actions: '<button class="btn gold" data-action="help-close">知道了</button>'
-    });
+    U.showManualShell('rules', body, '<button class="btn gold" data-action="help-close">知道了</button>', 'help-close');
   };
   U.closeHelp = function () {
-    if (U._helpFromStart) { U._helpFromStart = false; U.renderStart(); }
-    else { U.closeOverlay(); if (LC.state) U.render(); }
+    var fromStart = !!(U._helpFromStart || U._manualFromStart);
+    U._helpFromStart = false; U._manualFromStart = null;
+    if (fromStart) { U.closeOverlay(); U.renderStart(); }
+    else { U.closeOverlay(); if (LC.state) { U.render(); if (U.checkStates) U.checkStates(); } }
+  };
+  U.closeManual = function () {
+    if (U._manualFromStart) { U.closeHelp(); return; }
+    U.closeOverlay();
+    if (LC.state) { U.render(); if (U.checkStates) U.checkStates(); }
   };
   U.showGuide = function () {
+    U._manualEnter();
     var body =
       '<div class="result-text small" style="line-height:1.85">' +
       '<b>开局五步</b>（漏做时点「结束本年」会先提醒你，并带你到未完成项）：<br>' +
-      '① <b>城市</b>：点地图上的都城，在「城市」页选一座建筑（先建市集/粮仓稳收入）或征募一队兵；开局金 60、人力 25，先算着花。<br>' +
+      '① <b>城市</b>：点地图上的都城，在「城市」页选一座建筑（先建市集/粮仓稳收入）或征募一队兵；开局金 80、人力 25，先算着花。<br>' +
       '② <b>国策</b>：到「国策」页点一个亮起的节点开始推行（每年 +1 进度，同层互斥）。<br>' +
       '③ <b>科技</b>：到「科技」页选一项研究；想渡海，早点走「营造术」→「航海术」。<br>' +
       '④ <b>拓荒与工程</b>：城市可征募拓荒队（无主空地建城，或在本国两城之间离城/镇 ≥2 格处建镇）与工程队（修驰道、架桥、改良农田/矿场/林场/堡垒）。<br>' +
@@ -223,11 +255,8 @@
       '地图：滚轮缩放、拖拽平移、右上小地图跳转。山地只能走关隘；大江有河格（陆路只能从渡口过，水师可沿河格航行）。' +
       '</div>' +
       '<div class="note" style="margin-top:10px">提示：任何时候点顶栏「指引」可再看这份说明；点「帮助」查看完整规则。</div>';
-    U.showModal({
-      title: '执掌国政', sub: '元年', body: body, closable: false,
-      actions: (LC.state && LC.state.onboard ? '<button class="btn ghost" data-action="guide-replay">开始步进引导</button> ' : '') +
-        '<button class="btn gold" data-action="guide-close">开始治国</button>'
-    });
+    U.showManualShell('guide', body, (LC.state && LC.state.onboard ? '<button class="btn ghost" data-action="guide-replay">开始步进引导</button> ' : '') +
+      '<button class="btn gold" data-action="guide-close">' + (U._manualFromStart ? '返回选国' : '开始治国') + '</button>', 'guide-close');
   };
 
   // ---------- 事件 ----------
@@ -306,6 +335,10 @@
         (notices.length > 40 ? '<li class="faint">……另有 ' + (notices.length - 40) + ' 条，详见「纪事」</li>' : '') + '</ul>';
     } else {
       body += '<div class="note">这一年风平浪静，列国各安其位。</div>';
+    }
+    var adv = U.yearAdvice ? U.yearAdvice() : [];
+    if (adv.length) {
+      body += '<div class="sub-title" style="margin-top:8px">下一年要点</div>' + U.adviceButtonsHTML(adv);
     }
     var finished = (res && res.finished) || s.finished;
     body += '<div class="small faint" style="margin-top:8px">第 ' + s.year + ' 年 · 第 ' + s.turn + ' 回合' + (finished ? ' · 已至推演终点' : '') + '</div>';
@@ -438,11 +471,11 @@
     }).join('');
     var narr;
     if (vt && vt.narr) narr = vt.narr;
-    else if (title === '四海宾服') narr = '列国皆入版图，海内混一。史官曰：自起兵以来，削平群雄，混一天下，功盖当世。';
-    else if (myRank === 1) narr = '史官曰：君上内修法度、外攘四夷，国富兵强，功业冠于列国，可谓一代雄主。';
-    else if (myRank === 2) narr = '史官曰：君上励精图治，国势蒸蒸日上，虽未能执列国牛耳，亦足称一时之贤君。';
-    else if (myRank === 3) narr = '史官曰：君上守成有方，社稷粗安，然变法未竟、武功不彰，后世论之，功过参半。';
-    else narr = '史官曰：君上享国日久而国势不振，内不能富其民，外不能威诸侯，幸宗庙尚存，来者犹可追。';
+    else if (title === '四海宾服') narr = '列国尽入版图，天下只剩一个名字。史官记：从起兵那一天算起，一个个对手倒下，这份功业当世无人能比。';
+    else if (myRank === 1) narr = '史官记：对内整肃法度，对外挡住强敌，国家富足、军队强盛。功业排在列国第一，称得上一代雄主。';
+    else if (myRank === 2) narr = '史官记：励精图治，国势蒸蒸日上。虽然没能坐上列国的头把交椅，也称得上一代贤君。';
+    else if (myRank === 3) narr = '史官记：守成有方，国家大体安定。只是变法没有做完，武功也不显赫，后人论起，功过参半。';
+    else narr = '史官记：在位多年，国势却一天天低落。对内没能让百姓富起来，对外没能压住诸侯。好在宗庙还在，往后仍有机会。';
     var sub = '历 ' + Math.max(0, s.year - 1) + ' 年 · 列国 ' + s.civs.length + ' 国 · 吾国第 ' + myRank + ' 位';
     var chron = (LC.Chronicle && LC.Chronicle.endSummary) ? LC.Chronicle.endSummary(s, civ) : null;
     var chronHtml = '';
@@ -467,45 +500,74 @@
     var civ = s.civs[s.playerCiv];
     var body =
       '<div class="big-text">社稷倾覆</div>' +
-      '<div class="result-text" style="text-align:center">' + esc(civ.name) + '的最后一座城邑陷落，宗庙不守，社稷为墟。<br>你在位 ' + Math.max(0, s.year - 1) + ' 年，列国之中再无' + esc(civ.name) + '之名。</div>' +
-      '<div class="note" style="margin-top:10px">江山代有才人出——换一个国家或世界种子，再试一次。</div>';
+      '<div class="result-text" style="text-align:center">' + esc(civ.name) + '的最后一座城陷落。宗庙没了，国家也没了。<br>你在位 ' + Math.max(0, s.year - 1) + ' 年。从这一年往后，列国里不再有' + esc(civ.name) + '这个名字。</div>' +
+      '<div class="note" style="margin-top:10px">换一个国家或世界种子，再试一次。</div>';
     U.showModal({ title: '国亡', sub: '第 ' + s.year + ' 年', body: body, closable: false, actions: '<button class="btn gold" data-action="restart">重开新局</button>' });
   };
 
   // ---------- 战前评估 / 战报 ----------
   function pctTxt(v) { var n = Math.round(v * 100); return (n > 0 ? '+' : '') + n + '%'; }
+  function multTxt(v) { var n = (v === undefined || v === null || isNaN(v)) ? 1 : Number(v); return '×' + (Math.round(n * 100) / 100).toFixed(2); }
+  function pvRow(label, val, strong) {
+    return '<div class="flex between small"' + (strong ? ' style="border-top:1px dashed #2e3f50;margin-top:3px;padding-top:3px"' : '') + '><span>' + label + '</span><b' + (strong ? ' class="gold"' : '') + '>' + val + '</b></div>';
+  }
   function breakdownHTML(who, d, extra) {
-    var s = '';
     if (!d) return '';
+    var s = '';
     s += '<div class="card tight" style="margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:3px">' + who + '</div>';
-    s += '<div class="flex between small"><span>基础战力</span><b>' + d.base + '</b></div>';
-    s += '<div class="flex between small"><span>国策 / 科技</span><b>' + pctTxt(d.modPct) + '</b></div>';
-    s += '<div class="flex between small"><span>主将武略</span><b>' + pctTxt(d.leaderPct) + '</b></div>';
-    s += '<div class="flex between small"><span>兵种克制</span><b>' + pctTxt(d.counterPct) + '</b></div>';
-    if (d.cavPct) s += '<div class="flex between small"><span>骑军地形（占比 ' + Math.round(d.cavShare * 100) + '%）</span><b>' + pctTxt(d.cavPct) + '</b></div>';
-    if (d.flankPct) s += '<div class="flex between small"><span>多军团夹击（相邻友军侧翼）</span><b>' + pctTxt(d.flankPct) + '</b></div>';
-    if (d.levelPct) s += '<div class="flex between small"><span>军团等级（百战成军）</span><b>' + pctTxt(d.levelPct) + '</b></div>';
-    if (d.riverPct) s += '<div class="flex between small"><span>渡河进攻</span><b class="red">' + pctTxt(d.riverPct) + '</b></div>';
+    s += pvRow('基础战力（未计克制）', d.baseRaw !== undefined ? d.baseRaw : d.base);
+    s += pvRow('兵种克制', pctTxt(d.counterPct));
+    s += pvRow('全局修正（国策/科技/官职/政策/宗教等）', pctTxt(d.modPct));
+    s += pvRow('主将' + (d.leaderName ? ' ' + esc(d.leaderName) : '（无）'), pctTxt(d.leaderPct || 0));
+    if (d.leaderMartialPart) s += pvRow('· 武略', pctTxt(d.leaderMartialPart));
+    if (d.leaderProwessPart) s += pvRow('· 勇武', pctTxt(d.leaderProwessPart));
+    if (d.leaderTraitPart) s += pvRow('· 特质', pctTxt(d.leaderTraitPart));
+    s += pvRow('骑兵地形（占比 ' + Math.round((d.cavShare || 0) * 100) + '%）', multTxt(1 + (d.cavPct || 0)));
+    if (d.riverPct) s += pvRow('渡河进攻', pctTxt(d.riverPct));
+    s += pvRow('多军团夹击', pctTxt(d.flankPct || 0));
+    s += pvRow('军团等级', pctTxt(d.levelPct || 0));
+    if (d.terrainFit) {
+      var tf = d.terrainFit;
+      var tfSrc = '';
+      if (tf.mainKey) {
+        tfSrc = C.STAT_NAMES[tf.mainKey] + ' ' + tf.mainVal + (tf.mainMatch ? '✓' : '×') +
+          (tf.secondKey ? ' · ' + C.STAT_NAMES[tf.secondKey] + ' ' + tf.secondVal + (tf.secondMatch ? (tf.tie ? '✓并列' : '✓次') : '×') : '') +
+          ' · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%' + (tf.trait ? ' · 特质 +2%' : '');
+      } else tfSrc = '无主将 · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%';
+      s += pvRow('地形契合（' + esc(tfSrc) + '）', pctTxt(d.terrainFitPct || 0));
+    }
+    s += pvRow('补给' + (d.supplyLabel ? '（' + esc(d.supplyLabel) + '）' : ''), multTxt(d.supplyMult));
+    if (d.org !== undefined) s += pvRow('组织度 ' + Math.round(d.org), multTxt(d.orgMult));
+    if (d.morale !== undefined) s += pvRow('士气 ' + Math.round(d.morale), multTxt(d.moraleMult));
+    s += pvRow('天气' + (d.weatherName ? '（' + esc(d.weatherName) + '）' : ''), multTxt(d.weatherMult));
+    if (d.frontMult && d.frontMult !== 1) s += pvRow('战线', multTxt(d.frontMult));
+    if (d.fortMult && d.fortMult !== 1) s += pvRow('堡垒', multTxt(d.fortMult));
+    if (d.navyMult && d.navyMult !== 1) s += pvRow('水师', multTxt(d.navyMult));
     if (extra) s += extra;
-    s += '<div class="flex between small" style="border-top:1px dashed #2e3f50;margin-top:3px;padding-top:3px"><span>合计战力</span><b class="gold">' + d.power + '</b></div></div>';
+    s += pvRow('合计战力', d.power, true);
+    s += '</div>';
     return s;
   }
   U.showAttackPreview = function () {
     var s = LC.state, pa = U.pendingAttack; if (!s || !pa) return;
     var civ = s.civs[s.playerCiv], army = G.getArmy(s, pa.armyId);
     if (!army) { U.pendingAttack = null; return; }
+    U.pendingFormation = U.pendingFormation || 'fengshi';
+    var fm = (U.pendingFormation && C.FORMATION_BY_ID) ? C.FORMATION_BY_ID[U.pendingFormation] : null;
     var basePv = null;
     var order = ['assault', 'steady', 'flank'];
-    for (var k = 0; k < order.length; k++) { var p = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, order[k]); if (p.ok) { basePv = p; break; } }
+    for (var k = 0; k < order.length; k++) { var p = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, order[k], fm ? fm.id : null); if (p.ok) { basePv = p; break; } }
     if (!basePv) {
-      var bad = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, 'steady');
+      var bad = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, 'steady', fm ? fm.id : null);
       U.toast(bad.msg || '无法进攻', 'bad'); U.pendingAttack = null; return;
     }
     var kindName = basePv.kind === 'city' ? '攻城' : (basePv.kind === 'field' ? '野战' : '击溃拓荒队');
     var title = '战前评估 · ' + kindName + '（' + esc(basePv.targetName) + '）';
     var mods = G.getMods(s, civ);
-    var attExtra = '<div class="flex between small"><span>战术（' + (C.TACTIC_BY_ID[basePv.tactic] ? C.TACTIC_BY_ID[basePv.tactic].name : '') + '）</span><b>' + (C.TACTIC_BY_ID[basePv.tactic] ? '×' + C.TACTIC_BY_ID[basePv.tactic].atkMul.toFixed(2) : '—') + '</b></div>';
-    if (basePv.kind === 'city') attExtra += '<div class="flex between small"><span>攻城术</span><b>' + pctTxt(mods.siegePct || 0) + '</b></div>';
+    var baseTactic = C.TACTIC_BY_ID[basePv.tactic];
+    var attExtra = pvRow('战术（' + (baseTactic ? baseTactic.name : '') + '）', baseTactic ? '×' + baseTactic.atkMul.toFixed(2) : '—');
+    if (fm) attExtra += pvRow('阵型·' + esc(fm.name) + '（主力阶段攻击）', '×' + fm.atk[1].toFixed(2));
+    if (basePv.kind === 'city') attExtra += pvRow('攻城术', pctTxt(mods.siegePct || 0));
     var body = '';
     body += '<div class="small" style="margin-bottom:6px">地形：<b>' + esc(C.TERRAIN[basePv.terrain].name) + '</b>' +
       (basePv.kind === 'field' ? ' · 守方地形防御 <b class="gold">+' + (basePv.terrainDef || 0) + '%</b>' : '') +
@@ -514,33 +576,102 @@
     body += '<div class="grid2">';
     body += breakdownHTML('攻方 · ' + esc(G.armyName(s, army)), basePv.att, attExtra);
     if (basePv.kind === 'field') {
-      body += breakdownHTML('守方 · ' + esc(basePv.defArmyName), basePv.def, '<div class="flex between small"><span>地形防御（' + esc(C.TERRAIN[basePv.terrain].name) + '）</span><b class="gold">+' + (basePv.terrainDef || 0) + '%</b></div>');
+      var defExtra = pvRow('地形防御（' + esc(C.TERRAIN[basePv.terrain].name) + '）', '<span class="gold">+' + (basePv.terrainDef || 0) + '%</span>');
+      if (fm) defExtra += pvRow('阵型（主力阶段防御项）', '×' + fm.def[1].toFixed(2));
+      body += breakdownHTML('守方 · ' + esc(basePv.defArmyName), basePv.def, defExtra);
     } else if (basePv.kind === 'city') {
       var ci = basePv.city;
       body += '<div class="card tight" style="margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:3px">守方 · ' + esc(ci.name) + '</div>' +
-        '<div class="flex between small"><span>城防基础（人口/科技/建筑等）</span><b>' + ci.intrinsic + '</b></div>' +
-        '<div class="flex between small"><span>城内驻军（' + ci.defArmies + ' 支）</span><b>' + ci.armyDef + '</b></div>' +
-        '<div class="flex between small" style="border-top:1px dashed #2e3f50;margin-top:3px;padding-top:3px"><span>守方合计</span><b class="gold">' + ci.total + '</b></div>' +
-        '<div class="flex between small"><span>城防耐久</span><b>' + ci.hp + ' / ' + ci.maxHp + '</b></div></div>';
+        pvRow('城防基础（人口/科技/建筑等）', ci.intrinsic) +
+        pvRow('城内驻军（' + ci.defArmies + ' 支，含地形契合）', ci.armyDef) +
+        pvRow('守方合计', ci.total, true) +
+        pvRow('城防耐久', ci.hp + ' / ' + ci.maxHp) +
+        '</div>';
     } else {
       body += '<div class="card tight" style="margin-bottom:0"><div class="small muted">目标是拓荒队，无战斗力，击溃即可。</div></div>';
     }
     body += '</div>';
     // 胜率
     var wp = Math.round(basePv.winProb * 100);
-    body += '<div style="margin-top:10px"><div class="flex between small"><span>预计胜率（示例战术：' + (C.TACTIC_BY_ID[basePv.tactic] ? C.TACTIC_BY_ID[basePv.tactic].name : '—') + '）</span><b class="' + (wp >= 60 ? 'green' : (wp >= 40 ? 'gold' : 'red')) + '">' + wp + '%</b></div>' + U.bar(basePv.winProb, wp >= 60 ? 'green' : (wp >= 40 ? '' : 'red')) +
+    body += '<div style="margin-top:10px"><div class="flex between small"><span>预计胜率（战术：' + (baseTactic ? esc(baseTactic.name) : '—') + (fm ? ' · 阵型：' + esc(fm.name) : '') + '）</span><b class="' + (wp >= 60 ? 'green' : (wp >= 40 ? 'gold' : 'red')) + '">' + wp + '%</b></div>' + U.bar(basePv.winProb, wp >= 60 ? 'green' : (wp >= 40 ? '' : 'red')) +
       (basePv.kind === 'city' ? '<div class="small muted" style="margin-top:3px">若本次攻破：约削减城防 ' + basePv.dmgIfWin + ' 点（城防归零即破城）</div>' : '') + '</div>';
     // 0.5.0：战前布阵（阵型）
-    U.pendingFormation = U.pendingFormation || 'fengshi';
     body += '<div class="sub-title">战前布阵</div><div style="display:flex;gap:6px;flex-wrap:wrap">';
-    C.FORMATIONS.forEach(function (fm) {
-      body += '<button class="btn small' + (U.pendingFormation === fm.id ? ' gold' : '') + '" data-action="attack-form" data-form="' + fm.id + '">' + esc(fm.name) + '</button>';
+    C.FORMATIONS.forEach(function (f2) {
+      body += '<button class="btn small' + (U.pendingFormation === f2.id ? ' gold' : '') + '" data-action="attack-form" data-form="' + f2.id + '">' + esc(f2.name) + '</button>';
     });
-    body += '</div><div class="small muted" style="margin-top:3px">' + esc((C.FORMATION_BY_ID[U.pendingFormation] || {}).desc || '') + '（野战三阶段逐阶段生效；攻城取主力阶段系数；上方胜率示例暂不随阵型变化）</div>';
+    body += '</div><div class="small muted" style="margin-top:3px">' + esc((C.FORMATION_BY_ID[U.pendingFormation] || {}).desc || '') + '（野战三阶段逐阶段生效；攻城取主力阶段系数；上方预估与胜率已按当前阵型计算）</div>';
+    // 0.7.23 组合收益差额模拟（纯呈现）：换主将 / 换编制 / 换阵型，对同一目标重算同一套预估公式
+    body += '<div class="sub-title">组合收益 · 换将 / 换编制 / 换阵型（差额估算）</div>' +
+      '<div class="small muted" style="margin-bottom:4px">基准：当前战术「' + (baseTactic ? esc(baseTactic.name) : '—') + '」与阵型「' + (fm ? esc(fm.name) : '—') + '」；只重算预估，不改变实际部队、编制或战斗结算。</div>';
+    var simHtml = '';
+    function simRow(group, key, label, sub, pv) {
+      if (!pv || !pv.ok) return '';
+      var dp = Math.round(pv.att.power) - Math.round(basePv.att.power);
+      var dw = Math.round(pv.winProb * 100) - Math.round(basePv.winProb * 100);
+      return '<div class="sim-row" data-sim="' + group + '" data-key="' + esc(key) + '">' +
+        '<span class="sim-name">' + label + '</span><span class="sim-sub">' + sub + '</span>' +
+        '<span class="sim-delta ' + (dp > 0 ? 'pos' : (dp < 0 ? 'neg' : '')) + '">战力 ' + (dp > 0 ? '+' : '') + dp + '</span>' +
+        '<span class="sim-delta ' + (dw > 0 ? 'pos' : (dw < 0 ? 'neg' : '')) + '">胜率 ' + (dw > 0 ? '+' : '') + dw + '%</span></div>';
+    }
+    function simGroup(title, rows) {
+      if (!rows) return '';
+      return '<div class="sim-group"><div class="sim-title">' + title + '</div>' + rows + '</div>';
+    }
+    // 换主将：国君 + 朝臣（16 岁以上），按胜率/战力取前 3；当前有主将时再给“卸任主将”一行
+    var leadPool = [];
+    var rulerL = G.getRuler(s, civ);
+    if (rulerL && rulerL.alive) leadPool.push(rulerL);
+    G.getCourtiers(s, civ).forEach(function (ch) { if (ch.alive && ch.age >= 16) leadPool.push(ch); });
+    var leadRows = [];
+    leadPool.forEach(function (ch) {
+      if (army.leaderId === ch.id) return;
+      var altL = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, basePv.tactic, fm ? fm.id : null, { leaderId: ch.id });
+      if (altL && altL.ok) {
+        var csL = G.charStats(s, ch);
+        leadRows.push({ id: ch.id, pv: altL, label: esc(ch.name), sub: '武略 ' + csL.martial + ' · 勇武 ' + csL.prowess + (ch.id === civ.rulerId ? ' · 国君亲征' : '') });
+      }
+    });
+    leadRows.sort(function (a, b) { return (b.pv.winProb - a.pv.winProb) || (b.pv.att.power - a.pv.att.power); });
+    var leadHtml = '';
+    leadRows.slice(0, 3).forEach(function (r) { leadHtml += simRow('leader', r.id, r.label, r.sub, r.pv); });
+    if (army.leaderId) {
+      var noLeaderPv = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, basePv.tactic, fm ? fm.id : null, { leaderId: null });
+      leadHtml += simRow('leader', 'none', '卸任主将', '改由无主将统帅', noLeaderPv);
+    }
+    if (leadHtml) simHtml += simGroup('换主将（按候选人重算）', leadHtml);
+    // 换编制：本国现有且可用的其他编制；全军各队按候选编制配比估算（不改实际部队）
+    var curTplSet = {}; army.divisions.forEach(function (d) { curTplSet[d.tpl] = 1; });
+    var tplRows = [];
+    (civ.templates || []).forEach(function (tid) {
+      if (curTplSet[tid]) return;
+      var tplC = s.templates[tid];
+      if (!tplC || !G.templateAvailable(s, civ, tplC)) return;
+      var altT = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, basePv.tactic, fm ? fm.id : null, { templateId: tid });
+      if (altT && altT.ok) {
+        var tdC = G.deriveTemplate(tplC.comp);
+        tplRows.push({ id: tid, pv: altT, name: tplC.name, sub: '攻 ' + tdC.atk + ' · 防 ' + tdC.def + ' · 行 ' + tdC.move });
+      }
+    });
+    tplRows.sort(function (a, b) { return (b.pv.winProb - a.pv.winProb) || (b.pv.att.power - a.pv.att.power); });
+    if (tplRows.length) {
+      var tplHtml = '';
+      tplRows.slice(0, 4).forEach(function (r) { tplHtml += simRow('template', r.id, esc(r.name) + ' 编制', esc(r.sub), r.pv); });
+      simHtml += simGroup('换编制（全军各队改用该编制配比估算）', tplHtml);
+    }
+    // 换阵型：其他现有阵型
+    var formHtml = '';
+    C.FORMATIONS.forEach(function (f3) {
+      if (fm && fm.id === f3.id) return;
+      var altF = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, basePv.tactic, f3.id);
+      if (altF && altF.ok) formHtml += simRow('formation', f3.id, esc(f3.name), '主力阶段 攻×' + f3.atk[1].toFixed(2) + ' / 防×' + f3.def[1].toFixed(2), altF);
+    });
+    if (formHtml) simHtml += simGroup('换阵型', formHtml);
+    body += simHtml || '<div class="small faint">暂无可比的主将 / 编制 / 阵型备选。</div>';
     // 三种战术
     body += '<div class="sub-title">选择战术（野战每阶段可再下令、可撤退；攻城点选即出兵）</div>';
     C.TACTICS.forEach(function (t) {
-      var pv = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, t.id);
+      var pv = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, t.id, fm ? fm.id : null);
       var tip = pv.ok ? ('预计胜率 ' + Math.round(pv.winProb * 100) + '%' + (pv.kind === 'city' ? ' · 预计破城伤害 ' + pv.dmgIfWin : '')) : (pv.msg || '不可用');
       body += '<button class="choice-btn" data-action="attack-confirm" data-tactic="' + t.id + '"' + (pv.ok ? '' : ' disabled style="opacity:.45;cursor:not-allowed"') + '>' + esc(t.name) +
         '<span class="chk">' + esc(t.desc) + ' · ' + esc(tip) + '</span></button>';

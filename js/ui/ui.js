@@ -74,10 +74,18 @@
     if (!list || !list.length) return '';
     return '解锁 ' + list.map(function (id) { return C.BUILDING_BY_ID[id] ? C.BUILDING_BY_ID[id].name : (C.UNIT_TYPES[id] ? C.UNIT_TYPES[id].name : id); }).join('、');
   }
+  function techActionText(t) {
+    var parts = [];
+    var u = unlockText(t.unlock); if (u) parts.push(u);
+    var rev = [];
+    if (C.RESOURCES) Object.keys(C.RESOURCES).forEach(function (rid) { var rr = C.RESOURCES[rid]; if (rr && rr.revealTech === t.id) rev.push(rr.name); });
+    if (rev.length) parts.push('显形 ' + rev.join('、'));
+    return parts.join('；');
+  }
   function techFx(t) {
     var parts = [];
     var m = modsText(t.mods); if (m) parts.push(m);
-    var u = unlockText(t.unlock); if (u) parts.push(u);
+    var a = techActionText(t); if (a) parts.push(a);
     var i = instantText(t.instant); if (i) parts.push(i);
     return parts.join('；') || '—';
   }
@@ -89,6 +97,26 @@
   }
   function compText(comp) {
     return C.UNIT_ORDER.filter(function (u) { return (comp[u] || 0) > 0; }).map(function (u) { return C.UNIT_TYPES[u].glyph + (comp[u] || 0); }).join(' ') || '—';
+  }
+  function counterHint(comp) {
+    if (!comp || !C.COUNTER || !C.UNIT_TYPES) return '';
+    var total = 0;
+    C.UNIT_ORDER.forEach(function (u) { total += comp[u] || 0; });
+    if (!total) return '';
+    var rows = C.UNIT_ORDER.map(function (e) {
+      var sum = 0;
+      C.UNIT_ORDER.forEach(function (u) { sum += (comp[u] || 0) * ((C.COUNTER[u] && C.COUNTER[u][e]) || 1); });
+      return { e: e, f: sum / total };
+    });
+    rows.sort(function (a, b) { return b.f - a.f; });
+    var best = rows[0], worst = rows[rows.length - 1];
+    return '克制：最善打' + C.UNIT_TYPES[best.e].name + '（×' + best.f.toFixed(2) + '）；最怕' + C.UNIT_TYPES[worst.e].name + '（×' + worst.f.toFixed(2) + '）';
+  }
+  function terrainHint(comp) {
+    if (!G.terrainFitTemplate) return '';
+    var list = G.terrainFitTemplate(comp);
+    if (!list.length) return '';
+    return '适性地形：' + list.slice(0, 3).map(function (x) { return x.name + Math.round(x.share * 100) + '%'; }).join(' / ');
   }
   function relLabel(v) { return v >= 60 ? '亲密' : (v >= 30 ? '友善' : (v >= 10 ? '温和' : (v > -10 ? '中立' : (v > -40 ? '冷淡' : '敌对')))); }
   function traitTags(ch) {
@@ -360,6 +388,13 @@
     if (s && civ) {
       var cap = civ.capitalCityId ? G.getCity(s, civ.capitalCityId) : null;
       var h = '<div class="out-head"><span>概览</span><button type="button" data-action="toggle-side" title="展开右侧栏">»</button></div>';
+      var advList = U.yearAdvice ? U.yearAdvice() : [];
+      h += '<div class="ol-sec ol-advice"><div class="ol-title">本年要点</div>';
+      if (!advList.length) h += '<div class="ol-empty">暂无急事</div>';
+      advList.forEach(function (it, i) {
+        h += '<button type="button" class="ol-adv" data-action="advice-jump" data-idx="' + i + '" title="点击前往"><b>' + esc(it.short) + '</b><span>' + esc(it.text) + '</span></button>';
+      });
+      h += '</div>';
       h += '<div class="ol-sec"><div class="ol-title">城市</div><div class="ol-row">' + esc(civ.name) + (cap ? ' · 都城 ' + esc(cap.name) : '') + '<span>' + civ.cities.length + ' 座</span></div></div>';
       h += '<div class="ol-sec"><div class="ol-title">军团</div>';
       var arms = s.armies.filter(function (a) { return a.owner === civ.id; });
@@ -502,6 +537,7 @@
     var score = G.score(s, civ);
     var mil = Math.round(G.civMilitaryPower(s, civ));
     var era = G.eraState(s);
+    var adviceNow = U.yearAdvice ? U.yearAdvice() : [];
     var wonderGoals = G.activeWonderGoals ? G.activeWonderGoals(s) : [];
     var wonderGoalNames = wonderGoals.map(function (g) { return g.name; }).join('、');
     var resHtml = '';
@@ -522,7 +558,7 @@
       '<span class="chip" title="每座神庙每年 +2 信仰；可用信仰换取 5 年神眷"><span class="lab">信仰</span><b>' + fmt(civ.faith || 0) + '</b>' + floatSpan('faith') + (inc.faith ? delta(inc.faith) : '') + '</span>';
     var g2 = '<span class="chip" title="稳定度越高，城市产出越高（0.75～1.25 倍）"><span class="lab">稳定</span><b class="' + stabCls + '">' + Math.round(civ.stability) + '</b>' + floatSpan('stability') + '</span>' +
       '<span class="chip" title="当前时代"><span class="lab">时代</span><b>' + esc(era.name) + '</b></span>' +
-      '<span class="chip" title="下一目标"><span class="lab">下一目标</span><b>' + esc(era.goal) + '</b></span>' +
+      '<span class="chip advice-chip" data-action="advice-open" title="当前时代目标：' + esc(era.goal) + '。点开看本年最该做的三件事"><span class="lab">本年</span><b>' + esc(adviceNow.length ? adviceNow[0].short : '暂无急事') + '</b></span>' +
       (wonderGoals.length ? '<span class="chip" title="被夺或被抢先建成的奇观：夺回，或再建成任意一座奇观以超越（' + esc(wonderGoalNames) + '）"><span class="lab">奇观目标</span><b>' + esc(wonderGoalNames) + '</b></span>' : '') +
       ((s.worldWar && s.worldWar.active) ? '<span class="chip" title="世界大战进行中：五国尽入同一场多方大战，胜负未分"><span class="lab">大战</span><b class="red">进行中</b></span>' : '');
     var moreChips = '<span class="chip"><span class="lab">威望</span><b>' + Math.round(civ.prestige) + '</b>' + floatSpan('prestige') + '</span>' +
@@ -543,17 +579,21 @@
     var stratRow = '';
     if (G.strategicSummary) {
       var stSum = G.strategicSummary(s, civ);
-      var stChips = stSum.order.map(function (rid) {
-        var rr = stSum.rows[rid];
+      var stratChip = function (rr) {
         return '<span class="chip" title="' + esc(rr.name + '：库存 ' + rr.stock + '/' + rr.cap + ' · 年产 ' + rr.prod + ' · 年耗 ' + rr.use + ' · 净 ' + (rr.net >= 0 ? '+' : '') + rr.net + (rr.shortage ? ' · 有缺口' : '')) + '">' +
           '<span class="lab">' + esc(rr.seal) + '</span><b' + (rr.shortage ? ' class="red"' : '') + '>' + fmt(rr.stock) + '</b>' +
           '<span class="delta ' + (rr.net >= 0 ? 'pos' : 'neg') + '">' + (rr.net >= 0 ? '+' : '') + fmt(rr.net) + '</span></span>';
-      }).join('');
-      stratRow = '<div class="tb-row-strat">' +
-        '<span class="small muted">战略物资</span>' + stChips +
-        '<button class="btn ghost small" data-action="res-toggle">' + (U.resOpen ? '收起明细' : '展开明细') + '</button>' +
+      };
+      var stChips = stSum.order.map(function (rid) { return stratChip(stSum.rows[rid]); }).join('');
+      var stCoreChips = ['iron', 'horse', 'salt', 'grain'].filter(function (rid) { return !!stSum.rows[rid]; }).map(function (rid) { return stratChip(stSum.rows[rid]); }).join('');
+      var shortN = stSum.order.filter(function (rid) { return stSum.rows[rid] && stSum.rows[rid].shortage; }).length;
+      stratRow = '<div class="tb-row-strat' + (U.resOpen ? ' is-open' : '') + '">' +
+        '<span class="small muted">战略物资</span>' +
+        '<span class="strat-sum" title="摘要：铁 / 马 / 盐 / 粮 库存与年净；点「展开明细」看全部物资">' + stCoreChips + '</span>' +
+        '<span class="small muted strat-brief">' + (shortN ? '<b class="red">' + shortN + ' 项缺口</b>' : '无缺口') + ' · 粮产转军粮 ' + Math.round((stSum.ratio || 0) * 100) + '%</span>' +
+        '<button class="btn ghost small" data-action="res-toggle" aria-expanded="' + (U.resOpen ? 'true' : 'false') + '">' + (U.resOpen ? '收起明细' : '展开明细') + '</button>' +
         '<button class="btn ghost small" data-action="res-ledger">资源账</button>' +
-        (U.resOpen ? '<span class="small muted">粮产转军粮 ' + Math.round((stSum.ratio || 0) * 100) + '%</span>' : '') +
+        '<span class="tb-strat-detail">' + stChips + '</span>' +
         '</div>';
     }
     var crest = '<svg class="brand-crest" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29.5" fill="#10202a" stroke="#d6b06a" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d6b06a" stroke-width=".7" opacity=".55"/><path d="M19 42 L17 27 L25 33 L32 22 L39 33 L47 27 L45 42 Z" fill="#f0d492" stroke="#fbecc4" stroke-width="1"/><rect x="19" y="44" width="26" height="3" fill="#d6b06a"/></svg>';
@@ -651,6 +691,89 @@
     el.textContent = '点击军队 → 金边格移动；红格弹出战前评估、确认后才开战。点击城市管理内政；滚轮缩放、拖拽地图、右键取消。';
   };
 
+  // ---------- 0.7.23 玩法可读性：朝臣在岗 / 本年要点 ----------
+  U.charRole = function (s, ch) {
+    if (!ch) return '—';
+    if (ch.office) return '任' + ((C.OFFICES[ch.office] || {}).name || '官');
+    if (ch.armyId) return '领军中';
+    if (ch.governs) { var cc = G.getCity(s, ch.governs); return '任' + (cc ? cc.name : '') + '令长'; }
+    if (ch.governsProv) { var pv = G.getProvince ? G.getProvince(s, ch.governsProv) : null; return '任' + ((pv && pv.name) || '') + '总督'; }
+    if (ch.task) { var tk = (C.TASKS || []).filter(function (t) { return t.id === ch.task; })[0]; return '差遣' + (tk ? tk.name : '中'); }
+    return '闲居';
+  };
+  U._armyOpportunity = function (s, civ) {
+    var mine = s.armies.filter(function (a) { return a.owner === civ.id && a.mp > 0 && a.divisions.length && !a.settler && !a.engineer && !a.fleet; });
+    for (var i = 0; i < mine.length; i++) {
+      var a = mine[i], ns = M.neighborsOfTile(s, a.tile);
+      for (var j = 0; j < ns.length; j++) {
+        var ti = ns[j];
+        var city = G.cityCenterAt ? G.cityCenterAt(s, ti) : null;
+        if (city && city.owner !== civ.id && G.isWar(s, civ.id, city.owner)) return { armyId: a.id, short: '军团可进攻', text: '「' + G.armyName(s, a) + '」邻接 ' + city.name + '——可先看战前评估，再决定是否出兵。' };
+        var foe = null;
+        for (var k = 0; k < s.armies.length; k++) { var x = s.armies[k]; if (x.tile === ti && x.divisions.length && (x.owner === -1 || (x.owner !== civ.id && G.isWar(s, civ.id, x.owner)))) { foe = x; break; } }
+        if (foe) return { armyId: a.id, short: '军团可出击', text: '「' + G.armyName(s, a) + '」邻接' + (foe.owner === -1 ? '流寇' : G.civName(s, foe.owner) + '军') + '（' + foe.divisions.length + ' 队）——可先看战前评估。' };
+      }
+    }
+    return null;
+  };
+  U.yearItems = function () {
+    var s = st(), civ = player(), out = [];
+    if (!s || !civ || !civ.alive) return out;
+    var wt = G.warThreats ? G.warThreats(s, civ) : { approaching: [], weak: [] };
+    if (wt.approaching.length) {
+      var ta = wt.approaching[0], tc = null;
+      for (var ci = 0; ci < s.cities.length; ci++) if (s.cities[ci].owner === civ.id && s.cities[ci].name === ta.city) { tc = s.cities[ci]; break; }
+      out.push({ kind: 'threat', tab: 'city', cityId: tc ? tc.id : null, short: '敌军逼近', text: wt.approaching.length + ' 支敌军团逼近：' + wt.approaching.slice(0, 3).map(function (x) { return x.name + '（' + x.divisions + ' 队，距' + x.city + ' ' + x.dist + ' 格）'; }).join('、') + '——先去守城或调兵；也可去外交页议和。' });
+    }
+    if (wt.weak.length) {
+      var wc = null;
+      for (var cj = 0; cj < s.cities.length; cj++) if (s.cities[cj].owner === civ.id && s.cities[cj].name === wt.weak[0]) { wc = s.cities[cj]; break; }
+      out.push({ kind: 'weak', tab: 'city', cityId: wc ? wc.id : null, short: '城防过低', text: '城防薄弱：' + wt.weak.slice(0, 4).join('、') + '（耐久低于 60%，注意补防）。' });
+    }
+    var focusAvail = C.FOCUS_BRANCHES.concat(G.flavorBranchesFor ? G.flavorBranchesFor(s, civ) : []).some(function (b) { return b.nodes.some(function (n) { return G.focusState(s, civ, n) === 'available'; }); });
+    if (!civ.focus && focusAvail) out.push({ kind: 'focus', tab: 'focus', short: '尚未选定国策', text: '尚未选定国策——国策树里有点亮的节点可选，选定后每年自动推进。' });
+    var techAvail = C.TECHS.some(function (t) { return G.techAvailable(civ, t); });
+    if (!civ.research && techAvail) out.push({ kind: 'tech', tab: 'tech', short: '尚未选定科研课题', text: '尚未选定科研课题——科研点 ' + Math.round(civ.sciPool || 0) + ' 暂存库中；点科技页任一可研究课题，进度会逐年累积。' });
+    var idleCities = civ.cities.map(function (id) { return G.getCity(s, id); }).filter(function (c) { return c && c.kind !== 'town' && (!c.queue || c.queue.length === 0); });
+    if (idleCities.length) out.push({ kind: 'city', tab: 'city', cityId: idleCities[0].id, short: '有城市无营造计划', text: idleCities.length + ' 座城市尚无营造 / 征募计划：' + idleCities.slice(0, 4).map(function (c) { return c.name; }).join('、') + (idleCities.length > 4 ? ' 等' : '') + '。' });
+    var vac = [];
+    (C.OFFICE_IDS || []).forEach(function (oid) {
+      var has = false;
+      for (var id in s.chars) { var chh = s.chars[id]; if (chh.alive && chh.civId === civ.id && chh.office === oid && !chh.prisonerOf) { has = true; break; } }
+      if (!has) vac.push((C.OFFICES[oid] || {}).name || oid);
+    });
+    if (vac.length) out.push({ kind: 'court', tab: 'court', short: '朝堂有要职空缺', text: '朝堂要职空缺：' + vac.join('、') + '——授官立即生效（大司马加全军攻防，丞相加金收与生产）。' });
+    var opp = U._armyOpportunity(s, civ);
+    if (opp) out.push({ kind: 'armyOpp', tab: 'army', armyId: opp.armyId, short: opp.short, text: opp.text });
+    if (!civ.religion && C.RELIGIONS) out.push({ kind: 'religion', tab: 'focus', short: '尚未择教', text: '尚未择定教派：五选一，选定后不可更改；每座神庙每年 +2 信仰，40 信仰可祈请 5 年神眷。' });
+    var tradable = [];
+    if (G.tradeWillingness) s.civs.forEach(function (o) { if (o.id !== civ.id && o.alive && !(civ.tradeAgreements && civ.tradeAgreements[o.id]) && G.tradeWillingness(s, o, civ) >= 45) tradable.push(o.name); });
+    if (tradable.length) out.push({ kind: 'trade', tab: 'diplo', short: '可缔结商路', text: '有利通商：' + tradable.slice(0, 3).join('、') + '（意愿 ≥45）——签商路可增金收，并增加文化传播渠道。' });
+    var trainables = [];
+    var rr = G.getRuler(s, civ); if (rr && rr.alive && rr.age >= 16 && rr.age <= 48 && rr.trainedTurn !== s.turn) trainables.push(rr.name + '（国君）');
+    G.getCourtiers(s, civ).forEach(function (c) { if (c.age >= 16 && c.age <= 48 && c.trainedTurn !== s.turn) trainables.push(c.name); });
+    if (trainables.length && civ.gold >= 20) out.push({ kind: 'court', tab: 'court', short: '有可培养的人才', text: '可培养 ' + trainables.length + ' 人（20 金/人，含皇室子女与国君，本年尚未培养）：' + trainables.slice(0, 5).join('、') + (trainables.length > 5 ? ' 等' : '') + '。', advice: false });
+    var idleArmies = s.armies.filter(function (a) { return a.owner === civ.id && a.mp > 0; });
+    if (idleArmies.length) out.push({ kind: 'army', tab: 'army', short: '有军团未用尽行军力', text: idleArmies.length + ' 支军团 / 队伍尚有余行动力：' + idleArmies.slice(0, 4).map(function (a) { return G.armyName(s, a) + ' 余 ' + a.mp; }).join('、') + (idleArmies.length > 4 ? ' 等' : '') + '。无战事时不必为走完行军力而移动。', advice: false });
+    return out;
+  };
+  U.yearAdvice = function () { return U.yearItems().filter(function (x) { return x.advice !== false; }).slice(0, 3); };
+  U.adviceButtonsHTML = function (items, cls) {
+    var h = '<div class="advice-list ' + (cls || '') + '">';
+    items.forEach(function (it, i) {
+      h += '<button type="button" class="advice-btn" data-action="advice-jump" data-idx="' + i + '">' + esc(it.short) + '<span class="chk">' + esc(it.text) + '</span></button>';
+    });
+    h += '</div>';
+    return h;
+  };
+  U.showYearAdvice = function () {
+    var s = st(), civ = player(); if (!s || !civ) return;
+    var items = U.yearAdvice();
+    var body = '<div class="small muted" style="margin-bottom:8px">当前时代目标：' + esc(G.eraState(s).goal) + '。这里只列现在最该处理的事；所有系统入口仍照常可用。</div>';
+    body += items.length ? U.adviceButtonsHTML(items) : '<div class="note">本年暂无紧要事，可安心经营。</div>';
+    U.showModal({ title: '本年要点', sub: '第 ' + s.year + ' 年', body: body, closable: true, actions: '<button class="btn gold" data-action="modal-close">知道了</button>' });
+  };
+
   U.renderTabBody = function () {
     switch (U.tab) {
       case 'city': return U.cityHTML();
@@ -699,7 +822,7 @@
       var pvGov = '<option value="">— 总督空缺 —</option>';
       G.getCourtiers(s, civ).forEach(function (ch2) {
         if (ch2.age < 16) return;
-        var role2 = ch2.office ? '任官' : (ch2.armyId ? '领军中' : (ch2.governs ? '任令长' : (ch2.governsProv ? '任总督' : (ch2.task ? '差遣中' : '闲居'))));
+        var role2 = U.charRole(s, ch2);
         pvGov += '<option value="' + ch2.id + '"' + (pd.governor && pd.governor.id === ch2.id ? ' selected' : '') + '>' + esc(ch2.name) + '（' + role2 + '）</option>';
       });
       h += '<div class="flex between small" style="margin-top:5px;gap:6px;flex-wrap:wrap"><span>总督：<select data-change="prov-governor" data-prov="' + pd.id + '">' + pvGov + '</select></span>' +
@@ -899,7 +1022,7 @@
     var govOpts = '<option value="">— 空缺 —</option>';
     G.getCourtiers(s, civ).forEach(function (ch) {
       if (ch.age < 16) return;
-      var role = ch.office ? ('现任' + (C.OFFICES[ch.office] ? C.OFFICES[ch.office].name : '旧官')) : (ch.armyId ? '领军中' : (ch.governs ? ('现任' + (G.getCity(s, ch.governs) ? G.getCity(s, ch.governs).name : '') + '令长') : '闲居'));
+      var role = U.charRole(s, ch);
       var gcs = G.charStats(s, ch);
       govOpts += '<option value="' + ch.id + '"' + (gov && gov.id === ch.id ? ' selected' : '') + '>' + esc(ch.name) + '（' + esc(role) + ' · 治' + gcs.stewardship + ' 魅' + gcs.charisma + ' 武' + gcs.martial + ' 智' + gcs.intrigue + '）</option>';
     });
@@ -918,14 +1041,15 @@
       if (pd) {
         h += '<div class="card" id="cpProv"><div class="card-title">省 · 地方大政</div>';
         h += '<div class="flex between small" style="gap:6px;flex-wrap:wrap"><span>查看省：<select data-change="prov-view">' + provList.map(function (p) { return '<option value="' + p.id + '"' + (p.id === curProvId ? ' selected' : '') + '>' + esc(p.name) + '（' + p.cityIds.length + '城）</option>'; }).join('') + '</select></span>' +
-          '<span class="muted">发展 ' + pd.development + '/100 · 行政 ' + pd.adminLevel + ' 级</span></div>';
+          '<span class="muted">发展 ' + pd.development + '/100 · 行政 ' + pd.adminLevel + ' 级</span>' +
+          '<button class="btn small ghost" data-action="goto-tab" data-tab="prov">省份页查看全部</button></div>';
         h += '<div class="small" style="margin-top:4px">城 ' + pd.cities.length + ' · 人口 ' + pd.pop + ' · <span class="' + (pd.corruption >= 50 ? 'red' : '') + '">腐败 ' + pd.corruption + '%</span> · <span class="' + (pd.unrest >= 60 ? 'red' : '') + '">民怨 ' + pd.unrest + '%</span> · 税率 ' + Math.round(pd.taxRate * 100) + '%' +
           (pd.grainRatio !== null && pd.grainRatio !== undefined ? ' · 军粮 ' + Math.round(pd.grainRatio * 100) + '%（省定）' : ' · 军粮随全国') + '</div>';
         h += '<div class="small muted">省产出修正 ×' + (pd.devMult * pd.corpMult * pd.unrestMult).toFixed(2) + '（发展↑、腐败↓、民怨↓）' + (pd.governor ? '；总督 ' + esc(pd.governor.name) + ' 给治国/智谋/魅力加成' : '；总督空缺') + '</div>';
         var pvGov = '<option value="">— 空缺 —</option>';
         G.getCourtiers(s, civ).forEach(function (ch2) {
           if (ch2.age < 16) return;
-          var role2 = ch2.office ? '任官' : (ch2.armyId ? '领军中' : (ch2.governs ? '任令长' : (ch2.governsProv ? '任总督' : (ch2.task ? '差遣中' : '闲居'))));
+          var role2 = U.charRole(s, ch2);
           pvGov += '<option value="' + ch2.id + '"' + (pd.governor && pd.governor.id === ch2.id ? ' selected' : '') + '>' + esc(ch2.name) + '（' + role2 + '）</option>';
         });
         h += '<div class="flex between small" style="margin-top:5px;gap:6px;flex-wrap:wrap"><span>总督：<select data-change="prov-governor" data-prov="' + pd.id + '">' + pvGov + '</select></span>' +
@@ -1008,6 +1132,7 @@
 
     // 征募
     h += '<div class="sub-title" id="cpRecruit">征募军团（在本地城邑成军）</div>';
+    var tplOpen = '', tplFold = '', tplFoldN = 0;
     civ.templates.forEach(function (tid) {
       var tpl = s.templates[tid]; if (!tpl) return;
       var t = G.deriveTemplate(tpl.comp);
@@ -1020,13 +1145,16 @@
         var okR = ((civ.strategic && civ.strategic[rid]) || 0) >= rneed[rid];
         return '<span class="' + (okR ? 'muted' : 'red') + '">' + esc(C.RESOURCES[rid].name) + ' ' + rneed[rid] + '</span>';
       }).join(' · ');
-      h += '<div class="tpl-card"><div class="flex between"><span class="small"><b>' + esc(tpl.name) + '</b> <span class="faint">[' + compText(tpl.comp) + ']</span></span>' +
+      var card = '<div class="tpl-card"><div class="flex between"><span class="small"><b>' + esc(tpl.name) + '</b> <span class="faint">[' + compText(tpl.comp) + ']</span></span>' +
         '<button class="btn small gold" data-action="queue-division" data-tpl="' + tid + '"' + (avail && afford ? '' : ' disabled') + ' title="' + esc(reason) + '">征募</button></div>' +
-        '<div class="small muted">攻 ' + t.atk + ' · 防 ' + t.def + ' · 行军 ' + t.move + ' · 维护 ' + fmt(t.upkeep) + '/年</div>' +
+        '<div class="small muted">攻 ' + t.atk + ' · 防 ' + t.def + ' · 行军 ' + t.move + ' · 维护 ' + fmt(t.upkeep) + '/年' + (counterHint(tpl.comp) ? ' · ' + esc(counterHint(tpl.comp)) : '') + (terrainHint(tpl.comp) ? ' · ' + esc(terrainHint(tpl.comp)) : '') + '</div>' +
         '<div class="small"><span class="' + (civ.gold >= t.gold ? 'muted' : 'red') + '">金 ' + t.gold + '</span> · <span class="' + (civ.manpower >= t.manpower ? 'muted' : 'red') + '">人力 ' + t.manpower + '</span>' + (rneedTxt ? ' · ' + rneedTxt : '') + ' · 生产 ' + t.prod + '（立即扣除金、人力与战略资源，生产完成后在本地成军）</span></div>' +
         (avail ? '' : '<div class="small red">未解锁：' + esc(tpl.comp && Object.keys(tpl.comp).filter(function (u) { return C.UNIT_TYPES[u].req && civ.techs.indexOf(C.UNIT_TYPES[u].req) < 0; }).map(function (u) { return C.UNIT_TYPES[u].name + '（需' + C.TECH_BY_ID[C.UNIT_TYPES[u].req].name + '）'; }).join('、')) + '</div>') +
       '</div>';
+      if (avail) tplOpen += card; else { tplFold += card; tplFoldN++; }
     });
+    h += tplOpen;
+    if (tplFoldN) h += '<details class="fold"><summary>未解锁编制（' + tplFoldN + ' 个）</summary>' + tplFold + '</details>';
     var canSettle = civ.gold >= 25;
     h += '<div class="tpl-card"><div class="flex between"><span class="small"><b>拓荒队</b> <span class="faint">[垦]</span></span>' +
       '<button class="btn small" data-action="queue-settler"' + (canSettle ? '' : ' disabled title="金不足"') + '>组建</button></div>' +
@@ -1054,7 +1182,7 @@
       var noCoast = b.id === 'port' && !G.cityHasCoast(s, city);
       h += '<div class="bldg-row' + ((locked || noCoast) && !built ? ' locked' : '') + '">' +
         '<span class="bname">' + esc(b.name) + '</span>' +
-        '<span class="bdesc">' + esc(b.desc) + (locked && !built ? ' <span class="red">需科技：' + esc(C.TECH_BY_ID[b.req].name) + '</span>' : '') + (noCoast && !built ? ' <span class="red">本城不临海</span>' : '') + '</span>' +
+        '<span class="bdesc">' + esc(b.desc) + (b.id === 'temple' ? ' <span class="faint">（每座神庙每年另 +2 信仰）</span>' : '') + (locked && !built ? ' <span class="red">需科技：' + esc(C.TECH_BY_ID[b.req].name) + '</span>' : '') + (noCoast && !built ? ' <span class="red">本城不临海</span>' : '') + '</span>' +
         (built ? '<span class="tag green">已建成</span>' :
           queued ? '<span class="tag">营造中</span>' :
           '<button class="btn small" data-action="queue-building" data-id="' + b.id + '"' + (locked || noCoast ? ' disabled' : '') + '>营造 ' + b.cost + '</button>') +
@@ -1064,18 +1192,25 @@
     h += '<div class="sub-title">世界奇观（全图唯一，先到先得；建成后全局生效，随城市归属）</div>';
     var activeWg = G.activeWonderGoals ? G.activeWonderGoals(s) : [];
     if (activeWg.length) h += '<div class="small muted" style="margin:-2px 0 4px">奇观目标：' + activeWg.map(function (g) { return '夺回/超越「' + esc(g.name) + '」'; }).join('；') + '（夺回原奇观，或再建成任意一座奇观即可完成超越）</div>';
+    var wOpen = '', wFold = '', wFoldN = 0;
     C.WONDERS.forEach(function (w) {
       var builtCity = null;
       s.cities.forEach(function (c2) { if ((c2.wonders || []).indexOf(w.id) >= 0) builtCity = c2; });
+      var row;
       if (builtCity) {
-        h += '<div class="bldg-row"><span class="bname">' + esc(w.name) + '</span><span class="bdesc">' + esc(w.desc) + '</span><span class="tag gold">已由' + esc(s.civs[builtCity.owner] ? s.civs[builtCity.owner].name : '他国') + '建成</span></div>';
+        row = '<div class="bldg-row"><span class="bname">' + esc(w.name) + '</span><span class="bdesc">' + esc(w.desc) + '</span><span class="tag gold">已由' + esc(s.civs[builtCity.owner] ? s.civs[builtCity.owner].name : '他国') + '建成</span></div>';
       } else {
         var wchk = G.wonderBuildable(s, civ, city, w);
-        h += '<div class="bldg-row' + (wchk.ok ? '' : ' locked') + '"><span class="bname">' + esc(w.name) + '</span>' +
-          '<span class="bdesc">' + esc(w.desc) + '（生产 ' + w.cost + ' · 金 ' + w.gold + ' · 选址：' + esc((w.site && w.site.text) || '任意陆地格') + '）' + (wchk.ok ? '' : ' <span class="red">' + esc(wchk.msg) + '</span>') + '</span>' +
+        row = '<div class="bldg-row' + (wchk.ok ? '' : ' locked') + '"><span class="bname">' + esc(w.name) + '</span>' +
+          '<span class="bdesc">' + esc(w.desc) + '（生产 ' + w.cost + ' · 金 ' + w.gold + ' · 选址：' + esc((w.site && w.site.text) || '任意陆地格') + '；计入文化胜利与工师伟人里程碑）' + (wchk.ok ? '' : ' <span class="red">' + esc(wchk.msg) + '</span>') + '</span>' +
           '<button class="btn small gold" data-action="queue-wonder" data-id="' + w.id + '"' + (wchk.ok ? '' : ' disabled') + '>营造</button></div>';
       }
+      if (builtCity || (row.indexOf('queue-wonder') >= 0 && row.indexOf('disabled') < 0)) wOpen += row;
+      else { wFold += row; wFoldN++; }
     });
+    if (!wOpen) wOpen = '<div class="small faint">当前暂无可营造的奇观。</div>';
+    h += wOpen;
+    if (wFoldN) h += '<details class="fold"><summary>其余奇观（' + wFoldN + ' 座，条件未满足）</summary>' + wFold + '</details>';
     return h;
   };
 
@@ -1132,18 +1267,22 @@
     var slots = G.policySlots(civ), activePolicies = civ.policies || [], ownedPolicies = civ.policyOwned || [];
     h += '<div class="card" style="margin-top:10px"><div class="card-title">政策卡 · 文化立国</div>' +
       '<div class="small muted">用文化研习政策卡；启用后占用卡槽。基础 8 槽，国策「礼乐制度」完成后 +2 槽（最多 10）。当前 <b>' + activePolicies.length + ' / ' + slots + '</b> 槽。</div>';
+    var polOpen = '', polFold = '', polFoldN = 0;
     C.POLICY_CARDS.forEach(function (card) {
       var owned = ownedPolicies.indexOf(card.id) >= 0, on = activePolicies.indexOf(card.id) >= 0;
       var btn = !owned ? '<button class="btn small" data-action="policy-buy" data-card="' + card.id + '"' + ((civ.culture || 0) < card.cost ? ' disabled' : '') + '>研习（' + card.cost + ' 文化）</button>' :
         '<button class="btn small ' + (on ? 'gold' : 'ghost') + '" data-action="policy-toggle" data-card="' + card.id + '">' + (on ? '停用' : '启用') + '</button>';
-      h += '<div class="flex between small" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);gap:8px"><span><b>' + esc(card.name) + '</b> <span class="faint">' + modsText(card.mods) + '</span><br><span class="faint tiny">' + esc(card.desc) + '</span></span>' + btn + '</div>';
+      var prow = '<div class="flex between small" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);gap:8px"><span><b>' + esc(card.name) + '</b> <span class="faint">' + modsText(card.mods) + '</span><br><span class="faint tiny">' + esc(card.desc) + '</span></span>' + btn + '</div>';
+      if (owned || (civ.culture || 0) >= card.cost) polOpen += prow; else { polFold += prow; polFoldN++; }
     });
+    h += polOpen;
+    if (polFoldN) h += '<details class="fold"><summary>未研习的政策卡（' + polFoldN + ' 张，文化足够时展开）</summary>' + polFold + '</details>';
     h += '</div>';
     var rel = civ.religion ? C.RELIGIONS[civ.religion] : null;
     var temples = 0;
     (civ.cities || []).forEach(function (cid) { var tc = G.getCity(s, cid); if (tc && tc.owner === civ.id && (tc.buildings || []).indexOf('temple') >= 0) temples++; });
     var favorRemain = Math.max(0, (civ.favorUntil || 0) - s.turn);
-    h += '<div class="card" style="margin-top:10px"><div class="card-title">信仰与教派</div>';
+    h += '<div class="card" id="cpRelig" style="margin-top:10px"><div class="card-title">信仰与教派</div>';
     if (!rel) {
       h += '<div class="small muted">择定一个教派/学派，开局后不可更改。每座神庙每年 +2 信仰；信仰可换 5 年神眷。传教需要活跃商路、姻亲或文化优势。</div>';
       C.RELIGION_IDS.forEach(function (rid) {
@@ -1279,6 +1418,59 @@
         var orgW = army.org === undefined ? 100 : army.org, morW = army.morale === undefined ? 100 : army.morale;
         h += '<div class="small" style="margin-top:4px">战争经营：组织度 <b class="' + (orgW >= 60 ? 'green' : 'red') + '">' + Math.round(orgW) + '</b>/100 · 士气 <b class="' + (morW >= 60 ? 'green' : 'red') + '">' + Math.round(morW) + '</b>/100 · 补给 <b>' + esc(supW.label) + '</b>（距最近城 ' + supW.dist + ' 格）' + (frontW ? ' · <b class="red">位于战线</b>（防守 +10%）' : '') + '</div>' +
           '<div class="small muted">组织度/士气越高战力越高；驻城休整恢复快；远离本国城市补给紧张或断绝会掉组织度、士气并减员；进入敌军相邻格（ZoC）多耗 2 行军力；按住 Shift 在地图上拖拽可框选多支军团。</div>';
+        // 0.7.23 组合收益：朝堂将才 × 军团编制 × 地形（三处同源：军团页 / 战前评估 / 城市征募）
+        var pdNow = G.powerDetail(s, army, 'atk', army.tile, null);
+        var compNow = G.compOf(s, army);
+        var tfNow = pdNow.terrainFit || {};
+        var tfNowSrc = '';
+        if (tfNow.mainKey) {
+          tfNowSrc = '主 ' + C.STAT_NAMES[tfNow.mainKey] + ' ' + tfNow.mainVal + (tfNow.mainMatch ? '✓' : '×') +
+            ' / 次 ' + C.STAT_NAMES[tfNow.secondKey] + ' ' + tfNow.secondVal + (tfNow.secondMatch ? (tfNow.tie ? '✓并列' : '✓次') : '×') +
+            ' · 编制适性 ' + Math.round((tfNow.share || 0) * 100) + '%' + (tfNow.trait ? ' · 特质 +2%' : '');
+        } else tfNowSrc = '无主将 · 编制适性 ' + Math.round((tfNow.share || 0) * 100) + '%';
+        var terrNote = (C.TERRAIN_COMBAT_NOTE && C.TERRAIN_COMBAT_NOTE[t]) || '';
+        h += '<div class="card tight" style="margin-top:6px"><div class="card-title" style="font-size:12.5px">组合收益 · 朝堂将才 × 军团编制 × 地形</div>' +
+          '<div class="small">将才：' + (leader ? esc(leader.name) + '（武略 ' + G.charStats(s, leader).martial + ' → 攻防 ' + pct(pdNow.leaderMartialPart || 0) + '；勇武 → ' + pct(pdNow.leaderProwessPart || 0) + (pdNow.leaderTraitPart ? '；特质 → ' + pct(pdNow.leaderTraitPart) : '') + '）' : '无主将（不享主将加成）') + '</div>' +
+          '<div class="small">编制：' + esc(compText(compNow)) + ' · 行军力 ' + maxMp + '（骑兵占比 ' + Math.round(G.cavShareOf(s, army) * 100) + '%）' + (counterHint(compNow) ? ' · ' + esc(counterHint(compNow)) : '') + '</div>' +
+          '<div class="small">地形：' + esc(C.TERRAIN[t].name) + ' —— ' + esc(terrNote || ('守方防御 +' + (C.TERRAIN[t].def || 0) + '%')) + '</div>' +
+          '<div class="small">地形契合：<b class="' + ((pdNow.terrainFitPct || 0) > 0 ? 'green' : '') + '">' + pct(pdNow.terrainFitPct || 0) + '</b>（' + esc(tfNowSrc) + '）</div>' +
+          '<div class="small muted">当前战力估算：攻 ' + Math.round(pdNow.total) + ' / 防 ' + Math.round(G.armyPower(s, army, 'def', army.tile, null)) + '（本格、无目标时仅作参考）。换主将或改编制后本页即时更新；具体胜率点目标格看战前评估，换阵型或战术的差额也在那里。</div></div>';
+        // 0.7.23 组合收益差额：换主将 / 换编制（按当前格攻击估算，仅作参考；对目标的胜率差额见战前评估）
+        var simBaseAtk = pdNow.total;
+        var simLeadPool = [];
+        var simRuler = G.getRuler(s, civ);
+        if (simRuler && simRuler.alive) simLeadPool.push(simRuler);
+        G.getCourtiers(s, civ).forEach(function (ch) { if (ch.alive && ch.age >= 16) simLeadPool.push(ch); });
+        var simLeadRows = [];
+        simLeadPool.forEach(function (ch) {
+          if (army.leaderId === ch.id) return;
+          var altL = G.powerDetail(s, army, 'atk', army.tile, null, { leaderId: ch.id });
+          if (altL && altL.total > 0) simLeadRows.push({ ch: ch, d: altL });
+        });
+        simLeadRows.sort(function (a, b) { return b.d.total - a.d.total; });
+        if (simLeadRows.length) {
+          h += '<div class="small" data-combo="leader-delta">换将候选（本格攻击估算）：' + simLeadRows.slice(0, 3).map(function (r) {
+            var dL = Math.round(r.d.total - simBaseAtk);
+            return esc(r.ch.name) + '（攻 ' + Math.round(r.d.total) + '，' + (dL >= 0 ? '+' : '') + dL + '）';
+          }).join(' · ') + '</div>';
+        }
+        var simTplRows = [];
+        var curTplIds = {}; army.divisions.forEach(function (dd) { curTplIds[dd.tpl] = 1; });
+        (civ.templates || []).forEach(function (tid) {
+          if (curTplIds[tid]) return;
+          var tplX = s.templates[tid];
+          if (!tplX || !G.templateAvailable(s, civ, tplX)) return;
+          var altT = G.powerDetail(s, army, 'atk', army.tile, null, { templateId: tid });
+          if (altT && altT.total > 0) simTplRows.push({ t: tplX, d: altT });
+        });
+        simTplRows.sort(function (a, b) { return b.d.total - a.d.total; });
+        if (simTplRows.length) {
+          h += '<div class="small" data-combo="template-delta">换编制候选（全军各队改用该编制配比估算）：' + simTplRows.slice(0, 3).map(function (r) {
+            var dT = Math.round(r.d.total - simBaseAtk);
+            return esc(r.t.name) + '（攻 ' + Math.round(r.d.total) + '，' + (dT >= 0 ? '+' : '') + dT + '）';
+          }).join(' · ') + '</div>';
+        }
+        h += '<div class="small faint" data-combo="delta-note">差额以当前本格攻击估算为基准；换阵型与对当前目标的胜率差额见战前评估（只做预估，不改部队与结算）。</div>';
       }
       if (army.order) {
         var ot = s.tiles[army.order.tile];
@@ -1489,15 +1681,17 @@
       var bonus = holder ? Math.round(G.charStats(s, holder)[off.stat]) : 0;
       h += '<div class="flex between small" style="padding:2px 0"><span><b>' + off.name + '</b>：' + (holder ? esc(holder.name) + '（' + C.STAT_NAMES[off.stat] + ' ' + bonus + '）' : '<span class="faint">空缺</span>') + '</span><span class="faint">' + off.desc + '</span></div>';
     });
-    h += '<div class="small faint" style="margin-top:4px">每位朝臣只能任一职：朝堂要职、军团主将、外放令长，或朝臣任务（督造/通商/兴学/招抚/出使）。闲居无收益。</div>';
+    h += '<div class="small faint" style="margin-top:4px">每位朝臣只能任一职：朝堂要职、军团主将、外放令长/省总督，或朝臣任务（督造/通商/兴学/招抚/出使）。闲居无收益。</div>';
     h += '</div>';
     // 0.5.4 伟人
     var greats = (civ.greatPeople || []).map(function (id) { return G.getChar(s, id); }).filter(function (ch) { return ch && ch.alive && ch.civId === civ.id && !ch.prisonerOf; });
     h += '<div class="card"><div class="card-title">伟人</div>';
     if (!greats.length) h += '<div class="small muted">尚未有伟人。文化/奇观/商贸/战功里程碑会招来文豪、工师、大商、名将；他们可按朝臣授官、拜将或外放，并会老死或被俘。</div>';
+    var gTrade = G.tradeSummary ? G.tradeSummary(s, civ) : null;
+    h += '<div class="small faint" style="margin-top:4px;line-height:1.6">里程碑：文豪 文化累计 ' + Math.round(civ.cultureEarned || 0) + '/2000 · 工师 已建奇观 ' + (civ.wonderBuilds || 0) + '/2 · 大商 ' + ((civ.techs || []).indexOf('banking') >= 0 ? '银行已研' : '需银行') + '、商路 ' + (gTrade ? gTrade.activeRoutes : 0) + '/3、份额 ' + Math.round(gTrade ? gTrade.share : 0) + '%/40% · 名将 野战胜 ' + (civ.battleWins || 0) + '/5</div>';
     greats.forEach(function (ch) {
       var def = C.GREAT_PEOPLE[ch.greatType]; if (!def) return;
-      var role = ch.armyId ? '主将' : (ch.office ? ((C.OFFICES[ch.office] || {}).name || '任官') : (ch.governs ? '县令' : '在朝'));
+      var role = ch.armyId ? '主将' : U.charRole(s, ch);
       var cd = Math.max(0, (ch.greatCooldown || 0) - s.turn);
       var why = cd > 0 ? '主动能力冷却中，还需 ' + cd + ' 年' : (ch.greatType === 'general' && !ch.armyId ? '须先拜为军团主将' : '');
       h += '<div class="flex between small" style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);gap:8px"><span><b>' + esc(ch.name) + '</b> <span class="tag gold">' + esc(def.name) + '</span> · ' + esc(C.TRAITS[def.trait] ? C.TRAITS[def.trait].name : '') + ' · ' + role + ' · ' + ch.age + ' 岁<br><span class="faint tiny">' + esc(def.ability.name) + '：' + esc(def.ability.desc) + '</span></span>' +
@@ -1551,8 +1745,14 @@
         var taskOpts = C.TASKS.map(function (t) {
           return '<option value="task:' + t.id + '"' + (ch.task === t.id ? ' selected' : '') + '>差遣 · ' + esc(t.name) + '</option>';
         }).join('');
+        var govOpt = '';
+        if (ch.governsProv) {
+          var gpv = G.getProvince ? G.getProvince(s, ch.governsProv) : null;
+          govOpt = '<option value="__provgovernor" disabled selected>现任' + esc((gpv && gpv.name) || '') + '总督（请到省份页调整）</option>';
+        }
         sel = '<select data-change="assign-char" data-char="' + ch.id + '">' +
-          '<option value="none"' + (!ch.office && !ch.armyId && !ch.governs && !ch.task ? ' selected' : '') + '>闲居</option>' +
+          govOpt +
+          '<option value="none"' + (!ch.office && !ch.armyId && !ch.governs && !ch.governsProv && !ch.task ? ' selected' : '') + '>闲居</option>' +
           '<option value="office:marshal"' + (ch.office === 'marshal' ? ' selected' : '') + '>大司马</option>' +
           '<option value="office:chancellor"' + (ch.office === 'chancellor' ? ' selected' : '') + '>丞相</option>' + postOpts + taskOpts + armOpts + '</select>';
       }
@@ -1623,9 +1823,10 @@
           var missing = t.req.filter(function (r) { return civ.techs.indexOf(r) < 0; });
           if (missing.length) reqTxt = '需：' + missing.map(function (r) { return C.TECH_BY_ID[r].name; }).join('、');
         }
+        var actTxt = techActionText(t);
         h += '<div class="tech-row ' + cls + '"' + (avail ? ' data-action="research" data-id="' + t.id + '"' : '') + ' title="' + esc(techFx(t)) + '">' +
           '<span class="tname">' + esc(t.name) + '</span>' +
-          '<span class="tdesc">' + esc(t.desc) + (reqTxt ? ' <span class="red">' + esc(reqTxt) + '</span>' : '') + '</span>' +
+          '<span class="tdesc">' + esc(t.desc) + (actTxt ? ' <span class="gold">' + esc(actTxt) + '</span>' : '') + (reqTxt ? ' <span class="red">' + esc(reqTxt) + '</span>' : '') + '</span>' +
           '<span class="tcost">' + (done ? '<span class="green">已完成</span>' : (active ? Math.floor(prog) + '/' + t.cost : t.cost + ' 点')) + '</span></div>';
       });
     }
@@ -1637,7 +1838,7 @@
     var s = st(), civ = player();
     var tsum = G.tradeSummary(s, civ), rule = G.economicRule(s), wtr = G.worldTrade(s);
     var h = '<div class="card"><div class="card-title">列国形势</div><div class="small muted">赠礼每次 25 金，可改善关系；关系与力量对比影响宣战与议和。军队开进他国领土前须先宣战。</div></div>';
-    var any = false;
+    var any = false, groups = '';
     s.civs.forEach(function (o) {
       if (o.id === civ.id || !o.alive) return;
       any = true;
@@ -1655,11 +1856,40 @@
       }
       var ruler = G.getRuler(s, o);
       var power = Math.round(G.civMilitaryPower(s, o));
-      h += '<div class="civ-row"><span class="dot" style="background:' + o.color + '"></span>' +
+      var dipRow = '<div class="civ-row"><span class="dot" style="background:' + o.color + '"></span>' +
         '<div><div class="cname">' + esc(o.name) + ' <span class="small muted" style="font-family:inherit;font-weight:400">' + esc(o.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) : '—') + '</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? ' <span class="tag gold">姻亲</span>' : '') + (ally ? ' <span class="tag gold">同盟</span>' : '') + '</div>' +
         '<div class="cmeta">城 ' + o.cities.length + ' · 军力 ' + power + ' · 关系 <b class="' + (rel >= 10 ? 'green' : (rel <= -30 ? 'red' : '')) + '">' + (Math.round(rel * 10) / 10) + '</b>（' + relLabel(rel) + '）</div></div>' +
         '<div class="cacts">' + dActs +
         '</div></div>';
+      // 0.7.23 按国合并：商贸行折叠进同一个国家分组（details 默认展开，按钮与可点击性不变）
+      var tBlock = '';
+      var ti = G.tradeInfo(s, civ, o);
+      if (ti) {
+        var will = G.tradeWillingness(s, o, civ);
+        var tPlain = ti.atWar ? '交战·商路断' : (ti.embargo ? '禁运·商路断' :
+          (ti.signed ? (ti.active ? '已通商' : '协定暂停') : '未签约'));
+        var tStatus = ti.atWar ? '<span class="tag red">交战·商路断</span>' : (ti.embargo ? '<span class="tag red">禁运·商路断</span>' :
+          (ti.signed ? (ti.active ? '<span class="tag green">已通商</span>' : '<span class="tag gold">协定暂停</span>') : '<span class="tag">未签约</span>'));
+        var tMeta = '<div class="cmeta">' + (ti.active ? '贸易额 ' + fmt(ti.volume) + ' · 出口 ' + fmt(ti.exportsA) + ' / 进口 ' + fmt(ti.exportsB) + ' · 顺差 ' + fmt(ti.balanceA) + ' · 年贸易金 ' + fmt(ti.goldA) :
+          (ti.signed ? '商路当前中断（战争/禁运）' : '潜在贸易额 ' + fmt(ti.potential) + ' · 对方签约意愿 ' + will + '/100')) + ' · 我征关税 ' + ti.tariffA + '% / 对方 ' + ti.tariffB + '%';
+        if (ti.dumpA) tMeta += ' <span class="tag red">我方倾销</span>';
+        if (ti.monoA) tMeta += ' <span class="tag red">我方垄断</span>';
+        if (ti.dumpB) tMeta += ' <span class="tag gold">对方倾销</span>';
+        if (ti.monoB) tMeta += ' <span class="tag gold">对方垄断</span>';
+        tMeta += '</div>';
+        var tButtons = '';
+        if (ti.signed) tButtons += '<button class="btn small" data-action="trade-cancel" data-civ="' + o.id + '">毁约</button>';
+        else tButtons += '<button class="btn small" data-action="trade-sign" data-civ="' + o.id + '"' + ((ti.atWar || ti.embargo) ? ' disabled' : '') + '>通商（意愿 ' + will + '）</button>';
+        tButtons += '<button class="btn small ghost" data-action="trade-tariff" data-civ="' + o.id + '" data-delta="-10">关税-</button>' +
+          '<button class="btn small ghost" data-action="trade-tariff" data-civ="' + o.id + '" data-delta="10">关税+</button>';
+        var myEmb = !!(civ.tradeEmbargo && civ.tradeEmbargo[o.id]);
+        tButtons += '<button class="btn small ' + (myEmb ? '' : 'ghost') + '" data-action="trade-embargo" data-civ="' + o.id + '" data-on="' + (myEmb ? '0' : '1') + '">' + (myEmb ? '解禁' : '禁运') + '</button>';
+        if (ti.active) tButtons += '<button class="btn small ghost" data-action="trade-dump" data-civ="' + o.id + '">倾销</button>' +
+          '<button class="btn small ghost" data-action="trade-monopoly" data-civ="' + o.id + '">垄断</button>';
+        tBlock = '<details class="civ-trade" open><summary>商贸 · ' + esc(tPlain) + '</summary>' +
+          '<div class="trade-row"><span class="dot" style="background:' + o.color + '"></span><div><div class="cname">' + esc(o.name) + ' ' + tStatus + '</div>' + tMeta + '</div><div class="cacts">' + tButtons + '</div></div></details>';
+      }
+      groups += '<div class="civ-group" id="dip-civ-' + o.id + '">' + dipRow + tBlock + '</div>';
     });
     if (!any) h += '<div class="empty">四海之内，更无他国。</div>';
     if (civ.wars.length) {
@@ -1679,31 +1909,8 @@
         '<button class="btn small ghost" data-action="trade-rule" data-kind="hold">改年限</button>' +
         '<button class="btn small ghost" data-action="trade-rule" data-kind="balance">改顺差</button>' +
       '</div>';
-    s.civs.forEach(function (o) {
-      if (o.id === civ.id || !o.alive) return;
-      var ti = G.tradeInfo(s, civ, o); if (!ti) return;
-      var will = G.tradeWillingness(s, o, civ);
-      var status = ti.atWar ? '<span class="tag red">交战·商路断</span>' : (ti.embargo ? '<span class="tag red">禁运·商路断</span>' :
-        (ti.signed ? (ti.active ? '<span class="tag green">已通商</span>' : '<span class="tag gold">协定暂停</span>') : '<span class="tag">未签约</span>'));
-      var meta = '<div class="cmeta">' + (ti.active ? '贸易额 ' + fmt(ti.volume) + ' · 出口 ' + fmt(ti.exportsA) + ' / 进口 ' + fmt(ti.exportsB) + ' · 顺差 ' + fmt(ti.balanceA) + ' · 年贸易金 ' + fmt(ti.goldA) :
-        (ti.signed ? '商路当前中断（战争/禁运）' : '潜在贸易额 ' + fmt(ti.potential) + ' · 对方签约意愿 ' + will + '/100')) + ' · 我征关税 ' + ti.tariffA + '% / 对方 ' + ti.tariffB + '%';
-      if (ti.dumpA) meta += ' <span class="tag red">我方倾销</span>';
-      if (ti.monoA) meta += ' <span class="tag red">我方垄断</span>';
-      if (ti.dumpB) meta += ' <span class="tag gold">对方倾销</span>';
-      if (ti.monoB) meta += ' <span class="tag gold">对方垄断</span>';
-      meta += '</div>';
-      var b = '';
-      if (ti.signed) b += '<button class="btn small" data-action="trade-cancel" data-civ="' + o.id + '">毁约</button>';
-      else b += '<button class="btn small" data-action="trade-sign" data-civ="' + o.id + '"' + ((ti.atWar || ti.embargo) ? ' disabled' : '') + '>通商（意愿 ' + will + '）</button>';
-      b += '<button class="btn small ghost" data-action="trade-tariff" data-civ="' + o.id + '" data-delta="-10">关税-</button>' +
-        '<button class="btn small ghost" data-action="trade-tariff" data-civ="' + o.id + '" data-delta="10">关税+</button>';
-      var myEmb = !!(civ.tradeEmbargo && civ.tradeEmbargo[o.id]);
-      b += '<button class="btn small ' + (myEmb ? '' : 'ghost') + '" data-action="trade-embargo" data-civ="' + o.id + '" data-on="' + (myEmb ? '0' : '1') + '">' + (myEmb ? '解禁' : '禁运') + '</button>';
-      if (ti.active) b += '<button class="btn small ghost" data-action="trade-dump" data-civ="' + o.id + '">倾销</button>' +
-        '<button class="btn small ghost" data-action="trade-monopoly" data-civ="' + o.id + '">垄断</button>';
-      trade += '<div class="trade-row"><span class="dot" style="background:' + o.color + '"></span><div><div class="cname">' + esc(o.name) + ' ' + status + '</div>' + meta + '</div><div class="cacts">' + b + '</div></div>';
-    });
     h += trade;
+    h += groups;
     return h;
   };
 
@@ -1942,6 +2149,15 @@
         if (ia) { var on0 = ia.settings.sfx > 0; ia.settings.sfx = on0 ? 0 : 70; ia.applyGains(); ia.save(); U.toast('音效：' + (on0 ? '关' : '开')); U.render(); }
         break;
       }
+      case 'advice-open': if (U.showYearAdvice) U.showYearAdvice(); break;
+      case 'advice-jump': {
+        var advIdx = Number(el.dataset.idx || 0);
+        var advList0 = U.yearAdvice ? U.yearAdvice() : [];
+        var advChk = advList0[advIdx];
+        if (U.closeOverlay) U.closeOverlay();
+        if (advChk) U.jumpToCheck(advChk);
+        break;
+      }
       case 'end-turn': {
         var etcks = U.endTurnChecks ? U.endTurnChecks() : [];
         if (etcks.length) U.showEndTurnConfirm(etcks); else U.endTurn();
@@ -2002,11 +2218,12 @@
       case 'export': LC.Main.exportSave(); break;
       case 'import': var fi = $('fileImport'); if (fi) fi.click(); break;
       case 'help': U.showHelp(); break;
+      case 'manual-tab': if (U.showManual) U.showManual(el.dataset.mtab || 'guide'); break;
       case 'tutorial-open': U.showTutorial(el.dataset.id || 'intro'); break;
       case 'tutorial-prev': U.tutorialIndex = Math.max(0, (U.tutorialIndex || 0) - 1); U.renderTutorial(); break;
       case 'tutorial-next': U.tutorialIndex = Math.min((C.TUTORIAL || []).length - 1, (U.tutorialIndex || 0) + 1); U.renderTutorial(); break;
       case 'show-guide': U.showGuide(); break;
-      case 'modal-close': U.closeOverlay(); if (LC.state) { U.render(); if (U.checkStates) U.checkStates(); } break;
+      case 'modal-close': if (U._manualFromStart && U.closeManual) U.closeManual(); else { U.closeOverlay(); if (LC.state) { U.render(); if (U.checkStates) U.checkStates(); } } break;
       case 'help-close': U.closeHelp(); break;
       case 'gen-world': {
         var seed = ($('seedInput') && $('seedInput').value || '').trim() || U.randomSeed();
@@ -2049,7 +2266,7 @@
         break;
       }
       case 'continue-autosave': LC.Main.loadAuto(); break;
-      case 'guide-close': U.closeOverlay(); U.render(); U.checkStates && U.checkStates(); break;
+      case 'guide-close': if (U._manualFromStart && U.closeManual) U.closeManual(); else { U.closeOverlay(); U.render(); U.checkStates && U.checkStates(); } break;
       case 'focus': {
         var res = G.startFocus(s, civ, el.dataset.id);
         if (res.ok === false) U.toast(res.msg, 'bad'); else { U.toast('开始国策「' + C.FOCUS_BY_ID[el.dataset.id].name + '」'); LC.Main.autosave(); }
@@ -2236,31 +2453,18 @@
     var info = G.customRulerInfo(), el = document.getElementById('crSum');
     if (el) { el.textContent = '已分配 ' + sum + ' / ' + info.total + (sum === info.total ? '（正好）' : (sum < info.total ? '（还剩 ' + (info.total - sum) + ' 点）' : '（超出 ' + (sum - info.total) + ' 点）')); el.className = 'small ' + (sum === info.total ? 'green' : 'red'); }
   };
-  U.endTurnChecks = function () {
-    var s = st(), civ = player(); var out = [];
-    if (!s || !civ || !civ.alive) return out;
-    var focusAvail = C.FOCUS_BRANCHES.concat(G.flavorBranchesFor ? G.flavorBranchesFor(s, civ) : []).some(function (b) { return b.nodes.some(function (n) { return G.focusState(s, civ, n) === 'available'; }); });
-    if (!civ.focus && focusAvail) out.push({ kind: 'focus', tab: 'focus', short: '尚未选定国策', text: '尚未选定国策——国策树里有点亮的节点可选。' });
-    var techAvail = C.TECHS.some(function (t) { return G.techAvailable(civ, t); });
-    if (!civ.research && techAvail) out.push({ kind: 'tech', tab: 'tech', short: '尚未选定科研课题', text: '尚未选定科研课题——科研点 ' + Math.round(civ.sciPool || 0) + ' 暂存库中；点科技页任一可研究的课题。' });
-    var idleArmies = s.armies.filter(function (a) { return a.owner === civ.id && a.mp > 0; });
-    if (idleArmies.length) out.push({ kind: 'army', tab: 'army', short: '有军团未用尽行军力', text: idleArmies.length + ' 支军团 / 队伍尚有余行动力：' + idleArmies.slice(0, 4).map(function (a) { return G.armyName(s, a) + ' 余 ' + a.mp; }).join('、') + (idleArmies.length > 4 ? ' 等' : '') + '。' });
-    var idleCities = civ.cities.map(function (id) { return G.getCity(s, id); }).filter(function (c) { return c && c.kind !== 'town' && (!c.queue || c.queue.length === 0); });
-    if (idleCities.length) out.push({ kind: 'city', tab: 'city', short: '有城市无营造计划', text: idleCities.length + ' 座城市尚无营造 / 征募计划：' + idleCities.slice(0, 4).map(function (c) { return c.name; }).join('、') + (idleCities.length > 4 ? ' 等' : '') + '。' });
-    var trainables = [];
-    var rr = G.getRuler(s, civ); if (rr && rr.alive && rr.age >= 16 && rr.age <= 48 && rr.trainedTurn !== s.turn) trainables.push(rr.name + '（国君）');
-    G.getCourtiers(s, civ).forEach(function (c) { if (c.age >= 16 && c.age <= 48 && c.trainedTurn !== s.turn) trainables.push(c.name); });
-    if (trainables.length && civ.gold >= 20) out.push({ kind: 'court', tab: 'court', short: '有可培养的人才', text: '可培养 ' + trainables.length + ' 人（20 金/人，含皇室子女与国君，本年尚未培养）：' + trainables.slice(0, 5).join('、') + (trainables.length > 5 ? ' 等' : '') + '。' });
-    // 0.5.0 防守可读：敌军逼近 / 城防过低
-    var wt = G.warThreats ? G.warThreats(s, civ) : { approaching: [], weak: [] };
-    if (wt.approaching.length) out.push({ kind: 'diplo', tab: 'diplo', short: '敌军逼近', text: wt.approaching.length + ' 支敌军团逼近：' + wt.approaching.slice(0, 3).map(function (x) { return x.name + '（' + x.divisions + ' 队，距' + x.city + ' ' + x.dist + ' 格）'; }).join('、') + '——可去外交页议和，或看顶栏/宣战通报里的紧急征召。' });
-    if (wt.weak.length) out.push({ kind: 'city', tab: 'city', short: '城防过低', text: '城防薄弱：' + wt.weak.slice(0, 4).join('、') + '（耐久低于 60%，注意补防）。' });
-    return out;
-  };
+  U.endTurnChecks = function () { return U.yearItems ? U.yearItems() : []; };
   U.showEndTurnConfirm = function (checks) {
-    var body = '<div class="result-text small" style="line-height:1.8">本回合还没行动完，是否确定进入下一年？</div>' +
-      '<ul class="notice-list" style="margin-top:6px">' + checks.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ul>' +
-      '<div class="note" style="margin-top:8px">点「回去处理」会带你到第一个未完成项所在的页签。</div>';
+    checks = checks || (U.endTurnChecks ? U.endTurnChecks() : []);
+    var adv = U.yearAdvice ? U.yearAdvice() : [];
+    var advKey = {};
+    adv.forEach(function (a) { advKey[a.kind + '|' + a.short] = 1; });
+    var rest = checks.filter(function (c) { return !advKey[c.kind + '|' + c.short]; });
+    var body = '<div class="result-text small" style="line-height:1.8">本回合还没行动完，是否确定进入下一年？</div>';
+    if (adv.length) body += '<div class="sub-title" style="margin-top:6px">建议先做</div>' + U.adviceButtonsHTML(adv);
+    if (rest.length) body += '<div class="sub-title" style="margin-top:6px">其余提醒</div><ul class="notice-list">' + rest.map(function (c) { return '<li>' + esc(c.text) + '</li>'; }).join('') + '</ul>';
+    else body += '<div class="note" style="margin-top:6px">其余事项已处理完。</div>';
+    body += '<div class="note" style="margin-top:8px">点「回去处理」会带你到第一个未完成项所在的页签。</div>';
     U.showModal({
       title: '还没行动完', sub: '第 ' + st().year + ' 年', body: body, closable: true, closeAction: 'end-turn-fix',
       actions: '<button class="btn" data-action="end-turn-fix">回去处理</button><button class="btn gold" data-action="end-turn-confirm">确定进入下一年</button>'
@@ -2268,22 +2472,28 @@
   };
   U.jumpToCheck = function (chk) {
     var s = st(), civ = player(); if (!s || !civ || !chk) return;
-    U.tab = chk.tab;
+    U.tab = chk.tab || U.tab;
+    U.sideCollapsed = false;
     if (chk.kind === 'focus') {
       var fbList = C.FOCUS_BRANCHES.concat(G.flavorBranchesFor ? G.flavorBranchesFor(s, civ) : []);
       for (var b = 0; b < fbList.length; b++) {
         if (fbList[b].nodes.some(function (n) { return G.focusState(s, civ, n) === 'available'; })) { U.focusBranch = fbList[b].id; break; }
       }
-    } else if (chk.kind === 'army') {
-      var a = s.armies.filter(function (x) { return x.owner === civ.id && x.mp > 0; })[0];
+    } else if (chk.kind === 'army' || chk.kind === 'armyOpp') {
+      var a = chk.armyId ? G.getArmy(s, chk.armyId) : s.armies.filter(function (x) { return x.owner === civ.id && x.mp > 0; })[0];
       if (a) { U.selArmy = a.id; U.selTile = a.tile; U.selCity = null; }
-    } else if (chk.kind === 'city') {
-      var c = civ.cities.map(function (id) { return G.getCity(s, id); }).filter(function (x) { return x && x.kind !== 'town' && (!x.queue || x.queue.length === 0); })[0];
+    } else if (chk.kind === 'city' || chk.kind === 'weak' || chk.kind === 'threat') {
+      var c = null;
+      if (chk.cityId) c = G.getCity(s, chk.cityId);
+      if (!c && chk.kind === 'city') c = civ.cities.map(function (id) { return G.getCity(s, id); }).filter(function (x) { return x && x.kind !== 'town' && (!x.queue || x.queue.length === 0); })[0];
       if (c) { U.selCity = c.id; U.selTile = c.tile; U.selArmy = null; }
+    } else if (chk.kind === 'religion') {
+      U.tab = 'focus';
+      setTimeout(function () { var re = document.getElementById('cpRelig'); if (re && re.scrollIntoView) re.scrollIntoView({ block: 'center' }); }, 30);
     }
     if (U.refreshReach) U.refreshReach();
     U.render();
-    U.toast('未完成：' + chk.short);
+    U.toast((chk.kind === 'threat' || chk.kind === 'weak' ? '已定位：' : '已前往：') + chk.short);
   };
   U.endTurn = function () {
     var s = st(); if (!s) return;

@@ -26,6 +26,23 @@
     });
     return c;
   }
+  // 0.7.23 预估用：按候选主将/编制生成临时军团副本（纯计算，不改实际部队与存档）
+  // opts 可含 leaderId（含 null＝无主将）与 templateId（全军各队按该编制配比估算）
+  function estimateArmyVariant(army, opts) {
+    if (!army || !opts) return army;
+    var a = {};
+    Object.keys(army).forEach(function (k) { a[k] = army[k]; });
+    if (Object.prototype.hasOwnProperty.call(opts, 'leaderId')) a.leaderId = opts.leaderId;
+    if (opts.templateId !== undefined && opts.templateId !== null) {
+      a.divisions = (army.divisions || []).map(function (d) {
+        var nd = {};
+        Object.keys(d).forEach(function (k) { nd[k] = d[k]; });
+        nd.tpl = opts.templateId;
+        return nd;
+      });
+    }
+    return a;
+  }
   function addComp(target, source) { ALL_UNIT_ORDER.forEach(function (u) { if (source[u]) target[u] = (target[u] || 0) + source[u]; }); return target; }
   function counterFactor(u, enemyComp) {
     if (!enemyComp) return 1;

@@ -416,7 +416,7 @@
     C.OFFICE_IDS.forEach(function (oid) {
       var holder = court.filter(function (c) { return c.office === oid; })[0];
       if (holder) { used[holder.id] = 1; return; }
-      var cands = court.filter(function (c) { return !used[c.id] && !c.armyId && !c.office && !c.governs; });
+      var cands = court.filter(function (c) { return !used[c.id] && !c.armyId && !c.office && !c.governs && !c.governsProv; });
       if (!cands.length) return;
       var stat = C.OFFICES[oid].stat;
       cands.sort(function (a, b) { return G.charStats(st, b)[stat] - G.charStats(st, a)[stat]; });
@@ -429,7 +429,7 @@
     armies.sort(function (a, b) { return b.divisions.length - a.divisions.length; });
     armies.forEach(function (a) {
       if (a.leaderId) return;
-      var cands = court.filter(function (c) { return !used[c.id] && c.age >= 16 && !c.office && !c.armyId && !c.governs; });
+      var cands = court.filter(function (c) { return !used[c.id] && c.age >= 16 && !c.office && !c.armyId && !c.governs && !c.governsProv; });
       if (!cands.length) return;
       cands.sort(function (x, y) { return G.charStats(st, y).martial - G.charStats(st, x).martial; });
       G.assignChar(st, civ, cands[0].id, { type: 'army', id: a.id });
@@ -439,7 +439,7 @@
     var freeCities = st.cities.filter(function (c) { return c.owner === civ.id && !c.governorId; });
     freeCities.sort(function (a, b) { return b.pop - a.pop; });
     freeCities.forEach(function (c) {
-      var cands = court.filter(function (x) { return !used[x.id] && x.age >= 16 && !x.office && !x.armyId && !x.governs; });
+      var cands = court.filter(function (x) { return !used[x.id] && x.age >= 16 && !x.office && !x.armyId && !x.governs && !x.governsProv; });
       if (!cands.length) return;
       cands.sort(function (x, y) {
         var a = G.charStats(st, x), b = G.charStats(st, y);
@@ -462,7 +462,7 @@
     }
     // 仍闲置的朝臣派朝臣任务（督造/通商/兴学/招抚）
     court.forEach(function (c) {
-      if (used[c.id] || c.office || c.armyId || c.governs || c.task) return;
+      if (used[c.id] || c.office || c.armyId || c.governs || c.governsProv || c.task) return;
       var s = G.charStats(st, c);
       var task;
       if (s.stewardship >= s.intrigue && s.stewardship >= s.charisma) task = s.stewardship >= 7 ? 'works' : 'trade';

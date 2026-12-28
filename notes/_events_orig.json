@@ -1,0 +1,4058 @@
+{
+ "EVENTS": [
+  {
+   "id": "drought",
+   "title": "大旱蝗灾",
+   "when": {
+    "minTurn": 2
+   },
+   "text": "今岁大旱，赤地千里，蝗群蔽日。郡县急报如雪片飞入宫中，仓廪告急，流民塞道。",
+   "choices": [
+    {
+     "label": "开仓赈济",
+     "effects": {
+      "gold": -25,
+      "stability": 6,
+      "prestige": 2
+     },
+     "result": "粮车出关，饥民扶老携幼跪于道旁。朝野称颂君上仁德。"
+    },
+    {
+     "label": "祈禳于社",
+     "stat": "charisma",
+     "dc": 7,
+     "success": {
+      "text": "君上亲登社坛，斋戒三日，国人感其诚，人心稍定。",
+      "effects": {
+       "stability": 7,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "祭礼未毕而风沙骤起，百姓窃语君上失德，人心愈乱。",
+      "effects": {
+       "stability": -4,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "加赋于民",
+     "effects": {
+      "gold": 20,
+      "stability": -8
+     },
+     "result": "府库稍充，而怨声载道。里巷之间已有童谣讥讽。"
+    }
+   ]
+  },
+  {
+   "id": "envoy",
+   "title": "邻邦来聘",
+   "once": false,
+   "when": {
+    "minTurn": 3
+   },
+   "text": "{other}遣使来聘，献玉璧一双，言辞间探问我国虚实。",
+   "choices": [
+    {
+     "label": "厚礼相待",
+     "effects": {
+      "gold": -15,
+      "relationsAll": 8,
+      "prestige": 2
+     },
+     "result": "宾主尽欢，使者归国后盛称君上宽厚。"
+    },
+    {
+     "label": "薄礼应付",
+     "effects": {
+      "relationsAll": 2
+     },
+     "result": "使者面色微沉，礼节性地告辞。"
+    },
+    {
+     "label": "扣押来使",
+     "effects": {
+      "relationsAll": -12,
+      "prestige": 3,
+      "gold": 10
+     },
+     "result": "君上命人收押来使，搜出其行囊中的地图与密信。列国闻之侧目。"
+    }
+   ]
+  },
+  {
+   "id": "border_general",
+   "title": "边将请战",
+   "once": false,
+   "when": {
+    "atWar": true,
+    "minTurn": 3
+   },
+   "text": "边关急书：前线将士士气正盛，诸将请战，愿以一月为期，破敌于国门之外。",
+   "choices": [
+    {
+     "label": "亲往犒军",
+     "effects": {
+      "gold": -15,
+      "stability": 3,
+      "prestige": 4,
+      "courtOpinion": 3
+     },
+     "result": "君上亲至军营，赐酒杀牛。士卒欢呼动地，请战之声更炽。"
+    },
+    {
+     "label": "令其固守",
+     "effects": {
+      "stability": 2,
+      "manpower": 4
+     },
+     "result": "诸将虽有不甘，仍遵令深沟高垒。"
+    },
+    {
+     "label": "遣使督战",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上遣使持节督战，诸将奋勇，斩获颇多。",
+      "effects": {
+       "prestige": 8,
+       "manpower": 5
+      }
+     },
+     "failure": {
+      "text": "使者催战太急，诸将轻进遇伏，损兵折将。",
+      "effects": {
+       "stability": -4,
+       "prestige": -3,
+       "manpower": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wanderer",
+   "title": "游侠来投",
+   "once": false,
+   "when": {
+    "minTurn": 2
+   },
+   "text": "有游侠负剑至都门，自言能开两石之弓、熟谙兵势，愿为君上效死。",
+   "choices": [
+    {
+     "label": "校场试艺",
+     "stat": "prowess",
+     "dc": 8,
+     "success": {
+      "text": "游侠连发三箭皆中靶心，又舞剑如飞。君上大悦，厚加礼聘。",
+      "effects": {
+       "addCourtier": "martial",
+       "prestige": 3,
+       "courtOpinion": 2
+      }
+     },
+     "failure": {
+      "text": "游侠弓弦忽断，面红耳赤，讪讪而去。旁观众人窃笑。",
+      "effects": {
+       "prestige": -2,
+       "gold": -5
+      }
+     }
+    },
+    {
+     "label": "以礼相待",
+     "effects": {
+      "gold": -10,
+      "addCourtier": "martial",
+      "courtOpinion": 2
+     },
+     "result": "君上不问出身，授其职事。游侠感激，愿以死相报。"
+    },
+    {
+     "label": "谢而不纳",
+     "effects": {
+      "courtOpinion": -2
+     },
+     "result": "游侠长叹一声，转身没入人群。"
+    }
+   ]
+  },
+  {
+   "id": "succession_question",
+   "title": "宗室问嗣",
+   "once": false,
+   "when": {
+    "minCities": 2,
+    "minTurn": 5
+   },
+   "text": "宗室诸老于宴上问及储位，言辞恳切，目光却在诸公子之间来回打量。",
+   "choices": [
+    {
+     "label": "立长子以安人心",
+     "effects": {
+      "stability": 5,
+      "courtOpinion": -2
+     },
+     "result": "席间一时静默。立长之名已出，纵有不服者也只能咽回酒里。"
+    },
+    {
+     "label": "言“立贤不立长”",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上侃侃而谈，诸老频频颔首，储位之争暂且按下。",
+      "effects": {
+       "courtOpinion": 6,
+       "stability": 2,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "一位宗老当场拂袖，席间议论纷纷，人心浮动。",
+      "effects": {
+       "courtOpinion": -6,
+       "stability": -3
+      }
+     }
+    },
+    {
+     "label": "拂衣而去",
+     "effects": {
+      "prestige": 2,
+      "courtOpinion": -3
+     },
+     "result": "君上掷杯而起。诸老面面相觑，俯首送驾。"
+    }
+   ]
+  },
+  {
+   "id": "merchant_gift",
+   "title": "富商献宝",
+   "once": false,
+   "when": {
+    "goldMin": 25,
+    "minTurn": 3
+   },
+   "text": "都中巨贾捧来一匣珠玉，称愿输财助国，只求君上一句许诺。",
+   "choices": [
+    {
+     "label": "收下献礼",
+     "effects": {
+      "gold": 25,
+      "prestige": -3,
+      "courtOpinion": -3
+     },
+     "result": "珠玉入库，而“君上爱货”的风声也随之传开。"
+    },
+    {
+     "label": "却而不受",
+     "effects": {
+      "prestige": 4,
+      "courtOpinion": 2
+     },
+     "result": "君上笑而却之：“国用自有常度。”商人惶恐而退，朝野称廉。"
+    },
+    {
+     "label": "收礼而许以爵",
+     "effects": {
+      "gold": 30,
+      "stability": -4,
+      "courtOpinion": -4,
+      "prestige": -2
+     },
+     "result": "商人叩首而去，坊间议论君上卖爵鬻名。"
+    }
+   ]
+  },
+  {
+   "id": "scholar_book",
+   "title": "布衣著书",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "有布衣著书立说，讲学于市井，一时从者如云，声闻诸侯。",
+   "choices": [
+    {
+     "label": "厚币征召",
+     "effects": {
+      "gold": -20,
+      "addCourtier": "stewardship",
+      "prestige": 4,
+      "sci": 30
+     },
+     "result": "学者入朝，讲论治国之道，群臣屏息而听。"
+    },
+    {
+     "label": "亲往问道",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上与学者论难竟日，归来叹服，命人录其书于简册。",
+      "effects": {
+       "sci": 40,
+       "culture": 10,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "学者所论玄远，君上半途不能应对，拂袖还宫。学者抚须微笑。",
+      "effects": {
+       "prestige": -2,
+       "culture": 5
+      }
+     }
+    },
+    {
+     "label": "禁其书",
+     "effects": {
+      "stability": 3,
+      "sci": -10,
+      "culture": -5,
+      "prestige": -2
+     },
+     "result": "郡吏收其书版，市面上再无人敢谈新学。"
+    }
+   ]
+  },
+  {
+   "id": "foreign_trade",
+   "title": "外邦商旅",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "西来商旅结队入市，带来毛褐、良马与琉璃，也带来厚利与眼红。",
+   "choices": [
+    {
+     "label": "开关互市",
+     "effects": {
+      "gold": 15,
+      "relationsAll": 4,
+      "culture": 4
+     },
+     "result": "市廛烟火更盛，异域之物渐入寻常人家。"
+    },
+    {
+     "label": "课以重税",
+     "effects": {
+      "gold": 30,
+      "relationsAll": -6
+     },
+     "result": "税吏日夜守关，商队怨声载道。"
+    },
+    {
+     "label": "闭境绝商",
+     "effects": {
+      "gold": -8,
+      "stability": 2,
+      "culture": -3
+     },
+     "result": "关卡封闭，市面顿时冷清不少。"
+    }
+   ]
+  },
+  {
+   "id": "court_banquet",
+   "title": "岁末大宴",
+   "once": false,
+   "when": {
+    "minTurn": 3
+   },
+   "text": "岁晏，群臣请举大宴。宫中计吏低声禀报府库近况。",
+   "choices": [
+    {
+     "label": "大宴群臣，与民同乐",
+     "effects": {
+      "gold": -20,
+      "courtOpinion": 8,
+      "stability": 2
+     },
+     "result": "灯火彻夜，酒香十里。群臣醉归，犹称君上恩厚。"
+    },
+    {
+     "label": "从简操办",
+     "effects": {
+      "gold": -5,
+      "courtOpinion": -2,
+      "stability": 1
+     },
+     "result": "一盏清酒，两碟素肴。群臣口称俭德，心下各有思量。"
+    },
+    {
+     "label": "令群臣自备酒宴",
+     "effects": {
+      "gold": 8,
+      "courtOpinion": -6,
+      "prestige": -2
+     },
+     "result": "诏令一出，席间笑语立时稀疏。"
+    }
+   ]
+  },
+  {
+   "id": "assassin",
+   "title": "刺客夜至",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "夜半，寝殿檐上有黑影一闪。卫士尚在十步之外。",
+   "choices": [
+    {
+     "label": "拔剑自御",
+     "stat": "prowess",
+     "dc": 9,
+     "success": {
+      "text": "君上侧身避过致命一击，反手将刺客刺倒。卫士赶来时，只余廊下血迹。",
+      "effects": {
+       "prestige": 8,
+       "stability": 3,
+       "courtOpinion": 3
+      }
+     },
+     "failure": {
+      "text": "刺客一击划破君上臂膀，越墙而遁。宫中大索三日，人心惶惶。",
+      "effects": {
+       "stability": -5,
+       "prestige": -3,
+       "gold": -10
+      }
+     }
+    },
+    {
+     "label": "呼卫士擒之",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "卫士一拥而上，刺客被乱戟按住，当场服毒自尽。",
+      "effects": {
+       "stability": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "卫士赶到时刺客已遁走，只截下一截带血的衣角。",
+      "effects": {
+       "stability": -4,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "悬赏购其主谋",
+     "effects": {
+      "gold": -25,
+      "stability": 2,
+      "courtOpinion": 1
+     },
+     "result": "重金之下，线索渐明，幕后之人却已先一步遁走。风雨欲来。"
+    }
+   ]
+  },
+  {
+   "id": "water_dispute",
+   "title": "属邑争水",
+   "once": false,
+   "when": {
+    "minCities": 2,
+    "minTurn": 4
+   },
+   "text": "两邑为灌溉之水争讼数月，几乎械斗。士绅联名上书，请君上亲断。",
+   "choices": [
+    {
+     "label": "亲往断案",
+     "stat": "stewardship",
+     "dc": 8,
+     "success": {
+      "text": "君上勘渠定界，两邑皆服，称其明断。",
+      "effects": {
+       "stability": 6,
+       "courtOpinion": 4,
+       "prestige": 3
+      }
+     },
+     "failure": {
+      "text": "两邑各执一词，君上所断反被一方指为偏袒，讼事愈烈。",
+      "effects": {
+       "stability": -3,
+       "courtOpinion": -3
+      }
+     }
+    },
+    {
+     "label": "令地方自决",
+     "effects": {
+      "stability": -2,
+      "gold": 5
+     },
+     "result": "公文批回，两邑自行协商。县吏从中抽了点油水。"
+    },
+    {
+     "label": "偏袒大都",
+     "effects": {
+      "stability": -3,
+      "gold": 8,
+      "courtOpinion": 2
+     },
+     "result": "上游大户得水，下游小邑愤愤不平。"
+    }
+   ]
+  },
+  {
+   "id": "plague",
+   "title": "瘟疫流行",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "大疫起于市井，旬日之间蔓延数邑。药石罔效，死者日以百计。",
+   "choices": [
+    {
+     "label": "分置病坊，往来隔断",
+     "effects": {
+      "gold": -20,
+      "manpower": -8,
+      "stability": 2,
+      "sci": 10
+     },
+     "result": "官设病坊，出入有禁。疫势渐缓，然街巷十室九空。"
+    },
+    {
+     "label": "祷于神庙",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上率群臣祷于神庙，民心稍安，疫势竟也渐退。",
+      "effects": {
+       "stability": 4,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "祭礼过后，疫情反炽，里巷传言君上德薄。",
+      "effects": {
+       "manpower": -15,
+       "stability": -6,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "讳疫不报",
+     "effects": {
+      "stability": -8,
+      "manpower": -12,
+      "prestige": -4
+     },
+     "result": "官府讳莫如深，市井流言四起，死者相枕于道。"
+    }
+   ]
+  },
+  {
+   "id": "enemy_tribute",
+   "title": "敌国索贡",
+   "once": false,
+   "when": {
+    "minTurn": 6,
+    "notAtWar": true
+   },
+   "text": "{other}遣使至，言辞倨傲，索要金帛，名曰“通好之礼”。",
+   "choices": [
+    {
+     "label": "严词拒绝",
+     "effects": {
+      "relationsAll": -8,
+      "prestige": 4,
+      "stability": 1
+     },
+     "result": "君上掷还国书。使者面如土色，狼狈而归。"
+    },
+    {
+     "label": "纳贡求和",
+     "effects": {
+      "gold": -30,
+      "relationsAll": 8,
+      "prestige": -5
+     },
+     "result": "金帛出关，使者满意而归。群臣低头，无人敢迎君上目光。"
+    },
+    {
+     "label": "扣留使者",
+     "effects": {
+      "gold": 5,
+      "relationsAll": -15,
+      "prestige": 2
+     },
+     "result": "使团被扣，列国哗然。"
+    }
+   ]
+  },
+  {
+   "id": "auspicious",
+   "title": "祥瑞现世",
+   "once": false,
+   "when": {
+    "minTurn": 3
+   },
+   "text": "郡上言白鹿见于山林，又有嘉禾一茎九穗。百官称贺，请上尊号。",
+   "choices": [
+    {
+     "label": "大赦天下",
+     "effects": {
+      "stability": 5,
+      "gold": -10,
+      "courtOpinion": 3
+     },
+     "result": "诏书一下，狱中欢声雷动，市井皆称君上宽仁。"
+    },
+    {
+     "label": "祭天纪瑞",
+     "effects": {
+      "gold": -15,
+      "prestige": 6,
+      "stability": 2
+     },
+     "result": "君上率百官祭天，改元之议随之而起。"
+    },
+    {
+     "label": "斥为虚妄",
+     "effects": {
+      "sci": 20,
+      "prestige": -2,
+      "stability": -2
+     },
+     "result": "君上曰：“嘉禾白鹿，何补于民？”儒生失望，方士噤声。"
+    }
+   ]
+  },
+  {
+   "id": "general_volunteer",
+   "title": "勇将请缨",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "校场大阅，一员偏将连破三人，按剑请命，愿率一军为君上开疆。",
+   "choices": [
+    {
+     "label": "拔擢为将",
+     "effects": {
+      "courtOpinion": 2,
+      "addCourtier": "martial",
+      "prestige": 3
+     },
+     "result": "偏将单膝跪地，声如洪钟：“末将愿为君上效死！”"
+    },
+    {
+     "label": "令其比试决胜",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上亲试其能，偏将心服口服，从此愿效犬马之劳。",
+      "effects": {
+       "addCourtier": "martial",
+       "prestige": 5,
+       "manpower": 5
+      }
+     },
+     "failure": {
+      "text": "偏将出手不知轻重，君上险些落败，场面一时尴尬。",
+      "effects": {
+       "prestige": -2,
+       "addCourtier": "martial"
+      }
+     }
+    },
+    {
+     "label": "厚赐金帛遣归",
+     "effects": {
+      "gold": -10,
+      "courtOpinion": 1
+     },
+     "result": "偏将捧金而退，眼中颇有失落。"
+    }
+   ]
+  },
+  {
+   "id": "trade_route",
+   "title": "商路断绝",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "往岁通商大道为山洪所毁，商队绕行险径，货值大损。",
+   "choices": [
+    {
+     "label": "拨金修路",
+     "effects": {
+      "gold": -15,
+      "stability": 2,
+      "sci": 10
+     },
+     "result": "数月之后大道重通，车马复来。"
+    },
+    {
+     "label": "改走他道",
+     "effects": {
+      "sci": 10,
+      "stability": -1
+     },
+     "result": "新道绕远而险，行商叫苦不迭。"
+    },
+    {
+     "label": "重征关税以补损失",
+     "effects": {
+      "gold": 20,
+      "stability": -4
+     },
+     "result": "关税一加再加，商队纷纷改投别国。"
+    }
+   ]
+  },
+  {
+   "id": "old_minister",
+   "title": "老臣致仕",
+   "once": false,
+   "when": {
+    "minTurn": 10
+   },
+   "text": "老臣须发皆白，上表请骸骨归乡。其执掌机要多年，门生故吏遍布朝堂。",
+   "choices": [
+    {
+     "label": "厚赐荣归",
+     "effects": {
+      "gold": -20,
+      "courtOpinion": 6,
+      "prestige": 3
+     },
+     "result": "君上亲送出都门，赐车马田宅。老臣涕泣再拜而去。"
+    },
+    {
+     "label": "再三挽留",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上执其手曰：“国不可一日无卿。”老臣感泣，暂留任事。",
+      "effects": {
+       "courtOpinion": 5,
+       "stability": 2
+      }
+     },
+     "failure": {
+      "text": "老臣去意已决，君上挽留不成，反显朝廷恋栈。",
+      "effects": {
+       "courtOpinion": -2,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "允其归田",
+     "effects": {
+      "courtOpinion": 2,
+      "prestige": 2,
+      "stability": 1
+     },
+     "result": "诏书温言允准。老臣辞朝之日，门生故吏相送者塞道。"
+    }
+   ]
+  },
+  {
+   "id": "hungry_mob",
+   "title": "饥民聚啸",
+   "once": false,
+   "when": {
+    "minTurn": 7
+   },
+   "text": "外郡饥民数千聚于山泽，为首者自号“均平将军”，郡兵不敢进。",
+   "choices": [
+    {
+     "label": "招抚为兵",
+     "effects": {
+      "manpower": 15,
+      "gold": -15,
+      "stability": 3
+     },
+     "result": "诏书许其自新，饥民解甲就食。军营里多了几千张嘴。"
+    },
+    {
+     "label": "发兵剿捕",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "郡兵夜袭其营，首恶授首，余众溃散。",
+      "effects": {
+       "stability": 4,
+       "prestige": 3
+      }
+     },
+     "failure": {
+      "text": "官兵进山反中埋伏，损兵折将，乱民声势更盛。",
+      "effects": {
+       "stability": -6,
+       "manpower": -8,
+       "prestige": -3
+      }
+     }
+    },
+    {
+     "label": "置之不理",
+     "effects": {
+      "stability": -7
+     },
+     "result": "奏章被压在案底。月余之后，乱民已破一县。"
+    }
+   ]
+  },
+  {
+   "id": "enemy_defector",
+   "title": "敌将请降",
+   "once": false,
+   "when": {
+    "atWar": true,
+    "minTurn": 5
+   },
+   "text": "敌国一将遣密使来，自言愿举城来降，只求君上保全其部曲。",
+   "choices": [
+    {
+     "label": "纳降厚待",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "来将果然举城归附，君上厚加封赏，敌国震动。",
+      "effects": {
+       "prestige": 10,
+       "gold": 20,
+       "addCourtier": "martial",
+       "relationsAll": -3
+      }
+     },
+     "failure": {
+      "text": "所谓归降原是诈降，君上折兵损财，贻笑列国。",
+      "effects": {
+       "gold": -15,
+       "prestige": -6,
+       "manpower": -5
+      }
+     }
+    },
+    {
+     "label": "斩使明志",
+     "effects": {
+      "prestige": 4,
+      "stability": 2
+     },
+     "result": "使者首级悬于辕门。敌军闻之，知君上不可轻辱。"
+    },
+    {
+     "label": "假意应允",
+     "stat": "intrigue",
+     "dc": 9,
+     "success": {
+      "text": "君上表面许以高官，暗地设伏，尽收其众。",
+      "effects": {
+       "gold": 30,
+       "prestige": 6,
+       "addCourtier": "intrigue"
+      }
+     },
+     "failure": {
+      "text": "计谋泄露，敌将大怒，反以我军虚实告之其主。",
+      "effects": {
+       "prestige": -3,
+       "stability": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tax_survey",
+   "title": "清丈田亩",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "计吏奏：豪右隐匿田亩者甚众，国课日削。若清丈田亩，岁入可增，恐触世家。",
+   "choices": [
+    {
+     "label": "厉行清丈",
+     "stat": "stewardship",
+     "dc": 8,
+     "success": {
+      "text": "君上遣廉吏分道清丈，隐匿之田尽出，府库为之一充。",
+      "effects": {
+       "gold": 35,
+       "stability": -2,
+       "courtOpinion": -3
+      }
+     },
+     "failure": {
+      "text": "清丈之令为豪右所沮，吏胥借机勒索，民间怨声载道。",
+      "effects": {
+       "gold": -5,
+       "stability": -6,
+       "courtOpinion": -2
+      }
+     }
+    },
+    {
+     "label": "先拿几个大户开刀",
+     "effects": {
+      "gold": 15,
+      "stability": -3,
+      "courtOpinion": -4
+     },
+     "result": "几家豪右一夜之间被籍没，余者噤若寒蝉，纷纷补缴。"
+    },
+    {
+     "label": "暂且搁置",
+     "effects": {
+      "courtOpinion": 3
+     },
+     "result": "君上按下奏章。世家松了口气，府库却依旧空瘪。"
+    }
+   ]
+  },
+  {
+   "id": "refugees",
+   "title": "边民内附",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "邻境战乱，边民扶老携幼求入我境，日以千计。",
+   "choices": [
+    {
+     "label": "收为编户",
+     "effects": {
+      "manpower": 20,
+      "stability": -2
+     },
+     "result": "官府授田给种，数年之后，这些人便成了编户齐民。"
+    },
+    {
+     "label": "遣返其土",
+     "effects": {
+      "prestige": 3,
+      "relationsAll": 4
+     },
+     "result": "边吏以兵驱之，哭声震野。列国称君上守礼，边民自此不敢来。"
+    },
+    {
+     "label": "厚给粮米，听其去留",
+     "effects": {
+      "gold": -20,
+      "prestige": 5,
+      "relationsAll": 5,
+      "manpower": 5
+     },
+     "result": "君上命开粥棚于关外。消息传开，来投者更多了。"
+    }
+   ]
+  },
+  {
+   "id": "eunuch",
+   "title": "近侍弄权",
+   "once": false,
+   "when": {
+    "minTurn": 10
+   },
+   "text": "近侍恃宠而骄，交通外官，鬻卖官爵达数十人。谏官请诛之。",
+   "choices": [
+    {
+     "label": "下狱究治",
+     "effects": {
+      "stability": 4,
+      "courtOpinion": 4,
+      "prestige": 3,
+      "gold": 10
+     },
+     "result": "近侍下狱，抄出金帛无数。朝野称快，宫中人皆屏息。"
+    },
+    {
+     "label": "斥其小过，留用",
+     "effects": {
+      "courtOpinion": -4,
+      "gold": 15
+     },
+     "result": "君上只薄责数语。近侍伏地谢恩，转脸笑纳了下一笔贿金。"
+    },
+    {
+     "label": "令其自请致仕",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上以言语相敲，近侍惊惧，自请骸骨以去。",
+      "effects": {
+       "courtOpinion": 3,
+       "stability": 2
+      }
+     },
+     "failure": {
+      "text": "近侍反咬一口，谏官反被贬斥，朝中一时钳口。",
+      "effects": {
+       "courtOpinion": -6,
+       "stability": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "bountiful",
+   "title": "丰年",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "风调雨顺，五谷丰登，仓廪皆满。里社鼓乐相庆。",
+   "choices": [
+    {
+     "label": "减租一年",
+     "effects": {
+      "gold": -10,
+      "stability": 7,
+      "prestige": 3
+     },
+     "result": "诏令减租，百姓欢呼，田间地头皆传君上德政。"
+    },
+    {
+     "label": "广积粮储",
+     "effects": {
+      "stability": 4,
+      "manpower": 6
+     },
+     "result": "新粮入仓，军民皆以为安。"
+    },
+    {
+     "label": "设宴庆贺",
+     "effects": {
+      "gold": -12,
+      "prestige": 4,
+      "courtOpinion": 3
+     },
+     "result": "笙歌达旦，君上与民同乐。"
+    }
+   ]
+  },
+  {
+   "id": "empty_treasury",
+   "title": "用度浩繁",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "司库奏：府库将罄，百官俸禄几不能支。朝堂上目光齐刷刷落在君上身上。",
+   "choices": [
+    {
+     "label": "向富户借贷",
+     "effects": {
+      "gold": 25,
+      "stability": -3,
+      "courtOpinion": -2
+     },
+     "result": "富户们笑着借出钱来，利息写得比借据还长。"
+    },
+    {
+     "label": "裁撤冗员",
+     "effects": {
+      "gold": 10,
+      "stability": -2,
+      "courtOpinion": -3,
+      "sci": 5
+     },
+     "result": "一批闲散官吏被遣归乡里，官署里顿时清净了许多。"
+    },
+    {
+     "label": "增税",
+     "effects": {
+      "gold": 15,
+      "stability": -6
+     },
+     "result": "税令一下，市井间骂声不绝。"
+    }
+   ]
+  },
+  {
+   "id": "heir_study",
+   "title": "择师教子",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "太傅奏请为宗室子弟择师。{ruler}沉吟片刻，问群臣有何教法。",
+   "choices": [
+    {
+     "label": "严师督课，诵读经史",
+     "effects": {
+      "sci": 20,
+      "stability": 2
+     },
+     "result": "书声自东宫传出，太傅手持戒尺，宗室子弟再无人敢逃学。"
+    },
+    {
+     "label": "令其随军历练",
+     "effects": {
+      "manpower": 10,
+      "prestige": 2
+     },
+     "result": "少年披甲随军，虽晒得黝黑，眉目间却多了几分英气。"
+    },
+    {
+     "label": "任其所好，不加拘束",
+     "effects": {
+      "courtOpinion": 4
+     },
+     "result": "宗室子弟或射猎、或弄弦，倒与诸臣子弟混得烂熟。"
+    }
+   ]
+  },
+  {
+   "id": "lean_years",
+   "title": "连年歉收",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "去岁薄收，今春又少雨，乡间已有卖儿鬻女者。郡守告急文书堆满案头。",
+   "choices": [
+    {
+     "label": "开仓赈济",
+     "effects": {
+      "gold": -20,
+      "stability": 5
+     },
+     "result": "粥棚沿官道一字排开，饥民捧着热粥，哭谢君恩。"
+    },
+    {
+     "label": "兴修水利，以工代赈",
+     "effects": {
+      "gold": -30,
+      "sci": 20,
+      "stability": 2
+     },
+     "result": "沟渠开挖，饥民得食，工地上号子声传出十里。"
+    },
+    {
+     "label": "听天由命",
+     "effects": {
+      "stability": -5
+     },
+     "result": "郡县奏报一日三至，坊间流言渐起。"
+    }
+   ]
+  },
+  {
+   "id": "rival_insult",
+   "title": "敌使无礼",
+   "once": false,
+   "when": {
+    "notAtWar": true,
+    "minTurn": 5
+   },
+   "text": "{other}使臣入朝，言辞倨傲，竟当殿问起我国兵甲几何、仓廪几许。",
+   "choices": [
+    {
+     "label": "怒斥来使",
+     "effects": {
+      "prestige": 4,
+      "relationsAll": -6
+     },
+     "result": "君上掷杯于地，使臣面如土色。列国闻之，或敬或惧。"
+    },
+    {
+     "label": "一笑置之",
+     "stat": "charisma",
+     "dc": 7,
+     "success": {
+      "text": "君上笑而不答，反以妙语相讽。使者词穷，归国后盛称君上气度。",
+      "effects": {
+       "relationsAll": 5,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "君上言语失据，被使者抓住话柄。朝臣低头掩面，颇为难堪。",
+      "effects": {
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "厚赠遣还",
+     "effects": {
+      "gold": -15,
+      "relationsAll": 6
+     },
+     "result": "使者满载而归，临行时倒多了几分客气。"
+    }
+   ]
+  },
+  {
+   "id": "lantern_festival",
+   "title": "上元灯会",
+   "once": false,
+   "when": {
+    "minTurn": 3
+   },
+   "text": "上元将至，都中父老请开灯会，连日张灯结彩。计吏却在一旁低声提醒开销。",
+   "choices": [
+    {
+     "label": "与民同乐",
+     "effects": {
+      "gold": -10,
+      "stability": 5,
+      "courtOpinion": 2
+     },
+     "result": "满城灯火如昼，百姓携幼扶老，笑语盈街。"
+    },
+    {
+     "label": "大操大办，以彰国威",
+     "effects": {
+      "gold": -20,
+      "prestige": 5
+     },
+     "result": "宫灯高百尺，邻国商人惊叹不已。府库却又瘪了几分。"
+    },
+    {
+     "label": "禁止铺张",
+     "effects": {
+      "gold": 5,
+      "stability": -2
+     },
+     "result": "灯会停办，街巷冷清。有孩童在门后小声嘟囔。"
+    }
+   ]
+  },
+  {
+   "id": "royal_marriage",
+   "title": "宗女和亲",
+   "once": false,
+   "when": {
+    "notAtWar": true,
+    "minCities": 3,
+    "minTurn": 8
+   },
+   "text": "{other}遣使为世子请婚，愿以宗女结两国之好。宗室诸老议论纷纷。",
+   "choices": [
+    {
+     "label": "许嫁邻邦",
+     "effects": {
+      "relationsAll": 12,
+      "prestige": 2
+     },
+     "result": "送亲车队绵延十里，两国边境的烽燧也冷清了下来。"
+    },
+    {
+     "label": "留于宗室",
+     "effects": {
+      "courtOpinion": 3,
+      "stability": 2
+     },
+     "result": "宗女留在都中，宗室诸老松了口气。"
+    },
+    {
+     "label": "择良婿于朝臣",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上从朝臣子弟中择得良婿，宗女欢喜，朝野称颂。",
+      "effects": {
+       "courtOpinion": 6,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "择婿之事闹得满城风雨，几家争婚不成，反生嫌隙。",
+      "effects": {
+       "prestige": -2,
+       "courtOpinion": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "proud_general",
+   "title": "大将恃功",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "大将{courtier}恃功而骄，席间言语多有不逊，又广纳门客、私蓄甲士。朝中已有弹章。",
+   "choices": [
+    {
+     "label": "加官进爵以安其心",
+     "effects": {
+      "gold": -15,
+      "courtOpinion": 5,
+      "prestige": 2
+     },
+     "result": "君上亲赐金印，{courtier}伏地谢恩，神色却看不出多少恭谨。"
+    },
+    {
+     "label": "召还闲居",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上以荣衔召还，{courtier}的交椅还没坐热，就被架空了起来。",
+      "effects": {
+       "courtOpinion": 2,
+       "stability": 3
+      }
+     },
+     "failure": {
+      "text": "召还令下，{courtier}称病不朝，其党羽四处串联，朝堂暗流涌动。",
+      "effects": {
+       "courtOpinion": -5,
+       "stability": -4
+      }
+     }
+    },
+    {
+     "label": "设宴安抚",
+     "effects": {
+      "gold": -10,
+      "stability": 3,
+      "courtOpinion": 2
+     },
+     "result": "酒过三巡，君上执其手言笑甚欢。{courtier}酒醒之后，倒也收敛了几分。"
+    }
+   ]
+  },
+  {
+   "id": "border_market",
+   "title": "边市初开",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "边关互市初开，胡商云集，牛马、毛皮、盐茶堆积如山。关吏请示章程。",
+   "choices": [
+    {
+     "label": "许民自由贸易",
+     "effects": {
+      "gold": 20,
+      "relationsAll": 4
+     },
+     "result": "边城一月之内多了三家酒楼、两座马市，关吏数钱数得手软。"
+    },
+    {
+     "label": "严加稽查",
+     "effects": {
+      "stability": 2,
+      "gold": 10
+     },
+     "result": "货物一一过秤，商队怨声载道，税收却一文不少。"
+    },
+    {
+     "label": "重税盘剥",
+     "effects": {
+      "gold": 30,
+      "stability": -4
+     },
+     "result": "关税翻了一番，商队纷纷绕道，边城很快冷清下来。"
+    }
+   ]
+  },
+  {
+   "id": "artisan_court",
+   "title": "巧匠入宫",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "有巧匠自荐入宫，能造机关木鸟、连弩百步，又善营建楼阁。",
+   "choices": [
+    {
+     "label": "令造宫室",
+     "effects": {
+      "gold": -25,
+      "prestige": 6
+     },
+     "result": "台阁巍峨，飞檐斗拱。列国使臣来朝，无不仰头赞叹。"
+    },
+    {
+     "label": "令造军械",
+     "effects": {
+      "gold": -15,
+      "sci": 20
+     },
+     "result": "新弩发到军中，连老兵都试射再三，啧啧称奇。"
+    },
+    {
+     "label": "厚赐遣归",
+     "effects": {
+      "gold": -5,
+      "courtOpinion": 1
+     },
+     "result": "巧匠带着赏钱回乡，临行前留下两卷图纸。"
+    }
+   ]
+  },
+  {
+   "id": "levy_mutiny",
+   "title": "征役哗变",
+   "once": false,
+   "when": {
+    "atWar": true,
+    "minTurn": 4
+   },
+   "text": "连月征发民夫转运粮草，郡县怨声载道。今日有数百役夫持械冲入县衙，为首者振臂高呼。",
+   "choices": [
+    {
+     "label": "犒赏安抚",
+     "effects": {
+      "gold": -20,
+      "stability": 4
+     },
+     "result": "酒肉送到工地，为首者被推举出来领赏，一场风波就此平息。"
+    },
+    {
+     "label": "严厉镇压",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "郡兵连夜围捕，为首者尽数拿下，余众散去。",
+      "effects": {
+       "stability": 3,
+       "manpower": -5
+      }
+     },
+     "failure": {
+      "text": "官军反被乱民击退，消息传开，邻县也有样学样。",
+      "effects": {
+       "stability": -7,
+       "manpower": -5
+      }
+     }
+    },
+    {
+     "label": "减免徭役",
+     "effects": {
+      "gold": -10,
+      "stability": 5
+     },
+     "result": "诏书一下，役夫们放下器械，三三两两散了。"
+    }
+   ]
+  },
+  {
+   "id": "old_dream",
+   "title": "老臣梦谏",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "老臣{courtier}入见，称昨夜梦到先君持简书立于阶下，特来进谏。",
+   "choices": [
+    {
+     "label": "敛容纳其言",
+     "effects": {
+      "sci": 15,
+      "stability": 3
+     },
+     "result": "君上命人记下谏言。老臣退下时，背脊竟挺直了几分。"
+    },
+    {
+     "label": "令其详述梦境",
+     "effects": {
+      "culture": 8,
+      "courtOpinion": 2
+     },
+     "result": "老臣讲得眉飞色舞，君上听得入神，竟误了午膳。"
+    },
+    {
+     "label": "不以为意",
+     "effects": {
+      "courtOpinion": -3
+     },
+     "result": "君上摆摆手。老臣长叹一声，退到殿外，站了很久。"
+    }
+   ]
+  },
+  {
+   "id": "border_raid",
+   "title": "边患骤起",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "边塞急报：境外游骑越过界碑，焚毁两处亭障，掠走牛马数百。",
+   "choices": [
+    {
+     "label": "遣将御之",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "边将率轻骑追击百里，夺回牛马，斩获甚众。",
+      "effects": {
+       "prestige": 6,
+       "manpower": 5
+      }
+     },
+     "failure": {
+      "text": "官军中了埋伏，狼狈退回，边地人心惶惶。",
+      "effects": {
+       "stability": -4,
+       "gold": -15
+      }
+     }
+    },
+    {
+     "label": "坚壁清野",
+     "effects": {
+      "gold": -10,
+      "stability": 2
+     },
+     "result": "边民迁入堡寨，游骑无所得，转了两圈便退了。"
+    },
+    {
+     "label": "遣使议和",
+     "effects": {
+      "gold": -20,
+      "relationsAll": 4,
+      "prestige": -4
+     },
+     "result": "使臣带着金帛出塞，边地暂时安静下来。朝中却有人骂君上软弱。"
+    }
+   ]
+  },
+  {
+   "id": "scholar_debate",
+   "title": "儒法之争",
+   "once": false,
+   "when": {
+    "minTurn": 7
+   },
+   "text": "朝堂之上，儒生与法吏各执一词：一曰以德化民，一曰以法治国，争得面红耳赤。",
+   "choices": [
+    {
+     "label": "尊儒术",
+     "effects": {
+      "sci": 15,
+      "stability": 3
+     },
+     "result": "学宫之中书声琅琅，儒生们欢欣鼓舞，法吏则在一旁冷眼旁观。"
+    },
+    {
+     "label": "重法度",
+     "effects": {
+      "gold": 15,
+      "courtOpinion": -4
+     },
+     "result": "律令重新张贴于各城门，胥吏腰杆硬了起来。"
+    },
+    {
+     "label": "兼采并用",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上曰：“马上得天下，不可马上治之。”儒法皆有所得，朝堂一时称颂。",
+      "effects": {
+       "sci": 20,
+       "culture": 5
+      }
+     },
+     "failure": {
+      "text": "君上折中两可，两边都不满意。退朝后仍是各说各话。",
+      "effects": {
+       "courtOpinion": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "worthy_visit",
+   "title": "贤士来投",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "有贤士自远方来，一介布衣，却纵论天下形势如指掌。门吏不知该不该通报。",
+   "choices": [
+    {
+     "label": "厚礼相待，留为谋主",
+     "effects": {
+      "gold": -15,
+      "addCourtier": "intrigue",
+      "prestige": 3
+     },
+     "result": "贤士入幕，接连上了三封书，篇篇切中时弊。"
+    },
+    {
+     "label": "延入军中，以观其能",
+     "effects": {
+      "addCourtier": "martial",
+      "prestige": 2
+     },
+     "result": "贤士一到军营，便与士卒同食同住，竟毫不怯场。"
+    },
+    {
+     "label": "婉言谢绝",
+     "effects": {
+      "prestige": -2
+     },
+     "result": "贤士笑而不语，转身去了邻国。没过多久，邻国便重用了他。"
+    }
+   ]
+  },
+  {
+   "id": "sweet_spring",
+   "title": "甘泉出于地",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "城南忽有清泉涌出，水味甘洌，父老相传此乃国运将兴之兆。",
+   "choices": [
+    {
+     "label": "凿池引水，灌溉民田",
+     "effects": {
+      "gold": -20,
+      "sci": 10,
+      "stability": 4
+     },
+     "result": "清渠绕城而过，两岸禾苗油绿，百姓都说这是君上带来的福气。"
+    },
+    {
+     "label": "建祠祭祀",
+     "effects": {
+      "gold": -10,
+      "culture": 6,
+      "stability": 3
+     },
+     "result": "祠中香火不绝，来往行人都要驻足拜上一拜。"
+    },
+    {
+     "label": "令人验之",
+     "effects": {
+      "sci": 20
+     },
+     "result": "太史取水化验，说是地脉贯通之故。君上下令将泉水引入园圃。"
+    }
+   ]
+  },
+  {
+   "id": "ruler_dream",
+   "title": "君上梦兆",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "夜半，君上梦见大河断流、群鸟北飞。醒来时，窗外星斗满天。",
+   "choices": [
+    {
+     "label": "召太史解梦",
+     "effects": {
+      "sci": 10,
+      "stability": 2
+     },
+     "result": "太史翻遍古书，言此梦主“去旧布新”。君上沉吟良久。"
+    },
+    {
+     "label": "祷于宗庙",
+     "effects": {
+      "gold": -10,
+      "courtOpinion": 2,
+      "stability": 3
+     },
+     "result": "君上素服祭于宗庙，诸臣陪祭，礼成而天色微明。"
+    },
+    {
+     "label": "不以为意",
+     "effects": {
+      "prestige": 1
+     },
+     "result": "君上笑道：“梦由心生，何足怪也。”照常临朝。"
+    }
+   ]
+  },
+  {
+   "id": "old_veteran",
+   "title": "老兵上书",
+   "once": false,
+   "when": {
+    "minTurn": 7
+   },
+   "text": "一名退役老兵于阙下上书，言边关旧事，字迹歪斜，却句句沉痛。",
+   "choices": [
+    {
+     "label": "召见，问边关事",
+     "effects": {
+      "prestige": 4,
+      "manpower": 5
+     },
+     "result": "老兵跛足入殿，讲到阵亡的同袍，几度哽咽。君上命人记下他所言。"
+    },
+    {
+     "label": "厚赐遣归",
+     "effects": {
+      "gold": -10,
+      "courtOpinion": 3
+     },
+     "result": "老兵捧着赏钱，朝宫门拜了三拜，一瘸一拐地走了。"
+    },
+    {
+     "label": "留书不留人",
+     "effects": {
+      "courtOpinion": -3,
+      "sci": 5
+     },
+     "result": "书生抄下书信送进军机处，此后便再无下文。"
+    }
+   ]
+  },
+  {
+   "id": "flood_relief",
+   "title": "大河涨水",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "连日大雨，大河涨水漫过堤岸，沿河田庐尽没。灾民扶老携幼，聚于城下。",
+   "choices": [
+    {
+     "label": "发帑赈灾，修筑长堤",
+     "effects": {
+      "gold": -25,
+      "stability": 5
+     },
+     "result": "新堤告成，灾民领粮还乡；沿河父老立碑记之。"
+    },
+    {
+     "label": "以工代赈，疏浚河道",
+     "effects": {
+      "gold": -15,
+      "sci": 15,
+      "stability": 2
+     },
+     "result": "数千灾民上堤挑土，河工之法也因此精进了不少。"
+    },
+    {
+     "label": "力有不及，听之任之",
+     "effects": {
+      "stability": -5,
+      "manpower": -5
+     },
+     "result": "洪水退去后，沿河村落十室九空。"
+    }
+   ]
+  },
+  {
+   "id": "comet_omen",
+   "title": "彗星犯帝座",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "夜有彗星出于东方，尾长数丈，太史夜观星象，面有忧色。坊间已有人私下议论。",
+   "choices": [
+    {
+     "label": "下诏罪己，减膳撤乐",
+     "effects": {
+      "prestige": -2,
+      "stability": 5,
+      "courtOpinion": 2
+     },
+     "result": "诏书一下，朝野称颂君上敬天爱民，流言渐息。"
+    },
+    {
+     "label": "命太史详察星象",
+     "effects": {
+      "sci": 20
+     },
+     "result": "太史日夜观测，竟推算出下次彗星回归之期，朝中传为奇谈。"
+    },
+    {
+     "label": "禁民妄言天象",
+     "effects": {
+      "stability": -3,
+      "courtOpinion": -2
+     },
+     "result": "禁令难堵众口，市井间反而传得更凶。"
+    }
+   ]
+  },
+  {
+   "id": "wandering_scholar",
+   "title": "游学士子",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "有游学士子数人负笈来都，言谈间颇有见识，却苦无门路求见君上。",
+   "choices": [
+    {
+     "label": "设馆留之，厚给廪饩",
+     "effects": {
+      "gold": -10,
+      "culture": 8,
+      "sci": 10
+     },
+     "result": "学馆之中论辩之声不绝，都中士风为之一振。"
+    },
+    {
+     "label": "令其上书言事",
+     "effects": {
+      "sci": 22
+     },
+     "result": "数篇策论呈上，其中几条切中时弊，君上命人抄录备览。"
+    },
+    {
+     "label": "遣之归乡",
+     "effects": {
+      "prestige": -1
+     },
+     "result": "士子们收拾书箱离去，临行前在城门口题了几句诗。"
+    }
+   ]
+  },
+  {
+   "id": "market_fraud",
+   "title": "市井诈伪",
+   "once": false,
+   "when": {
+    "minTurn": 5
+   },
+   "text": "都中市肆屡有伪币假货，商旅苦之；捕吏拿了几个市井无赖，却牵出背后有豪强庇护。",
+   "choices": [
+    {
+     "label": "严刑峻法，整顿市肆",
+     "effects": {
+      "gold": 10,
+      "stability": 2,
+      "courtOpinion": -2
+     },
+     "result": "数名市豪伏法，市面顿时清静，只是豪族子弟暗中颇有怨言。"
+    },
+    {
+     "label": "设市署，定度量衡",
+     "effects": {
+      "gold": -10,
+      "sci": 12,
+      "stability": 3
+     },
+     "result": "新铸的权、尺发到各市，商旅称便。"
+    },
+    {
+     "label": "罚金了事",
+     "effects": {
+      "gold": 20,
+      "stability": -3
+     },
+     "result": "罚金入库，豪强交了钱，假货照旧上市。"
+    }
+   ]
+  },
+  {
+   "id": "camp_feast",
+   "title": "军中宴饮",
+   "once": false,
+   "when": {
+    "atWar": true,
+    "minTurn": 4
+   },
+   "text": "前线捷报未至，军中却传来消息：有将领连日置酒高会，士卒颇有怨言。",
+   "choices": [
+    {
+     "label": "遣使责问，申明军纪",
+     "effects": {
+      "prestige": 2,
+      "stability": 2
+     },
+     "result": "使者持节至军，诸将敛容听命，酒宴自此而罢。"
+    },
+    {
+     "label": "犒赏三军，以安其心",
+     "effects": {
+      "gold": -20,
+      "manpower": 8
+     },
+     "result": "美酒肥羊送到营中，士卒欢呼，士气复振。"
+    },
+    {
+     "label": "佯作不知",
+     "effects": {
+      "prestige": -2,
+      "stability": -2
+     },
+     "result": "军中议论纷纷，说朝中无人管束。"
+    }
+   ]
+  },
+  {
+   "id": "widow_estate",
+   "title": "寡妇争产",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "有豪族家主新丧，遗孀与族老为田产对簿公堂，族人各执一词，官司打到御前。",
+   "choices": [
+    {
+     "label": "依法断归遗孀",
+     "effects": {
+      "stability": 3,
+      "courtOpinion": -3
+     },
+     "result": "判词一下，弱者可依，豪族却大为不满。"
+    },
+    {
+     "label": "令族中公议",
+     "effects": {
+      "courtOpinion": 3,
+      "stability": -1
+     },
+     "result": "族老们议了半月，最后各退一步，官司不了了之。"
+    },
+    {
+     "label": "没入官田",
+     "effects": {
+      "gold": 15,
+      "courtOpinion": -4,
+      "stability": 1
+     },
+     "result": "田产充公，府库多了一笔进项，士族背地里骂君上贪财。"
+    }
+   ]
+  },
+  {
+   "id": "autumn_hunt",
+   "title": "秋狝大典",
+   "once": false,
+   "when": {
+    "minTurn": 4
+   },
+   "text": "秋高马肥，有司请循旧例举行秋狩。宗室与武将们都跃跃欲试。",
+   "choices": [
+    {
+     "label": "亲率群臣出猎",
+     "effects": {
+      "gold": -10,
+      "prestige": 4,
+      "courtOpinion": 2
+     },
+     "result": "君上弯弓射鹿，群臣山呼，宗室子弟也得了场热闹。"
+    },
+    {
+     "label": "命宗室代行",
+     "effects": {
+      "courtOpinion": 4,
+      "stability": 1
+     },
+     "result": "宗室子弟在猎场上争相表现，倒也扬了国威。"
+    },
+    {
+     "label": "罢猎，以省民力",
+     "effects": {
+      "gold": 5,
+      "courtOpinion": -2,
+      "stability": 2
+     },
+     "result": "诏罢秋狩，百姓称善，武将们却有些扫兴。"
+    }
+   ]
+  },
+  {
+   "id": "attendant_power",
+   "title": "近侍弄权",
+   "once": false,
+   "when": {
+    "minTurn": 7
+   },
+   "text": "有近侍内臣倚仗君宠，在外招权纳贿，朝臣侧目，却少有人敢言。",
+   "choices": [
+    {
+     "label": "交有司查办",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上密令有司查实其罪，近侍伏诛，朝纲为之一肃。",
+      "effects": {
+       "courtOpinion": 5,
+       "stability": 3
+      }
+     },
+     "failure": {
+      "text": "查办之令走漏风声，近侍销毁账册，反咬举报者一口。",
+      "effects": {
+       "courtOpinion": -3,
+       "stability": -3
+      }
+     }
+    },
+    {
+     "label": "当面申饬，留用",
+     "effects": {
+      "courtOpinion": 1,
+      "stability": 1
+     },
+     "result": "近侍叩首谢罪，一时收敛，只是私下里结交更广了。"
+    },
+    {
+     "label": "不闻不问",
+     "effects": {
+      "courtOpinion": -4,
+      "gold": 10
+     },
+     "result": "近侍送来一份厚礼，君上收下了，朝臣们把话咽回了肚里。"
+    }
+   ]
+  },
+  {
+   "id": "enemy_peace",
+   "title": "敌国请成",
+   "once": false,
+   "when": {
+    "atWar": true,
+    "minTurn": 5
+   },
+   "text": "有敌国密使入见，言两国兵连祸结，愿纳金帛以求罢兵，请君上三思。",
+   "choices": [
+    {
+     "label": "受其金帛，休兵息民",
+     "effects": {
+      "gold": 25,
+      "prestige": -2,
+      "stability": 3
+     },
+     "result": "金帛入库，边境暂时安静下来；武将们却说这是养虎遗患。"
+    },
+    {
+     "label": "拒之，誓不两立",
+     "effects": {
+      "prestige": 3,
+      "stability": -2
+     },
+     "result": "密使被逐出境外，军中闻讯，士气为之一振。"
+    },
+    {
+     "label": "佯许而缓兵",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上假意许和，暗中调兵遣将，敌国果然松懈。",
+      "effects": {
+       "prestige": 2,
+       "manpower": 8
+      }
+     },
+     "failure": {
+      "text": "缓兵之计被敌国看破，密使回去后，边关反而吃紧。",
+      "effects": {
+       "prestige": -3,
+       "stability": -2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "dike_breach",
+   "title": "河堤告急",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "大河沿岸的堤防年久失修，郡守急报：再不抢修，汛期一到恐有决口之虞。",
+   "choices": [
+    {
+     "label": "征发民夫，加筑新堤",
+     "effects": {
+      "gold": -20,
+      "stability": 3,
+      "sci": 10
+     },
+     "result": "新堤比旧堤高出一丈，沿河百姓夜里终于能睡个安稳觉。"
+    },
+    {
+     "label": "迁移沿河村舍",
+     "effects": {
+      "gold": -10,
+      "stability": 2
+     },
+     "result": "村舍迁到高处，田亩却荒了不少。"
+    },
+    {
+     "label": "府库吃紧，暂缓",
+     "effects": {
+      "stability": -2
+     },
+     "result": "郡守叹着气退下，回去把告示又贴了一遍。"
+    }
+   ]
+  },
+  {
+   "id": "recommend_talent",
+   "title": "察举贤才",
+   "once": false,
+   "when": {
+    "minTurn": 8
+   },
+   "text": "又逢察举之年，各郡推举贤良方正，朝中缺人主事，君上命人将名册呈上。",
+   "choices": [
+    {
+     "label": "亲策于殿，择优录用",
+     "effects": {
+      "addCourtier": "stewardship",
+      "prestige": 2,
+      "sci": 8
+     },
+     "result": "一名对策出众的寒门士子被留在朝中，诸臣颇感意外。"
+    },
+    {
+     "label": "简拔一将才",
+     "effects": {
+      "addCourtier": "martial",
+      "prestige": 2
+     },
+     "result": "一人论兵法如流，君上大喜，当即留作武臣。"
+    },
+    {
+     "label": "名录留中不发",
+     "effects": {
+      "courtOpinion": -2
+     },
+     "result": "名册压在案头，荐才的郡守等不到回音，慢慢也就没了下文。"
+    }
+   ]
+  },
+  {
+   "id": "draft_temple_fire",
+   "title": "太庙雷火",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "夜雷击太庙，正殿梁柱起火，虽经扑救，先祖牌位已毁其半。宗正免冠请罪，朝野议论纷纷，皆看{ruler}如何处置。",
+   "choices": [
+    {
+     "label": "素服罪己，亲往祭告",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上素服避殿，亲捧残牌告于太庙，言辞恳切。群臣感泣，都中浮言渐息。",
+      "effects": {
+       "stability": 5,
+       "prestige": 3,
+       "courtOpinion": 3
+      }
+     },
+     "failure": {
+      "text": "祭告未毕，余烬复燃，观者哗然。君上虽自责，众人却疑天意未回。",
+      "effects": {
+       "stability": -5,
+       "prestige": -3
+      }
+     }
+    },
+    {
+     "label": "密查火因，究其怠慢",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "查出庙祝多年侵修庙之资，粮木皆以次充好。君上命斩首恶，清点账册，舆情为之一转。",
+      "effects": {
+       "stability": 4,
+       "courtOpinion": 4,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "查来查去，只拿住两个守夜小吏。宗室反指君上借火立威，太庙内外人心愈疑。",
+      "effects": {
+       "stability": -3,
+       "courtOpinion": -4
+      }
+     }
+    },
+    {
+     "label": "拨金重修，命宗正督工",
+     "effects": {
+      "gold": -25,
+      "stability": 2,
+      "prestige": 1
+     },
+     "result": "新木自远方运来，工匠昼夜赶工。宗正虽受了申饬，到底把差事办得妥帖。"
+    }
+   ]
+  },
+  {
+   "id": "draft_ledger_fraud",
+   "title": "上计虚报",
+   "once": false,
+   "when": {
+    "minTurn": 8,
+    "minCities": 2
+   },
+   "text": "岁终上计，{courtier}核对郡国簿册，见户口骤增而垦田未加，疑有郡守虚报政绩、侵挪赋税。",
+   "choices": [
+    {
+     "label": "亲核簿籍，逐郡钩考",
+     "stat": "stewardship",
+     "dc": 9,
+     "success": {
+      "text": "君上连夜核验户版田册，虚报之数无所遁形。数名郡守下狱，追回钱粮甚众。",
+      "effects": {
+       "gold": 20,
+       "stability": 4,
+       "courtOpinion": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "簿册堆积如山，君上考至天明，反被巧吏以旧例蒙混。郡国闻之，愈发轻视朝廷。",
+      "effects": {
+       "stability": -3,
+       "courtOpinion": -2,
+       "gold": -5
+      }
+     }
+    },
+    {
+     "label": "遣绣衣使者暗访",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "使者伪作商旅入郡，查得郡守私增口赋、以大秤收粮。罪证既明，朝野肃然。",
+      "effects": {
+       "gold": 15,
+       "stability": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "使者车马太盛，未入郡界已被察觉。郡守连夜改账，反上表称使者扰民。",
+      "effects": {
+       "stability": -2,
+       "courtOpinion": -3
+      }
+     }
+    },
+    {
+     "label": "下诏申饬，令其自纠",
+     "effects": {
+      "stability": 1,
+      "courtOpinion": -1
+     },
+     "result": "诏书措辞温和，各郡回文也都是“并无此弊”。此事便暂且搁下。"
+    }
+   ]
+  },
+  {
+   "id": "draft_grain_convoy",
+   "title": "漕粮漂没",
+   "once": false,
+   "when": {
+    "minTurn": 7,
+    "notAtWar": true,
+    "minCities": 2
+   },
+   "text": "漕船行至三门滩，遇风浪打翻十余艘，京仓急缺三月之粮。押运官却言船只超载，是仓吏私货所致。",
+   "choices": [
+    {
+     "label": "亲勘漕渠，重定运法",
+     "stat": "stewardship",
+     "dc": 8,
+     "success": {
+      "text": "君上沿渠勘查，改分船次、定吃水之限，又命沿岸置救生小艇。漕运渐复，京仓转危为安。",
+      "effects": {
+       "gold": -10,
+       "stability": 4,
+       "sci": 10
+      }
+     },
+     "failure": {
+      "text": "新法条条下来，押运与仓吏互相推诿。粮船仍滞滩上，京仓告急如故。",
+      "effects": {
+       "gold": -10,
+       "stability": -3,
+       "courtOpinion": -2
+      }
+     }
+    },
+    {
+     "label": "锁拿押运，根究私货",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "审讯之下，押运官供出私货账目及同谋仓吏。追赃入库，漕丁拍手称快。",
+      "effects": {
+       "gold": 15,
+       "stability": 2,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "押运官在狱中暴毙，账册也缺了数页。线索断在这里，漕吏们反倒人人自危。",
+      "effects": {
+       "stability": -2,
+       "courtOpinion": -2
+      }
+     }
+    },
+    {
+     "label": "遣使告籴于邻邦",
+     "effects": {
+      "gold": -18,
+      "stability": 2,
+      "relationsAll": -2
+     },
+     "result": "{other}虽允借粮，却将粮价抬了三成。京师安稳了，人情却欠下了。"
+    }
+   ]
+  },
+  {
+   "id": "draft_clan_feud",
+   "title": "两宗争爵",
+   "once": false,
+   "when": {
+    "minTurn": 6,
+    "minCities": 2
+   },
+   "text": "老侯薨逝，无嫡子。长房与次房各执一份旧牒，皆称当袭其爵，两家子弟已在府前持械相向。",
+   "choices": [
+    {
+     "label": "援引礼法，当廷决之",
+     "stat": "stewardship",
+     "dc": 8,
+     "success": {
+      "text": "君上取宗谱与律令对读，一纸判词说得两房哑口无言。爵归长房，次房虽恨，也无从再争。",
+      "effects": {
+       "stability": 4,
+       "courtOpinion": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "礼法条文互相龃龉，君上所断反落人口实。两房各自上诉，争爵之事愈演愈烈。",
+      "effects": {
+       "stability": -4,
+       "courtOpinion": -3
+      }
+     }
+    },
+    {
+     "label": "密查旧牒真伪",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "旧牒纸墨崭新，印泥却已干裂。伪证当廷揭破，次房主谋俯首认罪，爵位之争遂定。",
+      "effects": {
+       "stability": 3,
+       "courtOpinion": 4
+      }
+     },
+     "failure": {
+      "text": "两份旧牒竟都查不出破绽，反是查案之人收了两家不少“程仪”。宗室窃笑，朝议哗然。",
+      "effects": {
+       "courtOpinion": -4,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "两房皆黜，别择贤者承爵",
+     "effects": {
+      "stability": -2,
+      "prestige": 1,
+      "courtOpinion": -2
+     },
+     "result": "两房都失了爵，各自回家怄气。旁人却说君上趁火打劫，收回了侯国实权。"
+    }
+   ]
+  },
+  {
+   "id": "draft_calendar_reform",
+   "title": "太史改历",
+   "once": false,
+   "when": {
+    "minTurn": 9,
+    "notAtWar": true
+   },
+   "text": "太史令夜观星象，言现行历法岁差渐显，节气已错三日，请诏天下更定新历。守旧诸儒闻之，纷纷上书反对。",
+   "choices": [
+    {
+     "label": "设观星台，验测三年",
+     "stat": "stewardship",
+     "dc": 9,
+     "success": {
+      "text": "新历以实测为本，日月交食一一应验。历成颁行，农时得准，诸儒再无话可说。",
+      "effects": {
+       "sci": 40,
+       "culture": 10,
+       "prestige": 3,
+       "gold": -15
+      }
+     },
+     "failure": {
+      "text": "三年之约未满，观星台毁于暴雨。旧历未改，新历难产，朝中只多了一桩互相攻讦的公案。",
+      "effects": {
+       "gold": -15,
+       "prestige": -3,
+       "courtOpinion": -2
+      }
+     }
+    },
+    {
+     "label": "召儒老辩难于明堂",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上端坐明堂，听双方历数至日落。儒老终为君上持论所服，愿共订新历。",
+      "effects": {
+       "sci": 25,
+       "culture": 8,
+       "courtOpinion": 4
+      }
+     },
+     "failure": {
+      "text": "辩至激烈处，一位老儒拂袖指君上“变乱天时”。史官低头记录，朝堂一时难堪。",
+      "effects": {
+       "courtOpinion": -4,
+       "sci": 10
+      }
+     }
+    },
+    {
+     "label": "仍循旧历，以安人心",
+     "effects": {
+      "stability": 2,
+      "sci": -5,
+      "culture": -2
+     },
+     "result": "旧历照颁，太史令默默收起星图。观星台上的灯，从此暗了一盏。"
+    }
+   ]
+  },
+  {
+   "id": "draft_exiled_prince",
+   "title": "流亡公子来奔",
+   "once": false,
+   "when": {
+    "minTurn": 7,
+    "notAtWar": true
+   },
+   "text": "{other}公子因嗣位之争出奔，携随从数人夜叩边关，愿以客卿之身留居我国。守将不敢擅专，飞书请命。",
+   "choices": [
+    {
+     "label": "大开城门，以客礼待之",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上亲迎于城门，赐宅第、车马。公子感激涕零，列国士人闻之，皆称君上好贤。",
+      "effects": {
+       "prestige": 4,
+       "addCourtier": "intrigue",
+       "relationsAll": 2,
+       "courtOpinion": 2
+      }
+     },
+     "failure": {
+      "text": "接待之礼逾制，朝臣议论纷纷；{other}又遣使责问。公子成了烫手山芋，君上悔之晚矣。",
+      "effects": {
+       "relationsAll": -5,
+       "courtOpinion": -3,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "先试其才，再定去留",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上与公子议论国事，探得其熟知故国山川险要。留之既可制衡{other}，又可备咨询，可谓一举两得。",
+      "effects": {
+       "prestige": 3,
+       "addCourtier": "martial",
+       "relationsAll": -2
+      }
+     },
+     "failure": {
+      "text": "公子看出君上试探之意，言辞滴水不漏，却透出几分轻慢。宾主尽欢而散，什么也没有谈成。",
+      "effects": {
+       "courtOpinion": -1,
+       "prestige": -1
+      }
+     }
+    },
+    {
+     "label": "赠金遣送出境",
+     "effects": {
+      "gold": -8,
+      "relationsAll": 3,
+      "prestige": -1
+     },
+     "result": "公子收下盘缠，朝边关外走了。{other}闻讯遣使致谢，朝中却有士人叹息失去一条门路。"
+    }
+   ]
+  },
+  {
+   "id": "draft_satirical_ballad",
+   "title": "市井童谣",
+   "once": false,
+   "when": {
+    "minTurn": 6
+   },
+   "text": "都中忽传童谣，讥讽君上“金修宫苑，粟少民仓”。小儿沿街拍手而歌，听者相视而笑。",
+   "choices": [
+    {
+     "label": "缉查谣源，按律严治",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "缇骑循声查至一间茶肆，拿住编词的落第士子。谣言源头既断，市面上渐渐无人再提。",
+      "effects": {
+       "stability": 3,
+       "courtOpinion": 2,
+       "prestige": -1
+      }
+     },
+     "failure": {
+      "text": "抓了几名传谣小贩，童谣反倒传得更快。谣言改头换面，连宫里都有人会哼两句。",
+      "effects": {
+       "stability": -4,
+       "courtOpinion": -2,
+       "prestige": -2
+      }
+     }
+    },
+    {
+     "label": "微服入巷，听其所歌",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上换衣出宫，坐在茶棚里把歌听完，回宫便减免了今岁宫苑用度。百姓不知来客是谁，却见谣言渐渐变了颂词。",
+      "effects": {
+       "gold": -10,
+       "stability": 5,
+       "prestige": 3,
+       "courtOpinion": 2
+      }
+     },
+     "failure": {
+      "text": "君上才入巷口，便被眼尖的门吏认出。百姓呼啦一下散尽，歌没听全，倒是“君上禁言”的新谣传开了。",
+      "effects": {
+       "stability": -3,
+       "prestige": -3
+      }
+     }
+    },
+    {
+     "label": "令乐府采其声，改词而歌",
+     "effects": {
+      "culture": 5,
+      "stability": 1,
+      "prestige": -1
+     },
+     "result": "新词写的是五谷丰登。小儿们唱得很熟，只是偶尔还会漏出两句旧调。"
+    }
+   ]
+  },
+  {
+   "id": "draft_prisoner_ransom",
+   "title": "俘囚议赎",
+   "once": false,
+   "when": {
+    "minTurn": 5,
+    "atWar": true
+   },
+   "text": "大军新擒敌国贵戚数人，敌国闻讯，遣使愿以金帛赎回。营中将士却请斩俘祭旗，以寒敌胆。",
+   "choices": [
+    {
+     "label": "佯作许赎，密探敌情",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上许其来赎，却借交接之机扣住来使，尽得敌营粮道虚实。俘囚未归，军情已明。",
+      "effects": {
+       "stability": 2,
+       "prestige": 3,
+       "manpower": 5
+      }
+     },
+     "failure": {
+      "text": "敌使察觉有诈，割须换服而逃。赎金分文未见，敌国反将计就计，放出假消息。",
+      "effects": {
+       "prestige": -3,
+       "courtOpinion": -2
+      }
+     }
+    },
+    {
+     "label": "当众校阅，示以军威",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上亲临营中阅兵，戈甲耀日，鼓声震地。敌使归报后，敌军士气为之一挫。",
+      "effects": {
+       "prestige": 5,
+       "courtOpinion": 3
+      }
+     },
+     "failure": {
+      "text": "校阅时忽降大雨，军阵散乱，旗帜倒伏。敌使看在眼里，回去后敌军气焰反增。",
+      "effects": {
+       "prestige": -4,
+       "stability": -2
+      }
+     }
+    },
+    {
+     "label": "受金还俘，以充军资",
+     "effects": {
+      "gold": 25,
+      "manpower": 2,
+      "prestige": -2,
+      "courtOpinion": -2
+     },
+     "result": "赎金入库，俘囚出营。军中将士望着他们远去的背影，愤愤地吐了口唾沫。"
+    }
+   ]
+  },
+  {
+   "id": "late_plague",
+   "title": "大疫流行",
+   "when": {
+    "minTurn": 141
+   },
+   "text": "大疫起于郡县，旬月之间蔓延数城。里巷闭户，医者不足，郡守飞章告急，请君上裁断。",
+   "choices": [
+    {
+     "label": "开仓施药",
+     "effects": {
+      "gold": -40,
+      "stability": 5,
+      "prestige": 2
+     },
+     "result": "药饵遍及闾里，疫势稍缓。百姓扶老携幼，望宫门而拜。"
+    },
+    {
+     "label": "封城禁行",
+     "effects": {
+      "gold": 10,
+      "stability": -4,
+      "manpower": -12
+     },
+     "result": "商旅断绝，疫虽稍止，市井已是一片萧条。"
+    },
+    {
+     "label": "亲祷于社",
+     "stat": "charisma",
+     "dc": 9,
+     "success": {
+      "text": "君上斋戒祷于社坛，国人感其诚，人心稍定，疫势渐退。",
+      "effects": {
+       "stability": 6,
+       "prestige": 4,
+       "manpower": -4
+      }
+     },
+     "failure": {
+      "text": "祷礼未毕而疫报愈急，百姓窃语君上失德，人心愈乱。",
+      "effects": {
+       "stability": -7,
+       "prestige": -3,
+       "manpower": -8
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "late_famine",
+   "title": "赤地千里",
+   "when": {
+    "minTurn": 142
+   },
+   "text": "连岁亢旱，河渠断流，粟价腾贵。流民载道，边郡已有啸聚者。",
+   "choices": [
+    {
+     "label": "开仓赈饥",
+     "effects": {
+      "gold": -35,
+      "stability": 6,
+      "prestige": 2
+     },
+     "result": "粮车出关，粥棚相接。流民得食，道路渐安。"
+    },
+    {
+     "label": "募流民为兵",
+     "effects": {
+      "gold": -15,
+      "manpower": 12,
+      "stability": -3
+     },
+     "result": "青壮应募入伍，老弱仍在道旁。军营渐满，乡里却少了耕夫。"
+    },
+    {
+     "label": "遣使劝农",
+     "stat": "stewardship",
+     "dc": 9,
+     "success": {
+      "text": "使者巡行郡县，督修陂塘，贷种劝耕，来年已有复苏之望。",
+      "effects": {
+       "stability": 4,
+       "sci": 12,
+       "manpower": 4
+      }
+     },
+     "failure": {
+      "text": "使者所至，郡县虚报垦田，赈粮中饱。灾情未减，民怨反增。",
+      "effects": {
+       "stability": -5,
+       "gold": -10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "late_powerful_minister",
+   "title": "权臣秉政",
+   "when": {
+    "minTurn": 143
+   },
+   "text": "相国久掌枢机，门生故吏遍于朝野，近日又私纳边将。朝中议论纷纷，皆言相权太重。",
+   "choices": [
+    {
+     "label": "明升暗降",
+     "effects": {
+      "prestige": 2,
+      "stability": 2,
+      "courtOpinion": -3
+     },
+     "result": "相国拜太傅，名位尊崇，实权渐移。其党羽心知肚明，却无人敢言。"
+    },
+    {
+     "label": "密查其党",
+     "stat": "intrigue",
+     "dc": 9,
+     "success": {
+      "text": "绣衣使者夜发奏章，相国结党之状尽露。君上收其印绶，朝野肃然。",
+      "effects": {
+       "prestige": 5,
+       "stability": 4,
+       "courtOpinion": 2
+      }
+     },
+     "failure": {
+      "text": "密查走漏风声，相国反以“清君侧”为名聚兵。朝堂一时剑拔弩张。",
+      "effects": {
+       "stability": -5,
+       "prestige": -4
+      }
+     }
+    },
+    {
+     "label": "结以姻亲",
+     "effects": {
+      "gold": -25,
+      "stability": 4,
+      "courtOpinion": 5,
+      "prestige": -2
+     },
+     "result": "宗室女下嫁相门，两家结为姻亲。权臣暂且敛手，君上却失了三分威势。"
+    }
+   ]
+  },
+  {
+   "id": "late_succession",
+   "title": "储位之争",
+   "when": {
+    "minTurn": 144
+   },
+   "text": "储君年渐长，而诸子各结朝臣，宫闱之内暗流涌动。有近臣密请早定名分，以安国本。",
+   "choices": [
+    {
+     "label": "立长以定名分",
+     "effects": {
+      "stability": 4,
+      "prestige": 2
+     },
+     "result": "诏书既下，长幼有序，群臣山呼。诸子虽有人不服，也只能俯首。"
+    },
+    {
+     "label": "择贤而立方为社稷",
+     "stat": "stewardship",
+     "dc": 9,
+     "success": {
+      "text": "君上考较诸子，择其贤者而立之。朝野服其公，国本遂安。",
+      "effects": {
+       "stability": 6,
+       "sci": 10,
+       "courtOpinion": 3
+      }
+     },
+     "failure": {
+      "text": "择贤之议一出，诸子争相结党，朝堂分裂，反而更甚从前。",
+      "effects": {
+       "stability": -6,
+       "courtOpinion": -4
+      }
+     }
+    },
+    {
+     "label": "密察诸子",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上暗遣心腹察诸子行止，得其实情，选用得其人。",
+      "effects": {
+       "prestige": 3,
+       "stability": 3,
+       "addCourtier": "intrigue"
+      }
+     },
+     "failure": {
+      "text": "密察之事为诸子所知，各自藏匿行迹，反在君前互相攻讦。",
+      "effects": {
+       "stability": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "late_fiscal",
+   "title": "府库告急",
+   "when": {
+    "minTurn": 145
+   },
+   "text": "府库连年用兵，入不敷出。岁末赏赉将发，度支称金帛不足，群臣请增赋或裁费。",
+   "choices": [
+    {
+     "label": "加赋于民",
+     "effects": {
+      "gold": 45,
+      "stability": -7
+     },
+     "result": "诏加田赋，府库稍充。乡间里巷却已传开怨声。"
+    },
+    {
+     "label": "裁撤冗官",
+     "effects": {
+      "gold": 25,
+      "stability": 1,
+      "courtOpinion": -5
+     },
+     "result": "一批闲曹被裁，省下不少俸禄。被裁者四处诉苦，朝中怨气渐生。"
+    },
+    {
+     "label": "借富室之资",
+     "effects": {
+      "gold": 35,
+      "prestige": -3,
+      "stability": -2
+     },
+     "result": "君上向豪商大族借金，许以厚利。府库暂济，市井却议论君上受制于人。"
+    }
+   ]
+  },
+  {
+   "id": "late_army_unrest",
+   "title": "军中怨望",
+   "when": {
+    "minTurn": 146,
+    "atWar": true
+   },
+   "text": "边军久戍，粮饷已欠数月。军中有怨言，诸将恐生变，急报入都。",
+   "choices": [
+    {
+     "label": "犒赏三军",
+     "effects": {
+      "gold": -35,
+      "stability": 2,
+      "prestige": 3
+     },
+     "result": "酒肉入营，士卒欢呼。边将趁势整军，军心稍定。"
+    },
+    {
+     "label": "严查克扣",
+     "stat": "intrigue",
+     "dc": 9,
+     "success": {
+      "text": "军资舞弊之案尽发，贪吏伏法，欠饷补发。军中欢声雷动。",
+      "effects": {
+       "gold": 12,
+       "stability": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "查案牵连甚广，军中将校人人自危，营中流言更盛。",
+      "effects": {
+       "stability": -5,
+       "prestige": -3
+      }
+     }
+    },
+    {
+     "label": "亲巡军营",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上亲至营中，解衣推食，与士卒同食。三军感泣，愿为君上死战。",
+      "effects": {
+       "prestige": 5,
+       "stability": 2
+      }
+     },
+     "failure": {
+      "text": "君上巡营时，有士卒当众鼓噪。护卫急护驾而回，军心愈显浮动。",
+      "effects": {
+       "prestige": -3,
+       "stability": -4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "late_border_raid",
+   "title": "边患大起",
+   "when": {
+    "minTurn": 147
+   },
+   "text": "北境边报：胡骑数万越塞而入，焚亭障、掠人畜。边将请益兵，朝中主战主和两议未决。",
+   "choices": [
+    {
+     "label": "发兵逐北",
+     "stat": "martial",
+     "dc": 9,
+     "success": {
+      "text": "大军出塞，连战皆捷，胡骑远遁。边地百姓焚香相迎。",
+      "effects": {
+       "prestige": 8,
+       "stability": 3,
+       "manpower": -8
+      }
+     },
+     "failure": {
+      "text": "轻敌深入，反为胡骑所诱。粮道被断，边军损兵折将而回。",
+      "effects": {
+       "prestige": -5,
+       "stability": -4,
+       "gold": -20
+      }
+     }
+    },
+    {
+     "label": "固守边塞",
+     "effects": {
+      "gold": -10,
+      "manpower": -3,
+      "stability": 2
+     },
+     "result": "边军收拢入堡，深沟高垒。胡骑掠无所获，遂引去。"
+    },
+    {
+     "label": "遣使议和",
+     "effects": {
+      "gold": -25,
+      "prestige": -2,
+      "stability": 3
+     },
+     "result": "使者携金帛出塞，胡酋许和而去。边地暂安，朝中主战者愤愤不平。"
+    }
+   ]
+  },
+  {
+   "id": "late_heresy",
+   "title": "妖言惑众",
+   "when": {
+    "minTurn": 148
+   },
+   "text": "有方士倡言“天变将至”，聚徒数千，闾里争奉其言。有司请禁，士林亦有为其张目者。",
+   "choices": [
+    {
+     "label": "禁毁其书",
+     "effects": {
+      "stability": 4,
+      "culture": -6,
+      "sci": -5
+     },
+     "result": "官军查封经卷，方士遁走。街巷安静下来，士林却私下藏起抄本。"
+    },
+    {
+     "label": "广开言路",
+     "effects": {
+      "culture": 8,
+      "sci": 8,
+      "stability": -3
+     },
+     "result": "君上下诏不罪言者。一时学派并起，清议纷纷，朝野秩序反显松散。"
+    },
+    {
+     "label": "亲试其术",
+     "stat": "intrigue",
+     "dc": 8,
+     "success": {
+      "text": "君上召方士入宫，当面试其术，破其虚妄。士林称快，流言自息。",
+      "effects": {
+       "prestige": 4,
+       "culture": 6,
+       "stability": 2
+      }
+     },
+     "failure": {
+      "text": "方士言辞诡辩，反借君上召见大张其势。城中信者更多。",
+      "effects": {
+       "prestige": -3,
+       "stability": -5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "late_corruption",
+   "title": "贪墨大案",
+   "when": {
+    "minTurn": 149
+   },
+   "text": "御史劾奏一部尚书贪墨军资，牵连郡守十余人。案牍如山，朝野侧目，或请严办，或请安定。",
+   "choices": [
+    {
+     "label": "彻查到底",
+     "stat": "intrigue",
+     "dc": 9,
+     "success": {
+      "text": "案牍尽发，赃金入府库，涉案者一一论罪。朝野震动，百官肃然。",
+      "effects": {
+       "gold": 30,
+       "prestige": 5,
+       "stability": 4,
+       "courtOpinion": -2
+      }
+     },
+     "failure": {
+      "text": "查案愈深，牵连愈广，朝臣人人自危，反使政务停摆。",
+      "effects": {
+       "stability": -4,
+       "courtOpinion": -5
+      }
+     }
+    },
+    {
+     "label": "只诛首恶",
+     "effects": {
+      "stability": 3,
+      "prestige": 2,
+      "courtOpinion": -1
+     },
+     "result": "尚书弃市，余者贬谪。朝野称快，亦有人暗松一口气。"
+    },
+    {
+     "label": "留中不发",
+     "effects": {
+      "gold": 10,
+      "stability": -4,
+      "courtOpinion": 2
+     },
+     "result": "奏章留中，风头渐过。被劾者感激涕零，御史却闭门称病。"
+    }
+   ]
+  },
+  {
+   "id": "late_old_guard",
+   "title": "元老持旧",
+   "when": {
+    "minTurn": 150
+   },
+   "text": "开国元老尚在朝者数人，颇持旧制，屡沮新法。今岁又有老臣当廷力争，称“祖宗之法不可变”。",
+   "choices": [
+    {
+     "label": "尊以虚位",
+     "effects": {
+      "prestige": 2,
+      "stability": 3,
+      "courtOpinion": 2
+     },
+     "result": "君上益其俸禄，尊以“国老”之名，而不使预机务。老臣体面犹存，新法得行。"
+    },
+    {
+     "label": "新旧并听",
+     "stat": "stewardship",
+     "dc": 9,
+     "success": {
+      "text": "君上命老臣与新进同议政事，择善而从。朝堂一时和衷共济。",
+      "effects": {
+       "sci": 10,
+       "stability": 3,
+       "prestige": 2
+      }
+     },
+     "failure": {
+      "text": "新旧两党争辩终日，政令朝出夕改，百官无所适从。",
+      "effects": {
+       "stability": -4,
+       "courtOpinion": -3
+      }
+     }
+    },
+    {
+     "label": "明正典刑",
+     "effects": {
+      "stability": 2,
+      "prestige": 3,
+      "courtOpinion": -5,
+      "manpower": -2
+     },
+     "result": "老臣下狱，新法再无掣肘。朝中老成之士却自此噤若寒蝉。"
+    }
+   ]
+  },
+  {
+   "id": "trait_brave",
+   "title": "勇武之君",
+   "when": {
+    "rulerTrait": "brave",
+    "minTurn": 3
+   },
+   "text": "君上素以勇武闻名。近日校场新铸兵器，诸将请君上亲临阅视，以示三军。",
+   "choices": [
+    {
+     "label": "亲临校场",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上弯弓射柳，三发皆中。三军欢呼，士气大振。",
+      "effects": {
+       "prestige": 4,
+       "stability": 2,
+       "manpower": 4
+      }
+     },
+     "failure": {
+      "text": "君上试弓时弦断伤指，诸将急忙遮掩。校场上的笑声压都压不住。",
+      "effects": {
+       "prestige": -2,
+       "stability": -2
+      }
+     }
+    },
+    {
+     "label": "命将练兵",
+     "effects": {
+      "gold": -10,
+      "manpower": 5,
+      "prestige": 1
+     },
+     "result": "诸将得令，日夜操演。校场杀声阵阵，君上在宫中也能听见。"
+    }
+   ]
+  },
+  {
+   "id": "trait_benevolent",
+   "title": "仁厚之君",
+   "when": {
+    "rulerTrait": "benevolent",
+    "minTurn": 3
+   },
+   "text": "郡县奏报今岁收成不丰。君上素以仁厚著称，朝臣皆观望君上如何处置。",
+   "choices": [
+    {
+     "label": "减免今岁赋税",
+     "effects": {
+      "gold": -20,
+      "stability": 5,
+      "prestige": 2
+     },
+     "result": "诏书一下，乡里奔走相告。府库少了一笔进项，百姓多了几分从容。"
+    },
+    {
+     "label": "开仓赈贫",
+     "effects": {
+      "gold": -15,
+      "stability": 4,
+      "culture": 3
+     },
+     "result": "粥棚设于四门，老弱得食。士人作歌记之，声传列国。"
+    }
+   ]
+  },
+  {
+   "id": "trait_scholar",
+   "title": "博学之君",
+   "when": {
+    "rulerTrait": "scholar",
+    "minTurn": 3
+   },
+   "text": "君上平日博览群书，近日得一部失传古籍，士林皆想一观。太学博士请君上示下。",
+   "choices": [
+    {
+     "label": "开筵讲学",
+     "effects": {
+      "gold": -10,
+      "culture": 8,
+      "sci": 15
+     },
+     "result": "君上讲经终日，听者忘倦。太学生把竹简抄了一遍又一遍。"
+    },
+    {
+     "label": "诏求遗书",
+     "effects": {
+      "gold": -15,
+      "sci": 20,
+      "culture": 5
+     },
+     "result": "郡县遍访藏书之家，残编断简陆续送入京师。"
+    }
+   ]
+  },
+  {
+   "id": "trait_strategist",
+   "title": "知兵之君",
+   "when": {
+    "rulerTrait": "strategist",
+    "minTurn": 3
+   },
+   "text": "君上素知兵事。边将新呈阵图，请君上裁示；朝中也有文臣担心君上过于尚武。",
+   "choices": [
+    {
+     "label": "校阅三军",
+     "stat": "martial",
+     "dc": 8,
+     "success": {
+      "text": "君上登台指麾，阵势变化如臂使指。边将叹服，士卒用命。",
+      "effects": {
+       "prestige": 4,
+       "manpower": 5
+      }
+     },
+     "failure": {
+      "text": "校阅时令旗错乱，两营相撞，军阵一时大乱。君上脸色铁青。",
+      "effects": {
+       "prestige": -3,
+       "gold": -10
+      }
+     }
+    },
+    {
+     "label": "修订兵书",
+     "effects": {
+      "sci": 15,
+      "prestige": 2
+     },
+     "result": "君上取历代战例，删繁就简，编成新书。边将得之，如获至宝。"
+    }
+   ]
+  },
+  {
+   "id": "trait_orator",
+   "title": "辩才之君",
+   "when": {
+    "rulerTrait": "orator",
+    "minTurn": 3
+   },
+   "text": "君上辞令敏捷，列国使节多有慕名而来者。近日数国使臣同时入朝，朝堂上好不热闹。",
+   "choices": [
+    {
+     "label": "遣使列国",
+     "effects": {
+      "gold": -10,
+      "relationsAll": 6,
+      "prestige": 2
+     },
+     "result": "使者分赴列国，携君上亲笔书信。诸国国君读罢，各有思量。"
+    },
+    {
+     "label": "设坛盟会",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上登坛陈辞，诸国使臣为之动容，争相缔约。",
+      "effects": {
+       "relationsAll": 8,
+       "prestige": 4
+      }
+     },
+     "failure": {
+      "text": "君上言辞虽壮，诸国使臣却各怀心思，盟约未成便纷纷辞归。",
+      "effects": {
+       "prestige": -2,
+       "relationsAll": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "trait_pious",
+   "title": "虔敬之君",
+   "when": {
+    "rulerTrait": "pious",
+    "minTurn": 3
+   },
+   "text": "君上敬天法祖，四时祭祀从不懈怠。今岁宗庙将行大祭，礼官请君上定仪节。",
+   "choices": [
+    {
+     "label": "大祭宗庙",
+     "effects": {
+      "gold": -15,
+      "stability": 4,
+      "culture": 6
+     },
+     "result": "钟鼓齐鸣，香烟缭绕。百姓观礼，皆感君上敬慎。"
+    },
+    {
+     "label": "斋戒祈年",
+     "stat": "charisma",
+     "dc": 8,
+     "success": {
+      "text": "君上斋戒三日，祷于宗庙。是岁风雨调和，国人皆称君上至诚。",
+      "effects": {
+       "stability": 5,
+       "culture": 5
+      }
+     },
+     "failure": {
+      "text": "斋戒之中君上偶感风寒，礼官惶恐，民间也有了闲话。",
+      "effects": {
+       "stability": -3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "trait_cruel",
+   "title": "暴虐之君",
+   "when": {
+    "rulerTrait": "cruel",
+    "minTurn": 3
+   },
+   "text": "君上素以严刑峻法闻名。近日狱中囚犯过多，廷尉请君上裁决，朝臣却多有微词。",
+   "choices": [
+    {
+     "label": "严刑立威",
+     "effects": {
+      "stability": 2,
+      "prestige": 2,
+      "culture": -3
+     },
+     "result": "诏令既下，刑徒塞道。市井一时噤声，士林却私下议论。"
+    },
+    {
+     "label": "宽刑安民",
+     "effects": {
+      "stability": 3,
+      "culture": 2,
+      "prestige": -1
+     },
+     "result": "君上忽降宽诏，释放轻罪囚徒。百姓感其意外之仁，朝中酷吏却面面相觑。"
+    }
+   ]
+  },
+  {
+   "id": "trait_greedy",
+   "title": "贪婪之君",
+   "when": {
+    "rulerTrait": "greedy",
+    "minTurn": 3
+   },
+   "text": "君上素好聚敛，府库日丰而民间颇有怨言。近日掌计之臣奏报，商税又增了不少。",
+   "choices": [
+    {
+     "label": "加征商税",
+     "effects": {
+      "gold": 22,
+      "stability": -3
+     },
+     "result": "关市之税又加一成。府库添了新帛，市井却多了几声咒骂。"
+    },
+    {
+     "label": "罢贡省费",
+     "effects": {
+      "gold": -10,
+      "stability": 3,
+      "courtOpinion": 2
+     },
+     "result": "君上忽罢四时贡献，朝臣与百姓都愣了一愣，继而交口称颂。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_kp_1",
+   "crisis": true,
+   "title": "开篇 · 春荒",
+   "text": "新朝初立，仓廪未实。开春青黄不接，郡县飞书告急，流民已聚于城外。",
+   "choices": [
+    {
+     "label": "开仓赈济",
+     "effects": {
+      "gold": -20,
+      "stability": 5,
+      "prestige": 1
+     },
+     "result": "粮车出城，饥民得食。朝野都记住了新君的第一道恩令。"
+    },
+    {
+     "label": "令富户出粟",
+     "effects": {
+      "gold": 10,
+      "stability": -4
+     },
+     "result": "豪强怨声载道，流民却暂得一口粥。"
+    },
+    {
+     "label": "遣使劝农",
+     "effects": {
+      "sci": 6,
+      "stability": 2
+     },
+     "result": "使者巡行阡陌，督修沟渠，田畴里渐渐又有了人声。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_kp_2",
+   "crisis": true,
+   "title": "开篇 · 群盗并起",
+   "text": "山泽之间群盗并起，商旅不通，郡兵屡剿屡散。",
+   "choices": [
+    {
+     "label": "发兵征剿",
+     "effects": {
+      "gold": -18,
+      "stability": 4,
+      "prestige": 2
+     },
+     "result": "官军荡平山寨，道路复通，只是府库又空了一截。"
+    },
+    {
+     "label": "招安为首者",
+     "effects": {
+      "gold": -8,
+      "stability": 2,
+      "manpower": 6
+     },
+     "result": "盗首受印归降，部众编入行伍；乡里仍有隐忧。"
+    },
+    {
+     "label": "只守城邑",
+     "effects": {
+      "stability": -3,
+      "gold": 6
+     },
+     "result": "盗众掠了乡野便退，城中安稳，乡民却暗暗心寒。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_qm_1",
+   "crisis": true,
+   "title": "启蒙 · 百家争鸣",
+   "text": "学派蜂起，士人聚于都下争论治国之道，朝中也分成了几派。",
+   "choices": [
+    {
+     "label": "立学宫取士",
+     "effects": {
+      "gold": -20,
+      "sci": 14,
+      "culture": 8
+     },
+     "result": "学宫落成，诸子各吐其说，国中学术为之一新。"
+    },
+    {
+     "label": "独尊一说",
+     "effects": {
+      "stability": 6,
+      "culture": -4
+     },
+     "result": "朝廷定于一尊，议论渐息，士人却各有去留。"
+    },
+    {
+     "label": "听其自便",
+     "effects": {
+      "culture": 8,
+      "stability": -2
+     },
+     "result": "不设禁令，市井之间辩声不绝。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_qm_2",
+   "crisis": true,
+   "title": "启蒙 · 盐铁之议",
+   "text": "盐铁利厚，朝议纷纷：官营则利归国库，私营则商贾富而民便。",
+   "choices": [
+    {
+     "label": "收归官营",
+     "effects": {
+      "gold": 26,
+      "stability": -3
+     },
+     "result": "盐铁之利尽入府库，市井间已有怨言。"
+    },
+    {
+     "label": "听民私营",
+     "effects": {
+      "gold": 8,
+      "stability": 3
+     },
+     "result": "商贾欢欣，抽分入税，府库也添了几分进项。"
+    },
+    {
+     "label": "官民分营",
+     "effects": {
+      "gold": 14,
+      "sci": 4,
+      "stability": 1
+     },
+     "result": "官营一半，民营一半，两边都说得过去。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_fz_1",
+   "crisis": true,
+   "title": "发展 · 大水决堤",
+   "text": "连日暴雨，大河决堤，田庐漂没，流民载道。",
+   "choices": [
+    {
+     "label": "征夫筑堤",
+     "effects": {
+      "gold": -30,
+      "stability": 4,
+      "prestige": 2
+     },
+     "result": "万人上堤，水势渐退。百姓称颂，府库吃紧。"
+    },
+    {
+     "label": "开仓抚流民",
+     "effects": {
+      "gold": -18,
+      "stability": 5
+     },
+     "result": "粥棚沿街摆开，饿殍渐少，士气稍定。"
+    },
+    {
+     "label": "徙民就食",
+     "effects": {
+      "gold": -8,
+      "manpower": 8,
+      "stability": -2
+     },
+     "result": "灾民北徙，他乡添了人手，故土却空了一片。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_fz_2",
+   "crisis": true,
+   "title": "发展 · 权臣当道",
+   "text": "朝中重臣久居枢要，门生遍于郡县，君上之令有时竟出不了宫门。",
+   "choices": [
+    {
+     "label": "收回权柄",
+     "effects": {
+      "stability": -4,
+      "prestige": 4,
+      "courtOpinion": -6
+     },
+     "result": "权臣交印归第，朝堂一夜之间静了下来。"
+    },
+    {
+     "label": "与之共治",
+     "effects": {
+      "gold": 8,
+      "sci": 6,
+      "stability": 2
+     },
+     "result": "君相同心，政务顺畅，只是君权又添了一层阴影。"
+    },
+    {
+     "label": "外放边郡",
+     "effects": {
+      "prestige": 1,
+      "stability": 1
+     },
+     "result": "以边任远之，朝中党羽一时失了首领。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zb_1",
+   "crisis": true,
+   "title": "争霸 · 邻邦挑衅",
+   "text": "邻国陈兵边境，遣使索地，言辞倨傲，列国都在看着我国的反应。",
+   "choices": [
+    {
+     "label": "强兵拒之",
+     "effects": {
+      "gold": -22,
+      "prestige": 4,
+      "stability": 2
+     },
+     "result": "边军列阵，来使无功而返，列国闻之侧目。"
+    },
+    {
+     "label": "割地求和",
+     "effects": {
+      "stability": -3,
+      "prestige": -4,
+      "gold": 6
+     },
+     "result": "使者携地券而归，举国上下都觉得抬不起头。"
+    },
+    {
+     "label": "合纵求援",
+     "effects": {
+      "gold": -10,
+      "relationsAll": 6
+     },
+     "result": "书信遍走列国，有几家愿意为我国的边疆说一句话了。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zb_2",
+   "crisis": true,
+   "title": "争霸 · 合纵连横",
+   "text": "列国之间使者往来不绝，或相约攻守，或互相窥探。",
+   "choices": [
+    {
+     "label": "重金结盟",
+     "effects": {
+      "gold": -24,
+      "relationsAll": 10
+     },
+     "result": "盟约既成，列国都知道了我国的钱袋与立场。"
+    },
+    {
+     "label": "静观其变",
+     "effects": {
+      "stability": 2,
+      "prestige": -1
+     },
+     "result": "君上按兵不动，静待列国自己先乱起来。"
+    },
+    {
+     "label": "散布流言",
+     "effects": {
+      "prestige": 3,
+      "relationsAll": -6
+     },
+     "result": "流言在列国宫廷里扎了根，谁也不知道下一个信谁。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zz_1",
+   "crisis": true,
+   "title": "终章 · 边关大战",
+   "text": "边境烽烟大起，敌国主力尽出，一场会战已在所难免。",
+   "choices": [
+    {
+     "label": "倾国迎战",
+     "effects": {
+      "gold": -30,
+      "prestige": 6,
+      "stability": 2
+     },
+     "result": "大军尽出，边关旌旗蔽日，胜负已在一战之间。"
+    },
+    {
+     "label": "凭城固守",
+     "effects": {
+      "gold": -12,
+      "stability": 4,
+      "prestige": 1
+     },
+     "result": "诸城坚壁清野，敌军顿于坚城之下。"
+    },
+    {
+     "label": "遣使议和",
+     "effects": {
+      "gold": -16,
+      "prestige": -3,
+      "stability": 3
+     },
+     "result": "和议既成，边关暂息兵戈，列国各有评说。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zz_2",
+   "crisis": true,
+   "title": "终章 · 储位之危",
+   "text": "诸子争位，朝中各有拥戴，储君之位悬而未决，人心浮动。",
+   "choices": [
+    {
+     "label": "早立太子",
+     "effects": {
+      "stability": 6,
+      "prestige": 2,
+      "courtOpinion": -4
+     },
+     "result": "储位既定，朝堂稍安，失意者却已生异心。"
+    },
+    {
+     "label": "暂缓其事",
+     "effects": {
+      "stability": -3,
+      "culture": 4
+     },
+     "result": "君上对此事闭口不言，暗流仍在宫墙下涌动。"
+    },
+    {
+     "label": "令诸子历练",
+     "effects": {
+      "sci": 8,
+      "culture": 6,
+      "stability": -2
+     },
+     "result": "诸子分赴郡县，各有建树，也各有党羽。"
+    }
+   ]
+  }
+ ],
+ "ERA_CRISES": [
+  {
+   "id": "crisis_kp_1",
+   "crisis": true,
+   "title": "开篇 · 春荒",
+   "text": "新朝初立，仓廪未实。开春青黄不接，郡县飞书告急，流民已聚于城外。",
+   "choices": [
+    {
+     "label": "开仓赈济",
+     "effects": {
+      "gold": -20,
+      "stability": 5,
+      "prestige": 1
+     },
+     "result": "粮车出城，饥民得食。朝野都记住了新君的第一道恩令。"
+    },
+    {
+     "label": "令富户出粟",
+     "effects": {
+      "gold": 10,
+      "stability": -4
+     },
+     "result": "豪强怨声载道，流民却暂得一口粥。"
+    },
+    {
+     "label": "遣使劝农",
+     "effects": {
+      "sci": 6,
+      "stability": 2
+     },
+     "result": "使者巡行阡陌，督修沟渠，田畴里渐渐又有了人声。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_kp_2",
+   "crisis": true,
+   "title": "开篇 · 群盗并起",
+   "text": "山泽之间群盗并起，商旅不通，郡兵屡剿屡散。",
+   "choices": [
+    {
+     "label": "发兵征剿",
+     "effects": {
+      "gold": -18,
+      "stability": 4,
+      "prestige": 2
+     },
+     "result": "官军荡平山寨，道路复通，只是府库又空了一截。"
+    },
+    {
+     "label": "招安为首者",
+     "effects": {
+      "gold": -8,
+      "stability": 2,
+      "manpower": 6
+     },
+     "result": "盗首受印归降，部众编入行伍；乡里仍有隐忧。"
+    },
+    {
+     "label": "只守城邑",
+     "effects": {
+      "stability": -3,
+      "gold": 6
+     },
+     "result": "盗众掠了乡野便退，城中安稳，乡民却暗暗心寒。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_qm_1",
+   "crisis": true,
+   "title": "启蒙 · 百家争鸣",
+   "text": "学派蜂起，士人聚于都下争论治国之道，朝中也分成了几派。",
+   "choices": [
+    {
+     "label": "立学宫取士",
+     "effects": {
+      "gold": -20,
+      "sci": 14,
+      "culture": 8
+     },
+     "result": "学宫落成，诸子各吐其说，国中学术为之一新。"
+    },
+    {
+     "label": "独尊一说",
+     "effects": {
+      "stability": 6,
+      "culture": -4
+     },
+     "result": "朝廷定于一尊，议论渐息，士人却各有去留。"
+    },
+    {
+     "label": "听其自便",
+     "effects": {
+      "culture": 8,
+      "stability": -2
+     },
+     "result": "不设禁令，市井之间辩声不绝。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_qm_2",
+   "crisis": true,
+   "title": "启蒙 · 盐铁之议",
+   "text": "盐铁利厚，朝议纷纷：官营则利归国库，私营则商贾富而民便。",
+   "choices": [
+    {
+     "label": "收归官营",
+     "effects": {
+      "gold": 26,
+      "stability": -3
+     },
+     "result": "盐铁之利尽入府库，市井间已有怨言。"
+    },
+    {
+     "label": "听民私营",
+     "effects": {
+      "gold": 8,
+      "stability": 3
+     },
+     "result": "商贾欢欣，抽分入税，府库也添了几分进项。"
+    },
+    {
+     "label": "官民分营",
+     "effects": {
+      "gold": 14,
+      "sci": 4,
+      "stability": 1
+     },
+     "result": "官营一半，民营一半，两边都说得过去。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_fz_1",
+   "crisis": true,
+   "title": "发展 · 大水决堤",
+   "text": "连日暴雨，大河决堤，田庐漂没，流民载道。",
+   "choices": [
+    {
+     "label": "征夫筑堤",
+     "effects": {
+      "gold": -30,
+      "stability": 4,
+      "prestige": 2
+     },
+     "result": "万人上堤，水势渐退。百姓称颂，府库吃紧。"
+    },
+    {
+     "label": "开仓抚流民",
+     "effects": {
+      "gold": -18,
+      "stability": 5
+     },
+     "result": "粥棚沿街摆开，饿殍渐少，士气稍定。"
+    },
+    {
+     "label": "徙民就食",
+     "effects": {
+      "gold": -8,
+      "manpower": 8,
+      "stability": -2
+     },
+     "result": "灾民北徙，他乡添了人手，故土却空了一片。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_fz_2",
+   "crisis": true,
+   "title": "发展 · 权臣当道",
+   "text": "朝中重臣久居枢要，门生遍于郡县，君上之令有时竟出不了宫门。",
+   "choices": [
+    {
+     "label": "收回权柄",
+     "effects": {
+      "stability": -4,
+      "prestige": 4,
+      "courtOpinion": -6
+     },
+     "result": "权臣交印归第，朝堂一夜之间静了下来。"
+    },
+    {
+     "label": "与之共治",
+     "effects": {
+      "gold": 8,
+      "sci": 6,
+      "stability": 2
+     },
+     "result": "君相同心，政务顺畅，只是君权又添了一层阴影。"
+    },
+    {
+     "label": "外放边郡",
+     "effects": {
+      "prestige": 1,
+      "stability": 1
+     },
+     "result": "以边任远之，朝中党羽一时失了首领。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zb_1",
+   "crisis": true,
+   "title": "争霸 · 邻邦挑衅",
+   "text": "邻国陈兵边境，遣使索地，言辞倨傲，列国都在看着我国的反应。",
+   "choices": [
+    {
+     "label": "强兵拒之",
+     "effects": {
+      "gold": -22,
+      "prestige": 4,
+      "stability": 2
+     },
+     "result": "边军列阵，来使无功而返，列国闻之侧目。"
+    },
+    {
+     "label": "割地求和",
+     "effects": {
+      "stability": -3,
+      "prestige": -4,
+      "gold": 6
+     },
+     "result": "使者携地券而归，举国上下都觉得抬不起头。"
+    },
+    {
+     "label": "合纵求援",
+     "effects": {
+      "gold": -10,
+      "relationsAll": 6
+     },
+     "result": "书信遍走列国，有几家愿意为我国的边疆说一句话了。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zb_2",
+   "crisis": true,
+   "title": "争霸 · 合纵连横",
+   "text": "列国之间使者往来不绝，或相约攻守，或互相窥探。",
+   "choices": [
+    {
+     "label": "重金结盟",
+     "effects": {
+      "gold": -24,
+      "relationsAll": 10
+     },
+     "result": "盟约既成，列国都知道了我国的钱袋与立场。"
+    },
+    {
+     "label": "静观其变",
+     "effects": {
+      "stability": 2,
+      "prestige": -1
+     },
+     "result": "君上按兵不动，静待列国自己先乱起来。"
+    },
+    {
+     "label": "散布流言",
+     "effects": {
+      "prestige": 3,
+      "relationsAll": -6
+     },
+     "result": "流言在列国宫廷里扎了根，谁也不知道下一个信谁。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zz_1",
+   "crisis": true,
+   "title": "终章 · 边关大战",
+   "text": "边境烽烟大起，敌国主力尽出，一场会战已在所难免。",
+   "choices": [
+    {
+     "label": "倾国迎战",
+     "effects": {
+      "gold": -30,
+      "prestige": 6,
+      "stability": 2
+     },
+     "result": "大军尽出，边关旌旗蔽日，胜负已在一战之间。"
+    },
+    {
+     "label": "凭城固守",
+     "effects": {
+      "gold": -12,
+      "stability": 4,
+      "prestige": 1
+     },
+     "result": "诸城坚壁清野，敌军顿于坚城之下。"
+    },
+    {
+     "label": "遣使议和",
+     "effects": {
+      "gold": -16,
+      "prestige": -3,
+      "stability": 3
+     },
+     "result": "和议既成，边关暂息兵戈，列国各有评说。"
+    }
+   ]
+  },
+  {
+   "id": "crisis_zz_2",
+   "crisis": true,
+   "title": "终章 · 储位之危",
+   "text": "诸子争位，朝中各有拥戴，储君之位悬而未决，人心浮动。",
+   "choices": [
+    {
+     "label": "早立太子",
+     "effects": {
+      "stability": 6,
+      "prestige": 2,
+      "courtOpinion": -4
+     },
+     "result": "储位既定，朝堂稍安，失意者却已生异心。"
+    },
+    {
+     "label": "暂缓其事",
+     "effects": {
+      "stability": -3,
+      "culture": 4
+     },
+     "result": "君上对此事闭口不言，暗流仍在宫墙下涌动。"
+    },
+    {
+     "label": "令诸子历练",
+     "effects": {
+      "sci": 8,
+      "culture": 6,
+      "stability": -2
+     },
+     "result": "诸子分赴郡县，各有建树，也各有党羽。"
+    }
+   ]
+  }
+ ]
+}

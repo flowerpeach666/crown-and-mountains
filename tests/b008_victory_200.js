@@ -90,6 +90,8 @@ function runSession(profileId, seed, victoryType) {
   globalThis.__bot = {};
   globalThis.__botLast = null;
   globalThis.__armyReady = false;
+  // Fresh per-session bot globals (same as a standalone diagnostics process).
+  ['__tradeWarUsed', '__tradeLog', '__cultureLog', '__resLog', '__religionLog', '__greatLog'].forEach(k => { delete globalThis[k]; });
   window.__playSetup(PROFILES[profileId]);
   handleModals(st, civ);
   let target = null;
@@ -149,7 +151,7 @@ for (const s of sessions) {
 
 if (missing.length) {
   console.log('TODO/XFAIL B-008: ' + missing.join(' | '));
-  console.log('Known blocker: AI field armies grow to 100-300 full-strength divisions; the 26-division bot cannot hold captured capitals or defeat those stacks within 200 years.');
+  console.log('Known blocker: AI field armies grow to 100-300 full-strength divisions; the unlimited-recruit bot still cannot hold captured capitals or defeat those stacks within 200 years.');
   if (strict) {
     console.error('B008_REQUIRE_VICTORY=1: B-008 victory assertions failed');
     process.exit(1);

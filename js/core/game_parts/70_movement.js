@@ -259,17 +259,28 @@
   function detailForUI(d, effective) {
     if (!d) return null;
     return {
-      power: Math.round(effective), base: Math.round(d.base), modPct: d.modPart, leaderPct: d.leaderPart,
-      counterPct: d.counterAvg - 1, cavPct: d.cavMult - 1, riverPct: d.riverMult - 1, cavShare: d.cavShare, flankPct: (d.flankMult || 1) - 1, levelPct: d.levelPct || 0
+      power: Math.round(effective), base: Math.round(d.base), baseRaw: d.baseRaw !== undefined ? Math.round(d.baseRaw) : Math.round(d.base),
+      modPct: d.modPart, leaderPct: d.leaderPart || 0,
+      leaderName: d.leaderName || '', leaderMartialPart: d.leaderMartialPart || 0, leaderProwessPart: d.leaderProwessPart || 0, leaderTraitPart: d.leaderTraitPart || 0,
+      counterPct: d.counterAvg - 1, cavPct: d.cavMult - 1, riverPct: d.riverMult - 1, cavShare: d.cavShare, flankPct: (d.flankMult || 1) - 1, levelPct: d.levelPct || 0,
+      supply: d.supply, supplyLabel: d.supplyLabel || '', supplyMult: d.supplyMult !== undefined ? d.supplyMult : 1,
+      orgMult: d.orgMult !== undefined ? d.orgMult : 1, moraleMult: d.moraleMult !== undefined ? d.moraleMult : 1,
+      org: d.org, morale: d.morale, frontMult: d.frontMult !== undefined ? d.frontMult : 1, fortMult: d.fortMult !== undefined ? d.fortMult : 1,
+      navyMult: d.navyMult !== undefined ? d.navyMult : 1, weatherMult: d.weatherMult !== undefined ? d.weatherMult : 1,
+      weatherId: d.weatherId || '', weatherName: d.weatherName || '', frontBonus: d.frontBonus || 0,
+      terrainFitPct: d.terrainFitPct || 0, terrainFit: d.terrainFit || null
     };
   }
-  // 战前评估（不改状态、不耗 MP）：返回战力拆解、预计胜率；tacticId 为即将采用的战术
-  function previewAttack(st, civId, armyId, targetIdx, tacticId) {
+  // 战前评估（不改状态、不耗 MP）：返回战力拆解、预计胜率；tacticId 为即将采用的战术，formationId 为当前阵型（按野战主力阶段估算）
+  // opts（可选，纯预估）：{ leaderId: 候选主将 / null, templateId: 候选编制 }，用于换将/换编制的差额模拟
+  function previewAttack(st, civId, armyId, targetIdx, tacticId, formationId, opts) {
     var army = getArmy(st, armyId);
     if (!army || army.owner !== civId) return { ok: false, msg: '军团不存在' };
     if (army.settler) return { ok: false, msg: '拓荒队不能作战' };
+    var simArmy = estimateArmyVariant(army, opts);
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
-    var cavShare = cavShareOf(st, army);
+    var fm = (C.FORMATION_BY_ID && C.FORMATION_BY_ID[formationId]) || null;
+    var cavShare = cavShareOf(st, simArmy);
     if (tactic.needCav && cavShare < tactic.needCav) return { ok: false, msg: '「' + tactic.name + '」需骑军占比≥' + Math.round(tactic.needCav * 100) + '%' };
     var tt = st.tiles[targetIdx], ter = C.TERRAIN[tt.terrain];
     var city = cityCenterAt(st, targetIdx);
@@ -289,10 +300,10 @@
       var defCiv = getCiv(st, city.owner);
       var defCompAll = {};
       st.armies.forEach(function (x) { if (x.tile === targetIdx && x.owner === city.owner && !x.settler) addComp(defCompAll, compOf(st, x)); });
-      var cd = cityDefense(st, defCiv, city, compOf(st, army));
-      var attD = powerDetail(st, army, 'atk', city.tile, defCompAll);
+      var cd = cityDefense(st, defCiv, city, compOf(st, simArmy));
+      var attD = powerDetail(st, simArmy, 'atk', city.tile, defCompAll);
       var attMods = getMods(st, getCiv(st, civId));
-      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul;
+      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
       if (civId === -1) A *= 0.9;
       if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((getCiv(st, civId) && getCiv(st, civId).navy) || 0) * 0.04);
       var D = cd.total;
@@ -304,13 +315,13 @@
         city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length }
       };
     }
-    if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, army, 'atk', targetIdx, {}), armyPower(st, army, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
-    var attComp = compOf(st, army), defComp = compOf(st, targetArmy);
-    var attD2 = powerDetail(st, army, 'atk', targetIdx, defComp);
+    if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, simArmy, 'atk', targetIdx, {}), armyPower(st, simArmy, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
+    var attComp = compOf(st, simArmy), defComp = compOf(st, targetArmy);
+    var attD2 = powerDetail(st, simArmy, 'atk', targetIdx, defComp);
     var defD2 = powerDetail(st, targetArmy, 'def', targetIdx, attComp);
-    var A2 = attD2.total * tactic.atkMul; if (civId === -1) A2 *= 0.9;
+    var A2 = attD2.total * tactic.atkMul * (fm ? fm.atk[1] : 1); if (civId === -1) A2 *= 0.9;
     var terrainMult = tactic.ignoreTerrain ? 1 : (1 + (ter.def || 0) / 100);
-    var D2 = defD2.total * terrainMult;
+    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1);
     return {
       ok: true, kind: 'field', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def, terrainIgnored: !!tactic.ignoreTerrain,
       targetName: armyName(st, targetArmy), winProb: estimateWin(A2, D2), dmgIfWin: 0,

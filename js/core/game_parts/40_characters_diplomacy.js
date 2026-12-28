@@ -167,7 +167,7 @@
       civ.rulerHistory.push({ charId: heir.id, name: heir.name, startYear: st.year, endYear: null, eulogy: null });
     }
     heir.crownedYear = st.year;
-    var msg = '【国丧】' + civ.name + '国君' + oldRuler.name + '薨，年' + oldRuler.age + '。' + heir.name + '即位' + (heir.age < 16 ? '（年幼，由朝臣辅政）' : '') + '。';
+    var msg = '【国丧】' + civ.name + '国君' + oldRuler.name + '去世，享年' + oldRuler.age + '岁。' + heir.name + '即位' + (heir.age < 16 ? '（年幼，由朝臣辅政）' : '') + '。';
     addLog(st, 'char', msg, civ.id);
     notify(st, civ.id, msg);
     if (civ.onRulerChanged) civ.onRulerChanged(oldRuler, heir);

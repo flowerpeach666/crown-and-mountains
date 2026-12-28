@@ -47,7 +47,7 @@ try:
     b.click(".nation-card", 0)
     time.sleep(0.6)
     check(b.eval("!!LC.state"), "点击国家卡后进入游戏")
-    check(b.eval("document.querySelector('.modal-title') && document.querySelector('.modal-title').textContent") == "执掌国政", "新局显示指引弹窗")
+    check(b.eval("document.querySelector('.modal-title') && document.querySelector('.modal-title').textContent") == "治国手册", "新局显示治国手册（开局指引）")
     shot(b, "ui_guide.png")
     b.click('[data-action="guide-close"]')
     time.sleep(0.3)

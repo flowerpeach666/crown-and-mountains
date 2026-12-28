@@ -14,6 +14,7 @@
     civName: civName, getRuler: getRuler, getHeir: getHeir, getChildren: getChildren, getCourtiers: getCourtiers,
     charStats: charStats, getMods: getMods, templateAvailable: templateAvailable, deriveTemplate: LC.deriveTemplate,
     cityYields: cityYields, civIncome: civIncome, cityDefense: cityDefense, armyPower: armyPower, powerDetail: powerDetail,
+    terrainFitInfo: terrainFitInfo, terrainFitTemplate: terrainFitTemplate, terrainFitShareOfComp: terrainFitShareOfComp, TERRAIN_FIT_STATS: TERRAIN_FIT_STATS, TERRAIN_FIT_UNITS: TERRAIN_FIT_UNITS,
     maxArmyMP: maxArmyMP, cavShareOf: cavShareOf, compOf: compOf, armyName: armyName, armiesAt: armiesAt, civMilitaryPower: civMilitaryPower,
     startFocus: startFocus, focusState: focusState, blockedByExcl: blockedByExcl, reqMet: reqMet,
     startResearch: startResearch, techAvailable: techAvailable, allocateResearch: allocateResearch,
