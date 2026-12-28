@@ -21,12 +21,22 @@
   function maybeEvent(st) {
     var civ = getCiv(st, st.playerCiv);
     if (!civ || !civ.alive) return null;
+    // 0.7.25 B13 事件链：先结清到期的后续事件（链事件不进入随机池）
+    if (st.pendingChains && st.pendingChains.length) {
+      var due = null;
+      for (var ci = 0; ci < st.pendingChains.length; ci++) { if (st.pendingChains[ci].dueTurn <= st.turn) { due = st.pendingChains[ci]; break; } }
+      if (due) {
+        st.pendingChains = st.pendingChains.filter(function (x) { return x !== due; });
+        var cev = C.EVENT_BY_ID[due.id];
+        if (cev) { st.seen[cev.id] = (st.seen[cev.id] || 0) + 1; st.eventHistory.push(cev.id); if (st.eventHistory.length > 30) st.eventHistory.shift(); st.turnsSinceEvent = 0; return cev; }
+      }
+    }
     st.turnsSinceEvent++;
     if (st.turn < 2) return null;
     var force = st.turnsSinceEvent >= 3;
     if (!force && !R.chance(st, 0.42)) return null;
     var pool = [];
-    for (var i = 0; i < C.EVENTS.length; i++) if (!C.EVENTS[i].crisis && eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
+    for (var i = 0; i < C.EVENTS.length; i++) if (!C.EVENTS[i].crisis && !C.EVENTS[i].chain && eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
     if (!pool.length) return null;
     var latePool = pool.filter(function (e) { return e.when && e.when.minTurn && e.when.minTurn >= 81; });
     if (latePool.length && R.chance(st, 0.6)) pool = latePool;
@@ -75,6 +85,7 @@
       text = br.text; effects = br.effects || {};
     } else { text = ch.result || ''; effects = ch.effects || {}; }
     applyEffects(st, civ, effects, 'event');
+    scheduleChain(st, ev.id);
     var ctxText = eventText(st, ev.title + '：' + ch.label + '。' + text);
     addLog(st, 'event', '【' + eventText(st, ev.title) + '】' + ctxText, civ.id);
     st.pendingEvent = null;
@@ -299,6 +310,7 @@
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
     processProvinces(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
+    processWarWeariness(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }
     resetAllArmyMP(st);
     processMoveOrders(st);
@@ -342,6 +354,7 @@
     checkGreatPeople(st);
     checkTutorial(st);
     var newVictories = checkVictory(st, atEnd);
+    if (!newVictories.length && !st.finished && checkRivalVictory(st)) finished = true;
     advanceEra(st);
     processWorldWar(st);
     checkWorldWar(st);
@@ -431,4 +444,141 @@
     var r = R.rand(st) * total;
     for (var i = 0; i < ws.length; i++) { r -= ws[i][1]; if (r <= 0) return ws[i][0]; }
     return 'clear';
+  }
+
+  // ---------- 0.7.25 B13 事件链（2–3 环，前因后果接续；不进入随机事件池） ----------
+  var CHAIN_EVENTS = [
+    { id: 'chain_drought_2', chain: true, title: '旱后余波', text: '大旱虽过，流民还没有散尽。{courtier}来奏：城外粥棚日日排着长队，府库已见了底；若此时撒手，怕是要生出民变。', choices: [
+      { label: '继续开仓赈济', effects: { gold: -20, stability: 5, culture: 2 }, result: '你又开了一批粮仓。饥民扶老携幼，在城门外叩谢君恩；国库却又轻了一截。' },
+      { label: '以工代赈，修渠垦荒', effects: { gold: -10, manpower: 6, stability: -1 }, result: '你下令流民按丁编伍，开渠垦荒。人心略有怨言，但新渠两旁很快有了烟火气。' } ] },
+    { id: 'chain_drought_3', chain: true, title: '新渠落成', text: '当年大旱的余波，终于化成了田边的两道水渠。乡老说，这是君上一念之仁换来的。', choices: [
+      { label: '褒奖督办官吏', effects: { prestige: 5, stability: 2 }, result: '你下诏褒奖督办官吏。新渠两岸的父老，把诏书上的年号刻在了渠首的石碑上。' },
+      { label: '免受灾诸县一年赋税', effects: { gold: -15, stability: 4 }, result: '诏令一下，诸县欢声雷动；只是府库的账上，又多了一笔赤字。' } ] },
+    { id: 'chain_border_2', chain: true, title: '边将拥兵', text: '上次那位在边关崭露头角的将领，如今已拥兵自重。{courtier}密奏：军中只知将令，不知朝命。', choices: [
+      { label: '召还入朝，明升暗夺', effects: { stability: 3, prestige: 2 }, result: '你以“入朝议事”为名召其回京，另派心腹接管边军。边关一时议论纷纷，总算没出乱子。' },
+      { label: '加官进爵，先稳住他', effects: { prestige: -3, gold: -10, stability: -1 }, result: '使者带着节钺与赏金去了边关。将领叩谢天恩，可朝中私下都说，天子已怯了。' } ] },
+    { id: 'chain_border_3', chain: true, title: '边关捷报', text: '边关传来捷报：那位曾让朝堂猜忌的将领，率旧部击退了来犯之敌，斩获甚众。', choices: [
+      { label: '犒赏三军', effects: { gold: -25, prestige: 6 }, result: '你遣使犒军，赏赐丰厚。边军高呼万岁，威望传遍四方。' },
+      { label: '调其回朝任要职', effects: { prestige: -2, stability: 3 }, result: '你以“论功行赏”为名调其回朝。新职体面，兵权却交了出去；朝野都看得明白。' } ] },
+    { id: 'chain_trade_2', chain: true, title: '商帮坐大', text: '上一纸商路文书之后，几路商帮越做越大。{courtier}奏道：市井间的行会如今可与官府分庭抗礼。', choices: [
+      { label: '收归官营，充实府库', effects: { gold: 18, stability: -2 }, result: '你下令把大宗商货收归官营。国库立刻厚了一截，商人们却怨声载道。' },
+      { label: '扶植商帮，与民共利', effects: { gold: 8, culture: 2 }, result: '你赐了几块匾额，又许了商帮些便利。街市愈发热闹，行会也记着朝廷的好。' } ] },
+    { id: 'chain_trade_3', chain: true, title: '商路新局', text: '数年经营，那条商路已成了列国间最热闹的一条。边市上，异国的商队比往年多了一倍。', choices: [
+      { label: '开埠通商，广招客商', effects: { gold: 25, prestige: 2 }, result: '你下令开埠，减了些苛捐。四方的商队闻风而来，市面上的钱声响成一片。' },
+      { label: '整肃税关，严查偷漏', effects: { gold: 12, stability: 2 }, result: '税关换了新吏，账目清了，偷漏少了。商旅略有怨言，可府库的进项实打实多了。' } ] }
+  ];
+  var CHAIN_STARTS = {
+    drought: { next: 'chain_drought_2', delay: 2 },
+    border_general: { next: 'chain_border_2', delay: 2 },
+    foreign_trade: { next: 'chain_trade_2', delay: 2 }
+  };
+  var CHAIN_STEPS = {
+    chain_drought_2: { next: 'chain_drought_3', delay: 2 },
+    chain_border_2: { next: 'chain_border_3', delay: 2 },
+    chain_trade_2: { next: 'chain_trade_3', delay: 2 }
+  };
+  function ensureChainRegistry() {
+    if (!C.EVENTS) return;
+    CHAIN_EVENTS.forEach(function (e) { if (!C.EVENT_BY_ID[e.id]) { C.EVENTS.push(e); C.EVENT_BY_ID[e.id] = e; } });
+  }
+  ensureChainRegistry();
+  function scheduleChain(st, eventId) {
+    var nx = CHAIN_STARTS[eventId] || CHAIN_STEPS[eventId];
+    if (!nx || !C.EVENT_BY_ID[nx.next]) return;
+    if (!st.pendingChains) st.pendingChains = [];
+    if (st.pendingChains.some(function (x) { return x.id === nx.next; })) return;
+    st.pendingChains.push({ id: nx.next, dueTurn: (st.turn || 1) + nx.delay, from: eventId });
+  }
+  // ---------- 0.7.26 B12② 列国也冲经济/文化胜利：同条件、同保持年数；达标就结束推演，前 1–2 年给预警 ----------
+  function rivalWarn(st, c, type, hold, need) {
+    st.rivalWarned = st.rivalWarned || {};
+    var key = c.id + ':' + type;
+    if (st.rivalWarned[key]) return;
+    st.rivalWarned[key] = st.year;
+    var msg = '【警告】' + c.name + ' 的' + (type === 'economic' ? '经济' : '文化') + '胜利在望：已满足条件并保持 ' + hold + '/' + need + ' 年，若放任将在一两年内取胜——可断其商路/禁运/倾销、压其文化，或直接宣战。';
+    notify(st, st.playerCiv, msg); addLog(st, 'diplo', msg, st.playerCiv);
+  }
+  function checkRivalVictory(st) {
+    if (!st || st.finished) return null;
+    if (st.rivalVictory) return st.rivalVictory;
+    for (var i = 0; i < st.civs.length; i++) {
+      var c = st.civs[i]; if (!c || !c.alive || c.id === st.playerCiv) continue;
+      var needE = economicRule(st).holdYears || 5;
+      if (economicConditionsMet(st, c)) {
+        var holdE = c.tradeVictoryHold || 0;
+        if (holdE >= needE) {
+          st.rivalVictory = { civId: c.id, civName: c.name, type: 'economic', year: st.year, hold: holdE, need: needE, acked: false };
+          st.finished = true;
+          addLog(st, 'diplo', '【胜负已分】' + c.name + '以商路称霸列国，达成经济胜利。', c.id);
+          notify(st, st.playerCiv, c.name + ' 达成经济胜利（商路帝国）——列国胜负已分。');
+          return st.rivalVictory;
+        }
+        if (holdE >= Math.max(1, needE - 2)) rivalWarn(st, c, 'economic', holdE, needE);
+      }
+      var cc = C.CULTURE_VICTORY || {}, needC = cc.holdYears || 5;
+      if (cultureConditionsMet(st, c)) {
+        var holdC = c.cultureVictoryHold || 0;
+        if (holdC >= needC) {
+          st.rivalVictory = { civId: c.id, civName: c.name, type: 'culture', year: st.year, hold: holdC, need: needC, acked: false };
+          st.finished = true;
+          addLog(st, 'diplo', '【胜负已分】' + c.name + '文教远播，列国归心，达成文化胜利。', c.id);
+          notify(st, st.playerCiv, c.name + ' 达成文化胜利（文明灯塔）——列国胜负已分。');
+          return st.rivalVictory;
+        }
+        if (holdC >= Math.max(1, needC - 2)) rivalWarn(st, c, 'culture', holdC, needC);
+      }
+    }
+    return null;
+  }
+  // ---------- 0.7.25 A1 胜利进度：五条胜利各自还差什么（只读，阈值与 checkVictory 同源） ----------
+  function victoryProgress(st) {
+    var out = [];
+    var civ = getCiv(st, st.playerCiv);
+    if (!civ || !civ.alive) return out;
+    var byId = {};
+    C.VICTORY_ORDER.forEach(function (id) {
+      var t = C.VICTORY_TYPES[id] || {};
+      byId[id] = { id: id, name: t.name || id, desc: t.desc || '', done: !!(st.victories && st.victories[id]), year: (st.victories && st.victories[id]) ? st.victories[id].year : null, items: [], ready: false, hint: '' };
+    });
+    var others = st.civs.filter(function (c) { return c.alive && c.id !== civ.id; });
+    var un = byId.unification;
+    un.items.push({ label: '尚存列国', cur: others.length, need: 0, ok: others.length === 0 });
+    if (others.length) un.hint = '还剩 ' + others.map(function (c) { return c.name; }).join('、') + ' 未灭。';
+    un.ready = others.length === 0;
+    var caps = ensureOriginalCapitals(st);
+    var ownedCaps = caps.filter(function (o) { var c = getCity(st, o.cityId); return c && c.owner === civ.id; });
+    var missing = caps.filter(function (o) { var c = getCity(st, o.cityId); return !(c && c.owner === civ.id); });
+    var dom = byId.domination;
+    dom.items.push({ label: '已控原始首都', cur: ownedCaps.length, need: caps.length, ok: caps.length > 0 && ownedCaps.length >= caps.length });
+    if (missing.length) dom.hint = '尚缺：' + missing.map(function (o) { var c = getCity(st, o.cityId); return (c ? c.name : o.name) + '（' + (c ? civName(st, c.owner) : '无主') + '）'; }).join('、') + '。';
+    dom.ready = caps.length > 0 && ownedCaps.length >= caps.length;
+    var ev = evaluate(st), rank = 0, myScore = 0;
+    ev.rows.forEach(function (r, i) { if (r.civId === civ.id) { rank = i + 1; myScore = r.score; } });
+    var topScore = ev.rows.length ? ev.rows[0].score : 0;
+    var hs = byId.highScore;
+    hs.items.push({ label: '当前名次', cur: rank, need: 1, ok: rank === 1 });
+    hs.items.push({ label: '距第一名分差', cur: Math.max(0, topScore - myScore), need: 0, ok: rank === 1 });
+    hs.hint = rank === 1 ? '当前列国第一；第 ' + (C.MAX_TURNS || 200) + ' 年结算时保持第一即达成。' : '当前第 ' + rank + ' 名，距第一还差 ' + Math.max(0, topScore - myScore) + ' 分（' + (C.MAX_TURNS || 200) + ' 年结算时看）。';
+    hs.ready = rank === 1 && st.year >= (C.MAX_TURNS || 200);
+    var er = economicRule(st), ts = tradeSummary(st, civ);
+    var eMinRoutes = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minRoutes) || 0, eMinYear = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minYear) || 0;
+    var ec = byId.economic;
+    ec.items.push({ label: '世界贸易份额', cur: Math.round((ts.share || 0) * 10) / 10, need: er.sharePct, unit: '%', ok: ts.share >= er.sharePct });
+    ec.items.push({ label: '贸易顺差', cur: Math.round((ts.balance || 0) * 10) / 10, need: (er.minSurplus || 0) + 0.01, ok: ts.balance > (er.minSurplus || 0) });
+    ec.items.push({ label: '活跃商路', cur: ts.activeRoutes || 0, need: eMinRoutes, ok: (ts.activeRoutes || 0) >= eMinRoutes });
+    ec.items.push({ label: '保持年数', cur: civ.tradeVictoryHold || 0, need: er.holdYears, ok: (civ.tradeVictoryHold || 0) >= er.holdYears });
+    ec.items.push({ label: '门槛年份', cur: st.year, need: eMinYear, ok: st.year >= eMinYear });
+    ec.ready = economicConditionsMet(st, civ) && (civ.tradeVictoryHold || 0) >= er.holdYears;
+    if (st.year < eMinYear) ec.hint = '第 ' + eMinYear + ' 年起才结算，还差 ' + (eMinYear - st.year) + ' 年。';
+    var cc = C.CULTURE_VICTORY || {}, cs = cultureSummary(st, civ);
+    var cu = byId.culture;
+    cu.items.push({ label: '认可我国文化的城市', cur: Math.round((cs.acceptPct || 0) * 10) / 10, need: cc.cityPct || 60, unit: '%', ok: (cs.acceptPct || 0) >= (cc.cityPct || 60) });
+    cu.items.push({ label: '文化影响力份额', cur: Math.round((cs.share || 0) * 10) / 10, need: cc.sharePct || 0, unit: '%', ok: (cs.share || 0) >= (cc.sharePct || 0) });
+    cu.items.push({ label: '世界奇观', cur: cs.wonders || 0, need: cc.minWonders || 0, ok: (cs.wonders || 0) >= (cc.minWonders || 0) });
+    cu.items.push({ label: '保持年数', cur: civ.cultureVictoryHold || 0, need: cc.holdYears || 0, ok: (civ.cultureVictoryHold || 0) >= (cc.holdYears || 0) });
+    cu.items.push({ label: '门槛年份', cur: st.year, need: cc.minYear || 0, ok: st.year >= (cc.minYear || 0) });
+    cu.ready = cultureConditionsMet(st, civ) && (civ.cultureVictoryHold || 0) >= (cc.holdYears || 0);
+    if (st.year < (cc.minYear || 0)) cu.hint = '第 ' + (cc.minYear || 0) + ' 年起才结算，还差 ' + ((cc.minYear || 0) - st.year) + ' 年。';
+    C.VICTORY_ORDER.forEach(function (id) { out.push(byId[id]); });
+    return out;
   }

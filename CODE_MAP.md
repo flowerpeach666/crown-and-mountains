@@ -2,6 +2,21 @@
 
 > 用于新会话快速定位；除非要改核心，不必通读 `game.js` 等大文件。改完任何 JS/CSS 记得重建单文件并跑测试（见 HANDOFF）。
 
+## 0.7.23 玩法可读性 / 地形契合 / 七城 bot / 文案统一（2026-12-23～28）
+- `js/ui/ui.js`：`U.charRole`（统一在岗显示，含 `governsProv` 总督）；`U._armyOpportunity`、`U.yearItems`、`U.yearAdvice`（至多 3 条）、`U.adviceButtonsHTML`、`U.showYearAdvice`；`renderTop` 顶栏「本年」chip（`advice-chip`/`advice-open`）；`renderOutliner` 顶部「本年要点」（`.ol-adv`）；`endTurnChecks` 改为 `return U.yearItems()`；`showEndTurnConfirm`/`jumpToCheck` 重写（先建议后其余、直达页/城/军、`religion` 滚到 `#cpRelig`）；`handleAction` 增 `advice-open`/`advice-jump`；朝堂/城市外放下拉用 `U.charRole`，总督任职时下拉加只读 `__provgovernor` 项；军团页组合收益卡加「地形契合」行与 `terrainHint`；征募卡加适性地形；`techActionText`（科技行写解锁与资源显形）；奇观/政策卡/未解锁编制按条件 `details.fold` 折叠；外交商贸按国 `details.civ-trade`；城市页引导卡标题「前 15 年」；`U.openTab` 为页跳转统一入口（`#tabs` 已无，旧 `data-tab` 仍可用）。
+- `js/ui/overlays.js`：`manualTabsHTML/showManualShell/showManual`（治国手册三页签：guide/tutorial/rules，旧 `showGuide/showTutorial/showHelp` 共用壳与关闭逻辑 `closeHelp/closeManual`、`_manualFromStart`）；`showSummary` 末尾「下一年要点」；战前评估 `breakdownHTML` 增 `terrainFit` 行与全部乘数；`pvRow`/`multTxt`；战前差额模拟 `simRow/simGroup`（换主将/换编制/换阵型，`previewAttack` 第 6 参 formationId、第 7 参 opts）；开始页副标题改版本号、帮助文本按现 UI/规则改。
+- `js/core/game_parts/30_war.js`：新增 `estimateArmyVariant(army, opts)`（副本，不改真实部队；opts: `leaderId` 含 null / `templateId`）。
+- `js/core/game_parts/31_province.js`：新增 `TERRAIN_FIT_STATS/TERRAIN_FIT_UNITS/terrainFitShareOfComp/terrainFitInfo/terrainFitTemplate`；`powerDetail(st, army, mode, tileIdx, enemyComp, opts)` 接受 opts、乘入 `(1 + terrainFitPct)`、返回 `terrainFitPct/terrainFit`；此前已返回 `baseRaw/leader*Part/*Mult/weather*` 等。
+- `js/core/game_parts/70_movement.js`：`detailForUI` 增 `terrainFitPct/terrainFit/baseRaw/leader*/supply*/orgMult/moraleMult/weather*/frontMult/fortMult/navyMult` 等；`previewAttack(st, civId, armyId, targetIdx, tacticId, formationId, opts)`：formationId 按野战主力阶段系数（`fm.atk[1]`/`fm.def[1]`）估算、opts 用副本重算攻城/野战。
+- `js/core/game_parts/99_finish_export.js`：导出 `terrainFitInfo/terrainFitTemplate/terrainFitShareOfComp/TERRAIN_FIT_STATS/TERRAIN_FIT_UNITS`。
+- `js/core/ai.js`：`aiCourt` 候选过滤加 `!c.governsProv`（官职/主将/令长/任务四处），一键委任不会把在任省总督调走。
+- `js/core/content.js`：`VERSION: '0.7.23'`；另一会话重写事件/科技/国策等描述；本版更新 TUTORIAL/ONBOARD 过时文案（顶栏图标+更多菜单+抽屉、五纪元、生产队列按权重分摊、本年要点、前 15 年）。
+- `js/ui/indie.js`：标题副标题「五国并立 · 二百年推演 · 一屏天下」，版本回退值 0.7.23。
+- `css/ui-eu4.css`：新增 `.advice-chip`、`.ol-advice/.ol-adv`、`.advice-list/.advice-btn`、`.manual-tabs/.manual-tab`、`.sim-row/.sim-group`、`details.fold`、`.civ-group/.civ-trade`、`.strat-sum/.tb-strat-detail` 等样式。
+- 生成/重建：改 `game_parts` 后 `python tools\gen_game_js.py` → `js/core/game.js`；改 UI/内容后 `python tools\build_single.py` → `王冠与山河.html`（0.7.23 未重新打 zip/快照）。
+- 测试：`tests/mechanics_test.js` 新增 5 条地形契合断言（共 **506**）；`tests/play_074_victory.py`（vdom/vuni 七城策略：maxCities 7、无 maxDiv/hardCap、`hubRecruit:False`、`queueRecruit:True`、`coreFirst:True`）、`notes/b008_node_diag.js`（coreDone/coreCities/宣战记录/env）、`tests/b008_victory_200.js`；`tests/e2e_ui7.py`（史官记）、`tests/e2e_ux_055.py`（前 15 年）断言同步。差额模拟/治国手册未加独立 e2e，已由临时 CDP 探针验证。
+- 已知：全量 38 套 UI 与 50 局平衡未在 0.7.23 重跑；地形契合同时作用于 AI，需补平衡验证。
+
 ## 0.7.22 新 UI / B-007 / 大陆架 / 移动适配 / 背景故事（2026-12-22）
 - `css/ui-eu4.css`（新 UI 壳）、`css/ui-extra.css`（背景故事样式 + 手机适配）；`index.html`（SVG sprite、ui-eu4/ui-extra、map_modes.js/story.js、`#mapModes`/`#modeTag`/`#outliner`、跟随按钮、`#mapCtrls` 保留）。
 - `js/ui/map_modes.js`（`LC.MapModes` 数据/配色/图例/`_selftest()`）；`ui.js`：模式栏/图例/`setMapMode`、`renderOutliner`、`goto-tab`、`map-mode`、`mapmodes-toggle`、`toggle-side`、`toggle-follow`、`city-sub`、`followArmy/_followAfterMove`，手机默认侧栏（≤860px）；`render.js`：2D 四模式、小地图随模式、`shelfColorFor`/`_shelfInfo`；`overlays.js`：`modal-top`。

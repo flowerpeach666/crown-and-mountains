@@ -69,11 +69,13 @@
     ensureStrategic(civ);
     var use = {};
     C.RESOURCE_ORDER.forEach(function (rid) { use[rid] = 0; });
-    var divisions = 0;
+    var divisions = 0, grainUse = 0;
     st.armies.forEach(function (a) {
       if (a.owner !== civ.id) return;
+      var armDivs = 0;
       a.divisions.forEach(function (d) {
         divisions++;
+        armDivs++;
         var tpl = getTemplate(st, d.tpl); if (!tpl) return;
         Object.keys(tpl.comp || {}).forEach(function (u) {
           var n = tpl.comp[u] || 0, uk = (C.RESOURCE_UPKEEP || {})[u];
@@ -81,10 +83,12 @@
           Object.keys(uk).forEach(function (rid) { use[rid] += uk[rid] * n; });
         });
       });
+      // 0.7.24 地方粮秣：驻在本国省内的军队，口粮由本地粮仓/发展/总督分担一部分
+      if (armDivs > 0) grainUse += armDivs * (C.ARMY_GRAIN_UPKEEP || 0.4) * (1 - armyLocalGrainRate(st, a));
     });
     use.salt = 0; // 盐为经济资源（贸易品），不按城强制配给
-    use.grain += divisions * (C.ARMY_GRAIN_UPKEEP || 0.4);
-    return { use: use, divisions: divisions };
+    use.grain += grainUse;
+    return { use: use, divisions: divisions, grainUse: Math.round(grainUse * 10) / 10 };
   }
   function resourcePrice(st, civ, rid) {
     var def = C.RESOURCES[rid]; if (!def) return 0;

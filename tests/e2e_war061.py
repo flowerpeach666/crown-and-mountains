@@ -32,7 +32,7 @@ try:
       if(spot===undefined) return {ok:false, why:'no spot'};
       ea.tile=spot; var after=LC.Game.stepMoveCost(s,a.tile,target,c.id);
       return {ok:true, before:before, after:after};})()""")
-    check(zoc.get('ok') and zoc['after'] == zoc['before'] + 2, 'ZoC adds +2 MP next to an enemy army')
+    check(zoc.get('ok') and zoc['after'] == min(3, zoc['before'] + 2) and zoc['after'] >= zoc['before'], 'ZoC adds up to +2 MP next to an enemy army, capped at 3 per step')
     prep = b.eval("""(function(){var s=LC.state,c=s.civs[s.playerCiv]; var a=s.armies.find(function(x){return x.owner===c.id;}); var nbs=LC.Map.neighborsOfTile(s,a.tile);
       var spot=nbs.find(function(n){return LC.C.TERRAIN[s.tiles[n].terrain].pass && !LC.Game.cityCenterAt(s,n) && !s.armies.some(function(x){return x.tile===n;}) && s.tiles[n].owner!==c.wars[0];});
       if(spot===undefined) return {ok:false};

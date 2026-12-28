@@ -130,6 +130,15 @@
     C.STAT_KEYS.forEach(function (k) { out[k] = Math.max(1, out[k]); });
     return out;
   }
+  // 0.7.24 朝堂跨岗代价：交接当年（handoverTurn === st.turn）在新岗位按 60% 效能计
+  var HANDOVER_EFF = 0.6;
+  function charWorkStats(st, ch) {
+    var out = charStats(st, ch);
+    if (ch && st && typeof ch.handoverTurn === 'number' && ch.handoverTurn === st.turn) {
+      C.STAT_KEYS.forEach(function (k) { out[k] = Math.max(1, out[k] * HANDOVER_EFF); });
+    }
+    return out;
+  }
   // ---------- 0.4 人才培养：自捏君主 / 成长 / 求贤 ----------
   var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just'];
   var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious'];
@@ -575,6 +584,27 @@
     notify(st, civ.id, '神眷：「' + rel.favor.name + '」生效 ' + rel.favor.duration + ' 年。');
     return { ok: true, msg: '祈请神眷「' + rel.favor.name + '」（' + rel.favor.duration + ' 年）' };
   }
+  // 0.7.26 B10 教派圣礼：每个教派一项独特的主动动作（20 信仰，冷却 5 年）
+  var RELIGION_RITES = {
+    heaven:    { name: '祭天大典', desc: '稳定 +4、威望 +2', effects: { stability: 4, prestige: 2 } },
+    ancestors: { name: '宗庙大祭', desc: '稳定 +3、人力 +10', effects: { stability: 3, manpower: 10 } },
+    scholars:  { name: '讲学大会', desc: '科研点 +25、文化 +10', effects: { sci: 25, culture: 10 } },
+    nature:    { name: '山川封禅', desc: '金 +20、稳定 +2', effects: { gold: 20, stability: 2 } },
+    merchants: { name: '商会大典', desc: '金 +30', effects: { gold: 30 } }
+  };
+  function religionRite(st, civId) {
+    var civ = getCiv(st, civId); if (!civ || !civ.alive) return { ok: false, msg: '对象不存在' };
+    ensureReligion(civ);
+    if (!civ.religion) return { ok: false, msg: '尚未择定教派' };
+    var rite = RELIGION_RITES[civ.religion]; if (!rite) return { ok: false, msg: '此教派暂无圣礼' };
+    if (civ.riteTurn !== undefined && st.turn - civ.riteTurn < 5) return { ok: false, msg: '圣礼冷却中，还需 ' + (5 - (st.turn - civ.riteTurn)) + ' 年' };
+    if ((civ.faith || 0) < 20) return { ok: false, msg: '信仰不足（需 20）' };
+    civ.faith -= 20; civ.riteTurn = st.turn;
+    applyEffects(st, civ, rite.effects, 'religion');
+    var msg = '【圣礼】' + civ.name + '举行「' + rite.name + '」：' + rite.desc + '。';
+    addLog(st, 'focus', msg, civ.id); notify(st, civ.id, msg);
+    return { ok: true, msg: '举行圣礼「' + rite.name + '」：' + rite.desc + '（信仰 -20）' };
+  }
   function sendMission(st, civId, targetId) {
     var a = getCiv(st, civId), b = getCiv(st, targetId);
     if (!a || !b || !a.alive || !b.alive || a.id === b.id) return { ok: false, msg: '对象不存在' };
@@ -683,7 +713,7 @@
       var ch = st.chars[id];
       if (!ch.alive || !ch.office || ch.civId !== civ.id || ch.prisonerOf) continue;
       var off = C.OFFICES[ch.office]; if (!off) continue;
-      var s = charStats(st, ch);
+      var s = charWorkStats(st, ch);
       var v = s[off.stat] * 0.01;
       if (ch.office === 'marshal') { mods.armyAtkPct += v; mods.armyDefPct += v; }
       else if (ch.office === 'chancellor') { mods.goldPct += v; mods.prodPct += v; }

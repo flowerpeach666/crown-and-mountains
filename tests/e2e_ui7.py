@@ -50,7 +50,7 @@ try:
     time.sleep(0.35)
     b.click('[data-action="tab"][data-tab="annals"]'); time.sleep(0.3)
     txt = b.eval("document.querySelector('#tabContent').textContent") or ""
-    check("史官曰" in txt, "历代国君显示史评")
+    check("史官记" in txt, "历代国君显示史评")
     check(b.eval("LC.state.civs[LC.state.playerCiv].rulerHistory.length >= 2"), "君主驾崩后国史记录延续")
 
     # 单文件 HTML

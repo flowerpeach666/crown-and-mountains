@@ -131,6 +131,15 @@
     C.STAT_KEYS.forEach(function (k) { out[k] = Math.max(1, out[k]); });
     return out;
   }
+  // 0.7.24 朝堂跨岗代价：交接当年（handoverTurn === st.turn）在新岗位按 60% 效能计
+  var HANDOVER_EFF = 0.6;
+  function charWorkStats(st, ch) {
+    var out = charStats(st, ch);
+    if (ch && st && typeof ch.handoverTurn === 'number' && ch.handoverTurn === st.turn) {
+      C.STAT_KEYS.forEach(function (k) { out[k] = Math.max(1, out[k] * HANDOVER_EFF); });
+    }
+    return out;
+  }
   // ---------- 0.4 人才培养：自捏君主 / 成长 / 求贤 ----------
   var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just'];
   var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious'];
@@ -576,6 +585,27 @@
     notify(st, civ.id, '神眷：「' + rel.favor.name + '」生效 ' + rel.favor.duration + ' 年。');
     return { ok: true, msg: '祈请神眷「' + rel.favor.name + '」（' + rel.favor.duration + ' 年）' };
   }
+  // 0.7.26 B10 教派圣礼：每个教派一项独特的主动动作（20 信仰，冷却 5 年）
+  var RELIGION_RITES = {
+    heaven:    { name: '祭天大典', desc: '稳定 +4、威望 +2', effects: { stability: 4, prestige: 2 } },
+    ancestors: { name: '宗庙大祭', desc: '稳定 +3、人力 +10', effects: { stability: 3, manpower: 10 } },
+    scholars:  { name: '讲学大会', desc: '科研点 +25、文化 +10', effects: { sci: 25, culture: 10 } },
+    nature:    { name: '山川封禅', desc: '金 +20、稳定 +2', effects: { gold: 20, stability: 2 } },
+    merchants: { name: '商会大典', desc: '金 +30', effects: { gold: 30 } }
+  };
+  function religionRite(st, civId) {
+    var civ = getCiv(st, civId); if (!civ || !civ.alive) return { ok: false, msg: '对象不存在' };
+    ensureReligion(civ);
+    if (!civ.religion) return { ok: false, msg: '尚未择定教派' };
+    var rite = RELIGION_RITES[civ.religion]; if (!rite) return { ok: false, msg: '此教派暂无圣礼' };
+    if (civ.riteTurn !== undefined && st.turn - civ.riteTurn < 5) return { ok: false, msg: '圣礼冷却中，还需 ' + (5 - (st.turn - civ.riteTurn)) + ' 年' };
+    if ((civ.faith || 0) < 20) return { ok: false, msg: '信仰不足（需 20）' };
+    civ.faith -= 20; civ.riteTurn = st.turn;
+    applyEffects(st, civ, rite.effects, 'religion');
+    var msg = '【圣礼】' + civ.name + '举行「' + rite.name + '」：' + rite.desc + '。';
+    addLog(st, 'focus', msg, civ.id); notify(st, civ.id, msg);
+    return { ok: true, msg: '举行圣礼「' + rite.name + '」：' + rite.desc + '（信仰 -20）' };
+  }
   function sendMission(st, civId, targetId) {
     var a = getCiv(st, civId), b = getCiv(st, targetId);
     if (!a || !b || !a.alive || !b.alive || a.id === b.id) return { ok: false, msg: '对象不存在' };
@@ -684,7 +714,7 @@
       var ch = st.chars[id];
       if (!ch.alive || !ch.office || ch.civId !== civ.id || ch.prisonerOf) continue;
       var off = C.OFFICES[ch.office]; if (!off) continue;
-      var s = charStats(st, ch);
+      var s = charWorkStats(st, ch);
       var v = s[off.stat] * 0.01;
       if (ch.office === 'marshal') { mods.armyAtkPct += v; mods.armyDefPct += v; }
       else if (ch.office === 'chancellor') { mods.goldPct += v; mods.prodPct += v; }
@@ -821,11 +851,13 @@
     ensureStrategic(civ);
     var use = {};
     C.RESOURCE_ORDER.forEach(function (rid) { use[rid] = 0; });
-    var divisions = 0;
+    var divisions = 0, grainUse = 0;
     st.armies.forEach(function (a) {
       if (a.owner !== civ.id) return;
+      var armDivs = 0;
       a.divisions.forEach(function (d) {
         divisions++;
+        armDivs++;
         var tpl = getTemplate(st, d.tpl); if (!tpl) return;
         Object.keys(tpl.comp || {}).forEach(function (u) {
           var n = tpl.comp[u] || 0, uk = (C.RESOURCE_UPKEEP || {})[u];
@@ -833,10 +865,12 @@
           Object.keys(uk).forEach(function (rid) { use[rid] += uk[rid] * n; });
         });
       });
+      // 0.7.24 地方粮秣：驻在本国省内的军队，口粮由本地粮仓/发展/总督分担一部分
+      if (armDivs > 0) grainUse += armDivs * (C.ARMY_GRAIN_UPKEEP || 0.4) * (1 - armyLocalGrainRate(st, a));
     });
     use.salt = 0; // 盐为经济资源（贸易品），不按城强制配给
-    use.grain += divisions * (C.ARMY_GRAIN_UPKEEP || 0.4);
-    return { use: use, divisions: divisions };
+    use.grain += grainUse;
+    return { use: use, divisions: divisions, grainUse: Math.round(grainUse * 10) / 10 };
   }
   function resourcePrice(st, civ, rid) {
     var def = C.RESOURCES[rid]; if (!def) return 0;
@@ -955,6 +989,17 @@
     return ledger;
   }
   // ---------- 城市与产出 ----------
+  // 0.7.25 B14 城市角色：两座指定建筑同城即可成型（每城只取第一个满足的组合），让“每城建什么”有取舍
+  function cityRoleInfo(st, city) {
+    var bs = (city && city.buildings) || [];
+    function has(id) { return bs.indexOf(id) >= 0; }
+    if (has('granary') && has('aqueduct')) return { id: 'breadbasket', name: '粮城', desc: '粮仓 + 水渠：粮产 +8%、人口增长 +5%', mods: { foodPct: 0.08, growthPct: 0.05 } };
+    if (has('market') && has('bank')) return { id: 'merchant', name: '商城', desc: '市集 + 钱庄：金收 +8%', mods: { goldPct: 0.08 } };
+    if (has('workshop') && has('guildhall')) return { id: 'artisan', name: '工城', desc: '工坊 + 行会公所：生产 +8%', mods: { prodPct: 0.08 } };
+    if (has('library') && has('university')) return { id: 'academy', name: '学城', desc: '学宫 + 太学：科研 +8%、文化 +8%', mods: { sciPct: 0.08, culturePct: 0.08 } };
+    if (has('barracks') && has('walls')) return { id: 'garrison', name: '兵城', desc: '兵营 + 城墙：城防 +10%、人力 +15%', mods: { cityDefPct: 0.10, manpowerPct: 0.15 } };
+    return null;
+  }
   function cityYields(st, civ, city, modsOverride) {
     var list = [];
     for (var i = 0; i < city.tiles.length; i++) {
@@ -982,11 +1027,14 @@
       var yy = list[i].y;
       sum.food += yy.food; sum.prod += yy.prod; sum.gold += yy.gold; sum.sci += yy.sci; sum.culture += yy.culture;
     }
+    var tilesSnap = { food: sum.food, prod: sum.prod, gold: sum.gold, sci: sum.sci, culture: sum.culture };
     var localGrowth = 0, localDef = 0, localManpower = 0, sciB = 0, culB = 0;
+    var bSnap = { food: 0, prod: 0, gold: 0, sci: 0, culture: 0 };
     city.buildings.forEach(function (bid) {
       var b = C.BUILDING_BY_ID[bid]; if (!b) return;
       var e = b.effects;
       sum.food += e.food || 0; sum.prod += e.prod || 0; sum.gold += e.gold || 0; sum.sci += e.sci || 0; sum.culture += e.culture || 0;
+      bSnap.food += e.food || 0; bSnap.prod += e.prod || 0; bSnap.gold += e.gold || 0; bSnap.sci += e.sci || 0; bSnap.culture += e.culture || 0;
       localGrowth += e.growthPct || 0; localDef += e.cityDefPct || 0; localManpower += e.manpower || 0;
       if ((e.sci || 0) > 0) sciB++;
       if ((e.culture || 0) > 0) culB++;
@@ -996,31 +1044,35 @@
       else if (city.spec === 'fort') { localDef += 0.35; localManpower += 2; }
       else if (city.spec === 'trade') localDef -= 0.15;
     }
-    sum.gold += 3 + city.pop * 0.3;
-    sum.sci += 2 + city.pop * 0.2;
-    sum.culture += 1 + city.pop * 0.1;
+    var flatGold = 3 + city.pop * 0.3, flatSci = 2 + city.pop * 0.2, flatCul = 1 + city.pop * 0.1;
+    sum.gold += flatGold; sum.sci += flatSci; sum.culture += flatCul;
     // 0.4：学宫/神庙等文教建筑放大人口的基础科研/文化贡献（每座 +8% / +6% 人口系数，封顶 +30% / +24%）
-    sum.sci += city.pop * Math.min(0.3, sciB * 0.08);
-    sum.culture += city.pop * Math.min(0.24, culB * 0.06);
+    var popSci = city.pop * Math.min(0.3, sciB * 0.08);
+    var popCul = city.pop * Math.min(0.24, culB * 0.06);
+    sum.sci += popSci;
+    sum.culture += popCul;
     // modsOverride：同一次收入/顶栏计算里多城共用一份 getMods 结果（省掉每城重算全量人物/资源点）
     var mods = modsOverride || getMods(st, civ);
     var gov = city.governorId ? getChar(st, city.governorId) : null;
     if (gov && (!gov.alive || gov.prisonerOf || gov.civId !== civ.id || gov.governs !== city.id)) gov = null;
-    var gs = gov ? charStats(st, gov) : null;
+    var gs = gov ? charWorkStats(st, gov) : null;
     var govAdmin = gs ? gs.stewardship * 0.012 : 0;
     var govLearn = gs ? gs.intrigue * 0.01 : 0;
     var govCharm = gs ? gs.charisma * 0.012 : 0;
     var govMartial = gs ? gs.martial * 0.012 : 0;
     var stabMult = 0.75 + civ.stability * 0.005;
+    var role = cityRoleInfo(st, city);
+    var rmods = (role && role.mods) || {};
+    var rFood = 1 + (rmods.foodPct || 0), rProd = 1 + (rmods.prodPct || 0), rGold = 1 + (rmods.goldPct || 0), rSci = 1 + (rmods.sciPct || 0), rCul = 1 + (rmods.culturePct || 0);
     var y2 = {};
-    y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult;
+    y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult * rFood;
     y2.foodUse = city.pop * 1.0;
     y2.netFood = y2.foodGross - y2.foodUse;
-    y2.prod = sum.prod * (1 + mods.prodPct + govAdmin) * stabMult;
-    y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult;
-    y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult;
-    y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult;
-    y2.growthMult = 1 + mods.growthPct + localGrowth + govCharm;
+    y2.prod = sum.prod * (1 + mods.prodPct + govAdmin) * stabMult * rProd;
+    y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult * rGold;
+    y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult * rSci;
+    y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult * rCul;
+    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm;
     // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
     var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
     var pe = prov ? provinceEffective(st, prov) : null;
@@ -1055,13 +1107,27 @@
     y2.grainRatio = grainRatio;
     y2.grainMilitary = Math.max(0, y2.netFood) * grainRatio;
     y2.netFood = y2.netFood - y2.grainMilitary;
-    y2.localDef = localDef + govMartial;
+    y2.localDef = localDef + govMartial + (rmods.cityDefPct || 0);
     y2.governorId = gov ? gov.id : null;
-    y2.localManpower = localManpower;
+    y2.localManpower = localManpower * (1 + (rmods.manpowerPct || 0));
     y2.threshold = 8 + city.pop * 5;
     y2.worked = worked;
     y2.isTown = city.kind === 'town';
     y2.provinceId = prov ? prov.id : null;
+    // 0.7.25 A4 产出来源快照（与结算同源，用于城市页“产出来源”对账）
+    y2.role = role ? role.id : null; y2.roleName = role ? role.name : ''; y2.roleDesc = role ? role.desc : '';
+    y2.bd = {
+      tiles: tilesSnap, buildings: bSnap,
+      flat: { gold: flatGold, sci: 2, culture: 1 },
+      popBase: { sci: city.pop * 0.2, culture: city.pop * 0.1 },
+      popBonus: { sci: popSci, culture: popCul },
+      mods: { foodPct: mods.foodPct || 0, prodPct: mods.prodPct || 0, goldPct: mods.goldPct || 0, sciPct: mods.sciPct || 0, culturePct: mods.culturePct || 0 },
+      stabMult: stabMult, gov: { admin: govAdmin, learn: govLearn },
+      roleMult: { food: rFood, prod: rProd, gold: rGold, sci: rSci, culture: rCul },
+      provinceMult: pe ? (pe.devMult * pe.corpMult * pe.unrestMult) : 1, provinceTax: pe ? pe.taxMult : 1,
+      provinceGovProd: (pe && pe.gs) ? pe.gs.stewardship * 0.008 : 0, provinceGovSci: (pe && pe.gs) ? pe.gs.intrigue * 0.006 : 0,
+      weatherFood: (wtY && wtY.foodPct) || 0
+    };
     return y2;
   }
   // ---------- 0.5.2 商贸与商战 ----------
@@ -1125,7 +1191,9 @@
     var embargo = !!(a.tradeEmbargo[b.id] || b.tradeEmbargo[a.id]);
     var active = signed && !atWar && !embargo;
     var rateA = tariffRate(a, b.id), rateB = tariffRate(b, a.id);
-    var volume = active ? potential * Math.max(0.35, 1 - (rateA + rateB) / 200) : 0;
+    // 0.7.24 水师封锁：被封锁的港口每处令本国贸易额 -8%（封顶 -24%）；双方都被封锁则两边都减
+    var blkA = blockadeShare(st, a), blkB = blockadeShare(st, b);
+    var volume = active ? potential * Math.max(0.35, 1 - (rateA + rateB) / 200) * (1 - blkA) * (1 - blkB) : 0;
     var powerA = tradePower(st, a), powerB = tradePower(st, b);
     var shareA = powerA / (powerA + powerB) || 0.5;
     var dumpA = active && ((a.tradeDump[b.id] || 0) > st.turn);
@@ -1146,6 +1214,7 @@
       potential: potential, volume: volume, exportsA: exportsA, exportsB: exportsB,
       balanceA: exportsA - exportsB, goldA: goldA, goldB: goldB, shareA: shareA,
       tariffA: rateA, tariffB: rateB, dumpA: dumpA, dumpB: dumpB, monoA: monoA, monoB: monoB,
+      blockadeA: blkA, blockadeB: blkB,
       relation: rel, distance: dist
     };
   }
@@ -1442,7 +1511,7 @@
   // ---------- 军队 ----------
   function newArmy(st, owner, tileIdx, opts) {
     opts = opts || {};
-    var a = { id: nid(st, 'army'), owner: owner, tile: tileIdx, divisions: [], settler: !!opts.settler, engineer: !!opts.engineer, fleet: !!opts.fleet, cargo: null, mp: 0, leaderId: null, xp: 0, level: 1, lifespan: opts.lifespan || null, org: 100, morale: 100 };
+    var a = { id: nid(st, 'army'), owner: owner, tile: tileIdx, divisions: [], settler: !!opts.settler, engineer: !!opts.engineer, fleet: !!opts.fleet, cargo: null, mp: 0, leaderId: null, xp: 0, level: 1, lifespan: opts.lifespan || null, org: 100, morale: 100, defTactic: 'steady', defFormation: null };
     st.armies.push(a);
     a.mp = maxArmyMP(st, a);
     return a;
@@ -1522,23 +1591,191 @@
     if (typeof army.morale !== 'number' || !isFinite(army.morale)) army.morale = 100;
     return army;
   }
-  // 补给：按到最近本国城市的距离；在本国领土上补给半径更大
+  // 0.7.24 补给线路：沿补给线（不是直线距离）走到最近本国城市的「有效距离」。
+  // 每格基础 1；驰道 0.5；渡口、已架桥的河边 0.5；粮仓城补给半径 +1；临海港口给水师 +1。
+  // 本国领土满补半径 7、境外 5；超出后 5 格内「紧张」，再远「断绝」。无路可达按断绝。
   function armySupplyInfo(st, army) {
     ensureWarState(army);
-    if (army.settler || army.engineer) return { level: 1, dist: 0, own: true, label: '本部' };
+    if (army.settler || army.engineer) return { level: 1, dist: 0, own: true, label: '本部', range: 0 };
     var civ = getCiv(st, army.owner);
-    if (!civ) return { level: 1, dist: 0, own: false, label: '充足' };
-    var best = 99;
-    // 直接扫一遍 st.cities 并按归属过滤：省掉「逐城 getCity 线性查找」的 O(城²)
-    (st.cities || []).forEach(function (c) {
-      if (c.owner !== civ.id) return;
-      var d = M.tileDist(st, army.tile, c.tile);
-      if (d < best) best = d;
+    if (!civ) return { level: 1, dist: 0, own: false, label: '充足', range: 0 };
+    var startTile = st.tiles[army.tile];
+    var own = !!(startTile && startTile.owner === civ.id);
+    var baseFull = own ? 7 : 5;
+    var cityByTile = {};
+    (civ.cities || []).forEach(function (cid) { var c = getCity(st, cid); if (c) cityByTile[c.tile] = c; });
+    var maxCost = baseFull + 2 + 5 + 1e-9; // 满补（含粮仓/港口最多 +2）+ 紧张区 5 格
+    // 边权只有 0.5 / 1 / 2 → 用「半格」为单位的桶队列（Dijkstra），避免每次调用排序
+    var dist = {};
+    var NMAX = Math.round(maxCost * 2);
+    var buckets = [];
+    for (var bi = 0; bi <= NMAX; bi++) buckets.push([]);
+    buckets[0].push(army.tile);
+    dist[army.tile] = 0;
+    var bestLevel = 0, bestDist = 99, bestRange = baseFull;
+    for (var bc = 0; bc <= NMAX; bc++) {
+      var bucket = buckets[bc];
+      while (bucket.length) {
+        var u = bucket.pop();
+        var du = bc / 2;
+        if (du > (dist[u] === undefined ? 1e9 : dist[u]) + 1e-9) continue;
+        if (army.fleet) {
+          // 水师：停靠己方港口城邻格即可补给；港口 +1、粮仓再 +1
+          var fnbs = M.neighborsOfTile(st, u);
+          for (var fj = 0; fj < fnbs.length; fj++) {
+            var fcity = cityByTile[fnbs[fj]];
+            if (!fcity || (fcity.buildings || []).indexOf('port') < 0) continue;
+            var ffull = baseFull + ((fcity.buildings || []).indexOf('granary') >= 0 ? 1 : 0) + 1;
+            var fdist = du + 0.5;
+            var flvl = fdist <= ffull + 1e-9 ? 1 : (fdist <= ffull + 5 + 1e-9 ? 0.5 : 0);
+            if (flvl > bestLevel || (flvl === bestLevel && fdist < bestDist)) { bestLevel = flvl; bestDist = fdist; bestRange = ffull; }
+          }
+        }
+        var cobj = cityByTile[u];
+        if (cobj) {
+          var full = baseFull + ((cobj.buildings || []).indexOf('granary') >= 0 ? 1 : 0) + (army.fleet && (cobj.buildings || []).indexOf('port') >= 0 ? 1 : 0);
+          var lvl = du <= full + 1e-9 ? 1 : (du <= full + 5 + 1e-9 ? 0.5 : 0);
+          if (lvl > bestLevel || (lvl === bestLevel && du < bestDist)) { bestLevel = lvl; bestDist = du; bestRange = full; }
+        }
+        var nbs = M.neighborsOfTile(st, u);
+        for (var i = 0; i < nbs.length; i++) {
+          var v = nbs[i], vt = st.tiles[v];
+          if (!vt) continue;
+          var step;
+          if (army.fleet) {
+            if (vt.terrain !== 'coast' && vt.terrain !== 'ocean' && vt.terrain !== 'river') continue;
+            step = vt.terrain === 'ocean' ? 2 : 1;
+          } else {
+            var terV = C.TERRAIN[vt.terrain];
+            var riverOk = vt.terrain === 'river' && (vt.feature === 'ford' || (vt.bridge !== undefined && vt.bridge === civ.id));
+            if (!terV || (!terV.pass && !riverOk)) continue;
+            step = vt.road ? 0.5 : 1;
+            if (isFord(st, v) || hasBridge(st, u, v)) step = Math.min(step, 0.5);
+          }
+          var nd = du + step;
+          if (nd > maxCost + 1e-9) continue;
+          if (dist[v] === undefined || nd < dist[v] - 1e-9) { dist[v] = nd; buckets[bc + Math.round(step * 2)].push(v); }
+        }
+      }
+    }
+    var level = bestLevel, distOut = bestDist === 99 ? 99 : Math.round(bestDist * 10) / 10;
+    if (bestLevel === 0 && bestDist === 99) distOut = 99;
+    return { level: level, dist: distOut, own: own, label: level === 1 ? '充足' : (level === 0.5 ? '紧张' : '断绝'), range: bestRange };
+  }
+  // ---------- 0.7.24 防守方略（常设，被进攻时生效） ----------
+  var DEF_STANCES = {
+    steady:  { id: 'steady',  name: '稳守', defMul: 1.04, ownLoss: 0.94, foeLoss: 0.96, desc: '防御 +4%，自损 -6%，予敌杀伤 -4%' },
+    assault: { id: 'assault', name: '反击', defMul: 0.94, ownLoss: 1.00, foeLoss: 1.10, desc: '防御 -6%，予敌杀伤 +10%' },
+    flank:   { id: 'flank',   name: '伏击', defMul: 1.00, ownLoss: 0.96, foeLoss: 1.08, needCav: 0.25, desc: '需骑军占比≥25%；防御不变，自损 -4%，予敌杀伤 +8%' }
+  };
+  var DEF_STANCE_ORDER = ['steady', 'assault', 'flank'];
+  // 0.7.26 B3 战术/学说由科技解锁：包抄需「骑术」；军团常设学说按科技解锁
+  function tacticUnlocked(st, civId, tacticId) {
+    if (tacticId !== 'flank') return true;
+    var c = getCiv(st, civId);
+    return !c || (c.techs || []).indexOf('riding') >= 0;
+  }
+  var DOCTRINES = {
+    none:  { id: 'none',  name: '无学说', desc: '不设常设学说', atk: 0, def: 0, siege: 0 },
+    arms:  { id: 'arms',  name: '步战操典', tech: 'bronze', desc: '需「青铜铸造」：全军攻 +4%', atk: 0.04, def: 0, siege: 0 },
+    horse: { id: 'horse', name: '骑战长策', tech: 'riding', desc: '需「骑术」：全军攻 +5%', atk: 0.05, def: 0, siege: 0 },
+    iron:  { id: 'iron',  name: '重甲壁垒', tech: 'iron', desc: '需「铁器」：全军防 +5%', atk: 0, def: 0.05, siege: 0 },
+    siege: { id: 'siege', name: '攻城要诀', tech: 'engineering', desc: '需「攻城术」：攻城时攻击 +8%', atk: 0, def: 0, siege: 0.08 }
+  };
+  var DOCTRINE_ORDER = ['none', 'arms', 'horse', 'iron', 'siege'];
+  function docOf(st, army, civ) {
+    if (!army || !army.doctrine || army.doctrine === 'none') return null;
+    var d = DOCTRINES[army.doctrine]; if (!d) return null;
+    if (d.tech && (!civ || (civ.techs || []).indexOf(d.tech) < 0)) return null;
+    return d;
+  }
+  function setDoctrine(st, civId, armyId, docId) {
+    var army = getArmy(st, armyId), civ = getCiv(st, civId);
+    if (!army || !civ || army.owner !== civId) return { ok: false, msg: '军团不存在' };
+    if (army.settler || army.engineer) return { ok: false, msg: '此部队不作战' };
+    var d = DOCTRINES[docId]; if (!d) return { ok: false, msg: '无此学说' };
+    if (d.tech && (civ.techs || []).indexOf(d.tech) < 0) return { ok: false, msg: '「' + d.name + '」需先研究「' + (C.TECH_BY_ID[d.tech] ? C.TECH_BY_ID[d.tech].name : d.tech) + '」' };
+    army.doctrine = docId;
+    return { ok: true, msg: '军团学说：' + d.name };
+  }
+  function defStanceOf(st, army) {
+    if (!army) return DEF_STANCES.steady;
+    var s = DEF_STANCES[army.defTactic] || DEF_STANCES.steady;
+    if (s.needCav && cavShareOf(st, army) < s.needCav) s = DEF_STANCES.steady;
+    return s;
+  }
+  function defFormationOf(st, army) {
+    if (!army || !army.defFormation) return null;
+    return (C.FORMATION_BY_ID && C.FORMATION_BY_ID[army.defFormation]) || null;
+  }
+  function setDefenseOrders(st, civId, armyId, tacticId, formationId) {
+    var army = getArmy(st, armyId);
+    if (!army || army.owner !== civId) return { ok: false, msg: '军团不存在' };
+    if (army.settler || army.engineer) return { ok: false, msg: '此部队不作战' };
+    if (tacticId !== undefined && tacticId !== null && tacticId !== '') {
+      var s = DEF_STANCES[tacticId];
+      if (!s) return { ok: false, msg: '无此防守方略' };
+      if (s.needCav && cavShareOf(st, army) < s.needCav) return { ok: false, msg: '「' + s.name + '」需骑军占比≥' + Math.round(s.needCav * 100) + '%（现 ' + Math.round(cavShareOf(st, army) * 100) + '%）' };
+      army.defTactic = tacticId;
+    }
+    if (formationId !== undefined) {
+      if (formationId === '' || formationId === null) army.defFormation = null;
+      else if (!C.FORMATION_BY_ID || !C.FORMATION_BY_ID[formationId]) return { ok: false, msg: '无此阵型' };
+      else army.defFormation = formationId;
+    }
+    var curS = defStanceOf(st, army), curF = defFormationOf(st, army);
+    return { ok: true, msg: '防守方略：' + curS.name + ' · 阵型 ' + (curF ? curF.name : '无') };
+  }
+  // ---------- 0.7.24 水师封锁 / 破交 ----------
+  function fleetWarshipCount(st, fleet) {
+    if (!fleet || !fleet.fleet || !fleet.divisions) return 0;
+    var n = 0;
+    fleet.divisions.forEach(function (d) { var tpl = getTemplate(st, d.tpl); if (tpl && tpl.comp && tpl.comp.warship) n += tpl.comp.warship; });
+    return n;
+  }
+  function fleetAdjacentToCity(st, city, tileIdx) {
+    var tt = st.tiles[tileIdx];
+    if (!tt || (tt.terrain !== 'coast' && tt.terrain !== 'ocean')) return false;
+    if (M.neighborsOfTile(st, city.tile).indexOf(tileIdx) >= 0) return true;
+    return (city.tiles || []).indexOf(tileIdx) >= 0;
+  }
+  function cityBlockadedBy(st, city) {
+    if (!city || (city.buildings || []).indexOf('port') < 0) return null;
+    if (!cityHasCoast(st, city)) return null;
+    for (var i = 0; i < st.armies.length; i++) {
+      var a = st.armies[i];
+      if (!a.fleet || a.owner < 0 || a.owner === city.owner) continue;
+      if (fleetWarshipCount(st, a) <= 0) continue;
+      if (!isWar(st, a.owner, city.owner)) continue;
+      if (fleetAdjacentToCity(st, city, a.tile)) return a;
+    }
+    return null;
+  }
+  function blockadedPorts(st, civ) {
+    var out = [];
+    if (!civ || !civ.alive) return out;
+    (civ.cities || []).forEach(function (cid) {
+      var c = getCity(st, cid); if (!c) return;
+      var a = cityBlockadedBy(st, c);
+      if (a) out.push({ cityId: c.id, cityName: c.name, byCiv: a.owner, fleetId: a.id });
     });
-    var own = !!(st.tiles[army.tile] && st.tiles[army.tile].owner === civ.id);
-    var fullRange = own ? 7 : 5;
-    var level = best <= fullRange ? 1 : (best <= fullRange + 5 ? 0.5 : 0);
-    return { level: level, dist: best, own: own, label: level === 1 ? '充足' : (level === 0.5 ? '紧张' : '断绝') };
+    return out;
+  }
+  function blockadeShare(st, civ) {
+    var n = blockadedPorts(st, civ).length;
+    return Math.min(0.24, n * 0.08);
+  }
+  function fleetBlockadeInfo(st, fleet) {
+    var ports = [];
+    if (fleet && fleet.fleet && fleet.owner >= 0 && fleetWarshipCount(st, fleet) > 0) {
+      (st.cities || []).forEach(function (c) {
+        if (!c || c.owner === fleet.owner || !isWar(st, fleet.owner, c.owner)) return;
+        if ((c.buildings || []).indexOf('port') < 0 || !cityHasCoast(st, c)) return;
+        if (!fleetAdjacentToCity(st, c, fleet.tile)) return;
+        ports.push({ cityId: c.id, cityName: c.name, civId: c.owner, civName: civName(st, c.owner) });
+      });
+    }
+    return { ports: ports, sharePerPort: 0.08, maxShare: 0.24, atWar: fleet ? ((getCiv(st, fleet.owner) || {}).wars || []).length > 0 : false };
   }
   function tileOnFrontline(st, civId, tileIdx) {
     var civ = getCiv(st, civId); if (!civ) return false;
@@ -1633,12 +1870,50 @@
   function provinceEffective(st, prov) {
     if (!prov) return null;
     var gov = provinceGovernor(st, prov);
-    var gs = gov ? charStats(st, gov) : null;
+    var gs = gov ? charWorkStats(st, gov) : null;
     var devMult = 1 + Math.min(0.50, (prov.development || 0) * 0.005);
     var corpMult = 1 - Math.min(0.35, (prov.corruption || 0) * 0.0035);
     var unrestMult = 1 - Math.min(0.40, (prov.unrest || 0) * 0.004);
     var taxMult = prov.taxRate || 1;
     return { gov: gov, gs: gs, devMult: devMult, corpMult: corpMult, unrestMult: unrestMult, taxMult: taxMult };
+  }
+  // 0.7.24 地方兵源与粮秣：省的发展/行政/总督/腐败/民怨 → 征募折扣与驻军口粮分担（默认自动生效，不增加操作）
+  function provinceMilitaryInfo(st, prov) {
+    if (!prov) return { goldOff: 0, mpOff: 0, grainRate: 0, granaryCities: 0 };
+    var dev = Math.max(0, Math.min(100, prov.development || 0));
+    var admin = Math.max(1, Math.min(5, prov.adminLevel || 1));
+    var corr = Math.max(0, Math.min(100, prov.corruption || 0));
+    var unr = Math.max(0, Math.min(100, prov.unrest || 0));
+    var gov = provinceGovernor(st, prov);
+    var gs = gov ? charWorkStats(st, gov) : null;
+    var health = (1 - corr / 200) * (1 - unr / 200);
+    var mpOff = Math.max(0, (admin - 1) * 0.025 + dev * 0.0015 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    var goldOff = Math.max(0, (admin - 1) * 0.012 + dev * 0.0008 + (gs ? gs.stewardship * 0.003 : 0)) * health;
+    mpOff = Math.min(0.25, mpOff); goldOff = Math.min(0.15, goldOff);
+    var granaryCities = 0;
+    (prov.cityIds || []).forEach(function (cid) { var c = getCity(st, cid); if (c && c.owner === prov.owner && (c.buildings || []).indexOf('granary') >= 0) granaryCities++; });
+    var grainRate = Math.max(0, (granaryCities > 0 ? 0.12 + Math.min(0.08, (granaryCities - 1) * 0.02) : 0) + dev * 0.0015 + (admin - 1) * 0.02 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    grainRate = Math.min(0.45, grainRate);
+    return { goldOff: goldOff, mpOff: mpOff, grainRate: grainRate, granaryCities: granaryCities };
+  }
+  function recruitCostInfo(st, civ, city, tpl) {
+    var t = tpl && tpl.comp ? LC.deriveTemplate(tpl.comp) : tpl;
+    if (!t) return null;
+    var prov = (city && city.provinceId) ? getProvince(st, city.provinceId) : null;
+    var mi = provinceMilitaryInfo(st, prov);
+    var gold = Math.round(t.gold * (1 - mi.goldOff) * 10) / 10;
+    var mp = Math.round(t.manpower * (1 - mi.mpOff));
+    return { gold: gold, manpower: mp, baseGold: t.gold, baseManpower: t.manpower, prod: t.prod, goldOff: mi.goldOff, mpOff: mi.mpOff, grainRate: mi.grainRate, provName: prov ? prov.name : '' };
+  }
+  // 驻在本国省内、归属本国的军队：本地粮秣可分担多少比例的口粮
+  function armyLocalGrainRate(st, army) {
+    if (!army || army.settler || army.engineer || !army.divisions || !army.divisions.length) return 0;
+    var t = st.tiles[army.tile];
+    if (!t || t.owner !== army.owner) return 0;
+    var pid = provinceIdOfTile(st, army.tile);
+    var prov = pid ? getProvince(st, pid) : null;
+    if (!prov || prov.owner !== army.owner) return 0;
+    return provinceMilitaryInfo(st, prov).grainRate;
   }
   function attachProvince(st, city) {
     if (!st.provinces) st.provinces = [];
@@ -1691,10 +1966,11 @@
       if (!cities.length) return;
       var pop = 0; cities.forEach(function (c) { pop += c.pop; });
       var gov = provinceGovernor(st, p);
-      var gs = gov ? charStats(st, gov) : null;
+      var gs = gov ? charWorkStats(st, gov) : null;
       p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
       p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
-      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25;
+      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25
+        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12; // 0.7.25 B8 帝国治理成本：城多则吏治更难
       if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
       p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
       var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
@@ -1867,7 +2143,8 @@
             if (za.owner >= 0 && za.owner !== civId && zc.wars.indexOf(za.owner) >= 0 && za.tile === zn[zi] && za.divisions.length > 0) { inZoc = true; break; }
           }
         }
-        if (inZoc) c += 2;
+        // 0.7.26 B9：ZoC 加价封顶——单步消耗最高 3，MP3 主力总能走上一步
+        if (inZoc) c = Math.min(3, c + 2);
       }
     }
     return c;
@@ -2023,6 +2300,10 @@
     }
     var tf = terrainFitInfo(st, army, ti);
     mult *= (1 + tf.pct);
+    // 0.7.26 B3 军团学说（科技解锁，常设）：攻/防按学说加成
+    var doc = docOf(st, army, civ);
+    var docPct = doc ? (atk ? (doc.atk || 0) : (doc.def || 0)) : 0;
+    mult *= 1 + docPct;
     return {
       total: base * mult, base: base, baseRaw: baseRaw, mult: mult, modPart: modPart, leaderPart: leaderPart,
       leaderName: leaderName, leaderMartialPart: leaderMartialPart, leaderProwessPart: leaderProwessPart, leaderTraitPart: leaderTraitPart,
@@ -2030,7 +2311,7 @@
       supply: supW.level, supplyLabel: supW.label, supplyMult: supplyMult, orgMult: orgMult, moraleMult: moraleMult,
       org: army.org, morale: army.morale, frontBonus: frontBonus, frontMult: frontMult, fortMult: fortMult, navyMult: navyMult,
       weatherMult: weatherMult, weatherId: weatherId, weatherName: weatherName,
-      terrainFitPct: tf.pct, terrainFit: tf
+      terrainFitPct: tf.pct, terrainFit: tf, docPct: docPct
     };
   }
   function armyPower(st, army, mode, tileIdx, enemyComp) {
@@ -2058,11 +2339,13 @@
     var localPct = 0;
     city.buildings.forEach(function (bid) { var b = C.BUILDING_BY_ID[bid]; if (b && b.effects.cityDefPct) localPct += b.effects.cityDefPct; });
     var govD = city.governorId ? getChar(st, city.governorId) : null;
-    if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charStats(st, govD).martial * 0.012;
+    if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charWorkStats(st, govD).martial * 0.012;
     if (city.kind === 'town') {
       if (city.spec === 'fort') localPct += 0.35;
       else if (city.spec === 'trade') localPct -= 0.15;
     }
+    var roleDef = cityRoleInfo(st, city);
+    if (roleDef && roleDef.mods && roleDef.mods.cityDefPct) localPct += roleDef.mods.cityDefPct;
     var ter = C.TERRAIN[st.tiles[city.tile].terrain];
     localPct += (ter.def || 0) / 100 * 0.5;
     var navyDef = cityHasCoast(st, city) ? Math.min(0.15, (civ.navy || 0) * 0.03) : 0;
@@ -2076,7 +2359,15 @@
         addComp(defComp, compOf(st, a));
       }
     });
-    return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp };
+    // 0.7.24 防守方略：守军主力的常设方略与阵型进入城防
+    var leadDef = null;
+    list.forEach(function (a) { if (!leadDef || a.divisions.length > leadDef.divisions.length) leadDef = a; });
+    var gStance = leadDef ? defStanceOf(st, leadDef) : null;
+    var gFormation = leadDef ? defFormationOf(st, leadDef) : null;
+    var stanceMult = gStance ? gStance.defMul * (gFormation ? gFormation.def[1] : 1) : 1;
+    return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp,
+      stanceMult: stanceMult, stanceOwnLoss: gStance ? gStance.ownLoss : 1, stanceFoeLoss: gStance ? gStance.foeLoss : 1,
+      stanceName: gStance ? gStance.name : '', formationName: gFormation ? gFormation.name : '' };
   }
   // ---------- 角色处理 ----------
   function unassignChar(st, ch) {
@@ -2107,6 +2398,17 @@
     if (ch.consort || ch.retired) return { ok: false, msg: '此人不可授职' };
     if (ch.age < 16) return { ok: false, msg: '尚未成年' };
     assignment = assignment || { type: 'none' };
+    // 0.7.24 跨岗代价：从现任岗位直接调到另一岗位 = 跨岗，需交印绶交割费，新职首年（handoverTurn）按 60% 效能计
+    var prevPost = null;
+    if (ch.office) prevPost = { type: 'office', id: ch.office };
+    else if (ch.armyId) prevPost = { type: 'army', id: ch.armyId };
+    else if (ch.governs) prevPost = { type: 'post', id: ch.governs };
+    else if (ch.governsProv) prevPost = { type: 'province', id: ch.governsProv };
+    else if (ch.task) prevPost = { type: 'task', id: ch.task };
+    var newPostTypes = { office: 1, army: 1, post: 1, province: 1, task: 1 };
+    var crossPost = !!(prevPost && newPostTypes[assignment.type] && !(prevPost.type === assignment.type && String(prevPost.id) === String(assignment.id)));
+    var crossFee = crossPost ? (assignment.type === 'office' ? 20 : ((assignment.type === 'post' || assignment.type === 'province') ? 12 : 8)) : 0;
+    if (crossPost && civ.gold < crossFee) return { ok: false, msg: '跨岗交接需 ' + crossFee + ' 金办理印绶交割，国库不足' };
     if (assignment.type === 'office') {
       var oid = assignment.id;
       if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任此官' };
@@ -2116,6 +2418,7 @@
       unassignChar(st, ch);
       if (old) old.office = null;
       ch.office = oid; ch.armyId = null;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'army') {
@@ -2127,6 +2430,7 @@
       }
       unassignChar(st, ch);
       army.leaderId = ch.id; ch.armyId = army.id; ch.office = null;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'post') {
@@ -2139,6 +2443,7 @@
       }
       unassignChar(st, ch);
       ch.governs = gcity.id; gcity.governorId = ch.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'province') {
@@ -2151,6 +2456,7 @@
       }
       unassignChar(st, ch);
       ch.governsProv = pv2.id; pv2.governorId = ch.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'task') {
@@ -2158,6 +2464,7 @@
       if (!C.TASK_BY_ID[assignment.id]) return { ok: false, msg: '无此任务' };
       unassignChar(st, ch);
       ch.task = assignment.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     unassignChar(st, ch);
@@ -2266,6 +2573,37 @@
       }
     }
   }
+  // 0.7.25 B11 朝堂反作用：好感随在任/闲居变化，并产生后果（低好感怠政/贪墨/被挖走；高好感稳人心）
+  function processCourtOpinion(st, civ, notices) {
+    if (!civ || !civ.alive) return;
+    var loyal = 0, others = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; });
+    var ids = Object.keys(st.chars);
+    for (var i = 0; i < ids.length; i++) {
+      var ch = st.chars[ids[i]];
+      if (!ch || !ch.alive || ch.civId !== civ.id) continue;
+      if (ch.id === civ.rulerId || ch.consort || ch.retired || ch.prisonerOf) continue;
+      if (ch.age < 16) continue;
+      var serving = !!(ch.office || ch.armyId || ch.governs || ch.governsProv || ch.task);
+      ch.opinion = R.clamp((ch.opinion || 0) + (serving ? 0.8 : -1.2), -100, 100);
+      if (ch.opinion >= 70 && serving) loyal++;
+      if (ch.opinion < 20) {
+        if (serving && !ch.great && R.chance(st, 0.05)) {
+          if (ch.governsProv) { var pv = getProvince(st, ch.governsProv); if (pv) pv.corruption = R.clamp((pv.corruption || 0) + 3, 0, 100); }
+          else if (ch.governs) { var pc = getCity(st, ch.governs); var pv2 = pc && pc.provinceId ? getProvince(st, pc.provinceId) : null; if (pv2) pv2.corruption = R.clamp((pv2.corruption || 0) + 2, 0, 100); }
+          else { civ.gold = Math.max(0, civ.gold - 5); }
+          addLog(st, 'court', '【怠政】' + civ.name + '的' + ch.name + '心怀怨望，任上怠慢，府库与风纪受损。', civ.id);
+        }
+        if (ch.opinion < 0 && !ch.great && others.length && R.chance(st, 0.012)) {
+          var to = others[R.randInt(st, others.length)];
+          unassignChar(st, ch);
+          ch.civId = to.id; ch.opinion = 30;
+          var dm = '【离心】' + ch.name + '久不得志，弃' + civ.name + '而投' + to.name + '。';
+          addLog(st, 'court', dm, civ.id); notify(st, civ.id, dm); notify(st, to.id, civ.name + '的' + ch.name + '来投！');
+        }
+      }
+    }
+    if (loyal > 0) civ.stability = R.clamp(civ.stability + Math.min(0.6, loyal * 0.15), 0, 100);
+  }
   function processCharacters(st, civ, notices) {
     if (!civ.alive) return;
     var ids = Object.keys(st.chars);
@@ -2316,6 +2654,7 @@
         notify(st, civ.id, msg);
       }
     }
+    processCourtOpinion(st, civ, notices);
   }
 
   // ---------- 事件效果 ----------
@@ -2454,7 +2793,13 @@
     var ca = getCiv(st, a);
     return !!(ca && ca.wars.indexOf(b) >= 0);
   }
-  function declareWar(st, civId, target) {
+  // 0.7.24 战争目标：宣战时选定，决定宣战代价与和约可索取什么
+  var WAR_GOALS = {
+    conquest: { id: 'conquest', name: '拓土', prestigeCost: 5, stabilityCost: 2, desc: '寻常兼并：可割城、可索赔款；宣战威望 -5、稳定 -2。' },
+    capital: { id: 'capital', name: '夺都', prestigeCost: 7, stabilityCost: 2, desc: '以攻陷敌国都城为目标（破都：威望 +10、稳定 +5）；宣战威望 -7、稳定 -2。' },
+    tribute: { id: 'tribute', name: '索贡', prestigeCost: 2, stabilityCost: 1, desc: '以索取赔款为目标（不割城；索赔成功：威望 +3）；宣战威望 -2、稳定 -1。' }
+  };
+  function declareWar(st, civId, target, goal) {
     var a = getCiv(st, civId), b = getCiv(st, target);
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (target === civId) return { ok: false, msg: '不可自伐' };
@@ -2464,9 +2809,13 @@
     a.truceUntil = a.truceUntil || {};
     if (a.truceUntil[target] && st.turn < a.truceUntil[target]) return { ok: false, msg: '与' + b.name + '的停战协议尚在（至第 ' + a.truceUntil[target] + ' 回合），不能宣战' };
     // 0.5.0：宣战代价——威望 -5、稳定 -2；10 年内才议和过则「背盟」，额外威望 -10
+    // 0.7.24：按战争目标调整基础代价（夺都更重、索贡更轻），并记录目标
+    var gdef = WAR_GOALS[goal] || WAR_GOALS.conquest;
     var backstab = (a.lastPeaceYear && a.lastPeaceYear[target] !== undefined && st.year - a.lastPeaceYear[target] < 10);
-    a.prestige = Math.max(0, a.prestige - (backstab ? 15 : 5));
-    a.stability = R.clamp(a.stability - 2, 0, 100);
+    a.prestige = Math.max(0, a.prestige - (backstab ? 15 : gdef.prestigeCost));
+    a.stability = R.clamp(a.stability - gdef.stabilityCost, 0, 100);
+    a.warGoals = a.warGoals || {};
+    a.warGoals[target] = { goal: gdef.id, startYear: st.year, achieved: false };
     a.wars.push(target);
     if (b.wars.indexOf(civId) < 0) b.wars.push(civId);
     a.rel[target] = -70; b.rel[civId] = -70;
@@ -2492,11 +2841,13 @@
       notify(st, aid, '盟友' + b.name + '遭' + a.name + '进攻，我国依约参战。');
       if (aid === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year, ally: true }); }
     });
-    return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -2）' : '（威望 -5、稳定 -2）') };
+    return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -' + gdef.stabilityCost + '）' : '（' + gdef.name + '：威望 -' + gdef.prestigeCost + '、稳定 -' + gdef.stabilityCost + '）') };
   }
   function setPeace(st, aId, bId, quiet) {
     var a = getCiv(st, aId), b = getCiv(st, bId);
     if (!a || !b) return;
+    if (a.warGoals) delete a.warGoals[bId];
+    if (b.warGoals) delete b.warGoals[aId];
     a.wars = a.wars.filter(function (x) { return x !== bId; });
     b.wars = b.wars.filter(function (x) { return x !== aId; });
     a.rel[bId] = Math.max(a.rel[bId] || -30, -25); b.rel[aId] = Math.max(b.rel[aId] || -30, -25);
@@ -2545,17 +2896,156 @@
     addLog(st, 'diplo', a.name + '与' + b.name + '联姻，结为姻亲；' + b.name + '宗室' + spouse.name + '入朝。', civId);
     return { ok: true, msg: '与' + b.name + '联姻成功：关系 +15，两国结为姻亲；宗室' + spouse.name + '入朝为臣。' };
   }
-  function tryPeace(st, civId, target) {
+  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（每战 +1.5，多线 +0.5/场）；
+  // ≥60 每年稳定 -1、≥85 每年稳定 -2（厌战最多把稳定压到 30，不直接压垮国家）；和平后每年 -6。
+  function processWarWeariness(st) {
+    if (!st || !st.civs) return;
+    st.civs.forEach(function (civ) {
+      if (!civ || !civ.alive) return;
+      var ex = (typeof civ.warExhaustion === 'number' && isFinite(civ.warExhaustion)) ? civ.warExhaustion : 0;
+      var n = (civ.wars || []).length;
+      if (n > 0) {
+        var old = ex;
+        ex = Math.min(100, ex + 1.5 + 0.5 * (n - 1));
+        var drag = ex >= 85 ? 2 : (ex >= 60 ? 1 : 0);
+        if (drag > 0 && civ.stability > 30) civ.stability = R.clamp(Math.max(30, civ.stability - drag), 0, 100);
+        if (civ.id === st.playerCiv && ((old < 60 && ex >= 60) || (old < 85 && ex >= 85))) {
+          var msg = '战争疲劳升至 ' + Math.round(ex) + '：厌战情绪蔓延，此后每年稳定 -' + drag + '（最低压到 30）。';
+          addLog(st, 'war', msg, civ.id); notify(st, civ.id, msg);
+        }
+      } else ex = Math.max(0, ex - 6);
+      civ.warExhaustion = ex;
+    });
+  }
+  // 0.7.24 和约条款：可选白和 / 索赔款 / 索割一城（要在战场上压住对方）
+  function cessionCandidates(st, a, b) {
+    var out = [];
+    if (!a || !b) return out;
+    (b.cities || []).forEach(function (cid) {
+      var c = getCity(st, cid); if (!c) return;
+      if (c.id === b.capitalCityId) return; // 都城不割
+      var pressed = false;
+      for (var i = 0; i < st.armies.length; i++) {
+        var ar = st.armies[i];
+        if (ar.owner === a.id && ar.divisions.length && M.tileDist(st, ar.tile, c.tile) <= 2) { pressed = true; break; }
+      }
+      if (!pressed) {
+        var nbs = M.neighborsOfTile(st, c.tile);
+        for (var k = 0; k < nbs.length; k++) { var nt = st.tiles[nbs[k]]; if (nt && nt.owner === a.id) { pressed = true; break; } }
+      }
+      if (pressed) out.push(c);
+    });
+    out.sort(function (x, y) { return (x.pop || 0) - (y.pop || 0); });
+    return out;
+  }
+  function peaceDemandOptions(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !isWar(st, civId, target)) return null;
+    var myP = civMilitaryPower(st, a), theirP = civMilitaryPower(st, b);
+    var adv = myP / Math.max(1, theirP);
+    var ex = b.warExhaustion || 0, stab = b.stability || 0;
+    var indAmount = Math.min(300, Math.max(5, Math.floor(Math.min(b.gold || 0, Math.round((b.gold * 0.3 + 20) / 5) * 5))));
+    var indOk = indAmount >= 5 && (adv >= 1.25 || ex >= 60 || stab < 30);
+    var cnd = cessionCandidates(st, a, b)[0] || null;
+    var cesOk = !!cnd && (adv >= 1.6 || (ex >= 70 && adv >= 1.1) || (stab < 20 && adv >= 1.2));
+    var goal = (a.warGoals && a.warGoals[target]) ? a.warGoals[target].goal : 'conquest';
+    return {
+      white: { ok: true, note: '白和：双方停战，不割地不赔款。对方越厌战、越久战越可能接受。' },
+      indemnity: { ok: indOk, amount: indAmount, note: indOk ? ('索赔款 ' + indAmount + ' 金：须我方军力占优、或对方厌战 ≥60、或对方稳定 <30。') : '对方尚未到肯赔款的地步（须军力占优 ≥1.25 倍、或对方厌战 ≥60、或稳定 <30）。' },
+      cession: { ok: cesOk, cityId: cnd ? cnd.id : null, cityName: cnd ? cnd.name : '', note: cesOk ? ('索割 ' + cnd.name + '：该城邻近我军或我国疆土，且对方已被打疼。') : '暂无可索割之城（须我军抵近其非都城城市，且军力 ≥1.6 倍、或对方厌战 ≥70 且军力占优、或对方稳定 <20 且军力 ≥1.2 倍）。' },
+      goal: goal, advantage: adv, enemyExhaustion: ex
+    };
+  }
+  function cedeCity(st, city, fromCiv, toCiv) {
+    if (!city || !fromCiv || !toCiv) return false;
+    var lostWonders = (fromCiv.id === st.playerCiv && city.wonders) ? city.wonders.slice() : [];
+    if (city.governorId) { var og = getChar(st, city.governorId); if (og && og.governs === city.id) og.governs = null; city.governorId = null; }
+    city.owner = toCiv.id;
+    if (lostWonders.length) lostWonders.forEach(function (wid) { noteWonderLost(st, fromCiv, wid, toCiv.id, city.id, 'capture'); });
+    city.queue = []; city.prodStock = 0;
+    st.tiles.forEach(function (t) { if (t.cityId === city.id) t.owner = toCiv.id; });
+    // 城内守军撤回本国（无城可退则溃散）
+    var dest = nearestOwnCityTile(st, fromCiv, city.tile, city.id);
+    st.armies.slice().forEach(function (a) {
+      if (a.tile !== city.tile || a.owner !== fromCiv.id) return;
+      if (a.settler) { removeArmy(st, a); return; }
+      if (dest === null) { removeArmy(st, a); return; }
+      relocateArmy(st, a, dest);
+    });
+    fromCiv.cities = fromCiv.cities.filter(function (x) { return x !== city.id; });
+    if (toCiv.cities.indexOf(city.id) < 0) toCiv.cities.push(city.id);
+    var wasCap = (fromCiv.capitalCityId === city.id) || !!city.capital;
+    if (wasCap) {
+      city.capital = false;
+      if (fromCiv.cities.length) { fromCiv.capitalCityId = fromCiv.cities[0]; var nc = getCity(st, fromCiv.capitalCityId); if (nc) nc.capital = true; }
+    }
+    toCiv.prestige = (toCiv.prestige || 0) + 4;
+    fromCiv.stability = R.clamp(fromCiv.stability - 4, 0, 100);
+    if (!fromCiv.cities.length) destroyCiv(st, fromCiv, toCiv);
+    if (st.provinces) rebuildProvinces(st);
+    var msg = '【割城】' + fromCiv.name + '将' + city.name + '割让给' + toCiv.name + '。';
+    addLog(st, 'diplo', msg, toCiv.id); notify(st, toCiv.id, msg);
+    if (fromCiv.alive) notify(st, fromCiv.id, toCiv.name + '索割' + city.name + '，和约生效，该城易主。');
+    return true;
+  }
+  function tryPeace(st, civId, target, terms) {
     var a = getCiv(st, civId), b = getCiv(st, target);
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (a.wars.indexOf(target) < 0 || b.wars.indexOf(civId) < 0) return { ok: false, msg: '并未交战' };
     if (target === st.playerCiv) { setPeace(st, civId, target); return { ok: true, msg: '和议已成' }; }
+    var kind = 'white';
+    if (terms && typeof terms === 'object') kind = terms.kind || 'white';
+    else if (typeof terms === 'string' && terms) kind = terms;
     var myP = civMilitaryPower(st, a), theirP = civMilitaryPower(st, b);
     var since = (a.warSince && a.warSince[target]) || st.turn;
     var dur = st.turn - since;
-    var accept = theirP < myP * 0.7 || (dur >= 8 && R.chance(st, 0.35)) || (b.stability < 25 && R.chance(st, 0.5));
-    if (accept) { setPeace(st, civId, target); return { ok: true, msg: b.name + '接受和议' }; }
-    return { ok: false, msg: b.name + '拒绝议和——对方占优时不会罢兵：须我方总军力达到对方约 1.43 倍以上、或战事拖满 8 年后（每年 35% 机会）、或对方稳定度低于 25（50% 机会），才会接受和议。' };
+    var adv = myP / Math.max(1, theirP);
+    var ex = b.warExhaustion || 0, stab = (typeof b.stability === 'number') ? b.stability : 55;
+    var objection = '对方占优时不会罢兵：须我方总军力达到对方约 1.43 倍以上、或战事拖满 8 年后（每年 35% 机会）、或对方稳定度低于 25（50% 机会）；对方厌战越高越肯谈和。';
+    if (kind === 'white') {
+      var accept = false;
+      if (theirP < myP * 0.7) accept = true;
+      else if (dur >= 8 && R.chance(st, 0.35)) accept = true;
+      else if (stab < 25 && R.chance(st, 0.5)) accept = true;
+      else if (ex >= 50 && R.chance(st, Math.min(0.9, 0.15 + (ex - 50) * 0.01))) accept = true;
+      if (accept) { setPeace(st, civId, target); return { ok: true, msg: b.name + '接受和议（白和）' }; }
+      return { ok: false, msg: b.name + '拒绝议和——' + objection };
+    }
+    if (kind === 'indemnity') {
+      var amount = Math.min(300, Math.max(5, Math.floor(Math.min(b.gold || 0, Math.round((b.gold * 0.3 + 20) / 5) * 5))));
+      if (amount < 5) return { ok: false, msg: b.name + '国库空虚，无款可赔' };
+      var base = (adv >= 1.25 || ex >= 60 || stab < 30);
+      var chance = Math.min(0.95, 0.25 + Math.max(0, adv - 1) * 0.5 + ex * 0.004);
+      if (base && (chance >= 0.9 || R.chance(st, chance))) {
+        b.gold -= amount; a.gold += amount;
+        var tg = a.warGoals && a.warGoals[target];
+        if (tg && tg.goal === 'tribute' && !tg.achieved) { tg.achieved = true; a.prestige = (a.prestige || 0) + 3; }
+        setPeace(st, civId, target);
+        var im = '【和约】' + b.name + '向' + a.name + '赔款 ' + amount + ' 金，两国罢兵。';
+        addLog(st, 'diplo', im, civId); notify(st, civId, im); notify(st, target, im);
+        return { ok: true, msg: b.name + '接受赔款和约：获赔 ' + amount + ' 金' + (tg && tg.goal === 'tribute' ? '（战争目标「索贡」达成：威望 +3）' : '') };
+      }
+      var why = !base ? '对方未到肯赔款的地步（须我方军力 ≥1.25 倍、或对方厌战 ≥60、或稳定 <30）' : '对方拒绝了赔款条件';
+      return { ok: false, msg: b.name + '拒绝——' + why + '。' };
+    }
+    if (kind === 'cession') {
+      var cnd = cessionCandidates(st, a, b)[0];
+      if (!cnd) return { ok: false, msg: '暂无可索割之城：须我军抵近其非都城城市，且对方已被打疼。' };
+      var strong = (adv >= 1.6 || (ex >= 70 && adv >= 1.1) || (stab < 20 && adv >= 1.2));
+      var cchance = Math.min(0.9, 0.3 + Math.max(0, adv - 1) * 0.4 + ex * 0.004);
+      if (strong && (cchance >= 0.9 || R.chance(st, cchance))) {
+        var cname = cnd.name;
+        var done = cedeCity(st, cnd, b, a);
+        if (!done) return { ok: false, msg: '割城未能执行' };
+        setPeace(st, civId, target);
+        var cm2 = '【和约】' + b.name + '割让' + cname + '给' + a.name + '，两国罢兵。';
+        addLog(st, 'diplo', cm2, civId);
+        return { ok: true, msg: b.name + '割让' + cname + '，和议已成' };
+      }
+      var cwhy = !strong ? '对方尚未到肯割城的地步（须我军军力 ≥1.6 倍、或对方厌战 ≥70 且军力占优、或对方稳定 <20 且军力 ≥1.2 倍）' : '对方拒绝割城';
+      return { ok: false, msg: b.name + '拒绝——' + cwhy + '。' };
+    }
+    return { ok: false, msg: '未知的和约条款' };
   }
   // 0.5.0：回应 AI 的求和提案（可能带赔款）
   function answerPeaceOffer(st, civId, accept) {
@@ -2814,8 +3304,10 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (!templateAvailable(st, civ, tpl)) return { ok: false, msg: '编制中有尚未解锁的兵种' };
     var t = LC.deriveTemplate(tpl.comp);
-    if (civ.gold < t.gold + 0.001) return { ok: false, msg: '国库不足（需 ' + t.gold + ' 金）' };
-    if (civ.manpower < t.manpower) return { ok: false, msg: '人力不足（需 ' + t.manpower + '）' };
+    // 0.7.24 地方兵源：省内征募按省的兵源折扣结算（发展/行政/总督/清廉；开局为 0 折，等同原价）
+    var cm = recruitCostInfo(st, civ, city, t);
+    if (civ.gold < cm.gold - 0.001) return { ok: false, msg: '国库不足（需 ' + cm.gold + ' 金' + (cm.goldOff > 0 ? '，已计省兵源折扣' : '') + '）' };
+    if (civ.manpower < cm.manpower) return { ok: false, msg: '人力不足（需 ' + cm.manpower + '）' };
     ensureStrategic(civ);
     var resNeed = recruitResourceNeed(tpl.comp);
     for (var rid in resNeed) {
@@ -2824,9 +3316,9 @@
         return { ok: false, msg: '战略资源不足：' + (rdef ? rdef.name : rid) + ' 需 ' + resNeed[rid] + '（现有 ' + round1(civ.strategic[rid] || 0) + '）' };
       }
     }
-    civ.gold -= t.gold; civ.manpower -= t.manpower;
+    civ.gold -= cm.gold; civ.manpower -= cm.manpower;
     for (var rid2 in resNeed) civ.strategic[rid2] -= resNeed[rid2];
-    pushQueueItem(city, { kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: t.gold, paidMp: t.manpower, resCost: resNeed });
+    pushQueueItem(city, { kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: cm.gold, paidMp: cm.manpower, resCost: resNeed });
     return { ok: true };
   }
   function queueSettler(st, civ, cityId) {
@@ -3339,6 +3831,12 @@
       addLog(st, 'econ', civ.name + '府库空虚，军饷拖欠，人心浮动。', civ.id);
       notify(st, civ.id, '国库空虚，军饷拖欠，稳定 -1。');
     } else civ.gold = after;
+    // 0.7.25 B8 帝国治理成本：城数超过 4 后，每多一城每年行政开支 1.2 金（AI 同规则）
+    var adminCost = Math.max(0, (civ.cities || []).length - 4) * 1.2;
+    if (adminCost > 0) {
+      if (civ.gold >= adminCost) civ.gold -= adminCost;
+      else { civ.gold = 0; civ.stability = R.clamp(civ.stability - 0.5, 0, 100); }
+    }
     // 0.4.3 后期金去处（0.6.3-fix：门槛 800→1500，避免中后期刚攒点钱就被自动折威望）：超出部分每 100 金 = 1 威望
     if (civ.gold > 1500) {
       var reward = Math.floor((civ.gold - 1500) / 100) * 100;
@@ -3490,6 +3988,7 @@
   function stageTactic(st, attArmy, tacticId) {
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
     if (tactic.needCav && cavShareOf(st, attArmy) < tactic.needCav) tactic = C.TACTIC_BY_ID.steady;
+    if (!tacticUnlocked(st, attArmy.owner, tactic.id)) tactic = C.TACTIC_BY_ID.steady;
     return tactic;
   }
   function formationOf(id) { return (C.FORMATION_BY_ID && C.FORMATION_BY_ID[id]) || null; }
@@ -3507,6 +4006,8 @@
       attCivId: attCivId, defCivId: defArmy.owner, attArmyId: attArmy.id, defArmyId: defArmy.id,
       attArmy: attArmy, defArmy: defArmy, targetTile: targetTile, ter: C.TERRAIN[st.tiles[targetTile].terrain],
       formation: formationOf(opts.formation), si: 0, report: [], attLossDiv: 0, defLossDiv: 0, prevWinner: null,
+      defTactic: (opts && opts.defTactic) || defStanceOf(st, defArmy),
+      defFormation: (opts && opts.defFormation !== undefined) ? formationOf(opts.defFormation) : defFormationOf(st, defArmy),
       ended: false, retreated: false, lastTactic: null,
       attName: civName(st, attCivId), defName: civName(st, defArmy.owner)
     };
@@ -3520,9 +4021,10 @@
     var tactic = stageTactic(st, b.attArmy, tacticId || 'assault');
     b.lastTactic = tactic;
     var fm = b.formation;
+    var dt = b.defTactic || null, dfm = b.defFormation || null;
     var cur = fieldBattlePowers(st, b, tactic);
     var Aeff = cur.A * (fm ? fm.atk[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
-    var Deff = cur.D * (fm ? fm.def[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
+    var Deff = cur.D * (dt ? dt.defMul : 1) * (dfm ? dfm.def[si] : 1) * (fm ? fm.def[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
     if (si === 2 && b.prevWinner === 'att') { Aeff *= 1.18; Deff *= 0.86; }
     else if (si === 2 && b.prevWinner === 'def') { Deff *= 1.18; Aeff *= 0.86; }
     var attStage = Aeff >= Deff;
@@ -3532,12 +4034,13 @@
     var ownMul = tactic.ownLoss * (fm ? fm.ownLoss[si] : 1);
     var foeMul = tactic.foeLoss * (fm ? fm.foeLoss[si] : 1);
     var lAtt = 0, lDef = 0;
+    // 0.7.24 防守方略：守方常设方略影响防御、自损与予敌杀伤
     if (attStage) {
-      lDef = applyLossesR(st, b.defArmy, loserProp * foeMul);
-      lAtt = applyLossesR(st, b.attArmy, winnerProp * ownMul);
+      lDef = applyLossesR(st, b.defArmy, loserProp * foeMul * (dt ? dt.ownLoss : 1));
+      lAtt = applyLossesR(st, b.attArmy, winnerProp * ownMul * (dt ? dt.foeLoss : 1));
     } else {
-      lAtt = applyLossesR(st, b.attArmy, loserProp * ownMul);
-      lDef = applyLossesR(st, b.defArmy, winnerProp * foeMul);
+      lAtt = applyLossesR(st, b.attArmy, loserProp * ownMul * (dt ? dt.foeLoss : 1));
+      lDef = applyLossesR(st, b.defArmy, winnerProp * foeMul * (dt ? dt.ownLoss : 1));
     }
     b.attLossDiv += lAtt; b.defLossDiv += lDef;
     var rep = { name: sd.name, att: Math.round(Aeff), def: Math.round(Deff), winner: attStage ? 'att' : 'def', attLoss: lAtt, defLoss: lDef };
@@ -3563,7 +4066,8 @@
     var attAlive = attArmy.divisions.length > 0, defAlive = defArmy.divisions.length > 0;
     var fin0 = fieldBattlePowers(st, b, tactic);
     var fm = b.formation;
-    var finA = fin0.A * (fm ? fm.atk[2] : 1), finD = fin0.D * (fm ? fm.def[2] : 1);
+    var dt = b.defTactic || null, dfm = b.defFormation || null;
+    var finA = fin0.A * (fm ? fm.atk[2] : 1), finD = fin0.D * (fm ? fm.def[2] : 1) * (dt ? dt.defMul : 1) * (dfm ? dfm.def[2] : 1);
     var attWins;
     if (!defAlive) attWins = attAlive;
     else if (!attAlive) attWins = false;
@@ -3737,11 +4241,27 @@
       addLog(st, 'war', '【都城陷落】' + defCiv.name + '都城' + city.name + '陷落，宗庙震动，社稷无主。', attCiv.id);
       notify(st, defCiv.id, '都城' + city.name + '陷落！');
       notify(st, attCiv.id, '攻陷' + defCiv.name + '都城' + city.name + '！');
+      // 0.7.24 战争目标「夺都」：攻陷敌都城即达成，威望 +10、稳定 +5（每场战争一次）
+      var wg = attCiv.warGoals && attCiv.warGoals[defCiv.id];
+      if (wg && wg.goal === 'capital' && !wg.achieved) {
+        wg.achieved = true; wg.achievedYear = st.year;
+        attCiv.prestige += 10; attCiv.stability = R.clamp(attCiv.stability + 5, 0, 100);
+        var wgm = '【战争目标】' + attCiv.name + '攻陷' + defCiv.name + '都城，达成「夺都」之约：威望 +10、稳定 +5。';
+        addLog(st, 'war', wgm, attCiv.id); notify(st, attCiv.id, wgm);
+      }
       if (defCiv.cities.length) defCiv.capitalCityId = defCiv.cities[0];
       var nc = getCity(st, defCiv.capitalCityId); if (nc) nc.capital = true;
     }
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
-    if (st.provinces) rebuildProvinces(st);
+    if (st.provinces) {
+      rebuildProvinces(st);
+      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（原始首都 +30，其余 +20），占而需守
+      var cpv = city.provinceId ? getProvince(st, city.provinceId) : null;
+      if (cpv) {
+        var isOrigCap = (st.originalCapitals || []).some(function (o) { return o.cityId === city.id; });
+        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 30 : 20), 0, 100);
+      }
+    }
     return msg;
   }
   function banditLoot(st, attArmy, city, defCiv) {
@@ -3763,23 +4283,27 @@
     var attMods = attCiv ? getMods(st, attCiv) : modsZero();
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
     if (tactic.needCav && cavShareOf(st, attArmy) < tactic.needCav) tactic = C.TACTIC_BY_ID.steady;
+    if (!tacticUnlocked(st, attCivId, tactic.id)) tactic = C.TACTIC_BY_ID.steady;
     var attComp = compOf(st, attArmy);
     var cd = cityDefense(st, defCiv, city, attComp);
     var attD = powerDetail(st, attArmy, 'atk', city.tile, cd.defComp);
     var fmCity = formationOf(formationId);
-    var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fmCity ? fmCity.atk[1] : 1) * R.randRange(st, 0.9, 1.1);
+    var docC = docOf(st, attArmy, attCiv);
+    var docSiege = docC ? (docC.siege || 0) : 0;
+    var A = attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul * (fmCity ? fmCity.atk[1] : 1) * R.randRange(st, 0.9, 1.1);
     if (attCivId === -1) A *= 0.9;
     if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((attCiv && attCiv.navy) || 0) * 0.04);
-    var D = cd.total * R.randRange(st, 0.9, 1.1);
+    var D = cd.total * (cd.stanceMult || 1) * R.randRange(st, 0.9, 1.1);
     attArmy.mp = 0;
     var attName = civName(st, attCivId), defName = defCiv.name;
     var msg;
     var terName = C.TERRAIN[st.tiles[city.tile].terrain].name;
-    var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul) };
+    var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul),
+      defStance: cd.stanceName || '', defFormation: cd.formationName || '', stanceMult: cd.stanceMult || 1 };
     if (A <= D) {
       var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss;
-      var ld = applyLossesR(st, attArmy, loss);
-      cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss); if (!a.divisions.length) removeArmy(st, a); });
+      var ld = applyLossesR(st, attArmy, loss * (cd.stanceFoeLoss || 1));
+      cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss * (cd.stanceOwnLoss || 1)); if (!a.divisions.length) removeArmy(st, a); });
       if (attCivId !== -1 && R.chance(st, 0.15)) captureLeader(st, attArmy, city.owner);
       if (!attArmy.divisions.length) removeArmy(st, attArmy);
       armyBattleShock(st, attArmy, false);
@@ -3792,10 +4316,10 @@
       return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
     }
     var ratio = A / Math.max(D, 1);
-    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss);
+    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1));
     var defLoss = 0;
     cd.defArmies.forEach(function (a) {
-      defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss);
+      defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss * (cd.stanceOwnLoss || 1));
       if (!a.divisions.length) removeArmy(st, a);
     });
     armyBattleShock(st, attArmy, true);
@@ -4102,6 +4626,7 @@
     var fm = (C.FORMATION_BY_ID && C.FORMATION_BY_ID[formationId]) || null;
     var cavShare = cavShareOf(st, simArmy);
     if (tactic.needCav && cavShare < tactic.needCav) return { ok: false, msg: '「' + tactic.name + '」需骑军占比≥' + Math.round(tactic.needCav * 100) + '%' };
+    if (!tacticUnlocked(st, civId, tactic.id)) return { ok: false, msg: '「' + tactic.name + '」需先研究「骑术」' };
     var tt = st.tiles[targetIdx], ter = C.TERRAIN[tt.terrain];
     var city = cityCenterAt(st, targetIdx);
     var cityHostile = city && city.owner !== civId && isWar(st, civId, city.owner);
@@ -4123,29 +4648,32 @@
       var cd = cityDefense(st, defCiv, city, compOf(st, simArmy));
       var attD = powerDetail(st, simArmy, 'atk', city.tile, defCompAll);
       var attMods = getMods(st, getCiv(st, civId));
-      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
+      var docP = docOf(st, simArmy, getCiv(st, civId));
+      var A = attD.total * (1 + (attMods.siegePct || 0) + (docP ? (docP.siege || 0) : 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
       if (civId === -1) A *= 0.9;
       if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((getCiv(st, civId) && getCiv(st, civId).navy) || 0) * 0.04);
-      var D = cd.total;
+      var D = cd.total * (cd.stanceMult || 1);
       var ratio = A / Math.max(D, 1);
       return {
         ok: true, kind: 'city', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def,
         targetName: city.name, winProb: estimateWin(A, D), dmgIfWin: Math.round((18 + 14 * Math.min(ratio, 2.5)) * (tactic.dmgMul || 1)),
         att: detailForUI(attD, A), def: null,
-        city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length }
+        city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length, stanceName: cd.stanceName || '', formationName: cd.formationName || '', stanceMult: cd.stanceMult || 1 }
       };
     }
     if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, simArmy, 'atk', targetIdx, {}), armyPower(st, simArmy, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
     var attComp = compOf(st, simArmy), defComp = compOf(st, targetArmy);
     var attD2 = powerDetail(st, simArmy, 'atk', targetIdx, defComp);
     var defD2 = powerDetail(st, targetArmy, 'def', targetIdx, attComp);
+    var dStance = defStanceOf(st, targetArmy), dForm = defFormationOf(st, targetArmy);
     var A2 = attD2.total * tactic.atkMul * (fm ? fm.atk[1] : 1); if (civId === -1) A2 *= 0.9;
     var terrainMult = tactic.ignoreTerrain ? 1 : (1 + (ter.def || 0) / 100);
-    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1);
+    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1) * dStance.defMul * (dForm ? dForm.def[1] : 1);
     return {
       ok: true, kind: 'field', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def, terrainIgnored: !!tactic.ignoreTerrain,
       targetName: armyName(st, targetArmy), winProb: estimateWin(A2, D2), dmgIfWin: 0,
-      att: detailForUI(attD2, A2), def: detailForUI(defD2, D2), defArmyName: armyName(st, targetArmy)
+      att: detailForUI(attD2, A2), def: detailForUI(defD2, D2), defArmyName: armyName(st, targetArmy),
+      defStance: dStance.name, defFormation: dForm ? dForm.name : '', defStanceMult: dStance.defMul * (dForm ? dForm.def[1] : 1)
     };
   }
   // AI（以及未指定战术时）自动挑战术
@@ -4153,7 +4681,7 @@
     var cav = cavShareOf(st, army);
     var pv = previewAttack(st, civId, army.id, targetIdx, 'steady');
     if (!pv.ok) return 'steady';
-    if (pv.winProb >= 0.62 && cav >= 0.25) return 'flank';
+    if (pv.winProb >= 0.62 && cav >= 0.25 && tacticUnlocked(st, civId, 'flank')) return 'flank';
     if (pv.winProb >= 0.56) return 'assault';
     return 'steady';
   }
@@ -4357,12 +4885,22 @@
   function maybeEvent(st) {
     var civ = getCiv(st, st.playerCiv);
     if (!civ || !civ.alive) return null;
+    // 0.7.25 B13 事件链：先结清到期的后续事件（链事件不进入随机池）
+    if (st.pendingChains && st.pendingChains.length) {
+      var due = null;
+      for (var ci = 0; ci < st.pendingChains.length; ci++) { if (st.pendingChains[ci].dueTurn <= st.turn) { due = st.pendingChains[ci]; break; } }
+      if (due) {
+        st.pendingChains = st.pendingChains.filter(function (x) { return x !== due; });
+        var cev = C.EVENT_BY_ID[due.id];
+        if (cev) { st.seen[cev.id] = (st.seen[cev.id] || 0) + 1; st.eventHistory.push(cev.id); if (st.eventHistory.length > 30) st.eventHistory.shift(); st.turnsSinceEvent = 0; return cev; }
+      }
+    }
     st.turnsSinceEvent++;
     if (st.turn < 2) return null;
     var force = st.turnsSinceEvent >= 3;
     if (!force && !R.chance(st, 0.42)) return null;
     var pool = [];
-    for (var i = 0; i < C.EVENTS.length; i++) if (!C.EVENTS[i].crisis && eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
+    for (var i = 0; i < C.EVENTS.length; i++) if (!C.EVENTS[i].crisis && !C.EVENTS[i].chain && eventEligible(st, civ, C.EVENTS[i])) pool.push(C.EVENTS[i]);
     if (!pool.length) return null;
     var latePool = pool.filter(function (e) { return e.when && e.when.minTurn && e.when.minTurn >= 81; });
     if (latePool.length && R.chance(st, 0.6)) pool = latePool;
@@ -4411,6 +4949,7 @@
       text = br.text; effects = br.effects || {};
     } else { text = ch.result || ''; effects = ch.effects || {}; }
     applyEffects(st, civ, effects, 'event');
+    scheduleChain(st, ev.id);
     var ctxText = eventText(st, ev.title + '：' + ch.label + '。' + text);
     addLog(st, 'event', '【' + eventText(st, ev.title) + '】' + ctxText, civ.id);
     st.pendingEvent = null;
@@ -4635,6 +5174,7 @@
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
     processProvinces(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
+    processWarWeariness(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }
     resetAllArmyMP(st);
     processMoveOrders(st);
@@ -4678,6 +5218,7 @@
     checkGreatPeople(st);
     checkTutorial(st);
     var newVictories = checkVictory(st, atEnd);
+    if (!newVictories.length && !st.finished && checkRivalVictory(st)) finished = true;
     advanceEra(st);
     processWorldWar(st);
     checkWorldWar(st);
@@ -4768,6 +5309,143 @@
     for (var i = 0; i < ws.length; i++) { r -= ws[i][1]; if (r <= 0) return ws[i][0]; }
     return 'clear';
   }
+
+  // ---------- 0.7.25 B13 事件链（2–3 环，前因后果接续；不进入随机事件池） ----------
+  var CHAIN_EVENTS = [
+    { id: 'chain_drought_2', chain: true, title: '旱后余波', text: '大旱虽过，流民还没有散尽。{courtier}来奏：城外粥棚日日排着长队，府库已见了底；若此时撒手，怕是要生出民变。', choices: [
+      { label: '继续开仓赈济', effects: { gold: -20, stability: 5, culture: 2 }, result: '你又开了一批粮仓。饥民扶老携幼，在城门外叩谢君恩；国库却又轻了一截。' },
+      { label: '以工代赈，修渠垦荒', effects: { gold: -10, manpower: 6, stability: -1 }, result: '你下令流民按丁编伍，开渠垦荒。人心略有怨言，但新渠两旁很快有了烟火气。' } ] },
+    { id: 'chain_drought_3', chain: true, title: '新渠落成', text: '当年大旱的余波，终于化成了田边的两道水渠。乡老说，这是君上一念之仁换来的。', choices: [
+      { label: '褒奖督办官吏', effects: { prestige: 5, stability: 2 }, result: '你下诏褒奖督办官吏。新渠两岸的父老，把诏书上的年号刻在了渠首的石碑上。' },
+      { label: '免受灾诸县一年赋税', effects: { gold: -15, stability: 4 }, result: '诏令一下，诸县欢声雷动；只是府库的账上，又多了一笔赤字。' } ] },
+    { id: 'chain_border_2', chain: true, title: '边将拥兵', text: '上次那位在边关崭露头角的将领，如今已拥兵自重。{courtier}密奏：军中只知将令，不知朝命。', choices: [
+      { label: '召还入朝，明升暗夺', effects: { stability: 3, prestige: 2 }, result: '你以“入朝议事”为名召其回京，另派心腹接管边军。边关一时议论纷纷，总算没出乱子。' },
+      { label: '加官进爵，先稳住他', effects: { prestige: -3, gold: -10, stability: -1 }, result: '使者带着节钺与赏金去了边关。将领叩谢天恩，可朝中私下都说，天子已怯了。' } ] },
+    { id: 'chain_border_3', chain: true, title: '边关捷报', text: '边关传来捷报：那位曾让朝堂猜忌的将领，率旧部击退了来犯之敌，斩获甚众。', choices: [
+      { label: '犒赏三军', effects: { gold: -25, prestige: 6 }, result: '你遣使犒军，赏赐丰厚。边军高呼万岁，威望传遍四方。' },
+      { label: '调其回朝任要职', effects: { prestige: -2, stability: 3 }, result: '你以“论功行赏”为名调其回朝。新职体面，兵权却交了出去；朝野都看得明白。' } ] },
+    { id: 'chain_trade_2', chain: true, title: '商帮坐大', text: '上一纸商路文书之后，几路商帮越做越大。{courtier}奏道：市井间的行会如今可与官府分庭抗礼。', choices: [
+      { label: '收归官营，充实府库', effects: { gold: 18, stability: -2 }, result: '你下令把大宗商货收归官营。国库立刻厚了一截，商人们却怨声载道。' },
+      { label: '扶植商帮，与民共利', effects: { gold: 8, culture: 2 }, result: '你赐了几块匾额，又许了商帮些便利。街市愈发热闹，行会也记着朝廷的好。' } ] },
+    { id: 'chain_trade_3', chain: true, title: '商路新局', text: '数年经营，那条商路已成了列国间最热闹的一条。边市上，异国的商队比往年多了一倍。', choices: [
+      { label: '开埠通商，广招客商', effects: { gold: 25, prestige: 2 }, result: '你下令开埠，减了些苛捐。四方的商队闻风而来，市面上的钱声响成一片。' },
+      { label: '整肃税关，严查偷漏', effects: { gold: 12, stability: 2 }, result: '税关换了新吏，账目清了，偷漏少了。商旅略有怨言，可府库的进项实打实多了。' } ] }
+  ];
+  var CHAIN_STARTS = {
+    drought: { next: 'chain_drought_2', delay: 2 },
+    border_general: { next: 'chain_border_2', delay: 2 },
+    foreign_trade: { next: 'chain_trade_2', delay: 2 }
+  };
+  var CHAIN_STEPS = {
+    chain_drought_2: { next: 'chain_drought_3', delay: 2 },
+    chain_border_2: { next: 'chain_border_3', delay: 2 },
+    chain_trade_2: { next: 'chain_trade_3', delay: 2 }
+  };
+  function ensureChainRegistry() {
+    if (!C.EVENTS) return;
+    CHAIN_EVENTS.forEach(function (e) { if (!C.EVENT_BY_ID[e.id]) { C.EVENTS.push(e); C.EVENT_BY_ID[e.id] = e; } });
+  }
+  ensureChainRegistry();
+  function scheduleChain(st, eventId) {
+    var nx = CHAIN_STARTS[eventId] || CHAIN_STEPS[eventId];
+    if (!nx || !C.EVENT_BY_ID[nx.next]) return;
+    if (!st.pendingChains) st.pendingChains = [];
+    if (st.pendingChains.some(function (x) { return x.id === nx.next; })) return;
+    st.pendingChains.push({ id: nx.next, dueTurn: (st.turn || 1) + nx.delay, from: eventId });
+  }
+  // ---------- 0.7.26 B12② 列国也冲经济/文化胜利：同条件、同保持年数；达标就结束推演，前 1–2 年给预警 ----------
+  function rivalWarn(st, c, type, hold, need) {
+    st.rivalWarned = st.rivalWarned || {};
+    var key = c.id + ':' + type;
+    if (st.rivalWarned[key]) return;
+    st.rivalWarned[key] = st.year;
+    var msg = '【警告】' + c.name + ' 的' + (type === 'economic' ? '经济' : '文化') + '胜利在望：已满足条件并保持 ' + hold + '/' + need + ' 年，若放任将在一两年内取胜——可断其商路/禁运/倾销、压其文化，或直接宣战。';
+    notify(st, st.playerCiv, msg); addLog(st, 'diplo', msg, st.playerCiv);
+  }
+  function checkRivalVictory(st) {
+    if (!st || st.finished) return null;
+    if (st.rivalVictory) return st.rivalVictory;
+    for (var i = 0; i < st.civs.length; i++) {
+      var c = st.civs[i]; if (!c || !c.alive || c.id === st.playerCiv) continue;
+      var needE = economicRule(st).holdYears || 5;
+      if (economicConditionsMet(st, c)) {
+        var holdE = c.tradeVictoryHold || 0;
+        if (holdE >= needE) {
+          st.rivalVictory = { civId: c.id, civName: c.name, type: 'economic', year: st.year, hold: holdE, need: needE, acked: false };
+          st.finished = true;
+          addLog(st, 'diplo', '【胜负已分】' + c.name + '以商路称霸列国，达成经济胜利。', c.id);
+          notify(st, st.playerCiv, c.name + ' 达成经济胜利（商路帝国）——列国胜负已分。');
+          return st.rivalVictory;
+        }
+        if (holdE >= Math.max(1, needE - 2)) rivalWarn(st, c, 'economic', holdE, needE);
+      }
+      var cc = C.CULTURE_VICTORY || {}, needC = cc.holdYears || 5;
+      if (cultureConditionsMet(st, c)) {
+        var holdC = c.cultureVictoryHold || 0;
+        if (holdC >= needC) {
+          st.rivalVictory = { civId: c.id, civName: c.name, type: 'culture', year: st.year, hold: holdC, need: needC, acked: false };
+          st.finished = true;
+          addLog(st, 'diplo', '【胜负已分】' + c.name + '文教远播，列国归心，达成文化胜利。', c.id);
+          notify(st, st.playerCiv, c.name + ' 达成文化胜利（文明灯塔）——列国胜负已分。');
+          return st.rivalVictory;
+        }
+        if (holdC >= Math.max(1, needC - 2)) rivalWarn(st, c, 'culture', holdC, needC);
+      }
+    }
+    return null;
+  }
+  // ---------- 0.7.25 A1 胜利进度：五条胜利各自还差什么（只读，阈值与 checkVictory 同源） ----------
+  function victoryProgress(st) {
+    var out = [];
+    var civ = getCiv(st, st.playerCiv);
+    if (!civ || !civ.alive) return out;
+    var byId = {};
+    C.VICTORY_ORDER.forEach(function (id) {
+      var t = C.VICTORY_TYPES[id] || {};
+      byId[id] = { id: id, name: t.name || id, desc: t.desc || '', done: !!(st.victories && st.victories[id]), year: (st.victories && st.victories[id]) ? st.victories[id].year : null, items: [], ready: false, hint: '' };
+    });
+    var others = st.civs.filter(function (c) { return c.alive && c.id !== civ.id; });
+    var un = byId.unification;
+    un.items.push({ label: '尚存列国', cur: others.length, need: 0, ok: others.length === 0 });
+    if (others.length) un.hint = '还剩 ' + others.map(function (c) { return c.name; }).join('、') + ' 未灭。';
+    un.ready = others.length === 0;
+    var caps = ensureOriginalCapitals(st);
+    var ownedCaps = caps.filter(function (o) { var c = getCity(st, o.cityId); return c && c.owner === civ.id; });
+    var missing = caps.filter(function (o) { var c = getCity(st, o.cityId); return !(c && c.owner === civ.id); });
+    var dom = byId.domination;
+    dom.items.push({ label: '已控原始首都', cur: ownedCaps.length, need: caps.length, ok: caps.length > 0 && ownedCaps.length >= caps.length });
+    if (missing.length) dom.hint = '尚缺：' + missing.map(function (o) { var c = getCity(st, o.cityId); return (c ? c.name : o.name) + '（' + (c ? civName(st, c.owner) : '无主') + '）'; }).join('、') + '。';
+    dom.ready = caps.length > 0 && ownedCaps.length >= caps.length;
+    var ev = evaluate(st), rank = 0, myScore = 0;
+    ev.rows.forEach(function (r, i) { if (r.civId === civ.id) { rank = i + 1; myScore = r.score; } });
+    var topScore = ev.rows.length ? ev.rows[0].score : 0;
+    var hs = byId.highScore;
+    hs.items.push({ label: '当前名次', cur: rank, need: 1, ok: rank === 1 });
+    hs.items.push({ label: '距第一名分差', cur: Math.max(0, topScore - myScore), need: 0, ok: rank === 1 });
+    hs.hint = rank === 1 ? '当前列国第一；第 ' + (C.MAX_TURNS || 200) + ' 年结算时保持第一即达成。' : '当前第 ' + rank + ' 名，距第一还差 ' + Math.max(0, topScore - myScore) + ' 分（' + (C.MAX_TURNS || 200) + ' 年结算时看）。';
+    hs.ready = rank === 1 && st.year >= (C.MAX_TURNS || 200);
+    var er = economicRule(st), ts = tradeSummary(st, civ);
+    var eMinRoutes = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minRoutes) || 0, eMinYear = (C.ECONOMIC_VICTORY && C.ECONOMIC_VICTORY.minYear) || 0;
+    var ec = byId.economic;
+    ec.items.push({ label: '世界贸易份额', cur: Math.round((ts.share || 0) * 10) / 10, need: er.sharePct, unit: '%', ok: ts.share >= er.sharePct });
+    ec.items.push({ label: '贸易顺差', cur: Math.round((ts.balance || 0) * 10) / 10, need: (er.minSurplus || 0) + 0.01, ok: ts.balance > (er.minSurplus || 0) });
+    ec.items.push({ label: '活跃商路', cur: ts.activeRoutes || 0, need: eMinRoutes, ok: (ts.activeRoutes || 0) >= eMinRoutes });
+    ec.items.push({ label: '保持年数', cur: civ.tradeVictoryHold || 0, need: er.holdYears, ok: (civ.tradeVictoryHold || 0) >= er.holdYears });
+    ec.items.push({ label: '门槛年份', cur: st.year, need: eMinYear, ok: st.year >= eMinYear });
+    ec.ready = economicConditionsMet(st, civ) && (civ.tradeVictoryHold || 0) >= er.holdYears;
+    if (st.year < eMinYear) ec.hint = '第 ' + eMinYear + ' 年起才结算，还差 ' + (eMinYear - st.year) + ' 年。';
+    var cc = C.CULTURE_VICTORY || {}, cs = cultureSummary(st, civ);
+    var cu = byId.culture;
+    cu.items.push({ label: '认可我国文化的城市', cur: Math.round((cs.acceptPct || 0) * 10) / 10, need: cc.cityPct || 60, unit: '%', ok: (cs.acceptPct || 0) >= (cc.cityPct || 60) });
+    cu.items.push({ label: '文化影响力份额', cur: Math.round((cs.share || 0) * 10) / 10, need: cc.sharePct || 0, unit: '%', ok: (cs.share || 0) >= (cc.sharePct || 0) });
+    cu.items.push({ label: '世界奇观', cur: cs.wonders || 0, need: cc.minWonders || 0, ok: (cs.wonders || 0) >= (cc.minWonders || 0) });
+    cu.items.push({ label: '保持年数', cur: civ.cultureVictoryHold || 0, need: cc.holdYears || 0, ok: (civ.cultureVictoryHold || 0) >= (cc.holdYears || 0) });
+    cu.items.push({ label: '门槛年份', cur: st.year, need: cc.minYear || 0, ok: st.year >= (cc.minYear || 0) });
+    cu.ready = cultureConditionsMet(st, civ) && (civ.cultureVictoryHold || 0) >= (cc.holdYears || 0);
+    if (st.year < (cc.minYear || 0)) cu.hint = '第 ' + (cc.minYear || 0) + ' 年起才结算，还差 ' + ((cc.minYear || 0) - st.year) + ' 年。';
+    C.VICTORY_ORDER.forEach(function (id) { out.push(byId[id]); });
+    return out;
+  }
   // ---------- 评分 ----------
   function score(st, civ) {
     if (!civ) return 0;
@@ -4852,7 +5530,8 @@
       rulerHistory: [],
       strategic: JSON.parse(JSON.stringify(C.RESOURCE_INIT || { iron: 12, horse: 8, salt: 8, grain: 60 })),
       grainRatio: C.GRAIN_RATIO_DEFAULT, stockShort: { iron: false, horse: false, salt: false, grain: false }, outputSales: {},
-      ai: { aggression: 0.3 + R.rand(st) * 0.5, expansion: 0.35 + R.rand(st) * 0.5 }
+      ai: { aggression: 0.3 + R.rand(st) * 0.5, expansion: 0.35 + R.rand(st) * 0.5 },
+      warExhaustion: 0, warGoals: {}
     };
     st.civs.push(civ);
     // 君主
@@ -4905,7 +5584,7 @@
       epitaphs: [], ceremony: null,
       originalCapitals: [], victories: {}, victoryQueue: [], eraStage: 0, eraEvents: [], autoEndDone: false, wonderGoals: [],
       economicRule: (function () { var e = C.ECONOMIC_VICTORY || {}; return { sharePct: e.sharePct !== undefined ? e.sharePct : 55, holdYears: e.holdYears !== undefined ? e.holdYears : 5, minSurplus: e.minSurplus !== undefined ? e.minSurplus : 0 }; })(),
-      tutorialReward: false,
+      tutorialReward: false, rivalVictory: null, rivalWarned: {},
       onboard: { step: 0, done: false, skipped: false },
       eraChoices: {}, pendingEraChoice: null, crisisDone: {},
       provinces: [], provinceSeq: 0,
@@ -4963,6 +5642,7 @@
     // 0.6.3 之前存档没有开局引导：旧档不弹出步进引导（可随时用「重看开局引导」重开）
     if (!st.onboard) st.onboard = { step: 0, done: true, skipped: true };
     def('eraChoices', {}); def('crisisDone', {}); if (st.pendingEraChoice === undefined) st.pendingEraChoice = null;
+    def('rivalVictory', null); def('rivalWarned', {});
     if (!Array.isArray(st.zoneWeather) || st.zoneWeather.length < 3) st.zoneWeather = [st.weather || 'clear', st.weather || 'clear', st.weather || 'clear'];
     if (!Array.isArray(st.zoneNextWeather) || st.zoneNextWeather.length < 3) st.zoneNextWeather = st.zoneWeather.slice();
     if (!st.nextWeather) st.nextWeather = st.zoneNextWeather[0] || 'clear';
@@ -4985,6 +5665,8 @@
       civ.templates = civ.templates || []; civ.rulerHistory = civ.rulerHistory || [];
       civ.spirits = civ.spirits || [];
       civ.allies = civ.allies || [];
+      if (typeof civ.warExhaustion !== 'number' || !isFinite(civ.warExhaustion)) civ.warExhaustion = 0;
+      civ.warGoals = civ.warGoals || {};
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
     (st.cities || []).forEach(function (c) {
@@ -5062,6 +5744,7 @@
     ransomValue: ransomValue, releasePrisoner: releasePrisoner,
     score: score, evaluate: evaluate, finishNow: finishNow, continueSandbox: continueSandbox,
     checkVictory: checkVictory, advanceEra: advanceEra, eraState: eraState, registerVictoryCheck: registerVictoryCheck,
+    captureCity: captureCity,
     checkWonderGoals: checkWonderGoals, activeWonderGoals: activeWonderGoals, noteWonderLost: noteWonderLost,
     tradeInfo: tradeInfo, worldTrade: worldTrade, tradeSummary: tradeSummary, tradeWillingness: tradeWillingness,
     proposeTrade: proposeTrade, cancelTrade: cancelTrade, setTariff: setTariff, setEmbargo: setEmbargo,
@@ -5072,12 +5755,22 @@
     cultureSpreadTable: cultureSpreadTable, cultureConditionsMet: cultureConditionsMet, cultureHoldReady: cultureHoldReady,
     updateCultureState: updateCultureState, rollOpeningTraits: rollOpeningTraits,
     awardGreatPerson: awardGreatPerson, checkGreatPeople: checkGreatPeople, useGreatAbility: useGreatAbility,
-    chooseReligion: chooseReligion, buyFavor: buyFavor, sendMission: sendMission, aiReligion: aiReligion,
+    chooseReligion: chooseReligion, buyFavor: buyFavor, sendMission: sendMission, aiReligion: aiReligion, RELIGION_RITES: RELIGION_RITES, religionRite: religionRite,
     tutorialTasks: tutorialTasks, checkTutorial: checkTutorial,
     strategicProduction: strategicProduction, strategicUpkeep: strategicUpkeep, strategicSummary: strategicSummary,
     sellStrategic: sellStrategic, sellStrategicOutput: sellStrategicOutput, setGrainRatio: setGrainRatio, resourcePrice: resourcePrice,
     recruitResourceNeed: recruitResourceNeed, resourcePointGrade: resourcePointGrade,
     armySupplyInfo: armySupplyInfo, frontTiles: frontTiles, tileOnFrontline: tileOnFrontline, processArmyWarState: processArmyWarState,
+    // 0.7.24 防守方略 / 补给线路 / 水师封锁
+    DEF_STANCES: DEF_STANCES, DEF_STANCE_ORDER: DEF_STANCE_ORDER, defStanceOf: defStanceOf, defFormationOf: defFormationOf, setDefenseOrders: setDefenseOrders,
+    tacticUnlocked: tacticUnlocked, DOCTRINES: DOCTRINES, DOCTRINE_ORDER: DOCTRINE_ORDER, docOf: docOf, setDoctrine: setDoctrine,
+    fleetWarshipCount: fleetWarshipCount, cityBlockadedBy: cityBlockadedBy, blockadedPorts: blockadedPorts, blockadeShare: blockadeShare, fleetBlockadeInfo: fleetBlockadeInfo,
+    // 0.7.24 地方兵源与粮秣 / 地图相关
+    provinceMilitaryInfo: provinceMilitaryInfo, recruitCostInfo: recruitCostInfo, armyLocalGrainRate: armyLocalGrainRate,
+    // 0.7.24 战争目标 / 战争疲劳 / 和约条款 / 朝堂跨岗
+    WAR_GOALS: WAR_GOALS, processWarWeariness: processWarWeariness, cessionCandidates: cessionCandidates, peaceDemandOptions: peaceDemandOptions, cedeCity: cedeCity, charWorkStats: charWorkStats, HANDOVER_EFF: HANDOVER_EFF,
+    // 0.7.25 A1 胜利进度 / B13 事件链 / B14 城市角色
+    victoryProgress: victoryProgress, cityRoleInfo: cityRoleInfo, maybeEvent: maybeEvent, processCourtOpinion: processCourtOpinion, checkRivalVictory: checkRivalVictory,
     weatherAtTile: weatherAtTile, weatherOfCiv: weatherOfCiv, tileZone: tileZone, zoneName: zoneName,
     updateFog: updateFog, canSee: canSee, hasSeen: hasSeen,
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,

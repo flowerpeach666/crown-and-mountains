@@ -82,7 +82,8 @@
       rulerHistory: [],
       strategic: JSON.parse(JSON.stringify(C.RESOURCE_INIT || { iron: 12, horse: 8, salt: 8, grain: 60 })),
       grainRatio: C.GRAIN_RATIO_DEFAULT, stockShort: { iron: false, horse: false, salt: false, grain: false }, outputSales: {},
-      ai: { aggression: 0.3 + R.rand(st) * 0.5, expansion: 0.35 + R.rand(st) * 0.5 }
+      ai: { aggression: 0.3 + R.rand(st) * 0.5, expansion: 0.35 + R.rand(st) * 0.5 },
+      warExhaustion: 0, warGoals: {}
     };
     st.civs.push(civ);
     // 君主
@@ -135,7 +136,7 @@
       epitaphs: [], ceremony: null,
       originalCapitals: [], victories: {}, victoryQueue: [], eraStage: 0, eraEvents: [], autoEndDone: false, wonderGoals: [],
       economicRule: (function () { var e = C.ECONOMIC_VICTORY || {}; return { sharePct: e.sharePct !== undefined ? e.sharePct : 55, holdYears: e.holdYears !== undefined ? e.holdYears : 5, minSurplus: e.minSurplus !== undefined ? e.minSurplus : 0 }; })(),
-      tutorialReward: false,
+      tutorialReward: false, rivalVictory: null, rivalWarned: {},
       onboard: { step: 0, done: false, skipped: false },
       eraChoices: {}, pendingEraChoice: null, crisisDone: {},
       provinces: [], provinceSeq: 0,
@@ -193,6 +194,7 @@
     // 0.6.3 之前存档没有开局引导：旧档不弹出步进引导（可随时用「重看开局引导」重开）
     if (!st.onboard) st.onboard = { step: 0, done: true, skipped: true };
     def('eraChoices', {}); def('crisisDone', {}); if (st.pendingEraChoice === undefined) st.pendingEraChoice = null;
+    def('rivalVictory', null); def('rivalWarned', {});
     if (!Array.isArray(st.zoneWeather) || st.zoneWeather.length < 3) st.zoneWeather = [st.weather || 'clear', st.weather || 'clear', st.weather || 'clear'];
     if (!Array.isArray(st.zoneNextWeather) || st.zoneNextWeather.length < 3) st.zoneNextWeather = st.zoneWeather.slice();
     if (!st.nextWeather) st.nextWeather = st.zoneNextWeather[0] || 'clear';
@@ -215,6 +217,8 @@
       civ.templates = civ.templates || []; civ.rulerHistory = civ.rulerHistory || [];
       civ.spirits = civ.spirits || [];
       civ.allies = civ.allies || [];
+      if (typeof civ.warExhaustion !== 'number' || !isFinite(civ.warExhaustion)) civ.warExhaustion = 0;
+      civ.warGoals = civ.warGoals || {};
     });
     (st.armies || []).forEach(function (a) { ensureWarState(a); if (!Array.isArray(a.divisions)) a.divisions = []; });
     (st.cities || []).forEach(function (c) {

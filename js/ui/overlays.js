@@ -94,7 +94,7 @@
     U.showOverlay(
       '<div class="start-screen">' +
         '<div class="start-title">王冠与山河</div>' +
-        '<div class="start-sub">历 史 推 演 沙 盒 · 原 型 0.5 · 战 争 与 微 操</div>' +
+        '<div class="start-sub">历 史 推 演 沙 盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.26') + '</div>' +
         '<div class="start-blurb">一片程序生成的大陆，五个新兴之国。你将成为其中一国之君，在 <b>200 年</b>里经营城邑、点选国策、编练军团、驾驭朝堂、周旋列国——' +
           '既有<b>《文明》</b>式的城市与科技，也有<b>《钢铁雄心》</b>式的国策树与军团编制，<b>《十字军之王》</b>式的朝堂、特质与随机判定，还有<b>《骑马与砍杀》</b>式的国君亲征、俘将索赎与流寇清剿。</div>' +
         '<div class="seed-row"><label for="seedInput">世界种子</label><input id="seedInput" type="text" maxlength="24" value="' + esc(U.previewSeed) + '" spellcheck="false"><button class="btn" data-action="gen-world">生成新世界</button><span class="small muted">同一种子必得同一世界 · 换一批 = 换种子</span></div>' +
@@ -167,7 +167,7 @@
       '<ul class="notice-list">' +
         '<li>点击<b>己方军队</b>选中，金边格＝可移动，<b>红格＝可进攻</b>（需先向该国宣战）。右键取消选中。</li>' +
         '<li>选中<b>拓荒队</b>时，<b style="color:#9fe0a0">绿色格</b>为可建城/建镇的格子；<b>工程队</b>只显示金边可达格，没有绿色可建城格，走到目标格后在军团页修驰道、架桥或改良。</li>' +
-        '<li>点红格不会立刻开战：先弹出<b>战前评估</b>，逐项列出攻守战力的基础、国策/科技、主将武略、兵种克制、骑军地形、渡河减益与守方地形防御，并给出三战术（稳守/突击/包抄）的预计胜率。确认后才开战，可点「再想想」取消。</li>' +
+        '<li>点红格不会立刻开战：先弹出<b>战前评估</b>，逐项列出攻守战力来源（基础战力、兵种克制、全局修正、主将与武略/勇武/特质、骑军地形、渡河、夹击、等级、补给、组织度、士气、天气、战线、堡垒、水师、地形契合等），并给出三战术（稳守/突击/包抄）× 三阵型的预计胜率，以及换将/换编制/换阵型的差额估算。确认后才开战，可点「再想想」取消。</li>' +
         '<li><b>滚轮缩放、拖拽平移</b>地图；左上角＋/－/全图按钮；右上角小地图点哪跳哪。</li>' +
             '<li>军团<b>不会自动合并</b>：选中军团后，若相邻格或同格有友军，军团页会出现「与此军会合」按钮（同格免费，相邻消耗 1 行军力；城内拆分出的军团可直接合回）。选中 ≥2 队的军团可「拆分」。</li>' +
         '<li>点击<b>城市</b>打开城邑面板；点击领地格显示地块信息与所属城市。</li>' +
@@ -207,9 +207,9 @@
       '</ul>' +
       '<div class="sub-title">时代、危机与奇观</div>' +
       '<ul class="notice-list">' +
-        '<li>时代按 开拓→争霸→一统→盛世 推进；顶栏「本年」显示当前最优先的建议，点开「本年要点」可看时代目标与最该做的三件事。第 80 年后进入后期危机事件池；科技/国策成本曲线后移，不鼓励前期点满。</li>' +
+        '<li>时代按 开篇→启蒙→发展→争霸→终章（各 40 年，共 200 年）推进；顶栏「本年」显示当前最优先的建议，点开「本年要点」可看时代目标与最该做的三件事。第 80 年后进入后期危机事件池；科技/国策成本曲线后移，不鼓励前期点满。</li>' +
         '<li>世界奇观全图唯一、先建成者得；失落后进入「夺回/超越」目标并获得文化替代。顶栏「更多」可展开威望、军力、水师、天时与分数等次要数值。</li>' +
-        '<li><b>开局引导</b>：前五回合城市页会列出五项任务（国策、科研、朝堂任事、择教、通商），完成奖励 30 金 + 5 威望。</li>' +
+        '<li><b>开局引导</b>：开局前 15 年（未领奖前）城市页会列出五项任务（国策、科研、朝堂任事、择教、通商），完成奖励 30 金 + 5 威望。</li>' +
       '</ul>' +
       '<div class="sub-title">战斗与俘虏</div>' +
       '<ul class="notice-list">' +
@@ -372,6 +372,7 @@
       var vt = C.VICTORY_TYPES[v && v.type ? v.type : v];
       if (vt) { U.showFinal(vt.title, vt.id); return true; }
     }
+    if (s.rivalVictory && !s.rivalVictory.acked) { U.showRivalVictory(s.rivalVictory); return true; }
     if (s.eraEvents && s.eraEvents.length) { U.showEraEvent(s.eraEvents.shift()); return true; }
     if (s.finished) { U.showFinal('功业评定'); return true; }
     return false;
@@ -382,7 +383,7 @@
     var s = LC.state;
     var body = '<div class="big-text">' + esc(ev.title) + '</div>' +
       '<div class="result-text" style="font-size:14px;line-height:1.9">' + esc(ev.text) + '</div>' +
-      '<div class="note" style="margin-top:10px">' + (ev.war ? '世界大战：五国尽入战局，胜者与败者将获固定词条。' : '时代推进：请继续经营，完成「下一目标」。') + '</div>';
+      '<div class="note" style="margin-top:10px">' + (ev.war ? '世界大战：五国尽入战局，胜者与败者将获固定词条。' : '时代推进：请继续经营，可看「本年要点」里的当前目标。') + '</div>';
     U.showModal({ title: ev.war ? '世界大战' : '时代推进', sub: '第 ' + ((s && s.year) || ev.year || 1) + ' 年', body: body, closable: false,
       actions: '<button class="btn gold" data-action="event-continue">继续</button>' });
   };
@@ -495,6 +496,16 @@
       actions: '<button class="btn ghost" data-action="export">导出存档</button><button class="btn" data-action="continue-sandbox">继续沙盒</button><button class="btn gold" data-action="restart">重开新局</button>'
     });
   };
+  // 0.7.26 B12②：他国先达成经济/文化胜利（同条件同保持年数）——游戏结束并给终局评定入口
+  U.showRivalVictory = function (rv) {
+    var s = LC.state; if (!s || !rv) return;
+    var c = G.getCiv(s, rv.civId);
+    var tn = rv.type === 'economic' ? '经济胜利（商路帝国）' : '文化胜利（文明灯塔）';
+    var body = '<div class="result-text">' + esc(c ? c.name : '他国') + ' 已于第 ' + rv.year + ' 年达成 <b>' + tn + '</b>。列国胜负已分，我国的推演到此为止。</div>' +
+      '<div class="small muted">它是在与玩家相同的规则与保持年数下取胜的（保持 ' + (rv.hold || 0) + '/' + (rv.need || 0) + ' 年）。今后若看到“胜利在望”的预警，可及早断其商路、禁运/倾销、压其文化或宣战。</div>';
+    U.showModal({ title: '列国胜负已分', sub: '第 ' + rv.year + ' 年', body: body, closable: false,
+      actions: '<button class="btn gold" data-action="rival-ack">查看终局评定</button>' });
+  };
   U.showDefeat = function () {
     var s = LC.state; if (!s) return;
     var civ = s.civs[s.playerCiv];
@@ -578,6 +589,7 @@
     if (basePv.kind === 'field') {
       var defExtra = pvRow('地形防御（' + esc(C.TERRAIN[basePv.terrain].name) + '）', '<span class="gold">+' + (basePv.terrainDef || 0) + '%</span>');
       if (fm) defExtra += pvRow('阵型（主力阶段防御项）', '×' + fm.def[1].toFixed(2));
+      if (basePv.defStance) defExtra += pvRow('守方方略（' + esc(basePv.defStance) + (basePv.defFormation ? ' · ' + esc(basePv.defFormation) : '') + '）', '×' + (basePv.defStanceMult || 1).toFixed(2));
       body += breakdownHTML('守方 · ' + esc(basePv.defArmyName), basePv.def, defExtra);
     } else if (basePv.kind === 'city') {
       var ci = basePv.city;
@@ -585,6 +597,7 @@
         pvRow('城防基础（人口/科技/建筑等）', ci.intrinsic) +
         pvRow('城内驻军（' + ci.defArmies + ' 支，含地形契合）', ci.armyDef) +
         pvRow('守方合计', ci.total, true) +
+        (ci.stanceName ? pvRow('守军方略（' + esc(ci.stanceName) + (ci.formationName ? ' · ' + esc(ci.formationName) : '') + '）', '×' + (ci.stanceMult || 1).toFixed(2)) : '') +
         pvRow('城防耐久', ci.hp + ' / ' + ci.maxHp) +
         '</div>';
     } else {
@@ -720,9 +733,11 @@
     body += '<div class="card tight"><div class="small">我方：' + esc(b.attName) + ' · 余 ' + b.attArmy.divisions.length + ' 队　|　敌方：' + esc(b.defName) + ' · 余 ' + b.defArmy.divisions.length + ' 队</div></div>';
     body += '<div class="sub-title">第 ' + (nextIdx + 1) + ' 阶段「' + names[nextIdx] + '」下令（点选即执行）</div>';
     C.TACTICS.forEach(function (t) {
-      var okT = !(t.needCav && G.cavShareOf(s, b.attArmy) < t.needCav);
+      var needCavFail = !!(t.needCav && G.cavShareOf(s, b.attArmy) < t.needCav);
+      var lockFail = !(G.tacticUnlocked && G.tacticUnlocked(s, b.attCivId, t.id));
+      var okT = !needCavFail && !lockFail;
       body += '<button class="choice-btn" data-action="battle-order" data-tactic="' + t.id + '"' + (okT ? '' : ' disabled style="opacity:.45;cursor:not-allowed"') + '>' + esc(t.name) +
-        '<span class="chk">' + esc(t.desc) + ' · 攻 ×' + t.atkMul + (okT ? '' : ' · 需骑兵占比≥' + Math.round(t.needCav * 100) + '%') + '</span></button>';
+        '<span class="chk">' + esc(t.desc) + ' · 攻 ×' + t.atkMul + (okT ? '' : (lockFail ? ' · 需先研究「骑术」' : ' · 需骑兵占比≥' + Math.round(t.needCav * 100) + '%')) + '</span></button>';
     });
     body += '<button class="choice-btn" data-action="battle-order" data-tactic="retreat">撤退<span class="chk">主动脱离接触（不追击，攻方威望 −1）</span></button>';
     U.showModal({ title: '会战 · 第 ' + (nextIdx + 1) + ' 阶段', sub: '第 ' + s.year + ' 年 · 阵型：' + ((b.formation && b.formation.name) || '无'), body: body, cls: 'wide', closable: false });
@@ -757,6 +772,16 @@
     if (res.breakdown) {
       body += '<div class="small muted" style="margin-top:8px">初势拆解：' + (res.breakdown.att ? '攻方基础 ' + res.breakdown.att.base + '（国策 ' + pctTxt(res.breakdown.att.modPct) + '，主将 ' + pctTxt(res.breakdown.att.leaderPct) + '，克制 ' + pctTxt(res.breakdown.att.counterPct) + '，骑兵地形 ' + pctTxt(res.breakdown.att.cavPct) + '，渡河 ' + pctTxt(res.breakdown.att.riverPct) + '）' : '') +
         (res.breakdown.def ? '；守方基础 ' + res.breakdown.def.base + '（国策 ' + pctTxt(res.breakdown.def.modPct) + '，主将 ' + pctTxt(res.breakdown.def.leaderPct) + '，克制 ' + pctTxt(res.breakdown.def.counterPct) + '，地形 +' + (res.breakdown.terrainDef || 0) + '%）' : '') + '</div>';
+    }
+    // 0.7.26 A6 战报账本：把胜负归因到初势拆解里绝对值最大的 1–2 项
+    if (res.breakdown && res.winner && res.winner !== 'none') {
+      var wside = res.winner === 'att' ? res.breakdown.att : res.breakdown.def;
+      if (wside) {
+        var facs = [['主将', wside.leaderPct || 0], ['兵种克制', wside.counterPct || 0], ['骑兵地形', wside.cavPct || 0], ['地形契合', wside.terrainFitPct || 0], ['全局修正', wside.modPct || 0], ['渡河', wside.riverPct || 0]];
+        facs.sort(function (x, y) { return Math.abs(y[1]) - Math.abs(x[1]); });
+        var topF = facs.slice(0, 2).filter(function (f) { return Math.abs(f[1]) > 0.001; });
+        if (topF.length) body += '<div class="small" style="margin-top:6px"><b>胜负手（' + (res.winner === 'att' ? '攻方' : '守方') + '胜）：</b>' + topF.map(function (f) { return f[0] + ' ' + pctTxt(f[1]); }).join('、') + '——取自初势拆解里影响最大的 1–2 项。</div>';
+      }
     }
     if (res.detail) {
       body += '<div class="small muted" style="margin-top:8px">攻城明细：攻方 ' + res.detail.attack + ' 对守方 ' + res.detail.defense + '（城防 ' + res.detail.intrinsic + ' + 驻军 ' + res.detail.armyDef + '）· 战术 ' + esc(res.detail.tactic) + ' · 地形 ' + esc(res.detail.terrain) + '</div>';

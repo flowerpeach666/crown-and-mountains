@@ -1,4 +1,15 @@
   // ---------- 城市与产出 ----------
+  // 0.7.25 B14 城市角色：两座指定建筑同城即可成型（每城只取第一个满足的组合），让“每城建什么”有取舍
+  function cityRoleInfo(st, city) {
+    var bs = (city && city.buildings) || [];
+    function has(id) { return bs.indexOf(id) >= 0; }
+    if (has('granary') && has('aqueduct')) return { id: 'breadbasket', name: '粮城', desc: '粮仓 + 水渠：粮产 +8%、人口增长 +5%', mods: { foodPct: 0.08, growthPct: 0.05 } };
+    if (has('market') && has('bank')) return { id: 'merchant', name: '商城', desc: '市集 + 钱庄：金收 +8%', mods: { goldPct: 0.08 } };
+    if (has('workshop') && has('guildhall')) return { id: 'artisan', name: '工城', desc: '工坊 + 行会公所：生产 +8%', mods: { prodPct: 0.08 } };
+    if (has('library') && has('university')) return { id: 'academy', name: '学城', desc: '学宫 + 太学：科研 +8%、文化 +8%', mods: { sciPct: 0.08, culturePct: 0.08 } };
+    if (has('barracks') && has('walls')) return { id: 'garrison', name: '兵城', desc: '兵营 + 城墙：城防 +10%、人力 +15%', mods: { cityDefPct: 0.10, manpowerPct: 0.15 } };
+    return null;
+  }
   function cityYields(st, civ, city, modsOverride) {
     var list = [];
     for (var i = 0; i < city.tiles.length; i++) {
@@ -26,11 +37,14 @@
       var yy = list[i].y;
       sum.food += yy.food; sum.prod += yy.prod; sum.gold += yy.gold; sum.sci += yy.sci; sum.culture += yy.culture;
     }
+    var tilesSnap = { food: sum.food, prod: sum.prod, gold: sum.gold, sci: sum.sci, culture: sum.culture };
     var localGrowth = 0, localDef = 0, localManpower = 0, sciB = 0, culB = 0;
+    var bSnap = { food: 0, prod: 0, gold: 0, sci: 0, culture: 0 };
     city.buildings.forEach(function (bid) {
       var b = C.BUILDING_BY_ID[bid]; if (!b) return;
       var e = b.effects;
       sum.food += e.food || 0; sum.prod += e.prod || 0; sum.gold += e.gold || 0; sum.sci += e.sci || 0; sum.culture += e.culture || 0;
+      bSnap.food += e.food || 0; bSnap.prod += e.prod || 0; bSnap.gold += e.gold || 0; bSnap.sci += e.sci || 0; bSnap.culture += e.culture || 0;
       localGrowth += e.growthPct || 0; localDef += e.cityDefPct || 0; localManpower += e.manpower || 0;
       if ((e.sci || 0) > 0) sciB++;
       if ((e.culture || 0) > 0) culB++;
@@ -40,31 +54,35 @@
       else if (city.spec === 'fort') { localDef += 0.35; localManpower += 2; }
       else if (city.spec === 'trade') localDef -= 0.15;
     }
-    sum.gold += 3 + city.pop * 0.3;
-    sum.sci += 2 + city.pop * 0.2;
-    sum.culture += 1 + city.pop * 0.1;
+    var flatGold = 3 + city.pop * 0.3, flatSci = 2 + city.pop * 0.2, flatCul = 1 + city.pop * 0.1;
+    sum.gold += flatGold; sum.sci += flatSci; sum.culture += flatCul;
     // 0.4：学宫/神庙等文教建筑放大人口的基础科研/文化贡献（每座 +8% / +6% 人口系数，封顶 +30% / +24%）
-    sum.sci += city.pop * Math.min(0.3, sciB * 0.08);
-    sum.culture += city.pop * Math.min(0.24, culB * 0.06);
+    var popSci = city.pop * Math.min(0.3, sciB * 0.08);
+    var popCul = city.pop * Math.min(0.24, culB * 0.06);
+    sum.sci += popSci;
+    sum.culture += popCul;
     // modsOverride：同一次收入/顶栏计算里多城共用一份 getMods 结果（省掉每城重算全量人物/资源点）
     var mods = modsOverride || getMods(st, civ);
     var gov = city.governorId ? getChar(st, city.governorId) : null;
     if (gov && (!gov.alive || gov.prisonerOf || gov.civId !== civ.id || gov.governs !== city.id)) gov = null;
-    var gs = gov ? charStats(st, gov) : null;
+    var gs = gov ? charWorkStats(st, gov) : null;
     var govAdmin = gs ? gs.stewardship * 0.012 : 0;
     var govLearn = gs ? gs.intrigue * 0.01 : 0;
     var govCharm = gs ? gs.charisma * 0.012 : 0;
     var govMartial = gs ? gs.martial * 0.012 : 0;
     var stabMult = 0.75 + civ.stability * 0.005;
+    var role = cityRoleInfo(st, city);
+    var rmods = (role && role.mods) || {};
+    var rFood = 1 + (rmods.foodPct || 0), rProd = 1 + (rmods.prodPct || 0), rGold = 1 + (rmods.goldPct || 0), rSci = 1 + (rmods.sciPct || 0), rCul = 1 + (rmods.culturePct || 0);
     var y2 = {};
-    y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult;
+    y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult * rFood;
     y2.foodUse = city.pop * 1.0;
     y2.netFood = y2.foodGross - y2.foodUse;
-    y2.prod = sum.prod * (1 + mods.prodPct + govAdmin) * stabMult;
-    y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult;
-    y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult;
-    y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult;
-    y2.growthMult = 1 + mods.growthPct + localGrowth + govCharm;
+    y2.prod = sum.prod * (1 + mods.prodPct + govAdmin) * stabMult * rProd;
+    y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult * rGold;
+    y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult * rSci;
+    y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult * rCul;
+    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm;
     // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
     var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
     var pe = prov ? provinceEffective(st, prov) : null;
@@ -99,13 +117,27 @@
     y2.grainRatio = grainRatio;
     y2.grainMilitary = Math.max(0, y2.netFood) * grainRatio;
     y2.netFood = y2.netFood - y2.grainMilitary;
-    y2.localDef = localDef + govMartial;
+    y2.localDef = localDef + govMartial + (rmods.cityDefPct || 0);
     y2.governorId = gov ? gov.id : null;
-    y2.localManpower = localManpower;
+    y2.localManpower = localManpower * (1 + (rmods.manpowerPct || 0));
     y2.threshold = 8 + city.pop * 5;
     y2.worked = worked;
     y2.isTown = city.kind === 'town';
     y2.provinceId = prov ? prov.id : null;
+    // 0.7.25 A4 产出来源快照（与结算同源，用于城市页“产出来源”对账）
+    y2.role = role ? role.id : null; y2.roleName = role ? role.name : ''; y2.roleDesc = role ? role.desc : '';
+    y2.bd = {
+      tiles: tilesSnap, buildings: bSnap,
+      flat: { gold: flatGold, sci: 2, culture: 1 },
+      popBase: { sci: city.pop * 0.2, culture: city.pop * 0.1 },
+      popBonus: { sci: popSci, culture: popCul },
+      mods: { foodPct: mods.foodPct || 0, prodPct: mods.prodPct || 0, goldPct: mods.goldPct || 0, sciPct: mods.sciPct || 0, culturePct: mods.culturePct || 0 },
+      stabMult: stabMult, gov: { admin: govAdmin, learn: govLearn },
+      roleMult: { food: rFood, prod: rProd, gold: rGold, sci: rSci, culture: rCul },
+      provinceMult: pe ? (pe.devMult * pe.corpMult * pe.unrestMult) : 1, provinceTax: pe ? pe.taxMult : 1,
+      provinceGovProd: (pe && pe.gs) ? pe.gs.stewardship * 0.008 : 0, provinceGovSci: (pe && pe.gs) ? pe.gs.intrigue * 0.006 : 0,
+      weatherFood: (wtY && wtY.foodPct) || 0
+    };
     return y2;
   }
   // ---------- 0.5.2 商贸与商战 ----------
@@ -169,7 +201,9 @@
     var embargo = !!(a.tradeEmbargo[b.id] || b.tradeEmbargo[a.id]);
     var active = signed && !atWar && !embargo;
     var rateA = tariffRate(a, b.id), rateB = tariffRate(b, a.id);
-    var volume = active ? potential * Math.max(0.35, 1 - (rateA + rateB) / 200) : 0;
+    // 0.7.24 水师封锁：被封锁的港口每处令本国贸易额 -8%（封顶 -24%）；双方都被封锁则两边都减
+    var blkA = blockadeShare(st, a), blkB = blockadeShare(st, b);
+    var volume = active ? potential * Math.max(0.35, 1 - (rateA + rateB) / 200) * (1 - blkA) * (1 - blkB) : 0;
     var powerA = tradePower(st, a), powerB = tradePower(st, b);
     var shareA = powerA / (powerA + powerB) || 0.5;
     var dumpA = active && ((a.tradeDump[b.id] || 0) > st.turn);
@@ -190,6 +224,7 @@
       potential: potential, volume: volume, exportsA: exportsA, exportsB: exportsB,
       balanceA: exportsA - exportsB, goldA: goldA, goldB: goldB, shareA: shareA,
       tariffA: rateA, tariffB: rateB, dumpA: dumpA, dumpB: dumpB, monoA: monoA, monoB: monoB,
+      blockadeA: blkA, blockadeB: blkB,
       relation: rel, distance: dist
     };
   }

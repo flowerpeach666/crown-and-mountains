@@ -66,6 +66,7 @@
   function stageTactic(st, attArmy, tacticId) {
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
     if (tactic.needCav && cavShareOf(st, attArmy) < tactic.needCav) tactic = C.TACTIC_BY_ID.steady;
+    if (!tacticUnlocked(st, attArmy.owner, tactic.id)) tactic = C.TACTIC_BY_ID.steady;
     return tactic;
   }
   function formationOf(id) { return (C.FORMATION_BY_ID && C.FORMATION_BY_ID[id]) || null; }
@@ -83,6 +84,8 @@
       attCivId: attCivId, defCivId: defArmy.owner, attArmyId: attArmy.id, defArmyId: defArmy.id,
       attArmy: attArmy, defArmy: defArmy, targetTile: targetTile, ter: C.TERRAIN[st.tiles[targetTile].terrain],
       formation: formationOf(opts.formation), si: 0, report: [], attLossDiv: 0, defLossDiv: 0, prevWinner: null,
+      defTactic: (opts && opts.defTactic) || defStanceOf(st, defArmy),
+      defFormation: (opts && opts.defFormation !== undefined) ? formationOf(opts.defFormation) : defFormationOf(st, defArmy),
       ended: false, retreated: false, lastTactic: null,
       attName: civName(st, attCivId), defName: civName(st, defArmy.owner)
     };
@@ -96,9 +99,10 @@
     var tactic = stageTactic(st, b.attArmy, tacticId || 'assault');
     b.lastTactic = tactic;
     var fm = b.formation;
+    var dt = b.defTactic || null, dfm = b.defFormation || null;
     var cur = fieldBattlePowers(st, b, tactic);
     var Aeff = cur.A * (fm ? fm.atk[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
-    var Deff = cur.D * (fm ? fm.def[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
+    var Deff = cur.D * (dt ? dt.defMul : 1) * (dfm ? dfm.def[si] : 1) * (fm ? fm.def[si] : 1) * sd.intensity * R.randRange(st, 0.9, 1.1);
     if (si === 2 && b.prevWinner === 'att') { Aeff *= 1.18; Deff *= 0.86; }
     else if (si === 2 && b.prevWinner === 'def') { Deff *= 1.18; Aeff *= 0.86; }
     var attStage = Aeff >= Deff;
@@ -108,12 +112,13 @@
     var ownMul = tactic.ownLoss * (fm ? fm.ownLoss[si] : 1);
     var foeMul = tactic.foeLoss * (fm ? fm.foeLoss[si] : 1);
     var lAtt = 0, lDef = 0;
+    // 0.7.24 防守方略：守方常设方略影响防御、自损与予敌杀伤
     if (attStage) {
-      lDef = applyLossesR(st, b.defArmy, loserProp * foeMul);
-      lAtt = applyLossesR(st, b.attArmy, winnerProp * ownMul);
+      lDef = applyLossesR(st, b.defArmy, loserProp * foeMul * (dt ? dt.ownLoss : 1));
+      lAtt = applyLossesR(st, b.attArmy, winnerProp * ownMul * (dt ? dt.foeLoss : 1));
     } else {
-      lAtt = applyLossesR(st, b.attArmy, loserProp * ownMul);
-      lDef = applyLossesR(st, b.defArmy, winnerProp * foeMul);
+      lAtt = applyLossesR(st, b.attArmy, loserProp * ownMul * (dt ? dt.foeLoss : 1));
+      lDef = applyLossesR(st, b.defArmy, winnerProp * foeMul * (dt ? dt.ownLoss : 1));
     }
     b.attLossDiv += lAtt; b.defLossDiv += lDef;
     var rep = { name: sd.name, att: Math.round(Aeff), def: Math.round(Deff), winner: attStage ? 'att' : 'def', attLoss: lAtt, defLoss: lDef };
@@ -139,7 +144,8 @@
     var attAlive = attArmy.divisions.length > 0, defAlive = defArmy.divisions.length > 0;
     var fin0 = fieldBattlePowers(st, b, tactic);
     var fm = b.formation;
-    var finA = fin0.A * (fm ? fm.atk[2] : 1), finD = fin0.D * (fm ? fm.def[2] : 1);
+    var dt = b.defTactic || null, dfm = b.defFormation || null;
+    var finA = fin0.A * (fm ? fm.atk[2] : 1), finD = fin0.D * (fm ? fm.def[2] : 1) * (dt ? dt.defMul : 1) * (dfm ? dfm.def[2] : 1);
     var attWins;
     if (!defAlive) attWins = attAlive;
     else if (!attAlive) attWins = false;
@@ -313,11 +319,27 @@
       addLog(st, 'war', '【都城陷落】' + defCiv.name + '都城' + city.name + '陷落，宗庙震动，社稷无主。', attCiv.id);
       notify(st, defCiv.id, '都城' + city.name + '陷落！');
       notify(st, attCiv.id, '攻陷' + defCiv.name + '都城' + city.name + '！');
+      // 0.7.24 战争目标「夺都」：攻陷敌都城即达成，威望 +10、稳定 +5（每场战争一次）
+      var wg = attCiv.warGoals && attCiv.warGoals[defCiv.id];
+      if (wg && wg.goal === 'capital' && !wg.achieved) {
+        wg.achieved = true; wg.achievedYear = st.year;
+        attCiv.prestige += 10; attCiv.stability = R.clamp(attCiv.stability + 5, 0, 100);
+        var wgm = '【战争目标】' + attCiv.name + '攻陷' + defCiv.name + '都城，达成「夺都」之约：威望 +10、稳定 +5。';
+        addLog(st, 'war', wgm, attCiv.id); notify(st, attCiv.id, wgm);
+      }
       if (defCiv.cities.length) defCiv.capitalCityId = defCiv.cities[0];
       var nc = getCity(st, defCiv.capitalCityId); if (nc) nc.capital = true;
     }
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
-    if (st.provinces) rebuildProvinces(st);
+    if (st.provinces) {
+      rebuildProvinces(st);
+      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（原始首都 +30，其余 +20），占而需守
+      var cpv = city.provinceId ? getProvince(st, city.provinceId) : null;
+      if (cpv) {
+        var isOrigCap = (st.originalCapitals || []).some(function (o) { return o.cityId === city.id; });
+        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 30 : 20), 0, 100);
+      }
+    }
     return msg;
   }
   function banditLoot(st, attArmy, city, defCiv) {
@@ -339,23 +361,27 @@
     var attMods = attCiv ? getMods(st, attCiv) : modsZero();
     var tactic = C.TACTIC_BY_ID[tacticId] || C.TACTIC_BY_ID.assault;
     if (tactic.needCav && cavShareOf(st, attArmy) < tactic.needCav) tactic = C.TACTIC_BY_ID.steady;
+    if (!tacticUnlocked(st, attCivId, tactic.id)) tactic = C.TACTIC_BY_ID.steady;
     var attComp = compOf(st, attArmy);
     var cd = cityDefense(st, defCiv, city, attComp);
     var attD = powerDetail(st, attArmy, 'atk', city.tile, cd.defComp);
     var fmCity = formationOf(formationId);
-    var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fmCity ? fmCity.atk[1] : 1) * R.randRange(st, 0.9, 1.1);
+    var docC = docOf(st, attArmy, attCiv);
+    var docSiege = docC ? (docC.siege || 0) : 0;
+    var A = attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul * (fmCity ? fmCity.atk[1] : 1) * R.randRange(st, 0.9, 1.1);
     if (attCivId === -1) A *= 0.9;
     if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((attCiv && attCiv.navy) || 0) * 0.04);
-    var D = cd.total * R.randRange(st, 0.9, 1.1);
+    var D = cd.total * (cd.stanceMult || 1) * R.randRange(st, 0.9, 1.1);
     attArmy.mp = 0;
     var attName = civName(st, attCivId), defName = defCiv.name;
     var msg;
     var terName = C.TERRAIN[st.tiles[city.tile].terrain].name;
-    var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul) };
+    var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul),
+      defStance: cd.stanceName || '', defFormation: cd.formationName || '', stanceMult: cd.stanceMult || 1 };
     if (A <= D) {
       var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss;
-      var ld = applyLossesR(st, attArmy, loss);
-      cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss); if (!a.divisions.length) removeArmy(st, a); });
+      var ld = applyLossesR(st, attArmy, loss * (cd.stanceFoeLoss || 1));
+      cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss * (cd.stanceOwnLoss || 1)); if (!a.divisions.length) removeArmy(st, a); });
       if (attCivId !== -1 && R.chance(st, 0.15)) captureLeader(st, attArmy, city.owner);
       if (!attArmy.divisions.length) removeArmy(st, attArmy);
       armyBattleShock(st, attArmy, false);
@@ -368,10 +394,10 @@
       return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
     }
     var ratio = A / Math.max(D, 1);
-    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss);
+    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1));
     var defLoss = 0;
     cd.defArmies.forEach(function (a) {
-      defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss);
+      defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss * (cd.stanceOwnLoss || 1));
       if (!a.divisions.length) removeArmy(st, a);
     });
     armyBattleShock(st, attArmy, true);

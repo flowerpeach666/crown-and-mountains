@@ -282,6 +282,7 @@
     var fm = (C.FORMATION_BY_ID && C.FORMATION_BY_ID[formationId]) || null;
     var cavShare = cavShareOf(st, simArmy);
     if (tactic.needCav && cavShare < tactic.needCav) return { ok: false, msg: '「' + tactic.name + '」需骑军占比≥' + Math.round(tactic.needCav * 100) + '%' };
+    if (!tacticUnlocked(st, civId, tactic.id)) return { ok: false, msg: '「' + tactic.name + '」需先研究「骑术」' };
     var tt = st.tiles[targetIdx], ter = C.TERRAIN[tt.terrain];
     var city = cityCenterAt(st, targetIdx);
     var cityHostile = city && city.owner !== civId && isWar(st, civId, city.owner);
@@ -303,29 +304,32 @@
       var cd = cityDefense(st, defCiv, city, compOf(st, simArmy));
       var attD = powerDetail(st, simArmy, 'atk', city.tile, defCompAll);
       var attMods = getMods(st, getCiv(st, civId));
-      var A = attD.total * (1 + (attMods.siegePct || 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
+      var docP = docOf(st, simArmy, getCiv(st, civId));
+      var A = attD.total * (1 + (attMods.siegePct || 0) + (docP ? (docP.siege || 0) : 0)) * tactic.atkMul * (fm ? fm.atk[1] : 1);
       if (civId === -1) A *= 0.9;
       if (cityHasCoast(st, city)) A *= 1 + Math.min(0.2, ((getCiv(st, civId) && getCiv(st, civId).navy) || 0) * 0.04);
-      var D = cd.total;
+      var D = cd.total * (cd.stanceMult || 1);
       var ratio = A / Math.max(D, 1);
       return {
         ok: true, kind: 'city', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def,
         targetName: city.name, winProb: estimateWin(A, D), dmgIfWin: Math.round((18 + 14 * Math.min(ratio, 2.5)) * (tactic.dmgMul || 1)),
         att: detailForUI(attD, A), def: null,
-        city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length }
+        city: { name: city.name, hp: Math.round(city.hp), maxHp: city.maxHp, intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), total: Math.round(cd.total), defArmies: cd.defArmies.length, stanceName: cd.stanceName || '', formationName: cd.formationName || '', stanceMult: cd.stanceMult || 1 }
       };
     }
     if (targetSettler && !targetArmy) return { ok: true, kind: 'settler', tactic: tactic.id, winProb: 0.98, targetName: civName(st, targetSettler.owner) + '拓荒队', att: detailForUI(powerDetail(st, simArmy, 'atk', targetIdx, {}), armyPower(st, simArmy, 'atk', targetIdx, {})), def: null, dmgIfWin: 0 };
     var attComp = compOf(st, simArmy), defComp = compOf(st, targetArmy);
     var attD2 = powerDetail(st, simArmy, 'atk', targetIdx, defComp);
     var defD2 = powerDetail(st, targetArmy, 'def', targetIdx, attComp);
+    var dStance = defStanceOf(st, targetArmy), dForm = defFormationOf(st, targetArmy);
     var A2 = attD2.total * tactic.atkMul * (fm ? fm.atk[1] : 1); if (civId === -1) A2 *= 0.9;
     var terrainMult = tactic.ignoreTerrain ? 1 : (1 + (ter.def || 0) / 100);
-    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1);
+    var D2 = defD2.total * terrainMult * (fm ? fm.def[1] : 1) * dStance.defMul * (dForm ? dForm.def[1] : 1);
     return {
       ok: true, kind: 'field', tactic: tactic.id, terrain: tt.terrain, terrainDef: ter.def, terrainIgnored: !!tactic.ignoreTerrain,
       targetName: armyName(st, targetArmy), winProb: estimateWin(A2, D2), dmgIfWin: 0,
-      att: detailForUI(attD2, A2), def: detailForUI(defD2, D2), defArmyName: armyName(st, targetArmy)
+      att: detailForUI(attD2, A2), def: detailForUI(defD2, D2), defArmyName: armyName(st, targetArmy),
+      defStance: dStance.name, defFormation: dForm ? dForm.name : '', defStanceMult: dStance.defMul * (dForm ? dForm.def[1] : 1)
     };
   }
   // AI（以及未指定战术时）自动挑战术
@@ -333,7 +337,7 @@
     var cav = cavShareOf(st, army);
     var pv = previewAttack(st, civId, army.id, targetIdx, 'steady');
     if (!pv.ok) return 'steady';
-    if (pv.winProb >= 0.62 && cav >= 0.25) return 'flank';
+    if (pv.winProb >= 0.62 && cav >= 0.25 && tacticUnlocked(st, civId, 'flank')) return 'flank';
     if (pv.winProb >= 0.56) return 'assault';
     return 'steady';
   }

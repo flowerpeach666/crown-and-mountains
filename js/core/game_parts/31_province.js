@@ -37,12 +37,50 @@
   function provinceEffective(st, prov) {
     if (!prov) return null;
     var gov = provinceGovernor(st, prov);
-    var gs = gov ? charStats(st, gov) : null;
+    var gs = gov ? charWorkStats(st, gov) : null;
     var devMult = 1 + Math.min(0.50, (prov.development || 0) * 0.005);
     var corpMult = 1 - Math.min(0.35, (prov.corruption || 0) * 0.0035);
     var unrestMult = 1 - Math.min(0.40, (prov.unrest || 0) * 0.004);
     var taxMult = prov.taxRate || 1;
     return { gov: gov, gs: gs, devMult: devMult, corpMult: corpMult, unrestMult: unrestMult, taxMult: taxMult };
+  }
+  // 0.7.24 地方兵源与粮秣：省的发展/行政/总督/腐败/民怨 → 征募折扣与驻军口粮分担（默认自动生效，不增加操作）
+  function provinceMilitaryInfo(st, prov) {
+    if (!prov) return { goldOff: 0, mpOff: 0, grainRate: 0, granaryCities: 0 };
+    var dev = Math.max(0, Math.min(100, prov.development || 0));
+    var admin = Math.max(1, Math.min(5, prov.adminLevel || 1));
+    var corr = Math.max(0, Math.min(100, prov.corruption || 0));
+    var unr = Math.max(0, Math.min(100, prov.unrest || 0));
+    var gov = provinceGovernor(st, prov);
+    var gs = gov ? charWorkStats(st, gov) : null;
+    var health = (1 - corr / 200) * (1 - unr / 200);
+    var mpOff = Math.max(0, (admin - 1) * 0.025 + dev * 0.0015 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    var goldOff = Math.max(0, (admin - 1) * 0.012 + dev * 0.0008 + (gs ? gs.stewardship * 0.003 : 0)) * health;
+    mpOff = Math.min(0.25, mpOff); goldOff = Math.min(0.15, goldOff);
+    var granaryCities = 0;
+    (prov.cityIds || []).forEach(function (cid) { var c = getCity(st, cid); if (c && c.owner === prov.owner && (c.buildings || []).indexOf('granary') >= 0) granaryCities++; });
+    var grainRate = Math.max(0, (granaryCities > 0 ? 0.12 + Math.min(0.08, (granaryCities - 1) * 0.02) : 0) + dev * 0.0015 + (admin - 1) * 0.02 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    grainRate = Math.min(0.45, grainRate);
+    return { goldOff: goldOff, mpOff: mpOff, grainRate: grainRate, granaryCities: granaryCities };
+  }
+  function recruitCostInfo(st, civ, city, tpl) {
+    var t = tpl && tpl.comp ? LC.deriveTemplate(tpl.comp) : tpl;
+    if (!t) return null;
+    var prov = (city && city.provinceId) ? getProvince(st, city.provinceId) : null;
+    var mi = provinceMilitaryInfo(st, prov);
+    var gold = Math.round(t.gold * (1 - mi.goldOff) * 10) / 10;
+    var mp = Math.round(t.manpower * (1 - mi.mpOff));
+    return { gold: gold, manpower: mp, baseGold: t.gold, baseManpower: t.manpower, prod: t.prod, goldOff: mi.goldOff, mpOff: mi.mpOff, grainRate: mi.grainRate, provName: prov ? prov.name : '' };
+  }
+  // 驻在本国省内、归属本国的军队：本地粮秣可分担多少比例的口粮
+  function armyLocalGrainRate(st, army) {
+    if (!army || army.settler || army.engineer || !army.divisions || !army.divisions.length) return 0;
+    var t = st.tiles[army.tile];
+    if (!t || t.owner !== army.owner) return 0;
+    var pid = provinceIdOfTile(st, army.tile);
+    var prov = pid ? getProvince(st, pid) : null;
+    if (!prov || prov.owner !== army.owner) return 0;
+    return provinceMilitaryInfo(st, prov).grainRate;
   }
   function attachProvince(st, city) {
     if (!st.provinces) st.provinces = [];
@@ -95,10 +133,11 @@
       if (!cities.length) return;
       var pop = 0; cities.forEach(function (c) { pop += c.pop; });
       var gov = provinceGovernor(st, p);
-      var gs = gov ? charStats(st, gov) : null;
+      var gs = gov ? charWorkStats(st, gov) : null;
       p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
       p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
-      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25;
+      var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25
+        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12; // 0.7.25 B8 帝国治理成本：城多则吏治更难
       if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
       p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
       var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
@@ -271,7 +310,8 @@
             if (za.owner >= 0 && za.owner !== civId && zc.wars.indexOf(za.owner) >= 0 && za.tile === zn[zi] && za.divisions.length > 0) { inZoc = true; break; }
           }
         }
-        if (inZoc) c += 2;
+        // 0.7.26 B9：ZoC 加价封顶——单步消耗最高 3，MP3 主力总能走上一步
+        if (inZoc) c = Math.min(3, c + 2);
       }
     }
     return c;
@@ -427,6 +467,10 @@
     }
     var tf = terrainFitInfo(st, army, ti);
     mult *= (1 + tf.pct);
+    // 0.7.26 B3 军团学说（科技解锁，常设）：攻/防按学说加成
+    var doc = docOf(st, army, civ);
+    var docPct = doc ? (atk ? (doc.atk || 0) : (doc.def || 0)) : 0;
+    mult *= 1 + docPct;
     return {
       total: base * mult, base: base, baseRaw: baseRaw, mult: mult, modPart: modPart, leaderPart: leaderPart,
       leaderName: leaderName, leaderMartialPart: leaderMartialPart, leaderProwessPart: leaderProwessPart, leaderTraitPart: leaderTraitPart,
@@ -434,7 +478,7 @@
       supply: supW.level, supplyLabel: supW.label, supplyMult: supplyMult, orgMult: orgMult, moraleMult: moraleMult,
       org: army.org, morale: army.morale, frontBonus: frontBonus, frontMult: frontMult, fortMult: fortMult, navyMult: navyMult,
       weatherMult: weatherMult, weatherId: weatherId, weatherName: weatherName,
-      terrainFitPct: tf.pct, terrainFit: tf
+      terrainFitPct: tf.pct, terrainFit: tf, docPct: docPct
     };
   }
   function armyPower(st, army, mode, tileIdx, enemyComp) {
@@ -462,11 +506,13 @@
     var localPct = 0;
     city.buildings.forEach(function (bid) { var b = C.BUILDING_BY_ID[bid]; if (b && b.effects.cityDefPct) localPct += b.effects.cityDefPct; });
     var govD = city.governorId ? getChar(st, city.governorId) : null;
-    if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charStats(st, govD).martial * 0.012;
+    if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charWorkStats(st, govD).martial * 0.012;
     if (city.kind === 'town') {
       if (city.spec === 'fort') localPct += 0.35;
       else if (city.spec === 'trade') localPct -= 0.15;
     }
+    var roleDef = cityRoleInfo(st, city);
+    if (roleDef && roleDef.mods && roleDef.mods.cityDefPct) localPct += roleDef.mods.cityDefPct;
     var ter = C.TERRAIN[st.tiles[city.tile].terrain];
     localPct += (ter.def || 0) / 100 * 0.5;
     var navyDef = cityHasCoast(st, city) ? Math.min(0.15, (civ.navy || 0) * 0.03) : 0;
@@ -480,5 +526,13 @@
         addComp(defComp, compOf(st, a));
       }
     });
-    return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp };
+    // 0.7.24 防守方略：守军主力的常设方略与阵型进入城防
+    var leadDef = null;
+    list.forEach(function (a) { if (!leadDef || a.divisions.length > leadDef.divisions.length) leadDef = a; });
+    var gStance = leadDef ? defStanceOf(st, leadDef) : null;
+    var gFormation = leadDef ? defFormationOf(st, leadDef) : null;
+    var stanceMult = gStance ? gStance.defMul * (gFormation ? gFormation.def[1] : 1) : 1;
+    return { intrinsic: intrinsic, armyDef: totalArmy, total: intrinsic + totalArmy, defArmies: list, localPct: localPct, mods: mods, defComp: defComp,
+      stanceMult: stanceMult, stanceOwnLoss: gStance ? gStance.ownLoss : 1, stanceFoeLoss: gStance ? gStance.foeLoss : 1,
+      stanceName: gStance ? gStance.name : '', formationName: gFormation ? gFormation.name : '' };
   }

@@ -1368,7 +1368,7 @@ function makeWonderSite(st, civ, city, wonderId) {
   const tn2 = M.neighborsOfTile(st, target).find(x => x !== army.tile && x !== em.tile && C.TERRAIN[st.tiles[x].terrain].pass);
   em.tile = tn2;
   const costAfter = G.stepMoveCost(st, army.tile, target, civ.id);
-  ok(costAfter === costBefore + 2, '0.6.1: entering enemy ZoC costs +2 MP');
+  ok(costAfter === Math.min(3, costBefore + 2) && costAfter >= costBefore, '0.6.1: entering enemy ZoC adds up to +2 MP, capped at 3 per step (MP3 can always step)');
   const ftTile = nbs[0], prevOwner = st.tiles[ftTile].owner;
   st.tiles[ftTile].owner = enemyId;
   const ft = G.frontTiles(st, civ.id);

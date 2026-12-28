@@ -64,8 +64,10 @@
     if (city.queue.length >= 6) return { ok: false, msg: '营造队列已满（6）' };
     if (!templateAvailable(st, civ, tpl)) return { ok: false, msg: '编制中有尚未解锁的兵种' };
     var t = LC.deriveTemplate(tpl.comp);
-    if (civ.gold < t.gold + 0.001) return { ok: false, msg: '国库不足（需 ' + t.gold + ' 金）' };
-    if (civ.manpower < t.manpower) return { ok: false, msg: '人力不足（需 ' + t.manpower + '）' };
+    // 0.7.24 地方兵源：省内征募按省的兵源折扣结算（发展/行政/总督/清廉；开局为 0 折，等同原价）
+    var cm = recruitCostInfo(st, civ, city, t);
+    if (civ.gold < cm.gold - 0.001) return { ok: false, msg: '国库不足（需 ' + cm.gold + ' 金' + (cm.goldOff > 0 ? '，已计省兵源折扣' : '') + '）' };
+    if (civ.manpower < cm.manpower) return { ok: false, msg: '人力不足（需 ' + cm.manpower + '）' };
     ensureStrategic(civ);
     var resNeed = recruitResourceNeed(tpl.comp);
     for (var rid in resNeed) {
@@ -74,9 +76,9 @@
         return { ok: false, msg: '战略资源不足：' + (rdef ? rdef.name : rid) + ' 需 ' + resNeed[rid] + '（现有 ' + round1(civ.strategic[rid] || 0) + '）' };
       }
     }
-    civ.gold -= t.gold; civ.manpower -= t.manpower;
+    civ.gold -= cm.gold; civ.manpower -= cm.manpower;
     for (var rid2 in resNeed) civ.strategic[rid2] -= resNeed[rid2];
-    pushQueueItem(city, { kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: t.gold, paidMp: t.manpower, resCost: resNeed });
+    pushQueueItem(city, { kind: 'division', tplId: tplId, name: tpl.name, cost: t.prod, paidGold: cm.gold, paidMp: cm.manpower, resCost: resNeed });
     return { ok: true };
   }
   function queueSettler(st, civ, cityId) {
@@ -589,6 +591,12 @@
       addLog(st, 'econ', civ.name + '府库空虚，军饷拖欠，人心浮动。', civ.id);
       notify(st, civ.id, '国库空虚，军饷拖欠，稳定 -1。');
     } else civ.gold = after;
+    // 0.7.25 B8 帝国治理成本：城数超过 4 后，每多一城每年行政开支 1.2 金（AI 同规则）
+    var adminCost = Math.max(0, (civ.cities || []).length - 4) * 1.2;
+    if (adminCost > 0) {
+      if (civ.gold >= adminCost) civ.gold -= adminCost;
+      else { civ.gold = 0; civ.stability = R.clamp(civ.stability - 0.5, 0, 100); }
+    }
     // 0.4.3 后期金去处（0.6.3-fix：门槛 800→1500，避免中后期刚攒点钱就被自动折威望）：超出部分每 100 金 = 1 威望
     if (civ.gold > 1500) {
       var reward = Math.floor((civ.gold - 1500) / 100) * 100;

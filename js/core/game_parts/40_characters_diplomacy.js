@@ -27,6 +27,17 @@
     if (ch.consort || ch.retired) return { ok: false, msg: '此人不可授职' };
     if (ch.age < 16) return { ok: false, msg: '尚未成年' };
     assignment = assignment || { type: 'none' };
+    // 0.7.24 跨岗代价：从现任岗位直接调到另一岗位 = 跨岗，需交印绶交割费，新职首年（handoverTurn）按 60% 效能计
+    var prevPost = null;
+    if (ch.office) prevPost = { type: 'office', id: ch.office };
+    else if (ch.armyId) prevPost = { type: 'army', id: ch.armyId };
+    else if (ch.governs) prevPost = { type: 'post', id: ch.governs };
+    else if (ch.governsProv) prevPost = { type: 'province', id: ch.governsProv };
+    else if (ch.task) prevPost = { type: 'task', id: ch.task };
+    var newPostTypes = { office: 1, army: 1, post: 1, province: 1, task: 1 };
+    var crossPost = !!(prevPost && newPostTypes[assignment.type] && !(prevPost.type === assignment.type && String(prevPost.id) === String(assignment.id)));
+    var crossFee = crossPost ? (assignment.type === 'office' ? 20 : ((assignment.type === 'post' || assignment.type === 'province') ? 12 : 8)) : 0;
+    if (crossPost && civ.gold < crossFee) return { ok: false, msg: '跨岗交接需 ' + crossFee + ' 金办理印绶交割，国库不足' };
     if (assignment.type === 'office') {
       var oid = assignment.id;
       if (ch.id === civ.rulerId) return { ok: false, msg: '国君不任此官' };
@@ -36,6 +47,7 @@
       unassignChar(st, ch);
       if (old) old.office = null;
       ch.office = oid; ch.armyId = null;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'army') {
@@ -47,6 +59,7 @@
       }
       unassignChar(st, ch);
       army.leaderId = ch.id; ch.armyId = army.id; ch.office = null;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'post') {
@@ -59,6 +72,7 @@
       }
       unassignChar(st, ch);
       ch.governs = gcity.id; gcity.governorId = ch.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'province') {
@@ -71,6 +85,7 @@
       }
       unassignChar(st, ch);
       ch.governsProv = pv2.id; pv2.governorId = ch.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     if (assignment.type === 'task') {
@@ -78,6 +93,7 @@
       if (!C.TASK_BY_ID[assignment.id]) return { ok: false, msg: '无此任务' };
       unassignChar(st, ch);
       ch.task = assignment.id;
+      if (crossPost) { civ.gold -= crossFee; ch.handoverTurn = st.turn; }
       return { ok: true };
     }
     unassignChar(st, ch);
@@ -186,6 +202,37 @@
       }
     }
   }
+  // 0.7.25 B11 朝堂反作用：好感随在任/闲居变化，并产生后果（低好感怠政/贪墨/被挖走；高好感稳人心）
+  function processCourtOpinion(st, civ, notices) {
+    if (!civ || !civ.alive) return;
+    var loyal = 0, others = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; });
+    var ids = Object.keys(st.chars);
+    for (var i = 0; i < ids.length; i++) {
+      var ch = st.chars[ids[i]];
+      if (!ch || !ch.alive || ch.civId !== civ.id) continue;
+      if (ch.id === civ.rulerId || ch.consort || ch.retired || ch.prisonerOf) continue;
+      if (ch.age < 16) continue;
+      var serving = !!(ch.office || ch.armyId || ch.governs || ch.governsProv || ch.task);
+      ch.opinion = R.clamp((ch.opinion || 0) + (serving ? 0.8 : -1.2), -100, 100);
+      if (ch.opinion >= 70 && serving) loyal++;
+      if (ch.opinion < 20) {
+        if (serving && !ch.great && R.chance(st, 0.05)) {
+          if (ch.governsProv) { var pv = getProvince(st, ch.governsProv); if (pv) pv.corruption = R.clamp((pv.corruption || 0) + 3, 0, 100); }
+          else if (ch.governs) { var pc = getCity(st, ch.governs); var pv2 = pc && pc.provinceId ? getProvince(st, pc.provinceId) : null; if (pv2) pv2.corruption = R.clamp((pv2.corruption || 0) + 2, 0, 100); }
+          else { civ.gold = Math.max(0, civ.gold - 5); }
+          addLog(st, 'court', '【怠政】' + civ.name + '的' + ch.name + '心怀怨望，任上怠慢，府库与风纪受损。', civ.id);
+        }
+        if (ch.opinion < 0 && !ch.great && others.length && R.chance(st, 0.012)) {
+          var to = others[R.randInt(st, others.length)];
+          unassignChar(st, ch);
+          ch.civId = to.id; ch.opinion = 30;
+          var dm = '【离心】' + ch.name + '久不得志，弃' + civ.name + '而投' + to.name + '。';
+          addLog(st, 'court', dm, civ.id); notify(st, civ.id, dm); notify(st, to.id, civ.name + '的' + ch.name + '来投！');
+        }
+      }
+    }
+    if (loyal > 0) civ.stability = R.clamp(civ.stability + Math.min(0.6, loyal * 0.15), 0, 100);
+  }
   function processCharacters(st, civ, notices) {
     if (!civ.alive) return;
     var ids = Object.keys(st.chars);
@@ -236,6 +283,7 @@
         notify(st, civ.id, msg);
       }
     }
+    processCourtOpinion(st, civ, notices);
   }
 
   // ---------- 事件效果 ----------
@@ -374,7 +422,13 @@
     var ca = getCiv(st, a);
     return !!(ca && ca.wars.indexOf(b) >= 0);
   }
-  function declareWar(st, civId, target) {
+  // 0.7.24 战争目标：宣战时选定，决定宣战代价与和约可索取什么
+  var WAR_GOALS = {
+    conquest: { id: 'conquest', name: '拓土', prestigeCost: 5, stabilityCost: 2, desc: '寻常兼并：可割城、可索赔款；宣战威望 -5、稳定 -2。' },
+    capital: { id: 'capital', name: '夺都', prestigeCost: 7, stabilityCost: 2, desc: '以攻陷敌国都城为目标（破都：威望 +10、稳定 +5）；宣战威望 -7、稳定 -2。' },
+    tribute: { id: 'tribute', name: '索贡', prestigeCost: 2, stabilityCost: 1, desc: '以索取赔款为目标（不割城；索赔成功：威望 +3）；宣战威望 -2、稳定 -1。' }
+  };
+  function declareWar(st, civId, target, goal) {
     var a = getCiv(st, civId), b = getCiv(st, target);
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (target === civId) return { ok: false, msg: '不可自伐' };
@@ -384,9 +438,13 @@
     a.truceUntil = a.truceUntil || {};
     if (a.truceUntil[target] && st.turn < a.truceUntil[target]) return { ok: false, msg: '与' + b.name + '的停战协议尚在（至第 ' + a.truceUntil[target] + ' 回合），不能宣战' };
     // 0.5.0：宣战代价——威望 -5、稳定 -2；10 年内才议和过则「背盟」，额外威望 -10
+    // 0.7.24：按战争目标调整基础代价（夺都更重、索贡更轻），并记录目标
+    var gdef = WAR_GOALS[goal] || WAR_GOALS.conquest;
     var backstab = (a.lastPeaceYear && a.lastPeaceYear[target] !== undefined && st.year - a.lastPeaceYear[target] < 10);
-    a.prestige = Math.max(0, a.prestige - (backstab ? 15 : 5));
-    a.stability = R.clamp(a.stability - 2, 0, 100);
+    a.prestige = Math.max(0, a.prestige - (backstab ? 15 : gdef.prestigeCost));
+    a.stability = R.clamp(a.stability - gdef.stabilityCost, 0, 100);
+    a.warGoals = a.warGoals || {};
+    a.warGoals[target] = { goal: gdef.id, startYear: st.year, achieved: false };
     a.wars.push(target);
     if (b.wars.indexOf(civId) < 0) b.wars.push(civId);
     a.rel[target] = -70; b.rel[civId] = -70;
@@ -412,11 +470,13 @@
       notify(st, aid, '盟友' + b.name + '遭' + a.name + '进攻，我国依约参战。');
       if (aid === st.playerCiv && civId !== st.playerCiv) { st.warAlerts = st.warAlerts || []; st.warAlerts.push({ by: civId, year: st.year, ally: true }); }
     });
-    return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -2）' : '（威望 -5、稳定 -2）') };
+    return { ok: true, msg: '已向' + b.name + '宣战' + (backstab ? '（背盟：威望 -15、稳定 -' + gdef.stabilityCost + '）' : '（' + gdef.name + '：威望 -' + gdef.prestigeCost + '、稳定 -' + gdef.stabilityCost + '）') };
   }
   function setPeace(st, aId, bId, quiet) {
     var a = getCiv(st, aId), b = getCiv(st, bId);
     if (!a || !b) return;
+    if (a.warGoals) delete a.warGoals[bId];
+    if (b.warGoals) delete b.warGoals[aId];
     a.wars = a.wars.filter(function (x) { return x !== bId; });
     b.wars = b.wars.filter(function (x) { return x !== aId; });
     a.rel[bId] = Math.max(a.rel[bId] || -30, -25); b.rel[aId] = Math.max(b.rel[aId] || -30, -25);
@@ -465,17 +525,156 @@
     addLog(st, 'diplo', a.name + '与' + b.name + '联姻，结为姻亲；' + b.name + '宗室' + spouse.name + '入朝。', civId);
     return { ok: true, msg: '与' + b.name + '联姻成功：关系 +15，两国结为姻亲；宗室' + spouse.name + '入朝为臣。' };
   }
-  function tryPeace(st, civId, target) {
+  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（每战 +1.5，多线 +0.5/场）；
+  // ≥60 每年稳定 -1、≥85 每年稳定 -2（厌战最多把稳定压到 30，不直接压垮国家）；和平后每年 -6。
+  function processWarWeariness(st) {
+    if (!st || !st.civs) return;
+    st.civs.forEach(function (civ) {
+      if (!civ || !civ.alive) return;
+      var ex = (typeof civ.warExhaustion === 'number' && isFinite(civ.warExhaustion)) ? civ.warExhaustion : 0;
+      var n = (civ.wars || []).length;
+      if (n > 0) {
+        var old = ex;
+        ex = Math.min(100, ex + 1.5 + 0.5 * (n - 1));
+        var drag = ex >= 85 ? 2 : (ex >= 60 ? 1 : 0);
+        if (drag > 0 && civ.stability > 30) civ.stability = R.clamp(Math.max(30, civ.stability - drag), 0, 100);
+        if (civ.id === st.playerCiv && ((old < 60 && ex >= 60) || (old < 85 && ex >= 85))) {
+          var msg = '战争疲劳升至 ' + Math.round(ex) + '：厌战情绪蔓延，此后每年稳定 -' + drag + '（最低压到 30）。';
+          addLog(st, 'war', msg, civ.id); notify(st, civ.id, msg);
+        }
+      } else ex = Math.max(0, ex - 6);
+      civ.warExhaustion = ex;
+    });
+  }
+  // 0.7.24 和约条款：可选白和 / 索赔款 / 索割一城（要在战场上压住对方）
+  function cessionCandidates(st, a, b) {
+    var out = [];
+    if (!a || !b) return out;
+    (b.cities || []).forEach(function (cid) {
+      var c = getCity(st, cid); if (!c) return;
+      if (c.id === b.capitalCityId) return; // 都城不割
+      var pressed = false;
+      for (var i = 0; i < st.armies.length; i++) {
+        var ar = st.armies[i];
+        if (ar.owner === a.id && ar.divisions.length && M.tileDist(st, ar.tile, c.tile) <= 2) { pressed = true; break; }
+      }
+      if (!pressed) {
+        var nbs = M.neighborsOfTile(st, c.tile);
+        for (var k = 0; k < nbs.length; k++) { var nt = st.tiles[nbs[k]]; if (nt && nt.owner === a.id) { pressed = true; break; } }
+      }
+      if (pressed) out.push(c);
+    });
+    out.sort(function (x, y) { return (x.pop || 0) - (y.pop || 0); });
+    return out;
+  }
+  function peaceDemandOptions(st, civId, target) {
+    var a = getCiv(st, civId), b = getCiv(st, target);
+    if (!a || !b || !isWar(st, civId, target)) return null;
+    var myP = civMilitaryPower(st, a), theirP = civMilitaryPower(st, b);
+    var adv = myP / Math.max(1, theirP);
+    var ex = b.warExhaustion || 0, stab = b.stability || 0;
+    var indAmount = Math.min(300, Math.max(5, Math.floor(Math.min(b.gold || 0, Math.round((b.gold * 0.3 + 20) / 5) * 5))));
+    var indOk = indAmount >= 5 && (adv >= 1.25 || ex >= 60 || stab < 30);
+    var cnd = cessionCandidates(st, a, b)[0] || null;
+    var cesOk = !!cnd && (adv >= 1.6 || (ex >= 70 && adv >= 1.1) || (stab < 20 && adv >= 1.2));
+    var goal = (a.warGoals && a.warGoals[target]) ? a.warGoals[target].goal : 'conquest';
+    return {
+      white: { ok: true, note: '白和：双方停战，不割地不赔款。对方越厌战、越久战越可能接受。' },
+      indemnity: { ok: indOk, amount: indAmount, note: indOk ? ('索赔款 ' + indAmount + ' 金：须我方军力占优、或对方厌战 ≥60、或对方稳定 <30。') : '对方尚未到肯赔款的地步（须军力占优 ≥1.25 倍、或对方厌战 ≥60、或稳定 <30）。' },
+      cession: { ok: cesOk, cityId: cnd ? cnd.id : null, cityName: cnd ? cnd.name : '', note: cesOk ? ('索割 ' + cnd.name + '：该城邻近我军或我国疆土，且对方已被打疼。') : '暂无可索割之城（须我军抵近其非都城城市，且军力 ≥1.6 倍、或对方厌战 ≥70 且军力占优、或对方稳定 <20 且军力 ≥1.2 倍）。' },
+      goal: goal, advantage: adv, enemyExhaustion: ex
+    };
+  }
+  function cedeCity(st, city, fromCiv, toCiv) {
+    if (!city || !fromCiv || !toCiv) return false;
+    var lostWonders = (fromCiv.id === st.playerCiv && city.wonders) ? city.wonders.slice() : [];
+    if (city.governorId) { var og = getChar(st, city.governorId); if (og && og.governs === city.id) og.governs = null; city.governorId = null; }
+    city.owner = toCiv.id;
+    if (lostWonders.length) lostWonders.forEach(function (wid) { noteWonderLost(st, fromCiv, wid, toCiv.id, city.id, 'capture'); });
+    city.queue = []; city.prodStock = 0;
+    st.tiles.forEach(function (t) { if (t.cityId === city.id) t.owner = toCiv.id; });
+    // 城内守军撤回本国（无城可退则溃散）
+    var dest = nearestOwnCityTile(st, fromCiv, city.tile, city.id);
+    st.armies.slice().forEach(function (a) {
+      if (a.tile !== city.tile || a.owner !== fromCiv.id) return;
+      if (a.settler) { removeArmy(st, a); return; }
+      if (dest === null) { removeArmy(st, a); return; }
+      relocateArmy(st, a, dest);
+    });
+    fromCiv.cities = fromCiv.cities.filter(function (x) { return x !== city.id; });
+    if (toCiv.cities.indexOf(city.id) < 0) toCiv.cities.push(city.id);
+    var wasCap = (fromCiv.capitalCityId === city.id) || !!city.capital;
+    if (wasCap) {
+      city.capital = false;
+      if (fromCiv.cities.length) { fromCiv.capitalCityId = fromCiv.cities[0]; var nc = getCity(st, fromCiv.capitalCityId); if (nc) nc.capital = true; }
+    }
+    toCiv.prestige = (toCiv.prestige || 0) + 4;
+    fromCiv.stability = R.clamp(fromCiv.stability - 4, 0, 100);
+    if (!fromCiv.cities.length) destroyCiv(st, fromCiv, toCiv);
+    if (st.provinces) rebuildProvinces(st);
+    var msg = '【割城】' + fromCiv.name + '将' + city.name + '割让给' + toCiv.name + '。';
+    addLog(st, 'diplo', msg, toCiv.id); notify(st, toCiv.id, msg);
+    if (fromCiv.alive) notify(st, fromCiv.id, toCiv.name + '索割' + city.name + '，和约生效，该城易主。');
+    return true;
+  }
+  function tryPeace(st, civId, target, terms) {
     var a = getCiv(st, civId), b = getCiv(st, target);
     if (!a || !b || !a.alive || !b.alive) return { ok: false, msg: '对象不存在' };
     if (a.wars.indexOf(target) < 0 || b.wars.indexOf(civId) < 0) return { ok: false, msg: '并未交战' };
     if (target === st.playerCiv) { setPeace(st, civId, target); return { ok: true, msg: '和议已成' }; }
+    var kind = 'white';
+    if (terms && typeof terms === 'object') kind = terms.kind || 'white';
+    else if (typeof terms === 'string' && terms) kind = terms;
     var myP = civMilitaryPower(st, a), theirP = civMilitaryPower(st, b);
     var since = (a.warSince && a.warSince[target]) || st.turn;
     var dur = st.turn - since;
-    var accept = theirP < myP * 0.7 || (dur >= 8 && R.chance(st, 0.35)) || (b.stability < 25 && R.chance(st, 0.5));
-    if (accept) { setPeace(st, civId, target); return { ok: true, msg: b.name + '接受和议' }; }
-    return { ok: false, msg: b.name + '拒绝议和——对方占优时不会罢兵：须我方总军力达到对方约 1.43 倍以上、或战事拖满 8 年后（每年 35% 机会）、或对方稳定度低于 25（50% 机会），才会接受和议。' };
+    var adv = myP / Math.max(1, theirP);
+    var ex = b.warExhaustion || 0, stab = (typeof b.stability === 'number') ? b.stability : 55;
+    var objection = '对方占优时不会罢兵：须我方总军力达到对方约 1.43 倍以上、或战事拖满 8 年后（每年 35% 机会）、或对方稳定度低于 25（50% 机会）；对方厌战越高越肯谈和。';
+    if (kind === 'white') {
+      var accept = false;
+      if (theirP < myP * 0.7) accept = true;
+      else if (dur >= 8 && R.chance(st, 0.35)) accept = true;
+      else if (stab < 25 && R.chance(st, 0.5)) accept = true;
+      else if (ex >= 50 && R.chance(st, Math.min(0.9, 0.15 + (ex - 50) * 0.01))) accept = true;
+      if (accept) { setPeace(st, civId, target); return { ok: true, msg: b.name + '接受和议（白和）' }; }
+      return { ok: false, msg: b.name + '拒绝议和——' + objection };
+    }
+    if (kind === 'indemnity') {
+      var amount = Math.min(300, Math.max(5, Math.floor(Math.min(b.gold || 0, Math.round((b.gold * 0.3 + 20) / 5) * 5))));
+      if (amount < 5) return { ok: false, msg: b.name + '国库空虚，无款可赔' };
+      var base = (adv >= 1.25 || ex >= 60 || stab < 30);
+      var chance = Math.min(0.95, 0.25 + Math.max(0, adv - 1) * 0.5 + ex * 0.004);
+      if (base && (chance >= 0.9 || R.chance(st, chance))) {
+        b.gold -= amount; a.gold += amount;
+        var tg = a.warGoals && a.warGoals[target];
+        if (tg && tg.goal === 'tribute' && !tg.achieved) { tg.achieved = true; a.prestige = (a.prestige || 0) + 3; }
+        setPeace(st, civId, target);
+        var im = '【和约】' + b.name + '向' + a.name + '赔款 ' + amount + ' 金，两国罢兵。';
+        addLog(st, 'diplo', im, civId); notify(st, civId, im); notify(st, target, im);
+        return { ok: true, msg: b.name + '接受赔款和约：获赔 ' + amount + ' 金' + (tg && tg.goal === 'tribute' ? '（战争目标「索贡」达成：威望 +3）' : '') };
+      }
+      var why = !base ? '对方未到肯赔款的地步（须我方军力 ≥1.25 倍、或对方厌战 ≥60、或稳定 <30）' : '对方拒绝了赔款条件';
+      return { ok: false, msg: b.name + '拒绝——' + why + '。' };
+    }
+    if (kind === 'cession') {
+      var cnd = cessionCandidates(st, a, b)[0];
+      if (!cnd) return { ok: false, msg: '暂无可索割之城：须我军抵近其非都城城市，且对方已被打疼。' };
+      var strong = (adv >= 1.6 || (ex >= 70 && adv >= 1.1) || (stab < 20 && adv >= 1.2));
+      var cchance = Math.min(0.9, 0.3 + Math.max(0, adv - 1) * 0.4 + ex * 0.004);
+      if (strong && (cchance >= 0.9 || R.chance(st, cchance))) {
+        var cname = cnd.name;
+        var done = cedeCity(st, cnd, b, a);
+        if (!done) return { ok: false, msg: '割城未能执行' };
+        setPeace(st, civId, target);
+        var cm2 = '【和约】' + b.name + '割让' + cname + '给' + a.name + '，两国罢兵。';
+        addLog(st, 'diplo', cm2, civId);
+        return { ok: true, msg: b.name + '割让' + cname + '，和议已成' };
+      }
+      var cwhy = !strong ? '对方尚未到肯割城的地步（须我军军力 ≥1.6 倍、或对方厌战 ≥70 且军力占优、或对方稳定 <20 且军力 ≥1.2 倍）' : '对方拒绝割城';
+      return { ok: false, msg: b.name + '拒绝——' + cwhy + '。' };
+    }
+    return { ok: false, msg: '未知的和约条款' };
   }
   // 0.5.0：回应 AI 的求和提案（可能带赔款）
   function answerPeaceOffer(st, civId, accept) {

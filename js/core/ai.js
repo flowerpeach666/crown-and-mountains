@@ -62,6 +62,11 @@
   }
 
   // ---------- 生产 ----------
+  // 0.7.26 B9 AI 兵力软上限：按城数与时代（AI 同规则不再无限滚兵；玩家无此上限，仍受军饷递增约束）
+  function aiDivisionCap(st, civ) {
+    var era = Math.min(4, Math.floor(((st.year || 1) - 1) / 40));
+    return 18 + (civ.cities || []).length * 7 + era * 7;
+  }
   function aiChooseQueue(st, civ, city) {
     var atWar = civ.wars.length > 0;
     var inc = G.civIncome(st, civ);
@@ -73,6 +78,10 @@
     });
     var tpls = civ.templates.map(function (id) { return st.templates[id]; }).filter(function (t) { return t && G.templateAvailable(st, civ, t); });
     function tryRecruit(buffer) {
+      var curDivs = 0;
+      st.armies.forEach(function (a) { if (a.owner === civ.id) curDivs += a.divisions.length; });
+      civ.cities.forEach(function (cid) { var cc = G.getCity(st, cid); if (cc) cc.queue.forEach(function (q) { if (q.kind === 'division') curDivs++; }); });
+      if (curDivs >= aiDivisionCap(st, civ)) return false;
       var opts = [];
       tpls.forEach(function (t) {
         var s = G.deriveTemplate(t.comp);
@@ -227,8 +236,11 @@
       var dur = st.turn - since;
       if (dur < 5) return;
       var myNow = G.civMilitaryPower(st, civ), theirNow = G.civMilitaryPower(st, enemy);
-      var losing = myNow < theirNow * 0.7 || civ.stability < 25;
+      // 0.7.24 战争疲劳：久战厌战同样会促成求和（厌战 ≥60 起）
+      var weary = (typeof civ.warExhaustion === 'number') ? civ.warExhaustion : 0;
+      var losing = myNow < theirNow * 0.7 || civ.stability < 25 || weary >= 60;
       var p = losing ? 0.22 : 0.035;
+      if (weary >= 60) p = Math.max(p, 0.10 + (weary - 60) * 0.004);
       if (R.chance(st, p)) {
         if (enemyId === st.playerCiv) {
           st.peaceOffers = st.peaceOffers || [];
@@ -281,6 +293,14 @@
 
   function aiArmyTurn(st, civ, army) {
     if (army.mp <= 0 || !army.divisions.length) return;
+    // 0.7.26 B3：AI 军团按已研科技自动择定常设学说（与玩家同一套学说）
+    if (!army.doctrine || army.doctrine === 'none') {
+      var techs = civ.techs || [];
+      if (techs.indexOf('engineering') >= 0) army.doctrine = 'siege';
+      else if (techs.indexOf('iron') >= 0) army.doctrine = 'iron';
+      else if (techs.indexOf('riding') >= 0) army.doctrine = 'horse';
+      else if (techs.indexOf('bronze') >= 0) army.doctrine = 'arms';
+    }
     if (civ.wars.length > 0) {
       // 先集中兵力：小股部队向主力靠拢会合
       var main = army;
@@ -529,6 +549,40 @@
       }
     });
   }
+  // 0.7.25 B12①：AI 也参与非战争半边（政策卡 / 赠礼 / 联姻 / 传教）——全部走玩家同款规则与花费
+  function aiDomesticActions(st, civ) {
+    if (!civ || !civ.alive || civ.id === st.playerCiv) return;
+    if ((st.turn || 1) < 6) return;
+    var rivals = aliveCivs(st).filter(function (o) { return o.id !== civ.id; });
+    // 1) 政策卡：文化够就研习（按侵略性偏好排序，留 8 文化余量，不把文化花光）
+    if (G.buyPolicy && C.POLICY_BY_ID) {
+      var aggressive = civ.ai && civ.ai.aggression > 0.55;
+      var prefs = aggressive ? ['army_policy', 'law_policy', 'craft_policy', 'light_tax', 'reform_policy', 'farm_policy', 'scholar_policy', 'rites_policy', 'envoy_policy', 'charity_policy', 'maritime_policy', 'academy_policy']
+        : ['light_tax', 'farm_policy', 'scholar_policy', 'craft_policy', 'charity_policy', 'rites_policy', 'envoy_policy', 'maritime_policy', 'academy_policy', 'law_policy', 'army_policy', 'reform_policy'];
+      var owned = civ.policyOwned || [];
+      for (var pi = 0; pi < prefs.length; pi++) {
+        var cardId = prefs[pi], card = C.POLICY_BY_ID[cardId];
+        if (!card || owned.indexOf(cardId) >= 0) continue;
+        if ((civ.culture || 0) >= card.cost + 8 && R.chance(st, 0.45)) { G.buyPolicy(st, civ.id, cardId); break; }
+      }
+    }
+    var atWar = (civ.wars || []).length > 0;
+    // 2) 赠礼：与关系偏冷的邻国缓和（25 金，同玩家价）
+    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.055) && G.sendGift) {
+      var cold = rivals.filter(function (o) { var r = civ.rel[o.id] || 0; return r >= -15 && r < 20; });
+      if (cold.length) G.sendGift(st, civ.id, cold[R.randInt(st, cold.length)].id);
+    }
+    // 3) 联姻：关系够、无战、钱够时偶尔结姻亲（20 金，同玩家价）
+    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.03) && G.marriageTie) {
+      var mc = rivals.filter(function (o) { return !(civ.marriageTies && civ.marriageTies[o.id]) && (civ.rel[o.id] || 0) > 20 && (o.rel[civ.id] || 0) > 20; });
+      if (mc.length) G.marriageTie(st, civ.id, mc[R.randInt(st, mc.length)].id);
+    }
+    // 4) 传教：有国教、信仰够（20），在和平对象里随机试一个（规则本身会校验商路/姻亲/文化优势）
+    if (civ.religion && (civ.faith || 0) >= 20 && R.chance(st, 0.045) && G.sendMission) {
+      var mt = rivals.filter(function (o) { return !G.isWar(st, civ.id, o.id); });
+      if (mt.length) G.sendMission(st, civ.id, mt[R.randInt(st, mt.length)].id);
+    }
+  }
   function run(st) {
     st._powerCache = null;
     aliveCivs(st).forEach(function (civ) {
@@ -542,6 +596,7 @@
       aiDiplomacy(st, civ);
       if (G.aiTrade) G.aiTrade(st, civ);
       if (G.aiReligion) G.aiReligion(st, civ);
+      aiDomesticActions(st, civ);
       aiManageStrategic(st, civ);
       // 0.7.1 AI 省务：贪腐过高就肃贪、民怨过重就减税
       if (G.ensureProvinceState && G.cleanProvinceCorruption) {
@@ -681,5 +736,5 @@
     });
   }
 
-  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt, armyTurn: aiArmyTurn };
+  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt, armyTurn: aiArmyTurn, domestic: aiDomesticActions, divisionCap: aiDivisionCap };
 })(typeof window !== 'undefined' ? window : globalThis);
