@@ -113,6 +113,12 @@
       }
       if (!hasEng && !queuedEng && hasResTarget) { if (G.queueEngineer(st, civ, city.id).ok) return; }
     }
+    // 0.7.27 Phase2 AI 海权：有港口与航海术时造 1~2 艘战船（不挤占主力征募；战时可低门槛补船）
+    if (city.buildings.indexOf('port') >= 0 && (civ.techs || []).indexOf('navigation') >= 0 && city.queue.length < 4) {
+      var navyQ = 0;
+      civ.cities.forEach(function (cid) { var c2 = G.getCity(st, cid); if (c2) c2.queue.forEach(function (q) { if (q.kind === 'warship') navyQ++; }); });
+      if ((civ.navy || 0) + navyQ < 2 && civ.gold >= (atWar ? 12 : 45) && R.chance(st, 0.32)) { if (G.queueShip(st, civ, city.id).ok) return; }
+    }
     // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
     if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.24)) {
       var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
@@ -175,7 +181,12 @@
       if (st.turn >= civ.warPlan[tid]) {
         delete civ.warPlan[tid];
         if (civ.truceUntil && civ.truceUntil[target] && st.turn < civ.truceUntil[target]) return;
-        G.declareWar(st, civ.id, target);
+        // 0.7.27 Phase2：AI 按局势选战争目标（失地被占→夺都；实力不足→索贡；否则拓土）
+        var goal = 'conquest';
+        var mpNow = G.civMilitaryPower(st, civ), tpNow = G.civMilitaryPower(st, tgt);
+        if (st.originalCapitals && st.originalCapitals.some(function (o) { var cc = G.getCity(st, o.cityId); return o.civId === civ.id && cc && cc.owner === target; })) goal = 'capital';
+        else if (mpNow < tpNow * 1.25) goal = 'tribute';
+        G.declareWar(st, civ.id, target, goal);
       }
     });
     // 宣战机会（0.5.0：年份分层；宣战前 1~2 年下边报，不立即开战；军力悬殊时改为索贡）
@@ -246,9 +257,15 @@
           st.peaceOffers = st.peaceOffers || [];
           if (!st.peaceOffers.some(function (o) { return o.civ === civ.id; })) {
             var tribute = (myNow > theirNow * 1.4) ? Math.min(150, Math.max(20, Math.round(enemy.gold * 0.2))) : 0;
-            st.peaceOffers.push({ civ: civ.id, year: st.year, tribute: tribute });
-            G.notify(st, st.playerCiv, civ.name + '遣使求和' + (tribute > 0 ? '，要求赔款 ' + tribute + ' 金' : '') + '——请在弹窗或外交页回应。');
-            G.addLog(st, 'diplo', civ.name + '遣使向我国求和' + (tribute > 0 ? '（索赔款 ' + tribute + ' 金）' : '') + '，待决。', st.playerCiv);
+            // 0.7.27 Phase2：AI 战败求和时愿割一城（须玩家军力压近其非都城），走玩家同一套割城规则
+            var cedeId = null, cedeName = '';
+            if (myNow < theirNow * 0.55 && G.cessionCandidates && R.chance(st, 0.45)) {
+              var cnc = G.cessionCandidates(st, enemy, civ)[0];
+              if (cnc) { cedeId = cnc.id; cedeName = cnc.name; }
+            }
+            st.peaceOffers.push({ civ: civ.id, year: st.year, tribute: tribute, cedeCityId: cedeId, cedeCityName: cedeName });
+            G.notify(st, st.playerCiv, civ.name + '遣使求和' + (tribute > 0 ? '，要求赔款 ' + tribute + ' 金' : '') + (cedeId ? '，并愿割让 ' + cedeName : '') + '——请在弹窗或外交页回应。');
+            G.addLog(st, 'diplo', civ.name + '遣使向我国求和' + (tribute > 0 ? '（索赔款 ' + tribute + ' 金）' : '') + (cedeId ? '（愿割 ' + cedeName + '）' : '') + '，待决。', st.playerCiv);
           }
         } else G.setPeace(st, civ.id, enemyId, false);
       }
@@ -291,6 +308,59 @@
     return !!(res && res.ok);
   }
 
+  // 0.7.27 Phase2：AI 按邻接敌情自动切换防守方略/阵型（与玩家同一套方略与阵型）
+  function aiStances(st, civ) {
+    st.armies.forEach(function (army) {
+      if (army.owner !== civ.id || army.settler || army.engineer || army.fleet || !army.divisions.length) return;
+      var nbs = M.neighborsOfTile(st, army.tile);
+      var enemyAtk = 0, enemyCityAdj = 0;
+      st.armies.forEach(function (e) {
+        if (!e.divisions.length || nbs.indexOf(e.tile) < 0) return;
+        if (e.owner === -1 || (e.owner !== civ.id && civ.wars.indexOf(e.owner) >= 0)) enemyAtk += G.armyPower(st, e, 'atk', army.tile, G.compOf(st, army));
+      });
+      nbs.forEach(function (t) { var cc = G.cityCenterAt(st, t); if (cc && cc.owner !== civ.id && civ.wars.indexOf(cc.owner) >= 0) enemyCityAdj++; });
+      var myDef = G.armyPower(st, army, 'def', army.tile, null);
+      var cav = G.cavShareOf(st, army);
+      var stance = 'steady', form = army.defFormation || '';
+      if (enemyAtk > 0) {
+        if (enemyAtk > myDef * 1.2) { stance = 'steady'; form = 'fangyuan'; }
+        else if (myDef > enemyAtk * 1.35) { stance = cav >= 0.25 ? 'flank' : 'assault'; form = cav >= 0.25 ? 'heyi' : 'fengshi'; }
+        else if (cav >= 0.25) { stance = 'flank'; form = ''; }
+        else { stance = 'steady'; form = 'fangyuan'; }
+      } else if (enemyCityAdj > 0) { stance = 'assault'; form = 'fengshi'; }
+      G.setDefenseOrders(st, civ.id, army.id, stance, form);
+    });
+  }
+  // 0.7.27 Phase2：AI 水师出海，驶到敌国港口旁执行封锁（复用玩家同一套封锁规则）
+  function aiFleetTurn(st, civ, army) {
+    if (!army.divisions.length) return;
+    var cur = G.fleetBlockadeInfo ? G.fleetBlockadeInfo(st, army) : null;
+    if (cur && cur.ports && cur.ports.length) return; // 已在封锁，原地驻守
+    if (!civ.wars || !civ.wars.length) return;
+    var targets = [];
+    st.cities.forEach(function (c) {
+      if (!c || civ.wars.indexOf(c.owner) < 0) return;
+      if ((c.buildings || []).indexOf('port') < 0 || !G.cityHasCoast(st, c)) return;
+      var cand = M.neighborsOfTile(st, c.tile).concat(c.tiles || []);
+      cand.forEach(function (ti) {
+        if (targets.indexOf(ti) >= 0) return;
+        var tt = st.tiles[ti]; if (!tt) return;
+        if (tt.terrain !== 'coast' && tt.terrain !== 'ocean') return;
+        if (tt.owner !== null && tt.owner !== undefined && tt.owner !== civ.id && civ.wars.indexOf(tt.owner) < 0) return;
+        if (st.armies.some(function (a) { return a.tile === ti && a.id !== army.id; })) return;
+        targets.push(ti);
+      });
+    });
+    if (!targets.length) return;
+    var bestPath = null;
+    for (var i = 0; i < targets.length; i++) {
+      var p = G.findPath(st, civ.id, army.tile, targets[i], { fleet: true });
+      if (p && (!bestPath || p.cost < bestPath.cost)) bestPath = p;
+    }
+    if (!bestPath) return;
+    if (bestPath.cost <= army.mp) G.moveArmy(st, civ.id, army.id, bestPath.path[bestPath.path.length - 1]);
+    else pathStep(st, civ.id, army, bestPath.path, {});
+  }
   function aiArmyTurn(st, civ, army) {
     if (army.mp <= 0 || !army.divisions.length) return;
     // 0.7.26 B3：AI 军团按已研科技自动择定常设学说（与玩家同一套学说）
@@ -612,12 +682,14 @@
     aliveCivs(st).forEach(function (civ) {
       if (civ.id === st.playerCiv) return;
       aiCourt(st, civ);
+      aiStances(st, civ);
       st.armies.slice().forEach(function (army) {
         if (army.owner !== civ.id) return;
         if (!civ.alive) return;
         if (!st.armies.some(function (a) { return a.id === army.id; })) return;
         if (army.engineer) aiEngineerTurn(st, civ, army);
         else if (army.settler) aiSettlerTurn(st, civ, army);
+        else if (army.fleet) aiFleetTurn(st, civ, army);
         else aiArmyTurn(st, civ, army);
       });
     });
@@ -736,5 +808,5 @@
     });
   }
 
-  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt, armyTurn: aiArmyTurn, domestic: aiDomesticActions, divisionCap: aiDivisionCap };
+  LC.AI = { run: run, bandits: bandits, courtFor: aiCourt, armyTurn: aiArmyTurn, domestic: aiDomesticActions, divisionCap: aiDivisionCap, stances: aiStances, fleetTurn: aiFleetTurn };
 })(typeof window !== 'undefined' ? window : globalThis);

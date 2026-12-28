@@ -31,7 +31,7 @@
     fieldBattleInit: fieldBattleInit, fieldBattleDoStage: fieldBattleDoStage,
     stepMoveCost: stepMoveCost, riverBetween: riverBetween, isFord: isFord, hasBridge: hasBridge, canFoundCity: canFoundCity, foundCity: foundCity,
     buildRoad: buildRoad, buildBridge: buildBridge, buildImprovement: buildImprovement, improvementAllowed: improvementAllowed,
-    specializeTown: specializeTown, upgradeTown: upgradeTown, taskYield: taskYield, townConv: townConv, cityHasCoast: cityHasCoast,
+    specializeTown: specializeTown, upgradeTown: upgradeTown, upgradeTownSpec: upgradeTownSpec, townSpecEffect: townSpecEffect, townSpecLevel: townSpecLevel, townSpecDesc: townSpecDesc, cityRetainedSpecEffect: cityRetainedSpecEffect, taskYield: taskYield, townConv: townConv, cityHasCoast: cityHasCoast,
     resolveEventChoice: resolveEventChoice, choiceChance: choiceChance, eventText: eventText,
     ransomValue: ransomValue, releasePrisoner: releasePrisoner,
     score: score, evaluate: evaluate, finishNow: finishNow, continueSandbox: continueSandbox,
@@ -63,6 +63,7 @@
     WAR_GOALS: WAR_GOALS, processWarWeariness: processWarWeariness, cessionCandidates: cessionCandidates, peaceDemandOptions: peaceDemandOptions, cedeCity: cedeCity, charWorkStats: charWorkStats, HANDOVER_EFF: HANDOVER_EFF,
     // 0.7.25 A1 胜利进度 / B13 事件链 / B14 城市角色
     victoryProgress: victoryProgress, cityRoleInfo: cityRoleInfo, maybeEvent: maybeEvent, processCourtOpinion: processCourtOpinion, checkRivalVictory: checkRivalVictory,
+    FACTIONS: FACTIONS, FACTION_ORDER: FACTION_ORDER, charFaction: charFaction, factions: factions, dominantFaction: dominantFaction,
     weatherAtTile: weatherAtTile, weatherOfCiv: weatherOfCiv, tileZone: tileZone, zoneName: zoneName,
     updateFog: updateFog, canSee: canSee, hasSeen: hasSeen,
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
@@ -70,7 +71,7 @@
     eraChoiceInfo: eraChoiceInfo, resolveEraChoice: resolveEraChoice,
     // 0.7.1 省制
     ensureProvinceState: ensureProvinceState, getProvince: getProvince, provinceOfCity: provinceOfCity,
-    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail,
+    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail, processProvinces: processProvinces, PROVINCE_PROJECTS: PROVINCE_PROJECTS, buildProvinceProject: buildProvinceProject,
     provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
     setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
     queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,

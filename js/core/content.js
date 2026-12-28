@@ -333,6 +333,56 @@
       ]
     }
   ];
+  // 0.7.29 Phase 4 后期国策扩充：主线 tier 9–10（第 101 年起）、三支线扩到 6 层、两条后期新分支（第 81 年起）
+  var FOCUS_EXTRA_NODES = {
+    governance: [
+      { id: 'g9', tier: 9, name: '考成法', cost: 16, req: ['g8'], minYear: 101, mods: { goldPct: 0.08, prodPct: 0.06, growthPct: 0.04 }, instant: { stability: 5 }, desc: '（终章国策）按实绩考核官吏，层层立限。金收 +8%、生产 +6%、增长 +4%，稳定 +5。' },
+      { id: 'g10', tier: 10, name: '一条鞭法', cost: 20, req: ['g9'], minYear: 101, policySlots: 1, mods: { goldPct: 0.08, prodPct: 0.05 }, instant: { stability: 4 }, desc: '（终章国策）赋役折银、一并征收。金收 +8%、生产 +5%，政策卡槽 +1，稳定 +4。' }
+    ],
+    military: [
+      { id: 'm9', tier: 9, name: '军制改革', cost: 16, req: ['m8'], minYear: 101, mods: { armyAtkPct: 0.06, armyDefPct: 0.06 }, instant: { manpower: 40 }, desc: '（终章国策）汰冗兵、练新军。攻防各 +6%，立得 40 人力。' },
+      { id: 'm10', tier: 10, name: '后勤新法', cost: 20, req: ['m9'], minYear: 101, mods: { armyDefPct: 0.05, armyAtkPct: 0.05, siegePct: 0.08, manpowerPct: 0.06 }, desc: '（终章国策）转输有法、器械有备。攻防各 +5%、攻城 +8%、人力 +6%。' }
+    ],
+    culture: [
+      { id: 'c9', tier: 9, name: '官学下县', cost: 16, req: ['c8'], minYear: 101, mods: { sciPct: 0.08, culturePct: 0.08 }, instant: { culture: 60, prestige: 10 }, desc: '（终章国策）县县设学，教化及于乡野。科研、文化各 +8%，立得 60 文化、威望 +10。' },
+      { id: 'c10', tier: 10, name: '四库全书', cost: 20, req: ['c9'], minYear: 101, policySlots: 1, mods: { culturePct: 0.08, sciPct: 0.06, growthPct: 0.03 }, instant: { prestige: 15 }, desc: '（终章国策）征书天下，分类编纂。文化 +8%、科研 +6%、增长 +3%，政策卡槽 +1，威望 +15。' }
+    ],
+    expansion: [
+      { id: 'e9', tier: 9, name: '远略经略', cost: 16, req: ['e8'], minYear: 101, mods: { armyAtkPct: 0.05, goldPct: 0.06 }, instant: { prestige: 20 }, desc: '（终章国策）远交近攻，经略四方。攻击 +5%、金收 +6%，威望 +20。' },
+      { id: 'e10', tier: 10, name: '混一宇内', cost: 20, req: ['e9'], minYear: 101, grantPolicy: 'reform_policy', mods: { armyAtkPct: 0.06, armyDefPct: 0.04, prodPct: 0.05, manpowerPct: 0.05 }, desc: '（终章国策）混一宇内之志。攻 +6%、防 +4%、生产 +5%、人力 +5%；免费获得并启用政策卡「军制改革」。' }
+    ],
+    reform: [
+      { id: 'r4', tier: 4, name: '严刑峻法', cost: 7, req: ['r3'], mods: { goldPct: 0.08, prodPct: 0.06, armyAtkPct: 0.04 }, instant: { stability: 3 }, desc: '（变法支线）法令如山，赏罚必信。金收 +8%、生产 +6%、攻击 +4%，稳定 +3。' },
+      { id: 'r5', tier: 5, name: '军功爵制', cost: 10, req: ['r4'], mods: { armyAtkPct: 0.06, armyDefPct: 0.04, manpowerPct: 0.08 }, instant: { manpower: 25 }, desc: '（变法支线）斩首者爵，力战者赏。攻击 +6%、防御 +4%、人力 +8%，立得 25 人力。' },
+      { id: 'r6', tier: 6, name: '变法图成', cost: 13, req: ['r5'], grantPolicy: 'law_policy', mods: { goldPct: 0.08, prodPct: 0.06, sciPct: 0.04 }, instant: { stability: 4, prestige: 10 }, desc: '（变法支线）十年变法，秦人富强。金收 +8%、生产 +6%、科研 +4%，稳定 +4，威望 +10；免费获得并启用政策卡「明法慎刑」。' }
+    ],
+    diplomacy: [
+      { id: 'd4', tier: 4, name: '远交近攻', cost: 7, req: ['d3'], mods: { giftBonus: 0.25, goldPct: 0.05, culturePct: 0.04 }, instant: { prestige: 8 }, desc: '（纵横支线）结交远邦，先取近邻。赠礼 +25%、金收 +5%、文化 +4%，威望 +8。' },
+      { id: 'd5', tier: 5, name: '盟约体系', cost: 10, req: ['d4'], mods: { giftBonus: 0.25, goldPct: 0.06, sciPct: 0.04 }, instant: { prestige: 10 }, desc: '（纵横支线）以盟誓约束列国。赠礼 +25%、金收 +6%、科研 +4%，威望 +10。' },
+      { id: 'd6', tier: 6, name: '万国来朝', cost: 13, req: ['d5'], grantPolicy: 'envoy_policy', mods: { giftBonus: 0.30, culturePct: 0.05, goldPct: 0.06 }, instant: { prestige: 15 }, desc: '（纵横支线）四方使节辐辏于阙下。赠礼 +30%、文化 +5%、金收 +6%，威望 +15；免费获得并启用政策卡「遣使通好」。' }
+    ],
+    commerce: [
+      { id: 't4', tier: 4, name: '盐铁官营', cost: 7, req: ['t3'], mods: { goldPct: 0.08, prodPct: 0.05 }, instant: { gold: 40 }, desc: '（货殖支线）盐铁之利尽归官府。金收 +8%、生产 +5%，立得 40 金。' },
+      { id: 't5', tier: 5, name: '市易法', cost: 10, req: ['t4'], mods: { goldPct: 0.08, prodPct: 0.06, growthPct: 0.03 }, instant: { gold: 50 }, desc: '（货殖支线）贵则卖之，贱则买之。金收 +8%、生产 +6%、增长 +3%，立得 50 金。' },
+      { id: 't6', tier: 6, name: '钱庄商帮', cost: 13, req: ['t5'], grantPolicy: 'maritime_policy', mods: { goldPct: 0.10, prodPct: 0.06, sciPct: 0.03 }, instant: { gold: 60 }, desc: '（货殖支线）钱庄通天下，商帮走四方。金收 +10%、生产 +6%、科研 +3%，立得 60 金；免费获得并启用政策卡「漕运海贸」。' }
+    ]
+  };
+  var FOCUS_NEW_BRANCHES = [
+    { id: 'official', name: '官制 · 铨选', color: '#8f7fb8', nodes: [
+      { id: 'og1', tier: 1, name: '考课法', cost: 4, req: [], minYear: 81, mods: { goldPct: 0.06, prodPct: 0.05 }, instant: { stability: 3 }, desc: '（后期分支，第 81 年起）按年考课官吏。金收 +6%、生产 +5%，稳定 +3。' },
+      { id: 'og2', tier: 2, name: '监察御史', cost: 4, req: ['og1'], minYear: 81, mods: { goldPct: 0.05, culturePct: 0.04 }, instant: { stability: 4 }, desc: '（后期分支）遣御史巡行郡县。金收 +5%、文化 +4%，稳定 +4。' },
+      { id: 'og3', tier: 3, name: '开科取士', cost: 6, req: ['og2'], minYear: 81, policySlots: 1, mods: { sciPct: 0.06, culturePct: 0.04 }, instant: { prestige: 8 }, desc: '（后期分支）开科取士，寒门得进。科研 +6%、文化 +4%，政策卡槽 +1，威望 +8。' },
+      { id: 'og4', tier: 4, name: '行省新制', cost: 7, req: ['og3'], minYear: 81, grantPolicy: 'law_policy', mods: { goldPct: 0.08, prodPct: 0.05, growthPct: 0.03 }, instant: { stability: 5 }, desc: '（后期分支）行省定制，中央与地方各得其分。金收 +8%、生产 +5%、增长 +3%，稳定 +5；免费获得并启用政策卡「明法慎刑」。' }
+    ] },
+    { id: 'maritime', name: '海权 · 远洋', color: '#3f7cac', nodes: [
+      { id: 'ma1', tier: 1, name: '市舶司', cost: 4, req: [], minYear: 81, mods: { goldPct: 0.08, prodPct: 0.03 }, desc: '（后期分支，第 81 年起）设市舶司抽舶税。金收 +8%、生产 +3%。' },
+      { id: 'ma2', tier: 2, name: '远洋船队', cost: 4, req: ['ma1'], minYear: 81, mods: { goldPct: 0.06, armyAtkPct: 0.04 }, instant: { manpower: 10 }, desc: '（后期分支）造巨舰出海。金收 +6%、攻击 +4%，立得 10 人力。' },
+      { id: 'ma3', tier: 3, name: '海贸垄断', cost: 6, req: ['ma2'], minYear: 81, mods: { goldPct: 0.10, culturePct: 0.05 }, instant: { gold: 60 }, desc: '（后期分支）独揽远洋之利。金收 +10%、文化 +5%，立得 60 金。' },
+      { id: 'ma4', tier: 4, name: '四海通商', cost: 7, req: ['ma3'], minYear: 81, grantPolicy: 'maritime_policy', mods: { goldPct: 0.08, culturePct: 0.06 }, instant: { prestige: 15 }, desc: '（后期分支）四海舶来，万商云集。金收 +8%、文化 +6%，威望 +15；免费获得并启用政策卡「漕运海贸」。' }
+    ] }
+  ];
+  FOCUS_BRANCHES.forEach(function (b) { var ex = FOCUS_EXTRA_NODES[b.id]; if (ex) ex.forEach(function (n) { b.nodes.push(n); }); });
+  FOCUS_NEW_BRANCHES.forEach(function (b) { FOCUS_BRANCHES.push(b); });
   // 0.4 历史文明风味国策：满足条件后解锁；每国只能择定一条文化认同（三选一，同层互斥）
   var FLAVOR_FOCUS = [
     {
@@ -4421,7 +4471,7 @@
   ];
 
   var C = {
-  VERSION: '0.7.26',
+  VERSION: '0.7.31',
     MAX_TURNS: 200,
     SCORE_FORMULA_TEXT: '分数 = 城市（前 3 城×8，之后×4）+ 疆域×0.3 + 人口×2 + 科技×6 + 国策×5 + 奇观×30 + 威望×0.9 + 金×0.005 + 文化开方×4',
     STAT_NAMES: STAT_NAMES,

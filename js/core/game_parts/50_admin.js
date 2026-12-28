@@ -382,6 +382,7 @@
     if (!f) return { ok: false, msg: '无此国策' };
     if (civ.focusDone.indexOf(focusId) >= 0) return { ok: false, msg: '已完成' };
     if (civ.focus === focusId) return { ok: false, msg: '已在进行中' };
+    if (f.minYear && st.year < f.minYear) return { ok: false, msg: '此国策第 ' + f.minYear + ' 年起开放（现为第 ' + st.year + ' 年）' };
     if (f.flavor) {
       var fb = C.FLAVOR_FOCUS_BY_ID[f.flavor];
       var af = activeFlavorBranch(civ);
@@ -405,6 +406,7 @@
   }
   function focusState(st, civ, f) {
     if (civ.focusDone.indexOf(f.id) >= 0) return 'done';
+    if (f.minYear && st.year < f.minYear) return 'locked';
     if (f.flavor) {
       var af = activeFlavorBranch(civ);
       if (af && af !== f.flavor) return 'blocked';

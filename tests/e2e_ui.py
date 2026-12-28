@@ -60,7 +60,7 @@ try:
     # ---------- 国策 ----------
     b.click('[data-action="tab"][data-tab="focus"]')
     time.sleep(0.35)
-    check(b.eval("document.querySelectorAll('[data-action=\"focus-branch\"]').length") == 7, "七条国策支线切换按钮")
+    check(b.eval("document.querySelectorAll('[data-action=\"focus-branch\"]').length") == 9, "九条国策支线切换按钮（含后期官制/海权）")
     check(b.eval("document.querySelectorAll('.focustree .fnode').length") >= 9, "当前支线 9 个节点（8 层）")
     check(b.eval("document.querySelectorAll('.focustree .fnode.available').length") >= 1, "初始有可用国策")
     b.click(".focustree .fnode.available", 0)

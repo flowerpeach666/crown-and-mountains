@@ -1167,7 +1167,7 @@ function makeWonderSite(st, civ, city, wonderId) {
 
 // 28 0.5.3 文化、政策卡、开局词条、国策树扩展、文化胜利
 {
-  ok(C.FOCUS_BRANCHES.length === 7, 'focus tree has 4 main branches and 3 side branches');
+  ok(C.FOCUS_BRANCHES.length === 9, 'focus tree has 4 main branches, 3 side branches and 2 late-game branches (官制/海权)');
   ok(C.FOCUS_BRANCHES.find(b => b.id === 'governance').nodes.length >= 9, 'main branches extend to tier 8 (9 nodes)');
   ok(C.FOCUS_BY_ID.c6.tier === 6 && C.FOCUS_BY_ID.g7.tier === 7, 'focus tree reaches tiers 6-7');
   ok(C.FOCUS_BY_ID.g5.excl.includes('r2') && C.FOCUS_BY_ID.e5.excl.includes('d2'), 'new side branches add mutual exclusions');

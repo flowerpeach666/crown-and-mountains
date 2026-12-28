@@ -94,7 +94,7 @@
     U.showOverlay(
       '<div class="start-screen">' +
         '<div class="start-title">王冠与山河</div>' +
-        '<div class="start-sub">历 史 推 演 沙 盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.26') + '</div>' +
+        '<div class="start-sub">历 史 推 演 沙 盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.31') + '</div>' +
         '<div class="start-blurb">一片程序生成的大陆，五个新兴之国。你将成为其中一国之君，在 <b>200 年</b>里经营城邑、点选国策、编练军团、驾驭朝堂、周旋列国——' +
           '既有<b>《文明》</b>式的城市与科技，也有<b>《钢铁雄心》</b>式的国策树与军团编制，<b>《十字军之王》</b>式的朝堂、特质与随机判定，还有<b>《骑马与砍杀》</b>式的国君亲征、俘将索赎与流寇清剿。</div>' +
         '<div class="seed-row"><label for="seedInput">世界种子</label><input id="seedInput" type="text" maxlength="24" value="' + esc(U.previewSeed) + '" spellcheck="false"><button class="btn" data-action="gen-world">生成新世界</button><span class="small muted">同一种子必得同一世界 · 换一批 = 换种子</span></div>' +
@@ -435,10 +435,13 @@
   U.showPeaceOffer = function (o) {
     var s = LC.state, foe = G.getCiv(s, o.civ);
     if (!foe) { s.peaceOffers = (s.peaceOffers || []).filter(function (x) { return x !== o; }); return; }
-    var body = '<div class="result-text">' + esc(foe.name) + ' 遣使求和' + (o.tribute > 0 ? '，要求赔款 <b>' + o.tribute + '</b> 金。' : '，无条件停战。') + '</div>' +
+    var terms = '';
+    if (o.tribute > 0) terms += '，要求赔款 <b>' + o.tribute + '</b> 金';
+    if (o.cedeCityId) terms += '，并愿割让 <b>' + esc(o.cedeCityName || '一城') + '</b> 给我国';
+    var body = '<div class="result-text">' + esc(foe.name) + ' 遣使求和' + (terms ? terms + '。' : '，无条件停战。') + '</div>' +
       '<div class="small muted">接受后双方停战，且 5 年内不能再向对方宣战；拒绝会令对方关系恶化。</div>';
     U.showModal({ title: '求和提案', sub: '第 ' + o.year + ' 年', body: body, closable: false,
-      actions: '<button class="btn" data-action="peace-reject" data-civ="' + o.civ + '">拒绝</button><button class="btn gold" data-action="peace-accept" data-civ="' + o.civ + '">接受' + (o.tribute > 0 ? '（赔款 ' + o.tribute + ' 金）' : '') + '</button>' });
+      actions: '<button class="btn" data-action="peace-reject" data-civ="' + o.civ + '">拒绝</button><button class="btn gold" data-action="peace-accept" data-civ="' + o.civ + '">接受' + (o.tribute > 0 ? '（赔款 ' + o.tribute + ' 金）' : (o.cedeCityId ? '（收 ' + esc(o.cedeCityName || '城') + '）' : '')) + '</button>' });
   };
   U.showTributeDemand = function (d) {
     var s = LC.state, foe = G.getCiv(s, d.from);

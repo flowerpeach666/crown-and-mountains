@@ -455,20 +455,41 @@
     if (!city || city.owner !== civ.id || city.kind !== 'town') return { ok: false, msg: '只有镇可选专精' };
     if (city.spec) return { ok: false, msg: '已选定专精，不可更改' };
     if (!C.TOWN_SPEC_BY_ID[specId]) return { ok: false, msg: '无此专精' };
-    city.spec = specId;
+    city.spec = specId; city.specLevel = 1;
     return { ok: true, msg: city.name + '专精为「' + C.TOWN_SPEC_BY_ID[specId].name + '」' };
   }
-  function upgradeTown(st, civ, cityId) {
+  // 0.7.27 镇专精进阶：Lv.1 → Lv.2（人口 ≥4；60 + 人口×6 金）
+  function upgradeTownSpec(st, civ, cityId) {
+    var city = getCity(st, cityId);
+    if (!city || city.owner !== civ.id || city.kind !== 'town') return { ok: false, msg: '只有镇可进阶专精' };
+    if (!city.spec) return { ok: false, msg: '尚未择定专精' };
+    if (townSpecLevel(city) >= 2) return { ok: false, msg: '专精已至 Lv.2' };
+    if (city.pop < 4) return { ok: false, msg: '专精进阶需人口 ≥4' };
+    var cost = 60 + city.pop * 6;
+    if (civ.gold < cost) return { ok: false, msg: '专精进阶需 ' + cost + ' 金' };
+    civ.gold -= cost; city.specLevel = 2;
+    var d2 = townSpecDesc(city);
+    addLog(st, 'city', civ.name + '的' + city.name + '专精进阶：' + d2 + '。', civ.id);
+    notify(st, civ.id, city.name + '专精升至 Lv.2：' + d2);
+    return { ok: true, msg: city.name + '专精升至 Lv.2（花费 ' + cost + ' 金）：' + d2 };
+  }
+  function upgradeTown(st, civ, cityId, opts) {
+    opts = opts || {};
     var city = getCity(st, cityId);
     if (!city || city.owner !== civ.id) return { ok: false, msg: '无此城邑' };
     if (city.kind !== 'town') return { ok: false, msg: '这里已经是城' };
-    var cost = 100 + city.pop * 8;
-    if (civ.gold < cost) return { ok: false, msg: '升格为城需 ' + cost + ' 金' };
-    civ.gold -= cost; city.kind = 'city'; city.spec = null;
+    var base = 100 + city.pop * 8;
+    var keep = !!(opts.keepSpec && city.spec);
+    var cost = base + (keep ? Math.round(base * 0.5) : 0);
+    if (civ.gold < cost) return { ok: false, msg: (keep ? '升格为城并保留专精底色' : '升格为城') + '需 ' + cost + ' 金' };
+    civ.gold -= cost; city.kind = 'city';
+    var keptName = '';
+    if (keep) { city.specLevel = 1; keptName = (C.TOWN_SPEC_BY_ID[city.spec] || {}).name || ''; }
+    else { city.spec = null; city.specLevel = 0; }
     if (!civ.capitalCityId) { civ.capitalCityId = city.id; city.capital = true; }
     if (st.provinces && st.provinces.length) rebuildProvinces(st);
-    addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城。', civ.id);
-    return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金），恢复营造与征募' };
+    addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城' + (keep ? '，并保留「' + keptName + '」传承为城的专精底色' : '') + '。', civ.id);
+    return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金）' + (keep ? '，保留专精底色「' + keptName + '」' : '') + '，恢复营造与征募' };
   }
   function foundCity(st, civ, army, opts) {
     opts = opts || {};

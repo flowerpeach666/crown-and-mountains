@@ -756,6 +756,10 @@
         addMods(mods, aiEraMods);
       }
     }
+    // 0.7.29 Phase 3：朝堂派系占上风 → 对应方向小幅加成
+    if (civ.dominantFaction === 'military') { mods.armyAtkPct += 0.03; mods.armyDefPct += 0.02; }
+    else if (civ.dominantFaction === 'gentry') { mods.goldPct += 0.03; mods.prodPct += 0.02; }
+    else if (civ.dominantFaction === 'common') { mods.sciPct += 0.03; mods.culturePct += 0.02; }
     return mods;
   }
 
@@ -1039,10 +1043,9 @@
       if ((e.sci || 0) > 0) sciB++;
       if ((e.culture || 0) > 0) culB++;
     });
-    if (city.kind === 'town') {
-      if (city.spec === 'agri') sum.food += 3;
-      else if (city.spec === 'fort') { localDef += 0.35; localManpower += 2; }
-      else if (city.spec === 'trade') localDef -= 0.15;
+    if (city.kind === 'town' && city.spec) {
+      var tse = townSpecEffect(city);
+      sum.food += tse.food; localDef += tse.def; localManpower += tse.manpower;
     }
     var flatGold = 3 + city.pop * 0.3, flatSci = 2 + city.pop * 0.2, flatCul = 1 + city.pop * 0.1;
     sum.gold += flatGold; sum.sci += flatSci; sum.culture += flatCul;
@@ -1064,6 +1067,12 @@
     var role = cityRoleInfo(st, city);
     var rmods = (role && role.mods) || {};
     var rFood = 1 + (rmods.foodPct || 0), rProd = 1 + (rmods.prodPct || 0), rGold = 1 + (rmods.goldPct || 0), rSci = 1 + (rmods.sciPct || 0), rCul = 1 + (rmods.culturePct || 0);
+    // 0.7.27 升格为城时保留的专精底色（弱化版）：并入乘区，A4 对账仍一致
+    var rsp = cityRetainedSpecEffect(city);
+    if (rsp) {
+      rFood *= 1 + (rsp.foodPct || 0); rProd *= 1 + (rsp.prodPct || 0); rGold *= 1 + (rsp.goldPct || 0);
+      localManpower *= 1 + (rsp.manpowerPct || 0); localDef += (rsp.cityDefPct || 0);
+    }
     var y2 = {};
     y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult * rFood;
     y2.foodUse = city.pop * 1.0;
@@ -1072,7 +1081,7 @@
     y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult * rGold;
     y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult * rSci;
     y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult * rCul;
-    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm;
+    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm + (rsp ? (rsp.growthPct || 0) : 0);
     // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
     var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
     var pe = prov ? provinceEffective(st, prov) : null;
@@ -1085,6 +1094,8 @@
       y2.sci *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
       y2.culture *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
       y2.growthMult += (gsP ? gsP.charisma * 0.006 : 0) - (pe.taxMult - 1) * 0.4;
+      // 0.7.31 省水利：全省粮产 +6%、增长 +4%
+      if (prov.projects && prov.projects.water) { y2.foodGross *= 1.06; y2.netFood = y2.foodGross - y2.foodUse; y2.growthMult += 0.04; }
     }
     // 0.6.3 淡水：城旁有湖 / 河（河格或格边河）时人口增长 +8%
     var freshNear = false;
@@ -1096,8 +1107,7 @@
       }
     }
     if (freshNear) y2.growthMult += 0.08;
-    if (city.kind === 'town' && city.spec === 'agri') y2.growthMult += 0.3;
-    if (city.kind === 'town' && city.spec === 'trade') y2.growthMult -= 0.15;
+    if (city.kind === 'town' && city.spec) y2.growthMult += townSpecEffect(city).growth;
     var wtY = C.WEATHER_BY_ID[weatherAtTile(st, city.tile)] || C.WEATHER_BY_ID.clear;
     if (wtY && wtY.foodPct) { y2.foodGross *= 1 + wtY.foodPct; y2.netFood = y2.foodGross - y2.foodUse; }
     // 0.6A：每年粮产按玩家可调比例转军粮，余下留给人口增长
@@ -1836,7 +1846,7 @@
     return {
       id: pid, name: name, capitalCityId: capitalCityId, cityIds: cityIds, owner: owner,
       governorId: null, development: 0, adminLevel: 1, corruption: 0, unrest: 0,
-      taxRate: 1, grainRatio: null
+      taxRate: 1, grainRatio: null, projects: {}
     };
   }
   function ensureProvinceState(st) {
@@ -1849,6 +1859,7 @@
       if (typeof p.unrest !== 'number' || !isFinite(p.unrest)) p.unrest = 0;
       if (typeof p.taxRate !== 'number' || !isFinite(p.taxRate)) p.taxRate = 1;
       if (p.grainRatio === undefined) p.grainRatio = null;
+      if (!p.projects || typeof p.projects !== 'object') p.projects = {};
     });
     return st;
   }
@@ -1893,6 +1904,7 @@
     var granaryCities = 0;
     (prov.cityIds || []).forEach(function (cid) { var c = getCity(st, cid); if (c && c.owner === prov.owner && (c.buildings || []).indexOf('granary') >= 0) granaryCities++; });
     var grainRate = Math.max(0, (granaryCities > 0 ? 0.12 + Math.min(0.08, (granaryCities - 1) * 0.02) : 0) + dev * 0.0015 + (admin - 1) * 0.02 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    if (prov.projects && prov.projects.silo) grainRate += 0.08;
     grainRate = Math.min(0.45, grainRate);
     return { goldOff: goldOff, mpOff: mpOff, grainRate: grainRate, granaryCities: granaryCities };
   }
@@ -1970,7 +1982,8 @@
       p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
       p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
       var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25
-        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12; // 0.7.25 B8 帝国治理成本：城多则吏治更难
+        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12 // 0.7.25 B8 帝国治理成本：城多则吏治更难
+        - ((p.projects && p.projects.silo) ? 0.2 : 0); // 0.7.31 省仓抑制本省腐败增速
       if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
       p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
       var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
@@ -2082,8 +2095,53 @@
   function provinceListOfCiv(st, civId) {
     return (st.provinces || []).filter(function (p) { return p.owner === civId; });
   }
+  // 0.7.31 Phase 5 省级工程：每省各建一次，粮/治两线取舍（省水利、省仓）
+  var PROVINCE_PROJECTS = {
+    water: { id: 'water', name: '省水利', cost: 70, desc: '全省粮产 +6%、人口增长 +4%' },
+    silo:  { id: 'silo',  name: '省仓',   cost: 60, desc: '本省驻军口粮再分担 +8%，全省腐败增长 −0.2/年' }
+  };
+  function buildProvinceProject(st, civId, provId, pid) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId), def = PROVINCE_PROJECTS[pid];
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!def) return { ok: false, msg: '无此省工程' };
+    prov.projects = prov.projects || {};
+    if (prov.projects[pid]) return { ok: false, msg: '本省已建成' + def.name };
+    if (civ.gold < def.cost) return { ok: false, msg: '国库不足（' + def.name + '需 ' + def.cost + ' 金）' };
+    civ.gold -= def.cost; prov.projects[pid] = true;
+    addLog(st, 'build', civ.name + '在' + prov.name + '建成「' + def.name + '」：' + def.desc + '。', civ.id);
+    notify(st, civ.id, prov.name + '建成「' + def.name + '」。');
+    return { ok: true, msg: prov.name + '建成「' + def.name + '」（' + def.cost + ' 金）：' + def.desc };
+  }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
-  function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }
+  // 0.7.27 镇做深：镇专精分两级；升格为城时可选保留「专精底色」（弱化版）
+  function townSpecLevel(city) { return (city && city.spec) ? Math.max(1, Math.min(2, city.specLevel || 1)) : 0; }
+  function townSpecEffect(city) {
+    if (!city || !city.spec || city.kind !== 'town') return { food: 0, growth: 0, def: 0, manpower: 0, conv: 0, level: 0 };
+    var lvl = townSpecLevel(city);
+    if (city.spec === 'agri') return { food: 3 * lvl, growth: 0.30 + 0.15 * (lvl - 1), def: 0, manpower: 0, conv: 0, level: lvl };
+    if (city.spec === 'mining') return { food: 0, growth: 0, def: 0, manpower: 0, conv: lvl === 2 ? 0.75 : 0.4, level: lvl };
+    if (city.spec === 'trade') return { food: 0, growth: lvl === 2 ? -0.20 : -0.15, def: lvl === 2 ? -0.20 : -0.15, manpower: 0, conv: lvl === 2 ? 0.9 : 0.6, level: lvl };
+    if (city.spec === 'fort') return { food: 0, growth: 0, def: lvl === 2 ? 0.55 : 0.35, manpower: lvl === 2 ? 4 : 2, conv: 0, level: lvl };
+    return { food: 0, growth: 0, def: 0, manpower: 0, conv: 0, level: lvl };
+  }
+  function cityRetainedSpecEffect(city) {
+    if (!city || city.kind !== 'city' || !city.spec) return null;
+    if (city.spec === 'agri') return { foodPct: 0.08, growthPct: 0.06 };
+    if (city.spec === 'mining') return { prodPct: 0.08 };
+    if (city.spec === 'trade') return { goldPct: 0.08, cityDefPct: -0.05 };
+    if (city.spec === 'fort') return { cityDefPct: 0.12, manpowerPct: 0.15 };
+    return null;
+  }
+  function townSpecDesc(city) {
+    var e = townSpecEffect(city), nm = city.spec ? (C.TOWN_SPEC_BY_ID[city.spec] || {}).name : '';
+    if (!nm) return '';
+    if (city.spec === 'agri') return nm + ' Lv.' + e.level + '：粮食 +' + e.food + '、人口增长 +' + Math.round(e.growth * 100) + '%';
+    if (city.spec === 'mining') return nm + ' Lv.' + e.level + '：生产折金倍率 ' + Math.round((1 + e.conv) * 100) + '%';
+    if (city.spec === 'trade') return nm + ' Lv.' + e.level + '：生产折金倍率 ' + Math.round((1 + e.conv) * 100) + '%；人口增长 ' + Math.round(e.growth * 100) + '%、城防 ' + Math.round(e.def * 100) + '%';
+    if (city.spec === 'fort') return nm + ' Lv.' + e.level + '：城防 +' + Math.round(e.def * 100) + '%，每年额外 +' + e.manpower + ' 人力';
+    return '';
+  }
+  function townConv(city) { var e = townSpecEffect(city); return 1 + (e ? e.conv : 0); }
   function taskYield(st, civ) {
     var out = { prodPerCity: 0, gold: 0, sci: 0, culture: 0, manpower: 0, stability: 0, prestige: 0, relationDrift: 0 };
     if (!civ) return out;
@@ -2340,10 +2398,9 @@
     city.buildings.forEach(function (bid) { var b = C.BUILDING_BY_ID[bid]; if (b && b.effects.cityDefPct) localPct += b.effects.cityDefPct; });
     var govD = city.governorId ? getChar(st, city.governorId) : null;
     if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charWorkStats(st, govD).martial * 0.012;
-    if (city.kind === 'town') {
-      if (city.spec === 'fort') localPct += 0.35;
-      else if (city.spec === 'trade') localPct -= 0.15;
-    }
+    if (city.kind === 'town' && city.spec) localPct += townSpecEffect(city).def;
+    var rse = cityRetainedSpecEffect(city);
+    if (rse && rse.cityDefPct) localPct += rse.cityDefPct;
     var roleDef = cityRoleInfo(st, city);
     if (roleDef && roleDef.mods && roleDef.mods.cityDefPct) localPct += roleDef.mods.cityDefPct;
     var ter = C.TERRAIN[st.tiles[city.tile].terrain];
@@ -2573,9 +2630,48 @@
       }
     }
   }
+  // 0.7.29 Phase 3 朝堂派系：按朝臣最高属性自动归类（武略→军功、治国→世家、其余→寒门）
+  var FACTIONS = {
+    military: { id: 'military', name: '军功派', branch: 'military', desc: '主张强军拓边，重武略与战功。' },
+    gentry:   { id: 'gentry', name: '世家派', branch: 'governance', desc: '主张安民理财，重治国与世家体面。' },
+    common:   { id: 'common', name: '寒门派', branch: 'culture', desc: '主张文教取士、变法进取，重智谋与才学。' }
+  };
+  var FACTION_ORDER = ['military', 'gentry', 'common'];
+  function charFaction(ch) {
+    if (!ch) return 'common';
+    var stt = ch.stats || {};
+    var m = stt.martial || 0, s = stt.stewardship || 0, i = stt.intrigue || 0, c = stt.charisma || 0, p = stt.prowess || 0;
+    if (m >= s && m >= i && m >= c && m >= p) return 'military';
+    if (s >= i && s >= c && s >= p) return 'gentry';
+    return 'common';
+  }
+  function factions(st, civ) {
+    var score = { military: 0, gentry: 0, common: 0 }, count = { military: 0, gentry: 0, common: 0 }, total = 0;
+    if (civ) {
+      Object.keys(st.chars).forEach(function (id) {
+        var ch = st.chars[id];
+        if (!ch || !ch.alive || ch.civId !== civ.id || ch.prisonerOf || ch.id === civ.rulerId || ch.consort || ch.retired || ch.age < 16) return;
+        var f = charFaction(ch); count[f]++;
+        var w = 1;
+        if (ch.office) w += 3; else if (ch.armyId || ch.governsProv) w += 2; else if (ch.governs || ch.task) w += 1;
+        score[f] += w; total += w;
+      });
+    }
+    return FACTION_ORDER.map(function (id) {
+      var f = FACTIONS[id];
+      return { id: id, name: f.name, desc: f.desc, branch: f.branch, count: count[id], power: score[id], share: total > 0 ? score[id] / total : 0 };
+    });
+  }
+  function dominantFaction(st, civ) {
+    var fs = factions(st, civ), best = null;
+    fs.forEach(function (f) { if (f.share >= 0.5 && (!best || f.share > best.share)) best = f; });
+    return best;
+  }
   // 0.7.25 B11 朝堂反作用：好感随在任/闲居变化，并产生后果（低好感怠政/贪墨/被挖走；高好感稳人心）
+  // 0.7.29 Phase 3：派系占上风→同派好感微升/别派微降；国君年过五十且无储→排入「储位未定」事件
   function processCourtOpinion(st, civ, notices) {
     if (!civ || !civ.alive) return;
+    var dom = dominantFaction(st, civ);
     var loyal = 0, others = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; });
     var ids = Object.keys(st.chars);
     for (var i = 0; i < ids.length; i++) {
@@ -2585,6 +2681,7 @@
       if (ch.age < 16) continue;
       var serving = !!(ch.office || ch.armyId || ch.governs || ch.governsProv || ch.task);
       ch.opinion = R.clamp((ch.opinion || 0) + (serving ? 0.8 : -1.2), -100, 100);
+      if (dom) ch.opinion = R.clamp(ch.opinion + (charFaction(ch) === dom.id ? 0.25 : -0.35), -100, 100);
       if (ch.opinion >= 70 && serving) loyal++;
       if (ch.opinion < 20) {
         if (serving && !ch.great && R.chance(st, 0.05)) {
@@ -2603,6 +2700,15 @@
       }
     }
     if (loyal > 0) civ.stability = R.clamp(civ.stability + Math.min(0.6, loyal * 0.15), 0, 100);
+    civ.dominantFaction = dom ? dom.id : null;
+    // 继承危机：玩家国君年过五十且无储 → 排入「储位未定」事件（只排一次）
+    if (civ.id === st.playerCiv) {
+      var ruler = getRuler(st, civ);
+      if (ruler && ruler.alive && ruler.age >= 50 && !getHeir(st, civ) && !(st.seen && st.seen.crisis_succession)) {
+        st.pendingChains = st.pendingChains || [];
+        if (!st.pendingChains.some(function (x) { return x.id === 'crisis_succession'; })) st.pendingChains.push({ id: 'crisis_succession', dueTurn: st.turn, from: 'succession' });
+      }
+    }
   }
   function processCharacters(st, civ, notices) {
     if (!civ.alive) return;
@@ -2684,6 +2790,15 @@
     if (civ.focus === f.id) civ.focus = null;
     civ.focusProgress[f.id] = f.cost;
   applyEffects(st, civ, f.instant, 'focus');
+  // 0.7.29 Phase 4：部分后期国策免费授予并启用一张政策卡（新动作）
+  if (f.grantPolicy && C.POLICY_BY_ID && C.POLICY_BY_ID[f.grantPolicy]) {
+    ensureCultureState(civ);
+    var gpid = f.grantPolicy;
+    if (civ.policyOwned.indexOf(gpid) < 0) {
+      civ.policyOwned.push(gpid);
+      if (civ.policies.length < policySlots(civ)) civ.policies.push(gpid);
+    }
+  }
   resolveSpiritsByFocus(st, civ, f.id);
   addLog(st, 'focus', civ.name + '完成国策「' + f.name + '」。', civ.id);
     notify(st, civ.id, '国策完成：' + f.name + '。');
@@ -3063,10 +3178,18 @@
     var tribute = Math.max(0, Math.floor(offer.tribute || 0));
     if (payer.gold < tribute) return { ok: false, msg: '国库不足（需赔款 ' + tribute + ' 金），可先回绝' };
     if (tribute > 0) { payer.gold -= tribute; if (asker) asker.gold += tribute; }
+    // 0.7.27 Phase2：对方战败求和时愿意割城——用同一套 cedeCity 规则过户
+    var cedeName = '';
+    if (offer.cedeCityId) {
+      var ccity = getCity(st, offer.cedeCityId);
+      if (!ccity || ccity.owner !== civId || !asker) { st.peaceOffers.splice(idx, 1); return { ok: false, msg: '对方允诺割让的城市已不在其手，提案作废' }; }
+      cedeName = ccity.name;
+      if (!cedeCity(st, ccity, asker, payer)) { st.peaceOffers.splice(idx, 1); return { ok: false, msg: '割城未能执行' }; }
+    }
     st.peaceOffers.splice(idx, 1);
     setPeace(st, civId, st.playerCiv);
-    addLog(st, 'diplo', '【议和】' + payer.name + '接受' + (asker ? asker.name : '') + '的求和' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + '。', st.playerCiv);
-    return { ok: true, msg: '和议已成' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') };
+    addLog(st, 'diplo', '【议和】' + payer.name + '接受' + (asker ? asker.name : '') + '的求和' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + (cedeName ? '（割让 ' + cedeName + '）' : '') + '。', st.playerCiv);
+    return { ok: true, msg: '和议已成' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + (cedeName ? '（获割让 ' + cedeName + '）' : '') };
   }
   // 0.5.0：大国索贡 / 回应索贡
   function demandTribute(st, fromId, toId) {
@@ -3622,6 +3745,7 @@
     if (!f) return { ok: false, msg: '无此国策' };
     if (civ.focusDone.indexOf(focusId) >= 0) return { ok: false, msg: '已完成' };
     if (civ.focus === focusId) return { ok: false, msg: '已在进行中' };
+    if (f.minYear && st.year < f.minYear) return { ok: false, msg: '此国策第 ' + f.minYear + ' 年起开放（现为第 ' + st.year + ' 年）' };
     if (f.flavor) {
       var fb = C.FLAVOR_FOCUS_BY_ID[f.flavor];
       var af = activeFlavorBranch(civ);
@@ -3645,6 +3769,7 @@
   }
   function focusState(st, civ, f) {
     if (civ.focusDone.indexOf(f.id) >= 0) return 'done';
+    if (f.minYear && st.year < f.minYear) return 'locked';
     if (f.flavor) {
       var af = activeFlavorBranch(civ);
       if (af && af !== f.flavor) return 'blocked';
@@ -4799,20 +4924,41 @@
     if (!city || city.owner !== civ.id || city.kind !== 'town') return { ok: false, msg: '只有镇可选专精' };
     if (city.spec) return { ok: false, msg: '已选定专精，不可更改' };
     if (!C.TOWN_SPEC_BY_ID[specId]) return { ok: false, msg: '无此专精' };
-    city.spec = specId;
+    city.spec = specId; city.specLevel = 1;
     return { ok: true, msg: city.name + '专精为「' + C.TOWN_SPEC_BY_ID[specId].name + '」' };
   }
-  function upgradeTown(st, civ, cityId) {
+  // 0.7.27 镇专精进阶：Lv.1 → Lv.2（人口 ≥4；60 + 人口×6 金）
+  function upgradeTownSpec(st, civ, cityId) {
+    var city = getCity(st, cityId);
+    if (!city || city.owner !== civ.id || city.kind !== 'town') return { ok: false, msg: '只有镇可进阶专精' };
+    if (!city.spec) return { ok: false, msg: '尚未择定专精' };
+    if (townSpecLevel(city) >= 2) return { ok: false, msg: '专精已至 Lv.2' };
+    if (city.pop < 4) return { ok: false, msg: '专精进阶需人口 ≥4' };
+    var cost = 60 + city.pop * 6;
+    if (civ.gold < cost) return { ok: false, msg: '专精进阶需 ' + cost + ' 金' };
+    civ.gold -= cost; city.specLevel = 2;
+    var d2 = townSpecDesc(city);
+    addLog(st, 'city', civ.name + '的' + city.name + '专精进阶：' + d2 + '。', civ.id);
+    notify(st, civ.id, city.name + '专精升至 Lv.2：' + d2);
+    return { ok: true, msg: city.name + '专精升至 Lv.2（花费 ' + cost + ' 金）：' + d2 };
+  }
+  function upgradeTown(st, civ, cityId, opts) {
+    opts = opts || {};
     var city = getCity(st, cityId);
     if (!city || city.owner !== civ.id) return { ok: false, msg: '无此城邑' };
     if (city.kind !== 'town') return { ok: false, msg: '这里已经是城' };
-    var cost = 100 + city.pop * 8;
-    if (civ.gold < cost) return { ok: false, msg: '升格为城需 ' + cost + ' 金' };
-    civ.gold -= cost; city.kind = 'city'; city.spec = null;
+    var base = 100 + city.pop * 8;
+    var keep = !!(opts.keepSpec && city.spec);
+    var cost = base + (keep ? Math.round(base * 0.5) : 0);
+    if (civ.gold < cost) return { ok: false, msg: (keep ? '升格为城并保留专精底色' : '升格为城') + '需 ' + cost + ' 金' };
+    civ.gold -= cost; city.kind = 'city';
+    var keptName = '';
+    if (keep) { city.specLevel = 1; keptName = (C.TOWN_SPEC_BY_ID[city.spec] || {}).name || ''; }
+    else { city.spec = null; city.specLevel = 0; }
     if (!civ.capitalCityId) { civ.capitalCityId = city.id; city.capital = true; }
     if (st.provinces && st.provinces.length) rebuildProvinces(st);
-    addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城。', civ.id);
-    return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金），恢复营造与征募' };
+    addLog(st, 'city', civ.name + '将' + city.name + '由镇升格为城' + (keep ? '，并保留「' + keptName + '」传承为城的专精底色' : '') + '。', civ.id);
+    return { ok: true, msg: city.name + '升格为城（花费 ' + cost + ' 金）' + (keep ? '，保留专精底色「' + keptName + '」' : '') + '，恢复营造与征募' };
   }
   function foundCity(st, civ, army, opts) {
     opts = opts || {};
@@ -5330,13 +5476,27 @@
     { id: 'chain_trade_3', chain: true, title: '商路新局', text: '数年经营，那条商路已成了列国间最热闹的一条。边市上，异国的商队比往年多了一倍。', choices: [
       { label: '开埠通商，广招客商', effects: { gold: 25, prestige: 2 }, result: '你下令开埠，减了些苛捐。四方的商队闻风而来，市面上的钱声响成一片。' },
       { label: '整肃税关，严查偷漏', effects: { gold: 12, stability: 2 }, result: '税关换了新吏，账目清了，偷漏少了。商旅略有怨言，可府库的进项实打实多了。' } ] }
+    ,
+    { id: 'crisis_succession', chain: true, title: '储位未定', text: '国君年事已高，东宫之位却仍虚悬。{courtier}私下来问：朝野都在看，储位到底立谁？', choices: [
+      { label: '立嫡长子', effects: { stability: 4, prestige: 2 }, result: '你召集群臣，正式册立长子。名分既定，朝野一时安定。' },
+      { label: '择贤宗室，不问嫡庶', effects: { stability: 2, sci: 10, courtOpinion: -5 }, result: '你以“立贤不立长”堵住了宗正的口。有人称颂，也有人暗记这笔账。' },
+      { label: '暂不立储，再观其变', effects: { stability: -4, prestige: -2 }, result: '你把这件事又拖了下去。退朝时，几位老臣交换了一个眼色。' } ] }
+    ,
+    { id: 'chain_scholar_2', chain: true, title: '文脉之争', text: '自上次贤士献书之后，朝中学者分为两派：一主尊崇一家、以正人心；一主兼容百家、以广见闻。{courtier}请国君裁断。', choices: [
+      { label: '尊崇一家，以正学统', effects: { culture: 15, stability: 2 }, result: '你定下一家之学为宗。士林风向立转，书院里只闻一家诵声。' },
+      { label: '兼容百家，设馆讲学', effects: { sci: 15, culture: 5 }, result: '你准各家开馆讲学。辩难之声不绝于耳，新说也多了起来。' } ] },
+    { id: 'chain_scholar_3', chain: true, title: '学统既立', text: '数年之后，当年那场文脉之争结出了果子：新注、新历、新器，都自那些辩难中来。', choices: [
+      { label: '设官学，颁定教材', effects: { gold: -20, sci: 20, prestige: 3 }, result: '官学在诸城落成，教材颁行天下。只是纸张与笔墨，又花去府库二十金。' },
+      { label: '集书成典，颁行四方', effects: { culture: 12, prestige: 5 }, result: '新典编成，颁行四方。列国士人争相传抄，文名远播。' } ] }
   ];
   var CHAIN_STARTS = {
+    scholar_book: { next: 'chain_scholar_2', delay: 2 },
     drought: { next: 'chain_drought_2', delay: 2 },
     border_general: { next: 'chain_border_2', delay: 2 },
     foreign_trade: { next: 'chain_trade_2', delay: 2 }
   };
   var CHAIN_STEPS = {
+    chain_scholar_2: { next: 'chain_scholar_3', delay: 2 },
     chain_drought_2: { next: 'chain_drought_3', delay: 2 },
     chain_border_2: { next: 'chain_border_3', delay: 2 },
     chain_trade_2: { next: 'chain_trade_3', delay: 2 }
@@ -5739,7 +5899,7 @@
     fieldBattleInit: fieldBattleInit, fieldBattleDoStage: fieldBattleDoStage,
     stepMoveCost: stepMoveCost, riverBetween: riverBetween, isFord: isFord, hasBridge: hasBridge, canFoundCity: canFoundCity, foundCity: foundCity,
     buildRoad: buildRoad, buildBridge: buildBridge, buildImprovement: buildImprovement, improvementAllowed: improvementAllowed,
-    specializeTown: specializeTown, upgradeTown: upgradeTown, taskYield: taskYield, townConv: townConv, cityHasCoast: cityHasCoast,
+    specializeTown: specializeTown, upgradeTown: upgradeTown, upgradeTownSpec: upgradeTownSpec, townSpecEffect: townSpecEffect, townSpecLevel: townSpecLevel, townSpecDesc: townSpecDesc, cityRetainedSpecEffect: cityRetainedSpecEffect, taskYield: taskYield, townConv: townConv, cityHasCoast: cityHasCoast,
     resolveEventChoice: resolveEventChoice, choiceChance: choiceChance, eventText: eventText,
     ransomValue: ransomValue, releasePrisoner: releasePrisoner,
     score: score, evaluate: evaluate, finishNow: finishNow, continueSandbox: continueSandbox,
@@ -5771,6 +5931,7 @@
     WAR_GOALS: WAR_GOALS, processWarWeariness: processWarWeariness, cessionCandidates: cessionCandidates, peaceDemandOptions: peaceDemandOptions, cedeCity: cedeCity, charWorkStats: charWorkStats, HANDOVER_EFF: HANDOVER_EFF,
     // 0.7.25 A1 胜利进度 / B13 事件链 / B14 城市角色
     victoryProgress: victoryProgress, cityRoleInfo: cityRoleInfo, maybeEvent: maybeEvent, processCourtOpinion: processCourtOpinion, checkRivalVictory: checkRivalVictory,
+    FACTIONS: FACTIONS, FACTION_ORDER: FACTION_ORDER, charFaction: charFaction, factions: factions, dominantFaction: dominantFaction,
     weatherAtTile: weatherAtTile, weatherOfCiv: weatherOfCiv, tileZone: tileZone, zoneName: zoneName,
     updateFog: updateFog, canSee: canSee, hasSeen: hasSeen,
     provinceIdOfTile: provinceIdOfTile, attachProvince: attachProvince, rebuildProvinces: rebuildProvinces,
@@ -5778,7 +5939,7 @@
     eraChoiceInfo: eraChoiceInfo, resolveEraChoice: resolveEraChoice,
     // 0.7.1 省制
     ensureProvinceState: ensureProvinceState, getProvince: getProvince, provinceOfCity: provinceOfCity,
-    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail,
+    provinceGovernor: provinceGovernor, provinceEffective: provinceEffective, provinceDetail: provinceDetail, processProvinces: processProvinces, PROVINCE_PROJECTS: PROVINCE_PROJECTS, buildProvinceProject: buildProvinceProject,
     provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
     setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
     queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,

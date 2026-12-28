@@ -881,6 +881,15 @@
         }).join(' ') + '</div>';
       }
       if (adminFold) h += '<details class="fold"><summary>并省 / 拆省（低频）</summary>' + adminFold + '</details>';
+      var pj = p.projects || {};
+      var pjHtml = '<div class="small" style="margin-top:4px">省工程：';
+      Object.keys(G.PROVINCE_PROJECTS || {}).forEach(function (pid) {
+        var pdef = G.PROVINCE_PROJECTS[pid];
+        if (pj[pid]) pjHtml += '<span class="tag gold">' + esc(pdef.name) + '（已建）</span> ';
+        else pjHtml += '<button class="btn tiny" data-action="prov-project" data-prov="' + pd.id + '" data-pid="' + pid + '" title="' + esc(pdef.desc) + '"' + (civ.gold >= pdef.cost ? '' : ' disabled') + '>' + esc(pdef.name) + '（' + pdef.cost + '金）</button> ';
+      });
+      pjHtml += '</div>';
+      h += pjHtml;
       h += '</div>';
     });
     h += '<div class="note">全国 ' + provs.length + ' 省 · ' + totalCities + ' 城 · 人口 ' + totalPop + ' · 平均腐败 ' + Math.round(avgCorr / provs.length) + '% · 平均民怨 ' + Math.round(avgUnrest / provs.length) + '%。民怨满 100 会在省城郊激起叛军。</div>';
@@ -1127,6 +1136,11 @@
       '<div class="cp-yield"><span class="cp-yseal">文</span><b>' + sg(y.culture) + '</b><span>文化</span></div>' +
     '</div>';
     h += '<div class="cp-meta2"><span>工作地块 <b>' + y.worked + '</b> 块</span><span class="sep">·</span><span>稳定系数 <b>' + stabNote + '%</b></span><span class="sep">·</span><span>增长倍率 <b>' + Math.round(y.growthMult * 100) + '%</b></span><span class="sep">·</span><span>城防建筑加成 <b>' + Math.round(y.localDef * 100) + '%</b></span></div>';
+    if (city.kind === 'city' && city.spec) {
+      var rsName = (C.TOWN_SPEC_BY_ID[city.spec] || {}).name || city.spec;
+      var rsDesc = ({ agri: '粮 +8%、增长 +6%', mining: '生产 +8%', trade: '金收 +8%、城防 −5%', fort: '城防 +12%、城人力 +15%' })[city.spec] || '';
+      h += '<div class="small"><span class="tag gold">专精底色·' + esc(rsName) + '</span> 保留自镇时代的传承：' + esc(rsDesc) + '</div>';
+    }
     if (y.roleName) h += '<div class="small"><span class="tag gold">' + esc(y.roleName) + '</span> ' + esc(y.roleDesc) + '</div>';
     else h += '<div class="small faint">城市定位：尚未成型（两座特定建筑同城即成型：粮仓+水渠=粮城、市集+钱庄=商城、工坊+行会公所=工城、学宫+太学=学城、兵营+城墙=兵城）</div>';
     if (y.bd) {
@@ -1149,6 +1163,9 @@
     if (city.kind === 'town') {
       var townSpec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null;
       var upCost = 100 + city.pop * 8;
+      var keepCost = upCost + Math.round(upCost * 0.5);
+      var specLvl = G.townSpecLevel(city);
+      var spUpCost = 60 + city.pop * 6;
       h += '<div class="card" style="margin-top:8px"><div class="card-title">镇 · 次级聚落</div>' +
         '<div class="small muted">镇没有营造队列：生产按 ×' + G.townConv(city).toFixed(1) + ' 折为金收（已计入上方金收与顶栏）。可择一专精，或花金升格为城。</div>';
       if (!townSpec) {
@@ -1157,10 +1174,22 @@
           h += '<div class="flex between" style="padding:2px 0"><span class="small"><b>' + esc(sp.name) + '</b> · ' + esc(sp.desc) + '</span><button class="btn small gold" data-action="town-spec" data-spec="' + sp.id + '">择定</button></div>';
         });
       } else {
-        h += '<div class="small" style="padding:4px 0">当前专精：<b class="gold">' + esc(townSpec.name) + '</b> · ' + esc(townSpec.desc) + '</div>';
+        h += '<div class="small" style="padding:4px 0">当前专精：<b class="gold">' + esc(G.townSpecDesc(city)) + '</b></div>';
+        if (specLvl < 2) {
+          var spWhy = city.pop < 4 ? '需人口 ≥4' : (civ.gold < spUpCost ? '金不足（需 ' + spUpCost + ' 金）' : '');
+          h += '<div class="flex between" style="margin-top:4px"><span class="small muted">专精进阶 Lv.2：效果加强（不可逆，人口 ≥4，费用 ' + spUpCost + ' 金）</span>' +
+            '<button class="btn small" data-action="town-spec-up"' + (spWhy ? ' disabled title="' + esc(spWhy) + '"' : '') + '>专精进阶（' + spUpCost + ' 金）</button></div>';
+        } else {
+          h += '<div class="small faint" style="margin-top:4px">专精已至 Lv.2（最高）。</div>';
+        }
       }
-      h += '<div class="flex between" style="margin-top:6px"><span class="small muted">升格为城：恢复营造与征募（当前人口 ' + city.pop + '，费用 ' + upCost + ' 金）</span>' +
-        '<button class="btn small gold" data-action="upgrade-town"' + (civ.gold >= upCost ? '' : ' disabled title="金不足"') + '>升格为城</button></div></div>';
+      h += '<div class="flex between" style="margin-top:6px"><span class="small muted">升格为城：恢复营造与征募，清空专精（人口 ' + city.pop + '，费用 ' + upCost + ' 金）</span>' +
+        '<button class="btn small" data-action="upgrade-town"' + (civ.gold >= upCost ? '' : ' disabled title="金不足"') + '>升格为城（' + upCost + ' 金）</button></div>';
+      if (townSpec) {
+        h += '<div class="flex between" style="margin-top:4px"><span class="small muted">升格为城并保留「' + esc(townSpec.name) + '」专精底色（弱化版；费用 ' + keepCost + ' 金）</span>' +
+          '<button class="btn small gold" data-action="upgrade-town" data-keep="1"' + (civ.gold >= keepCost ? '' : ' disabled title="金不足"') + '>保留升格（' + keepCost + ' 金）</button></div>';
+      }
+      h += '</div>';
       return h;
     }
 
@@ -1803,6 +1832,18 @@
     h += '<div class="card tight"><div class="card-title">岗位一览</div><div class="small">' + postBits.join(' · ') + '</div>' +
       '<div class="small faint">一人一岗；红色为要职空缺。在任者跨岗需交印绶费，新职首年按 60% 效能计（朝臣卡会显示“交接期 60%”）。</div>' +
       '<div class="small faint">成长：16–48 岁每年 +6 经验（在任一职再 +3，国君 +2）；满 100 升一级、最高属性 +1（上限 20，Lv.10）。「培养」20 金/人/年：国君 +45、朝臣 +40。</div></div>';
+    // 0.7.29 Phase 3 朝堂派系与大臣主张
+    var fsList = G.factions ? G.factions(s, civ) : [];
+    var fsDom = null; fsList.forEach(function (f) { if (f.share >= 0.5) fsDom = f; });
+    if (fsList.length) {
+      var fh = '<div class="card tight"><div class="card-title">朝堂派系</div><div class="small">';
+      fsList.forEach(function (f) { fh += '<span class="tag' + (fsDom && fsDom.id === f.id ? ' gold' : '') + '">' + esc(f.name) + ' ' + Math.round(f.share * 100) + '% · ' + f.count + '人</span> '; });
+      fh += '</div><div class="small muted" style="margin-top:3px">' + fsList.map(function (f) { return esc(f.name) + '：' + esc(f.desc); }).join(' ') + ' 按最高属性归类：武略→军功、治国→世家、其余→寒门；要职权重更高。</div>';
+      if (fsDom) fh += '<div class="small" style="margin-top:3px">当前 <b class="gold">' + esc(fsDom.name) + '</b> 占上风（≥50%）：' + (fsDom.id === 'military' ? '全军攻 +3%、防 +2%' : (fsDom.id === 'gentry' ? '金收 +3%、生产 +2%' : '科研 +3%、文化 +2%')) + '；同派好感 +0.25/年，另两派 −0.35/年。</div>';
+      else fh += '<div class="small faint" style="margin-top:3px">暂无派系过半：朝堂尚能相安。某派权重合计 ≥50% 即占上风。</div>';
+      fh += '<div class="small muted" style="margin-top:3px">大臣主张：军功派主「军事」，世家派主「内政」，寒门派主「文教」。国君年过五十仍无储君，会触发「储位未定」。</div></div>';
+      h += fh;
+    }
     h += '<div class="card"><div class="flex between"><div class="card-title" style="margin-bottom:0">国君 · ' + esc(ruler.name) + '</div><span class="tag gold">' + esc(civ.dynasty) + '氏 · ' + esc(civ.name) + '</span></div>';
     h += '<div class="flex between small muted" style="margin:4px 0 6px"><span>' + (ruler.gender === 'm' ? '男' : '女') + ' · ' + ruler.age + ' 岁</span><span>君后：' + (spouse ? esc(spouse.name) + '（' + spouse.age + '岁）' : '—') + '</span><span>储君：' + (heir ? esc(heir.name) + '（' + heir.age + '岁）' : '无嗣') + '</span></div>';
     h += '<div class="statgrid">' + C.STAT_KEYS.map(function (k) { return '<div class="stat" title="' + esc(C.STAT_NAMES[k]) + '：影响事件判定与国政加成"><div class="v">' + rs[k] + '</div><div class="k">' + C.STAT_NAMES[k] + '</div></div>'; }).join('') + '</div>';
@@ -2500,7 +2541,8 @@
       case 'build-bridge': { var eng2 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildBridge(s, civ, eng2), { good: true }); break; }
       case 'build-improvement': { var eng3 = U.selArmy ? G.getArmy(s, U.selArmy) : null; U.after(G.buildImprovement(s, civ, eng3, el.dataset.imp), { good: true }); break; }
       case 'town-spec': U.after(G.specializeTown(s, civ, U.selCity, el.dataset.spec), { good: true }); break;
-      case 'upgrade-town': U.after(G.upgradeTown(s, civ, U.selCity), { good: true }); break;
+      case 'town-spec-up': U.after(G.upgradeTownSpec(s, civ, U.selCity), { good: true }); break;
+      case 'upgrade-town': U.after(G.upgradeTown(s, civ, U.selCity, { keepSpec: el.dataset.keep === '1' }), { good: true }); break;
       case 'army-select': var as = G.getArmy(s, el.dataset.id); if (as) { U.selArmy = as.id; U.selTile = as.tile; U.selCity = null; if (LC.Render && LC.Render.centerOnTileSmooth) LC.Render.centerOnTileSmooth(as.tile); } U.tab = 'army'; U.sideCollapsed = false; U.refreshReach(); U.render(); break;
       case 'select-army': {
         var sas = G.getArmy(s, el.dataset.id);
@@ -2573,6 +2615,7 @@
       case 'break-alliance': U.after(G.breakAlliance(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'prov-anti-corrupt': U.after(G.cleanProvinceCorruption(s, civ.id, el.dataset.prov), { good: true }); break;
       case 'prov-split': U.after(G.splitProvince(s, civ.id, el.dataset.prov, el.dataset.city), { good: true }); break;
+      case 'prov-project': U.after(G.buildProvinceProject(s, civ.id, el.dataset.prov, el.dataset.pid), { good: true }); break;
       case 'gift': U.after(G.sendGift(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'marriage': U.after(G.marriageTie(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'train-char': { var trc = G.trainChar(s, civ, el.dataset.char); U.after(trc, { good: true }); break; }

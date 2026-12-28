@@ -3,7 +3,7 @@
     return {
       id: pid, name: name, capitalCityId: capitalCityId, cityIds: cityIds, owner: owner,
       governorId: null, development: 0, adminLevel: 1, corruption: 0, unrest: 0,
-      taxRate: 1, grainRatio: null
+      taxRate: 1, grainRatio: null, projects: {}
     };
   }
   function ensureProvinceState(st) {
@@ -16,6 +16,7 @@
       if (typeof p.unrest !== 'number' || !isFinite(p.unrest)) p.unrest = 0;
       if (typeof p.taxRate !== 'number' || !isFinite(p.taxRate)) p.taxRate = 1;
       if (p.grainRatio === undefined) p.grainRatio = null;
+      if (!p.projects || typeof p.projects !== 'object') p.projects = {};
     });
     return st;
   }
@@ -60,6 +61,7 @@
     var granaryCities = 0;
     (prov.cityIds || []).forEach(function (cid) { var c = getCity(st, cid); if (c && c.owner === prov.owner && (c.buildings || []).indexOf('granary') >= 0) granaryCities++; });
     var grainRate = Math.max(0, (granaryCities > 0 ? 0.12 + Math.min(0.08, (granaryCities - 1) * 0.02) : 0) + dev * 0.0015 + (admin - 1) * 0.02 + (gs ? gs.stewardship * 0.004 : 0)) * health;
+    if (prov.projects && prov.projects.silo) grainRate += 0.08;
     grainRate = Math.min(0.45, grainRate);
     return { goldOff: goldOff, mpOff: mpOff, grainRate: grainRate, granaryCities: granaryCities };
   }
@@ -137,7 +139,8 @@
       p.development = R.clamp((p.development || 0) + 0.6 + pop * 0.025 + (gs ? gs.stewardship * 0.03 : 0) + (p.adminLevel || 1) * 0.1, 0, 100);
       p.adminLevel = Math.max(1, Math.min(5, 1 + Math.floor(p.development / 20)));
       var corrGrow = 0.5 + cities.length * 0.15 + (p.taxRate > 1 ? 0.5 : 0) - (gs ? gs.intrigue * 0.05 : 0) - (p.adminLevel - 1) * 0.25
-        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12; // 0.7.25 B8 帝国治理成本：城多则吏治更难
+        + Math.max(0, ((civ.cities || []).length - 4)) * 0.12 // 0.7.25 B8 帝国治理成本：城多则吏治更难
+        - ((p.projects && p.projects.silo) ? 0.2 : 0); // 0.7.31 省仓抑制本省腐败增速
       if (civ.techs.indexOf('bureaucracy') >= 0) corrGrow -= 0.3;
       p.corruption = R.clamp((p.corruption || 0) + corrGrow, 0, 100);
       var unrestGrow = (p.taxRate - 1) * 8 + (civ.stability < 40 ? 1.2 : 0) + (p.corruption > 50 ? 0.8 : 0) - (gs ? gs.martial * 0.06 : 0) - (civ.stability > 65 ? 0.6 : 0) - (p.adminLevel - 1) * 0.2;
@@ -249,8 +252,53 @@
   function provinceListOfCiv(st, civId) {
     return (st.provinces || []).filter(function (p) { return p.owner === civId; });
   }
+  // 0.7.31 Phase 5 省级工程：每省各建一次，粮/治两线取舍（省水利、省仓）
+  var PROVINCE_PROJECTS = {
+    water: { id: 'water', name: '省水利', cost: 70, desc: '全省粮产 +6%、人口增长 +4%' },
+    silo:  { id: 'silo',  name: '省仓',   cost: 60, desc: '本省驻军口粮再分担 +8%，全省腐败增长 −0.2/年' }
+  };
+  function buildProvinceProject(st, civId, provId, pid) {
+    var civ = getCiv(st, civId), prov = getProvince(st, provId), def = PROVINCE_PROJECTS[pid];
+    if (!civ || !civ.alive || !prov || prov.owner !== civ.id) return { ok: false, msg: '无此省' };
+    if (!def) return { ok: false, msg: '无此省工程' };
+    prov.projects = prov.projects || {};
+    if (prov.projects[pid]) return { ok: false, msg: '本省已建成' + def.name };
+    if (civ.gold < def.cost) return { ok: false, msg: '国库不足（' + def.name + '需 ' + def.cost + ' 金）' };
+    civ.gold -= def.cost; prov.projects[pid] = true;
+    addLog(st, 'build', civ.name + '在' + prov.name + '建成「' + def.name + '」：' + def.desc + '。', civ.id);
+    notify(st, civ.id, prov.name + '建成「' + def.name + '」。');
+    return { ok: true, msg: prov.name + '建成「' + def.name + '」（' + def.cost + ' 金）：' + def.desc };
+  }
   function cityHasCoast(st, city) { return city.tiles.some(function (ti) { var tn = st.tiles[ti].terrain; return tn === 'coast' || tn === 'ocean'; }); }
-  function townConv(city) { var spec = city.spec ? C.TOWN_SPEC_BY_ID[city.spec] : null; return 1 + (spec ? spec.conv : 0); }
+  // 0.7.27 镇做深：镇专精分两级；升格为城时可选保留「专精底色」（弱化版）
+  function townSpecLevel(city) { return (city && city.spec) ? Math.max(1, Math.min(2, city.specLevel || 1)) : 0; }
+  function townSpecEffect(city) {
+    if (!city || !city.spec || city.kind !== 'town') return { food: 0, growth: 0, def: 0, manpower: 0, conv: 0, level: 0 };
+    var lvl = townSpecLevel(city);
+    if (city.spec === 'agri') return { food: 3 * lvl, growth: 0.30 + 0.15 * (lvl - 1), def: 0, manpower: 0, conv: 0, level: lvl };
+    if (city.spec === 'mining') return { food: 0, growth: 0, def: 0, manpower: 0, conv: lvl === 2 ? 0.75 : 0.4, level: lvl };
+    if (city.spec === 'trade') return { food: 0, growth: lvl === 2 ? -0.20 : -0.15, def: lvl === 2 ? -0.20 : -0.15, manpower: 0, conv: lvl === 2 ? 0.9 : 0.6, level: lvl };
+    if (city.spec === 'fort') return { food: 0, growth: 0, def: lvl === 2 ? 0.55 : 0.35, manpower: lvl === 2 ? 4 : 2, conv: 0, level: lvl };
+    return { food: 0, growth: 0, def: 0, manpower: 0, conv: 0, level: lvl };
+  }
+  function cityRetainedSpecEffect(city) {
+    if (!city || city.kind !== 'city' || !city.spec) return null;
+    if (city.spec === 'agri') return { foodPct: 0.08, growthPct: 0.06 };
+    if (city.spec === 'mining') return { prodPct: 0.08 };
+    if (city.spec === 'trade') return { goldPct: 0.08, cityDefPct: -0.05 };
+    if (city.spec === 'fort') return { cityDefPct: 0.12, manpowerPct: 0.15 };
+    return null;
+  }
+  function townSpecDesc(city) {
+    var e = townSpecEffect(city), nm = city.spec ? (C.TOWN_SPEC_BY_ID[city.spec] || {}).name : '';
+    if (!nm) return '';
+    if (city.spec === 'agri') return nm + ' Lv.' + e.level + '：粮食 +' + e.food + '、人口增长 +' + Math.round(e.growth * 100) + '%';
+    if (city.spec === 'mining') return nm + ' Lv.' + e.level + '：生产折金倍率 ' + Math.round((1 + e.conv) * 100) + '%';
+    if (city.spec === 'trade') return nm + ' Lv.' + e.level + '：生产折金倍率 ' + Math.round((1 + e.conv) * 100) + '%；人口增长 ' + Math.round(e.growth * 100) + '%、城防 ' + Math.round(e.def * 100) + '%';
+    if (city.spec === 'fort') return nm + ' Lv.' + e.level + '：城防 +' + Math.round(e.def * 100) + '%，每年额外 +' + e.manpower + ' 人力';
+    return '';
+  }
+  function townConv(city) { var e = townSpecEffect(city); return 1 + (e ? e.conv : 0); }
   function taskYield(st, civ) {
     var out = { prodPerCity: 0, gold: 0, sci: 0, culture: 0, manpower: 0, stability: 0, prestige: 0, relationDrift: 0 };
     if (!civ) return out;
@@ -507,10 +555,9 @@
     city.buildings.forEach(function (bid) { var b = C.BUILDING_BY_ID[bid]; if (b && b.effects.cityDefPct) localPct += b.effects.cityDefPct; });
     var govD = city.governorId ? getChar(st, city.governorId) : null;
     if (govD && govD.alive && govD.civId === civ.id && govD.governs === city.id && !govD.prisonerOf) localPct += charWorkStats(st, govD).martial * 0.012;
-    if (city.kind === 'town') {
-      if (city.spec === 'fort') localPct += 0.35;
-      else if (city.spec === 'trade') localPct -= 0.15;
-    }
+    if (city.kind === 'town' && city.spec) localPct += townSpecEffect(city).def;
+    var rse = cityRetainedSpecEffect(city);
+    if (rse && rse.cityDefPct) localPct += rse.cityDefPct;
     var roleDef = cityRoleInfo(st, city);
     if (roleDef && roleDef.mods && roleDef.mods.cityDefPct) localPct += roleDef.mods.cityDefPct;
     var ter = C.TERRAIN[st.tiles[city.tile].terrain];

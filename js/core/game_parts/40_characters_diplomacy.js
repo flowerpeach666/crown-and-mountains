@@ -202,9 +202,48 @@
       }
     }
   }
+  // 0.7.29 Phase 3 朝堂派系：按朝臣最高属性自动归类（武略→军功、治国→世家、其余→寒门）
+  var FACTIONS = {
+    military: { id: 'military', name: '军功派', branch: 'military', desc: '主张强军拓边，重武略与战功。' },
+    gentry:   { id: 'gentry', name: '世家派', branch: 'governance', desc: '主张安民理财，重治国与世家体面。' },
+    common:   { id: 'common', name: '寒门派', branch: 'culture', desc: '主张文教取士、变法进取，重智谋与才学。' }
+  };
+  var FACTION_ORDER = ['military', 'gentry', 'common'];
+  function charFaction(ch) {
+    if (!ch) return 'common';
+    var stt = ch.stats || {};
+    var m = stt.martial || 0, s = stt.stewardship || 0, i = stt.intrigue || 0, c = stt.charisma || 0, p = stt.prowess || 0;
+    if (m >= s && m >= i && m >= c && m >= p) return 'military';
+    if (s >= i && s >= c && s >= p) return 'gentry';
+    return 'common';
+  }
+  function factions(st, civ) {
+    var score = { military: 0, gentry: 0, common: 0 }, count = { military: 0, gentry: 0, common: 0 }, total = 0;
+    if (civ) {
+      Object.keys(st.chars).forEach(function (id) {
+        var ch = st.chars[id];
+        if (!ch || !ch.alive || ch.civId !== civ.id || ch.prisonerOf || ch.id === civ.rulerId || ch.consort || ch.retired || ch.age < 16) return;
+        var f = charFaction(ch); count[f]++;
+        var w = 1;
+        if (ch.office) w += 3; else if (ch.armyId || ch.governsProv) w += 2; else if (ch.governs || ch.task) w += 1;
+        score[f] += w; total += w;
+      });
+    }
+    return FACTION_ORDER.map(function (id) {
+      var f = FACTIONS[id];
+      return { id: id, name: f.name, desc: f.desc, branch: f.branch, count: count[id], power: score[id], share: total > 0 ? score[id] / total : 0 };
+    });
+  }
+  function dominantFaction(st, civ) {
+    var fs = factions(st, civ), best = null;
+    fs.forEach(function (f) { if (f.share >= 0.5 && (!best || f.share > best.share)) best = f; });
+    return best;
+  }
   // 0.7.25 B11 朝堂反作用：好感随在任/闲居变化，并产生后果（低好感怠政/贪墨/被挖走；高好感稳人心）
+  // 0.7.29 Phase 3：派系占上风→同派好感微升/别派微降；国君年过五十且无储→排入「储位未定」事件
   function processCourtOpinion(st, civ, notices) {
     if (!civ || !civ.alive) return;
+    var dom = dominantFaction(st, civ);
     var loyal = 0, others = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; });
     var ids = Object.keys(st.chars);
     for (var i = 0; i < ids.length; i++) {
@@ -214,6 +253,7 @@
       if (ch.age < 16) continue;
       var serving = !!(ch.office || ch.armyId || ch.governs || ch.governsProv || ch.task);
       ch.opinion = R.clamp((ch.opinion || 0) + (serving ? 0.8 : -1.2), -100, 100);
+      if (dom) ch.opinion = R.clamp(ch.opinion + (charFaction(ch) === dom.id ? 0.25 : -0.35), -100, 100);
       if (ch.opinion >= 70 && serving) loyal++;
       if (ch.opinion < 20) {
         if (serving && !ch.great && R.chance(st, 0.05)) {
@@ -232,6 +272,15 @@
       }
     }
     if (loyal > 0) civ.stability = R.clamp(civ.stability + Math.min(0.6, loyal * 0.15), 0, 100);
+    civ.dominantFaction = dom ? dom.id : null;
+    // 继承危机：玩家国君年过五十且无储 → 排入「储位未定」事件（只排一次）
+    if (civ.id === st.playerCiv) {
+      var ruler = getRuler(st, civ);
+      if (ruler && ruler.alive && ruler.age >= 50 && !getHeir(st, civ) && !(st.seen && st.seen.crisis_succession)) {
+        st.pendingChains = st.pendingChains || [];
+        if (!st.pendingChains.some(function (x) { return x.id === 'crisis_succession'; })) st.pendingChains.push({ id: 'crisis_succession', dueTurn: st.turn, from: 'succession' });
+      }
+    }
   }
   function processCharacters(st, civ, notices) {
     if (!civ.alive) return;
@@ -313,6 +362,15 @@
     if (civ.focus === f.id) civ.focus = null;
     civ.focusProgress[f.id] = f.cost;
   applyEffects(st, civ, f.instant, 'focus');
+  // 0.7.29 Phase 4：部分后期国策免费授予并启用一张政策卡（新动作）
+  if (f.grantPolicy && C.POLICY_BY_ID && C.POLICY_BY_ID[f.grantPolicy]) {
+    ensureCultureState(civ);
+    var gpid = f.grantPolicy;
+    if (civ.policyOwned.indexOf(gpid) < 0) {
+      civ.policyOwned.push(gpid);
+      if (civ.policies.length < policySlots(civ)) civ.policies.push(gpid);
+    }
+  }
   resolveSpiritsByFocus(st, civ, f.id);
   addLog(st, 'focus', civ.name + '完成国策「' + f.name + '」。', civ.id);
     notify(st, civ.id, '国策完成：' + f.name + '。');
@@ -692,10 +750,18 @@
     var tribute = Math.max(0, Math.floor(offer.tribute || 0));
     if (payer.gold < tribute) return { ok: false, msg: '国库不足（需赔款 ' + tribute + ' 金），可先回绝' };
     if (tribute > 0) { payer.gold -= tribute; if (asker) asker.gold += tribute; }
+    // 0.7.27 Phase2：对方战败求和时愿意割城——用同一套 cedeCity 规则过户
+    var cedeName = '';
+    if (offer.cedeCityId) {
+      var ccity = getCity(st, offer.cedeCityId);
+      if (!ccity || ccity.owner !== civId || !asker) { st.peaceOffers.splice(idx, 1); return { ok: false, msg: '对方允诺割让的城市已不在其手，提案作废' }; }
+      cedeName = ccity.name;
+      if (!cedeCity(st, ccity, asker, payer)) { st.peaceOffers.splice(idx, 1); return { ok: false, msg: '割城未能执行' }; }
+    }
     st.peaceOffers.splice(idx, 1);
     setPeace(st, civId, st.playerCiv);
-    addLog(st, 'diplo', '【议和】' + payer.name + '接受' + (asker ? asker.name : '') + '的求和' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + '。', st.playerCiv);
-    return { ok: true, msg: '和议已成' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') };
+    addLog(st, 'diplo', '【议和】' + payer.name + '接受' + (asker ? asker.name : '') + '的求和' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + (cedeName ? '（割让 ' + cedeName + '）' : '') + '。', st.playerCiv);
+    return { ok: true, msg: '和议已成' + (tribute > 0 ? '（赔款 ' + tribute + ' 金）' : '') + (cedeName ? '（获割让 ' + cedeName + '）' : '') };
   }
   // 0.5.0：大国索贡 / 回应索贡
   function demandTribute(st, fromId, toId) {

@@ -755,6 +755,10 @@
         addMods(mods, aiEraMods);
       }
     }
+    // 0.7.29 Phase 3：朝堂派系占上风 → 对应方向小幅加成
+    if (civ.dominantFaction === 'military') { mods.armyAtkPct += 0.03; mods.armyDefPct += 0.02; }
+    else if (civ.dominantFaction === 'gentry') { mods.goldPct += 0.03; mods.prodPct += 0.02; }
+    else if (civ.dominantFaction === 'common') { mods.sciPct += 0.03; mods.culturePct += 0.02; }
     return mods;
   }
 

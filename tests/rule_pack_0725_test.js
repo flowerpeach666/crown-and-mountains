@@ -73,12 +73,14 @@ function near(a, b, eps) { return Math.abs(a - b) < (eps || 1e-6); }
   const a = court[0], b = court[1];
   ok(!!a && !!b, 'B11: two free courtiers available');
   if (a && b) {
+    // 0.7.30 派系：让所有朝臣同为军功派（军功派占上风），同派每年 +0.25 好感；这样 +/- 预期可精确断言
+    G.getCourtiers(st, civ).forEach(c => { if (c.age >= 16) c.stats = { martial: 12, prowess: 3, intrigue: 2, stewardship: 2, charisma: 2 }; });
     a.opinion = 50; b.opinion = 50;
     G.assignChar(st, civ, a.id, { type: 'task', id: 'trade' }); // 在任
     // b 保持闲居
     G.processCourtOpinion(st, civ, []);
-    ok(a.opinion > 50 && near(a.opinion, 50.8), 'B11: serving courtier gains +0.8 opinion per year');
-    ok(b.opinion < 50 && near(b.opinion, 48.8), 'B11: idle courtier loses -1.2 opinion per year');
+    ok(a.opinion > 50 && near(a.opinion, 51.05), 'B11: serving courtier gains +0.8 opinion per year (+0.25 same-faction bonus)');
+    ok(b.opinion < 50 && near(b.opinion, 49.05), 'B11: idle courtier loses -1.2 opinion per year (+0.25 same-faction bonus)');
   }
 }
 

@@ -466,13 +466,27 @@
     { id: 'chain_trade_3', chain: true, title: '商路新局', text: '数年经营，那条商路已成了列国间最热闹的一条。边市上，异国的商队比往年多了一倍。', choices: [
       { label: '开埠通商，广招客商', effects: { gold: 25, prestige: 2 }, result: '你下令开埠，减了些苛捐。四方的商队闻风而来，市面上的钱声响成一片。' },
       { label: '整肃税关，严查偷漏', effects: { gold: 12, stability: 2 }, result: '税关换了新吏，账目清了，偷漏少了。商旅略有怨言，可府库的进项实打实多了。' } ] }
+    ,
+    { id: 'crisis_succession', chain: true, title: '储位未定', text: '国君年事已高，东宫之位却仍虚悬。{courtier}私下来问：朝野都在看，储位到底立谁？', choices: [
+      { label: '立嫡长子', effects: { stability: 4, prestige: 2 }, result: '你召集群臣，正式册立长子。名分既定，朝野一时安定。' },
+      { label: '择贤宗室，不问嫡庶', effects: { stability: 2, sci: 10, courtOpinion: -5 }, result: '你以“立贤不立长”堵住了宗正的口。有人称颂，也有人暗记这笔账。' },
+      { label: '暂不立储，再观其变', effects: { stability: -4, prestige: -2 }, result: '你把这件事又拖了下去。退朝时，几位老臣交换了一个眼色。' } ] }
+    ,
+    { id: 'chain_scholar_2', chain: true, title: '文脉之争', text: '自上次贤士献书之后，朝中学者分为两派：一主尊崇一家、以正人心；一主兼容百家、以广见闻。{courtier}请国君裁断。', choices: [
+      { label: '尊崇一家，以正学统', effects: { culture: 15, stability: 2 }, result: '你定下一家之学为宗。士林风向立转，书院里只闻一家诵声。' },
+      { label: '兼容百家，设馆讲学', effects: { sci: 15, culture: 5 }, result: '你准各家开馆讲学。辩难之声不绝于耳，新说也多了起来。' } ] },
+    { id: 'chain_scholar_3', chain: true, title: '学统既立', text: '数年之后，当年那场文脉之争结出了果子：新注、新历、新器，都自那些辩难中来。', choices: [
+      { label: '设官学，颁定教材', effects: { gold: -20, sci: 20, prestige: 3 }, result: '官学在诸城落成，教材颁行天下。只是纸张与笔墨，又花去府库二十金。' },
+      { label: '集书成典，颁行四方', effects: { culture: 12, prestige: 5 }, result: '新典编成，颁行四方。列国士人争相传抄，文名远播。' } ] }
   ];
   var CHAIN_STARTS = {
+    scholar_book: { next: 'chain_scholar_2', delay: 2 },
     drought: { next: 'chain_drought_2', delay: 2 },
     border_general: { next: 'chain_border_2', delay: 2 },
     foreign_trade: { next: 'chain_trade_2', delay: 2 }
   };
   var CHAIN_STEPS = {
+    chain_scholar_2: { next: 'chain_scholar_3', delay: 2 },
     chain_drought_2: { next: 'chain_drought_3', delay: 2 },
     chain_border_2: { next: 'chain_border_3', delay: 2 },
     chain_trade_2: { next: 'chain_trade_3', delay: 2 }

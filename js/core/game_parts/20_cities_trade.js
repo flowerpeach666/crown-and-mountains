@@ -49,10 +49,9 @@
       if ((e.sci || 0) > 0) sciB++;
       if ((e.culture || 0) > 0) culB++;
     });
-    if (city.kind === 'town') {
-      if (city.spec === 'agri') sum.food += 3;
-      else if (city.spec === 'fort') { localDef += 0.35; localManpower += 2; }
-      else if (city.spec === 'trade') localDef -= 0.15;
+    if (city.kind === 'town' && city.spec) {
+      var tse = townSpecEffect(city);
+      sum.food += tse.food; localDef += tse.def; localManpower += tse.manpower;
     }
     var flatGold = 3 + city.pop * 0.3, flatSci = 2 + city.pop * 0.2, flatCul = 1 + city.pop * 0.1;
     sum.gold += flatGold; sum.sci += flatSci; sum.culture += flatCul;
@@ -74,6 +73,12 @@
     var role = cityRoleInfo(st, city);
     var rmods = (role && role.mods) || {};
     var rFood = 1 + (rmods.foodPct || 0), rProd = 1 + (rmods.prodPct || 0), rGold = 1 + (rmods.goldPct || 0), rSci = 1 + (rmods.sciPct || 0), rCul = 1 + (rmods.culturePct || 0);
+    // 0.7.27 升格为城时保留的专精底色（弱化版）：并入乘区，A4 对账仍一致
+    var rsp = cityRetainedSpecEffect(city);
+    if (rsp) {
+      rFood *= 1 + (rsp.foodPct || 0); rProd *= 1 + (rsp.prodPct || 0); rGold *= 1 + (rsp.goldPct || 0);
+      localManpower *= 1 + (rsp.manpowerPct || 0); localDef += (rsp.cityDefPct || 0);
+    }
     var y2 = {};
     y2.foodGross = sum.food * (1 + mods.foodPct) * stabMult * rFood;
     y2.foodUse = city.pop * 1.0;
@@ -82,7 +87,7 @@
     y2.gold = sum.gold * (1 + mods.goldPct + govAdmin) * stabMult * rGold;
     y2.sci = sum.sci * (1 + mods.sciPct + govLearn) * stabMult * rSci;
     y2.culture = sum.culture * (1 + mods.culturePct + govLearn) * stabMult * rCul;
-    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm;
+    y2.growthMult = 1 + mods.growthPct + (rmods.growthPct || 0) + localGrowth + govCharm + (rsp ? (rsp.growthPct || 0) : 0);
     // 0.7.1 省：发展度/腐败/叛乱/税率/总督影响产出与增长（省军粮比例见下）
     var prov = city.provinceId && st.provinces ? getProvince(st, city.provinceId) : null;
     var pe = prov ? provinceEffective(st, prov) : null;
@@ -95,6 +100,8 @@
       y2.sci *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
       y2.culture *= pm * (gsP ? 1 + gsP.intrigue * 0.006 : 1);
       y2.growthMult += (gsP ? gsP.charisma * 0.006 : 0) - (pe.taxMult - 1) * 0.4;
+      // 0.7.31 省水利：全省粮产 +6%、增长 +4%
+      if (prov.projects && prov.projects.water) { y2.foodGross *= 1.06; y2.netFood = y2.foodGross - y2.foodUse; y2.growthMult += 0.04; }
     }
     // 0.6.3 淡水：城旁有湖 / 河（河格或格边河）时人口增长 +8%
     var freshNear = false;
@@ -106,8 +113,7 @@
       }
     }
     if (freshNear) y2.growthMult += 0.08;
-    if (city.kind === 'town' && city.spec === 'agri') y2.growthMult += 0.3;
-    if (city.kind === 'town' && city.spec === 'trade') y2.growthMult -= 0.15;
+    if (city.kind === 'town' && city.spec) y2.growthMult += townSpecEffect(city).growth;
     var wtY = C.WEATHER_BY_ID[weatherAtTile(st, city.tile)] || C.WEATHER_BY_ID.clear;
     if (wtY && wtY.foodPct) { y2.foodGross *= 1 + wtY.foodPct; y2.netFood = y2.foodGross - y2.foodUse; }
     // 0.6A：每年粮产按玩家可调比例转军粮，余下留给人口增长

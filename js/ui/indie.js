@@ -168,7 +168,7 @@
           '<button class="menu-item" data-action="indie-settings"><span>设置</span><em>SETTINGS</em></button>' +
           '<button class="menu-item" data-action="indie-credits"><span>制作人员</span><em>CREDITS</em></button>' +
         '</nav>' +
-        '<div class="title-foot">版本 ' + ((LC.C && LC.C.VERSION) || '0.7.26') + ' · 界面设计系统 v0.2</div>' +
+        '<div class="title-foot">版本 ' + ((LC.C && LC.C.VERSION) || '0.7.31') + ' · 界面设计系统 v0.2</div>' +
       '</div>' +
     '</div>' +
     '<div id="introScreen" class="scr scr-intro hidden">' +
@@ -219,7 +219,7 @@
   function creditsHtml() {
     return modalShell('制作人员',
       '<div class="credits-name">王冠与山河</div>' +
-      '<div class="credits-sub">历史推演沙盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.26') + '</div>' +
+      '<div class="credits-sub">历史推演沙盒 · 版本 ' + ((LC.C && LC.C.VERSION) || '0.7.31') + '</div>' +
       '<div class="dk-rule" style="margin:14px 0">◆</div>' +
       '<p class="credits-p">玩法与数值　　主会话</p>' +
       '<p class="credits-p">界面设计系统　v0.2（ui_design_system）</p>' +
