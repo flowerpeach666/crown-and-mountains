@@ -302,6 +302,15 @@ pick = r"""
     var __kc = LC.Map3D._keepCam; LC.Map3D._keepCam = null;
     try { camera.position.fromArray(__kc.p); controls.target.fromArray(__kc.t); controls.update(); } catch (e) { }
   }
+  // 0.7.32 镜头跟随修复：必须先还原用户相机（_keepCam），再消费“重建后待跟随”。
+  // 旧顺序相反：focusTileFollow 在还原前调用，off/fromT 取到的是 setView('raised') 的默认机位
+  // （目标=全图中心、距离=fitDist*0.48、极角 1.0）；重建后镜头先跳到默认全图视角（很远）再缓回军团新格，且用户的缩放/俯仰被覆盖。
+  try { lastZoom = fitDist / Math.max(0.001, camera.position.distanceTo(controls.target)); } catch (e) { }
+  // 0.7.22 B-007：场景重建后消费待处理的跟随目标（仅在 1.6s 内有效）
+  if (LC.Map3D._pendingFollowTile && performance.now() - LC.Map3D._pendingFollowTile.t < 1600) {
+    var __pfti = LC.Map3D._pendingFollowTile.idx; LC.Map3D._pendingFollowTile = null;
+    try { focusTileFollow(__pfti, { dur: 450 }); } catch (e) { }
+  }
   try { document.body.classList.add('mode3d'); } catch (e) { }
   LC.Map3D.active = true;
   LC.Map3D._sigNow = LC.Map3D._sig ? LC.Map3D._sig(st) : '';
@@ -619,6 +628,13 @@ tail = """
   };
 })();
 """
+# 0.7.32 镜头跟随修复：demo 末尾原有的“消费待跟随”块，从生成物正文里移除，改由上面注入的 _keepCam 还原块在还原之后消费
+rep("""  // 0.7.22 B-007：场景重建后消费待处理的跟随目标（仅在 1.6s 内有效）
+  if (LC.Map3D._pendingFollowTile && performance.now() - LC.Map3D._pendingFollowTile.t < 1600) {
+    var __pfti = LC.Map3D._pendingFollowTile.idx; LC.Map3D._pendingFollowTile = null;
+    try { focusTileFollow(__pfti, { dur: 450 }); } catch (e) { }
+  }
+""", "")
 out = head + body + tail
 open(os.path.join(ROOT, 'js', 'ui', 'map3d.js'), 'w', encoding='utf-8', newline='\n').write(out)
 print('written js/ui/map3d.js', len(out))
