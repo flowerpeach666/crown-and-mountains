@@ -73,6 +73,8 @@ function snapshot(st, civ, target) {
     target: tg ? tg.name : null, targetHp: tg ? Math.round(tg.hp) + '/' + tg.maxHp : null,
     pathCost: path ? Math.round(path.cost * 10) / 10 : null,
     wars: (civ.wars || []).slice(),
+    rivalVictory: st.rivalVictory || null,
+    playerVictories: st.victories || {},
     capState: caps.map(o => {
       const c = G.getCity(st, o.cityId);
       const oc = c ? G.getCiv(st, c.owner) : null;
@@ -82,6 +84,7 @@ function snapshot(st, civ, target) {
 }
 
 function runSession(profileId, seed, victoryType) {
+  const TRACE = process.env.B008_TRACE === '1';
   const st = G.newGame(seed);
   const civ = st.civs[st.playerCiv];
   const cr = G.applyCustomRuler(st, civ.id, RULER_CFG);
@@ -97,11 +100,33 @@ function runSession(profileId, seed, victoryType) {
   let target = null;
   for (let it = 0; it < 214 && civ.alive && !st.finished; it++) {
     handleModals(st, civ);
+    window.__botLast = null;
     window.__playTurn();
     handleModals(st, civ);
     G.endTurn(st);
     handleModals(st, civ);
     target = window.__bot && window.__bot.targetId ? G.getCity(st, window.__bot.targetId) : null;
+    if (TRACE && (st.year % 10 === 0 || it < 2)) {
+      const snap = snapshot(st, civ, target);
+      const trMain = st.armies.filter(a => a.owner === civ.id && !a.settler && !a.engineer && a.divisions.length > 0).sort((a, b) => b.divisions.length - a.divisions.length)[0];
+      let pvInfo = null;
+      if (trMain && target) {
+        const pv = G.previewAttack(st, civ.id, trMain.id, target.tile, 'steady');
+        pvInfo = { ok: pv.ok, win: pv.winProb ? Math.round(pv.winProb * 100) / 100 : null, dist: M.tileDist(st, trMain.tile, target.tile), mp: trMain.mp, targetOwner: target.owner };
+      }
+      console.log('TRACE ' + profileId + ' ' + JSON.stringify({
+        year: st.year, cities: snap.cities, div: snap.div, armies: snap.armies, mainDiv: snap.mainDiv, caps: snap.enemyCapsOwned,
+        wars: snap.wars, target: snap.target, pathCost: snap.pathCost, gold: Math.round(civ.gold), stab: Math.round(civ.stability),
+        rival: st.rivalVictory ? (st.rivalVictory.civName + ':' + st.rivalVictory.type) : null,
+        botTarget: window.__bot && window.__bot.targetId, coreDone: !!(window.__bot && window.__bot.coreDone),
+        stuck: window.__bot && window.__bot.stuck, wait: window.__bot && window.__bot.waitCount,
+        last: window.__botLast || null, pvInfo: pvInfo,
+        mainQR: trMain ? [st.tiles[trMain.tile].q, st.tiles[trMain.tile].r] : null,
+        targetQR: target ? [st.tiles[target.tile].q, st.tiles[target.tile].r] : null,
+        mainMp: trMain ? trMain.mp : null, mainGarr: trMain ? !!trMain.__b008Garrison : null,
+        skipIds: window.__bot && window.__bot.skip ? Object.keys(window.__bot.skip).join(',') : null
+      }));
+    }
     if (st.victories && st.victories[victoryType]) break;
   }
   const diag = snapshot(st, civ, target);
@@ -141,7 +166,9 @@ const sessions = [
 ];
 const strict = process.env.B008_REQUIRE_VICTORY === '1';
 const missing = [];
+const only = process.env.B008_ONLY || '';
 for (const s of sessions) {
+  if (only && s.profile !== only) continue;
   const r = runSession(s.profile, s.seed, s.type);
   const year = r.hit ? r.hit.year : r.diag.year;
   console.log(JSON.stringify({ tag: s.tag, seed: s.seed, want: s.type, victory: r.hit, year, diag: r.diag, finished: r.finished, alive: r.alive }));

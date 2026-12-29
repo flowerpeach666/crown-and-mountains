@@ -63,9 +63,10 @@
 
   // ---------- 生产 ----------
   // 0.7.26 B9 AI 兵力软上限：按城数与时代（AI 同规则不再无限滚兵；玩家无此上限，仍受军饷递增约束）
+  // 0.7.31b 温和档：12+5城+4时代/上限60（1城17 / 7城终章60）——从过削的 20 回调，保留 AI 对等的下限
   function aiDivisionCap(st, civ) {
     var era = Math.min(4, Math.floor(((st.year || 1) - 1) / 40));
-    return 18 + (civ.cities || []).length * 7 + era * 7;
+    return Math.min(60, 12 + (civ.cities || []).length * 5 + era * 4);
   }
   function aiChooseQueue(st, civ, city) {
     var atWar = civ.wars.length > 0;
@@ -119,8 +120,8 @@
       civ.cities.forEach(function (cid) { var c2 = G.getCity(st, cid); if (c2) c2.queue.forEach(function (q) { if (q.kind === 'warship') navyQ++; }); });
       if ((civ.navy || 0) + navyQ < 2 && civ.gold >= (atWar ? 12 : 45) && R.chance(st, 0.32)) { if (G.queueShip(st, civ, city.id).ok) return; }
     }
-    // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观
-    if (!atWar && city.pop >= 4 && civ.gold >= 60 && R.chance(st, 0.24)) {
+    // 奇观争夺：和平、有闲钱时偶尔抢一座世界奇观（0.7.31b 温和档：取消每国 ≤2 的硬上限，只保留概率 0.24→0.12、门槛 60→120）
+    if (!atWar && city.pop >= 4 && civ.gold >= 120 && R.chance(st, 0.12)) {
       var aw = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok; });
       if (aw.length) {
         var ww = R.pick(st, aw), wsites = G.wonderSites(st, civ, city, ww);
@@ -633,22 +634,22 @@
       for (var pi = 0; pi < prefs.length; pi++) {
         var cardId = prefs[pi], card = C.POLICY_BY_ID[cardId];
         if (!card || owned.indexOf(cardId) >= 0) continue;
-        if ((civ.culture || 0) >= card.cost + 8 && R.chance(st, 0.45)) { G.buyPolicy(st, civ.id, cardId); break; }
+        if ((civ.culture || 0) >= card.cost + 15 && R.chance(st, 0.25)) { G.buyPolicy(st, civ.id, cardId); break; }
       }
     }
     var atWar = (civ.wars || []).length > 0;
     // 2) 赠礼：与关系偏冷的邻国缓和（25 金，同玩家价）
-    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.055) && G.sendGift) {
+    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.03) && G.sendGift) {
       var cold = rivals.filter(function (o) { var r = civ.rel[o.id] || 0; return r >= -15 && r < 20; });
       if (cold.length) G.sendGift(st, civ.id, cold[R.randInt(st, cold.length)].id);
     }
     // 3) 联姻：关系够、无战、钱够时偶尔结姻亲（20 金，同玩家价）
-    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.03) && G.marriageTie) {
+    if (!atWar && (civ.gold || 0) > 55 && R.chance(st, 0.02) && G.marriageTie) {
       var mc = rivals.filter(function (o) { return !(civ.marriageTies && civ.marriageTies[o.id]) && (civ.rel[o.id] || 0) > 20 && (o.rel[civ.id] || 0) > 20; });
       if (mc.length) G.marriageTie(st, civ.id, mc[R.randInt(st, mc.length)].id);
     }
     // 4) 传教：有国教、信仰够（20），在和平对象里随机试一个（规则本身会校验商路/姻亲/文化优势）
-    if (civ.religion && (civ.faith || 0) >= 20 && R.chance(st, 0.045) && G.sendMission) {
+    if (civ.religion && (civ.faith || 0) >= 20 && R.chance(st, 0.025) && G.sendMission) {
       var mt = rivals.filter(function (o) { return !G.isWar(st, civ.id, o.id); });
       if (mt.length) G.sendMission(st, civ.id, mt[R.randInt(st, mt.length)].id);
     }

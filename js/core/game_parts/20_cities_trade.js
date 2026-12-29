@@ -394,7 +394,7 @@
     st.civs.forEach(function (civ) {
       if (!civ.alive) return;
       ensureTrade(civ);
-      if (economicConditionsMet(st, civ)) civ.tradeVictoryHold = (civ.tradeVictoryHold || 0) + 1;
+      if (economicConditionsMet(st, civ) && !(civ.id !== st.playerCiv && (st.year || 0) < AI_VICTORY_MIN_YEAR)) civ.tradeVictoryHold = (civ.tradeVictoryHold || 0) + 1;
       else civ.tradeVictoryHold = 0;
     });
   }

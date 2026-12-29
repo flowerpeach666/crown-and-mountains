@@ -333,11 +333,11 @@
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
     if (st.provinces) {
       rebuildProvinces(st);
-      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（原始首都 +30，其余 +20），占而需守
+      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（0.7.31b 回调：原始首都 +20，其余 +12）
       var cpv = city.provinceId ? getProvince(st, city.provinceId) : null;
       if (cpv) {
         var isOrigCap = (st.originalCapitals || []).some(function (o) { return o.cityId === city.id; });
-        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 30 : 20), 0, 100);
+        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 20 : 12), 0, 100);
       }
     }
     return msg;
@@ -379,7 +379,9 @@
     var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul),
       defStance: cd.stanceName || '', defFormation: cd.formationName || '', stanceMult: cd.stanceMult || 1 };
     if (A <= D) {
-      var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss;
+      // 0.7.31b 平衡：攻城折损按大军规模摊薄（sqrt），小股部队仍吃亏；大军不再每攻一次掉 7–10%
+      var attScale = Math.min(1, 4 / Math.sqrt(Math.max(1, attArmy.divisions.length)));
+      var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss * attScale;
       var ld = applyLossesR(st, attArmy, loss * (cd.stanceFoeLoss || 1));
       cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss * (cd.stanceOwnLoss || 1)); if (!a.divisions.length) removeArmy(st, a); });
       if (attCivId !== -1 && R.chance(st, 0.15)) captureLeader(st, attArmy, city.owner);
@@ -394,7 +396,8 @@
       return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
     }
     var ratio = A / Math.max(D, 1);
-    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1));
+    var attScale2 = Math.min(1, 4 / Math.sqrt(Math.max(1, attArmy.divisions.length)));
+    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1) * attScale2);
     var defLoss = 0;
     cd.defArmies.forEach(function (a) {
       defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss * (cd.stanceOwnLoss || 1));

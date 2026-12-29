@@ -145,12 +145,12 @@ function near(a, b, eps) { return Math.abs(a - b) < (eps || 1e-6); }
 
 // B12② 列国也冲经济/文化胜利：同条件同保持年数；提前 2 年预警；保持满即结束
 {
-  const st = fresh('rp25-rival'); st.year = 100;
+  const st = fresh('rp25-rival'); st.year = 121;
   const pc = st.civs[st.playerCiv];
   const rival = st.civs.find(c => c.alive && c.id !== pc.id);
   const rcity = G.getCity(st, rival.cities[0]);
   rival.culture = 200000; rival.cultureEarned = 200000; rival.prestige = 500; rival.policies = ['light_tax', 'farm_policy', 'craft_policy'];
-  rcity.wonders = ['pyramid', 'gardens'];
+  rcity.wonders = ['pyramid', 'gardens', 'great_wall', 'library'];
   const cs = G.cultureSummary(st, rival);
   ok(G.cultureConditionsMet(st, rival) === true, 'B12②: rigged rival meets culture victory conditions (accept ' + Math.round(cs.acceptPct) + '%, share ' + Math.round(cs.share) + '%, wonders ' + cs.wonders + ')');
   let warned = false, won = null;
@@ -163,10 +163,10 @@ function near(a, b, eps) { return Math.abs(a - b) < (eps || 1e-6); }
   ok(!!won && won.type === 'culture' && won.civId === rival.id && st.finished === true, 'B12②: rival completing the hold ends the game with a rivalVictory record');
   ok(st.rivalVictory && st.rivalVictory.hold >= st.rivalVictory.need, 'B12②: rivalVictory records hold/need years (same rule as player)');
   // 玩家先达成胜利的同一回合，不应被 AI 胜利覆盖（checkVictory 先走）
-  const st2 = fresh('rp25-rival2'); st2.year = 100;
+  const st2 = fresh('rp25-rival2'); st2.year = 121;
   const r2 = st2.civs.find(c => c.alive && c.id !== st2.playerCiv);
   const rc2 = G.getCity(st2, r2.cities[0]);
-  r2.culture = 200000; r2.cultureEarned = 200000; r2.prestige = 500; rc2.wonders = ['pyramid', 'gardens'];
+  r2.culture = 200000; r2.cultureEarned = 200000; r2.prestige = 500; rc2.wonders = ['pyramid', 'gardens', 'great_wall', 'library'];
   r2.cultureVictoryHold = 4; // 还差一年，checkRivalVictory 本轮不触发
   ok(G.checkRivalVictory(st2) === null && !st2.finished, 'B12②: rival not yet at required holding years does not trigger victory');
 }

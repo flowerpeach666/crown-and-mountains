@@ -515,6 +515,7 @@
   function checkRivalVictory(st) {
     if (!st || st.finished) return null;
     if (st.rivalVictory) return st.rivalVictory;
+    if ((st.year || 0) < AI_VICTORY_MIN_YEAR) return null;
     for (var i = 0; i < st.civs.length; i++) {
       var c = st.civs[i]; if (!c || !c.alive || c.id === st.playerCiv) continue;
       var needE = economicRule(st).holdYears || 5;

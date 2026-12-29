@@ -6,7 +6,10 @@
   var LC = root.LC = root.LC || {};
   var C = LC.C, R = LC.Rng, M = LC.Map;
 
-  var MOD_KEYS = Object.keys(C.MOD_LABELS);
+var MOD_KEYS = Object.keys(C.MOD_LABELS);
+// 0.7.31b 平衡：列国（AI）的经济/文化胜利迟至终章（第 121 年）才结算并累计保持年数，
+// 避免 AI 在第 80–100 年靠文化/商路提前结束，把统治/一统的战争窗口整个掐掉。玩家自身胜利不受影响。
+var AI_VICTORY_MIN_YEAR = 121;
   // 0.4.4：战力/构成计算把舰船也算进去（此前只统计陆军四兵种，水师海战恒为 0）
   var ALL_UNIT_ORDER = C.UNIT_ORDER.concat(['warship', 'transport']);
   // 0.5.0：野战三阶段定义（交互式野战与自动野战共用）
@@ -461,7 +464,8 @@
       var cs = sp.rows[c.id];
       var share = (w.rows[c.id] && w.rows[c.id].share) || 0;
       var ok = cs && (st.year || 0) >= (cfg.minYear || 0) && cs.pct >= needPct && share >= needShare && civWonderCount(st, c) >= cfg.minWonders;
-      if (ok) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
+      var aiLocked = (c.id !== st.playerCiv && (st.year || 0) < AI_VICTORY_MIN_YEAR);
+      if (ok && !aiLocked) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
       else c.cultureVictoryHold = 0;
     });
   }
@@ -1388,7 +1392,7 @@
     st.civs.forEach(function (civ) {
       if (!civ.alive) return;
       ensureTrade(civ);
-      if (economicConditionsMet(st, civ)) civ.tradeVictoryHold = (civ.tradeVictoryHold || 0) + 1;
+      if (economicConditionsMet(st, civ) && !(civ.id !== st.playerCiv && (st.year || 0) < AI_VICTORY_MIN_YEAR)) civ.tradeVictoryHold = (civ.tradeVictoryHold || 0) + 1;
       else civ.tradeVictoryHold = 0;
     });
   }
@@ -3011,7 +3015,7 @@
     addLog(st, 'diplo', a.name + '与' + b.name + '联姻，结为姻亲；' + b.name + '宗室' + spouse.name + '入朝。', civId);
     return { ok: true, msg: '与' + b.name + '联姻成功：关系 +15，两国结为姻亲；宗室' + spouse.name + '入朝为臣。' };
   }
-  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（每战 +1.5，多线 +0.5/场）；
+  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（0.7.31b 回调：每战 +1.0，多线 +0.4/场）；
   // ≥60 每年稳定 -1、≥85 每年稳定 -2（厌战最多把稳定压到 30，不直接压垮国家）；和平后每年 -6。
   function processWarWeariness(st) {
     if (!st || !st.civs) return;
@@ -3021,7 +3025,7 @@
       var n = (civ.wars || []).length;
       if (n > 0) {
         var old = ex;
-        ex = Math.min(100, ex + 1.5 + 0.5 * (n - 1));
+        ex = Math.min(100, ex + 1.0 + 0.4 * (n - 1));
         var drag = ex >= 85 ? 2 : (ex >= 60 ? 1 : 0);
         if (drag > 0 && civ.stability > 30) civ.stability = R.clamp(Math.max(30, civ.stability - drag), 0, 100);
         if (civ.id === st.playerCiv && ((old < 60 && ex >= 60) || (old < 85 && ex >= 85))) {
@@ -4380,11 +4384,11 @@
     if (!defCiv.cities.length) destroyCiv(st, defCiv, attCiv);
     if (st.provinces) {
       rebuildProvinces(st);
-      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（原始首都 +30，其余 +20），占而需守
+      // 0.7.26 B9 占领区治理成本：新占领的省民怨上涨（0.7.31b 回调：原始首都 +20，其余 +12）
       var cpv = city.provinceId ? getProvince(st, city.provinceId) : null;
       if (cpv) {
         var isOrigCap = (st.originalCapitals || []).some(function (o) { return o.cityId === city.id; });
-        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 30 : 20), 0, 100);
+        cpv.unrest = R.clamp((cpv.unrest || 0) + (isOrigCap ? 20 : 12), 0, 100);
       }
     }
     return msg;
@@ -4426,7 +4430,9 @@
     var detail = { tactic: tactic.name, attack: Math.round(A), defense: Math.round(D), intrinsic: Math.round(cd.intrinsic), armyDef: Math.round(cd.armyDef), terrain: terName, attackBreakdown: detailForUI(attD, attD.total * (1 + (attMods.siegePct || 0) + docSiege) * tactic.atkMul),
       defStance: cd.stanceName || '', defFormation: cd.formationName || '', stanceMult: cd.stanceMult || 1 };
     if (A <= D) {
-      var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss;
+      // 0.7.31b 平衡：攻城折损按大军规模摊薄（sqrt），小股部队仍吃亏；大军不再每攻一次掉 7–10%
+      var attScale = Math.min(1, 4 / Math.sqrt(Math.max(1, attArmy.divisions.length)));
+      var loss = R.clamp(0.10 + 0.07 * (D / Math.max(A, 1)), 0.08, 0.38) * tactic.ownLoss * attScale;
       var ld = applyLossesR(st, attArmy, loss * (cd.stanceFoeLoss || 1));
       cd.defArmies.forEach(function (a) { applyLossesR(st, a, 0.03 * tactic.foeLoss * (cd.stanceOwnLoss || 1)); if (!a.divisions.length) removeArmy(st, a); });
       if (attCivId !== -1 && R.chance(st, 0.15)) captureLeader(st, attArmy, city.owner);
@@ -4441,7 +4447,8 @@
       return { ok: true, captured: false, msg: msg, tactic: tactic.id, detail: detail };
     }
     var ratio = A / Math.max(D, 1);
-    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1));
+    var attScale2 = Math.min(1, 4 / Math.sqrt(Math.max(1, attArmy.divisions.length)));
+    var attLoss = applyLossesR(st, attArmy, R.clamp(0.07 + 0.05 / ratio, 0.03, 0.20) * tactic.ownLoss * (cd.stanceFoeLoss || 1) * attScale2);
     var defLoss = 0;
     cd.defArmies.forEach(function (a) {
       defLoss += applyLossesR(st, a, R.clamp(0.15 + 0.09 * Math.min(ratio, 2.5), 0.15, 0.48) * tactic.foeLoss * (cd.stanceOwnLoss || 1));
@@ -5525,6 +5532,7 @@
   function checkRivalVictory(st) {
     if (!st || st.finished) return null;
     if (st.rivalVictory) return st.rivalVictory;
+    if ((st.year || 0) < AI_VICTORY_MIN_YEAR) return null;
     for (var i = 0; i < st.civs.length; i++) {
       var c = st.civs[i]; if (!c || !c.alive || c.id === st.playerCiv) continue;
       var needE = economicRule(st).holdYears || 5;

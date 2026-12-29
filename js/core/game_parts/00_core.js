@@ -5,7 +5,10 @@
   var LC = root.LC = root.LC || {};
   var C = LC.C, R = LC.Rng, M = LC.Map;
 
-  var MOD_KEYS = Object.keys(C.MOD_LABELS);
+var MOD_KEYS = Object.keys(C.MOD_LABELS);
+// 0.7.31b 平衡：列国（AI）的经济/文化胜利迟至终章（第 121 年）才结算并累计保持年数，
+// 避免 AI 在第 80–100 年靠文化/商路提前结束，把统治/一统的战争窗口整个掐掉。玩家自身胜利不受影响。
+var AI_VICTORY_MIN_YEAR = 121;
   // 0.4.4：战力/构成计算把舰船也算进去（此前只统计陆军四兵种，水师海战恒为 0）
   var ALL_UNIT_ORDER = C.UNIT_ORDER.concat(['warship', 'transport']);
   // 0.5.0：野战三阶段定义（交互式野战与自动野战共用）
@@ -460,7 +463,8 @@
       var cs = sp.rows[c.id];
       var share = (w.rows[c.id] && w.rows[c.id].share) || 0;
       var ok = cs && (st.year || 0) >= (cfg.minYear || 0) && cs.pct >= needPct && share >= needShare && civWonderCount(st, c) >= cfg.minWonders;
-      if (ok) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
+      var aiLocked = (c.id !== st.playerCiv && (st.year || 0) < AI_VICTORY_MIN_YEAR);
+      if (ok && !aiLocked) c.cultureVictoryHold = (c.cultureVictoryHold || 0) + 1;
       else c.cultureVictoryHold = 0;
     });
   }

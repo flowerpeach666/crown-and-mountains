@@ -583,7 +583,7 @@
     addLog(st, 'diplo', a.name + '与' + b.name + '联姻，结为姻亲；' + b.name + '宗室' + spouse.name + '入朝。', civId);
     return { ok: true, msg: '与' + b.name + '联姻成功：关系 +15，两国结为姻亲；宗室' + spouse.name + '入朝为臣。' };
   }
-  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（每战 +1.5，多线 +0.5/场）；
+  // 0.7.24 战争疲劳：交战国有厌战值（0–100），岁末累加（0.7.31b 回调：每战 +1.0，多线 +0.4/场）；
   // ≥60 每年稳定 -1、≥85 每年稳定 -2（厌战最多把稳定压到 30，不直接压垮国家）；和平后每年 -6。
   function processWarWeariness(st) {
     if (!st || !st.civs) return;
@@ -593,7 +593,7 @@
       var n = (civ.wars || []).length;
       if (n > 0) {
         var old = ex;
-        ex = Math.min(100, ex + 1.5 + 0.5 * (n - 1));
+        ex = Math.min(100, ex + 1.0 + 0.4 * (n - 1));
         var drag = ex >= 85 ? 2 : (ex >= 60 ? 1 : 0);
         if (drag > 0 && civ.stability > 30) civ.stability = R.clamp(Math.max(30, civ.stability - drag), 0, 100);
         if (civ.id === st.playerCiv && ((old < 60 && ex >= 60) || (old < 85 && ex >= 85))) {

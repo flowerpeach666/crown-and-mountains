@@ -1207,10 +1207,10 @@ function makeWonderSite(st, civ, city, wonderId) {
   p.culture = 500; p.cultureEarned = 500; p.prestige = 200;
   st4.civs.forEach(o => { if (o.id !== p.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
   const wcity = G.getCity(st4, p.cities[0]);
-  wcity.wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
+  wcity.wonders = C.WONDERS.slice(0, 4).map(w => w.id);
   for (let i = 0; i < 5; i++) G.updateCultureState(st4);
   const csum = G.cultureSummary(st4, p);
-  ok(csum.acceptPct >= C.CULTURE_VICTORY.cityPct && csum.wonders >= 2 && p.cultureVictoryHold >= 5, 'culture victory scenario reaches city acceptance, wonders and hold requirements');
+  ok(csum.acceptPct >= C.CULTURE_VICTORY.cityPct && csum.wonders >= 4 && p.cultureVictoryHold >= 5, 'culture victory scenario reaches city acceptance, wonders and hold requirements');
   const nv = G.checkVictory(st4, false);
   ok(nv.indexOf('culture') >= 0 && st4.victories.culture && st4.victoryQueue.some(v => v.type === 'culture'), 'culture victory triggers and queues its popup');
   wcity.wonders = [];
@@ -1628,7 +1628,7 @@ function makeWonderSite(st, civ, city, wonderId) {
   ok(sp1.cultureCities === stC.cities.length && sp1.acceptPct >= 60, '0.7.3: dominant culture converts cities (acceptance >= 60%)');
   ok(stC.cities.every(c => c.cultureAccept !== undefined), '0.7.3: cities record an accepted culture');
   ok(!G.cultureConditionsMet(stC, pC), '0.7.3: culture conditions still need the wonder requirement before winning');
-  const wc2 = G.getCity(stC, pC.cities[0]); wc2.wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
+  const wc2 = G.getCity(stC, pC.cities[0]); wc2.wonders = C.WONDERS.slice(0, 4).map(w => w.id);
   for (let i = 0; i < 5; i++) G.updateCultureState(stC);
   ok(G.cultureConditionsMet(stC, pC) && pC.cultureVictoryHold >= 5, '0.7.3: culture victory reaches city acceptance, wonders and hold');
   const nvC = G.checkVictory(stC, false);
@@ -1661,7 +1661,7 @@ function makeWonderSite(st, civ, city, wonderId) {
   const stG = fresh('mech-victory-gate'); const pG = stG.civs[stG.playerCiv];
   pG.culture = 800; pG.cultureEarned = 800; pG.prestige = 250;
   stG.civs.forEach(o => { if (o.id !== pG.id) { o.culture = 0; o.cultureEarned = 0; o.prestige = 0; } });
-  G.getCity(stG, pG.cities[0]).wonders = [C.WONDERS[0].id, C.WONDERS[1].id];
+  G.getCity(stG, pG.cities[0]).wonders = C.WONDERS.slice(0, 4).map(w => w.id);
   stG.year = 80; stG.turn = 80;
   for (let i = 0; i < 5; i++) G.updateCultureState(stG);
   ok(pG.cultureVictoryHold === 0 && G.checkVictory(stG, false).indexOf('culture') < 0, '0.7.3-fix: culture victory does not settle before year 81');
@@ -1685,7 +1685,7 @@ function makeWonderSite(st, civ, city, wonderId) {
 
 // 41 0.7.5 AI 强化（时代成长修正 / AI 时代评定 / AI 威望漂移）
 {
-  ok(C.AI_ERA_SCALE && C.AI_ERA_SCALE.sciPct > 0 && C.AI_BASE_MODS.sciPct >= 0.14 && C.AI_BASE_MODS.goldPct >= 0.14, '0.7.5: AI base and per-era scaling mods exist');
+  ok(C.AI_ERA_SCALE && C.AI_ERA_SCALE.sciPct > 0 && C.AI_BASE_MODS.sciPct >= 0.10 && C.AI_BASE_MODS.goldPct >= 0.10, '0.7.5/0.7.31b: AI base mods (+10% gold/prod/sci) and per-era scaling mods exist');
   const st = fresh('mech-075-ai'); const p = st.civs[st.playerCiv]; const a = st.civs.find(c => c.id !== p.id);
   st.year = 201; st.turn = 201;
   const ma = G.getMods(st, a);

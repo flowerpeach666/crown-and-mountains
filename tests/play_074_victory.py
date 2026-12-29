@@ -30,8 +30,8 @@ PROFILES = {
     "vhigh": {"id": "vhigh", "base": "wide", "name": "全力高分", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 5},
     "veco": {"id": "veco", "base": "wide", "name": "全力商贸", "focusOrder": ["governance", "expansion", "culture", "military"], "techPref": "economy", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 0, "tradePolicy": "war", "allInTrade": True},
     "vcul": {"id": "vcul", "base": "culture", "name": "全力文教", "focusOrder": ["culture", "governance", "expansion", "military"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 0, "hardCapPerCity": 6, "alliance": True},
-    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True},
-    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.62, "warMode": "conquer", "warStartTurn": 6, "warRatio": 0.85, "warRange": 30, "minDivToWar": 12, "warMinDiv": 16, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.5, "garrisonDiv": 4, "homeDefenseRadius": 3, "allInArmy": True},
+    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5},
+    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5},
 }
 
 # 五局：每种胜利方式各一局，全力冲刺。
@@ -78,7 +78,9 @@ PLAY_JS = r"""
     }
     function corePhaseReady(st, civ, p) {
       if (!p || !p.coreFirst) return true;
-      if (coreCityCount(st, civ) < (p.maxCities || 7)) return false;
+      // 找不到足够空地时（如 5~6 城后无合法建城点）也必须结束核心期，否则永不爆兵（vuni 曾因此 0 兵到终局）。
+      var need = Math.min(p.maxCities || 7, p.coreMinCities || (p.maxCities || 7));
+      if (coreCityCount(st, civ) < need) return false;
       return allCitiesHaveCore(st, civ);
     }
     function minCityDist(st, a, b) {
@@ -451,6 +453,7 @@ PLAY_JS = r"""
         if (!p.noPeace && dur >= 6 && (losing || dur >= 12)) G.tryPeace(st, civ.id, eid);
       });
       if (p.warMode !== 'conquer' || st.turn < p.warStartTurn) return;
+      if (p.blitz) { blitzDiplomacy(st, civ, p); return; }
       if (p.coreFirst) {
         // 宣战推迟到：7 城 + 每城五建筑完成（达成一次后不再回退，避免占领城拖住后续宣战）
         var botD = (window.__bot = window.__bot || {});
@@ -811,7 +814,8 @@ PLAY_JS = r"""
       holds.forEach(function (c) {
         var at = standing(st, civ).filter(function (a) { return a.tile === c.tile; });
         if (at.some(function (a) { return a.__b008Garrison; })) return;
-        var donor = at.filter(function (a) { return !a.__b008Garrison && a.divisions.length >= (p.minDivToWar || 12) + gsize; }).sort(function (a, b) { return b.divisions.length - a.divisions.length; })[0];
+        var donorNeed = ((p.blitz ? (p.blitzGarrisonDonor || 14) : (p.minDivToWar || 12)) + gsize);
+        var donor = at.filter(function (a) { return !a.__b008Garrison && a.divisions.length >= donorNeed; }).sort(function (a, b) { return b.divisions.length - a.divisions.length; })[0];
         if (!donor) return;
         splitOffGarrison(st, civ, donor, gsize);
       });
@@ -953,6 +957,342 @@ PLAY_JS = r"""
       bot.targetBlocked = !!pick.blocked;
       return pick.c;
     }
+    // ===== 0.7.31b blitz（仅 p.blitz 的 vdom / vuni 启用）：忽略占位敌人求路、无 skip、无等待 =====
+    function blitzAllowedTile(st, civ, warSet, t, anyTerritory) {
+      if (!t) return false;
+      if (t.terrain === 'river') {
+        if (t.feature === 'ford' || (t.bridge !== undefined && t.bridge === civ.id)) return true;
+        return (civ.techs || []).indexOf('navigation') >= 0;
+      }
+      var ter = C.TERRAIN[t.terrain];
+      if (!ter || !ter.pass) return false;
+      if (anyTerritory) return true;
+      if (t.owner === null || t.owner === undefined || t.owner === civ.id) return true;
+      return !!warSet[t.owner];
+    }
+    function blitzDijkstraFrom(st, civ, startTile, warSet, anyTerritory) {
+      var n = st.cols * st.rows;
+      var dist = new Array(n); for (var i = 0; i < n; i++) dist[i] = Infinity;
+      if (startTile === null || startTile === undefined || !st.tiles[startTile]) return dist;
+      var heap = [{ i: startTile, d: 0 }]; dist[startTile] = 0;
+      function push(d, i) { heap.push({ d: d, i: i }); var k = heap.length - 1; while (k > 0) { var p = (k - 1) >> 1; if (heap[p].d <= heap[k].d) break; var tmp = heap[p]; heap[p] = heap[k]; heap[k] = tmp; k = p; } }
+      function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = k * 2 + 1, r = l + 1, m = k; if (l < heap.length && heap[l].d < heap[m].d) m = l; if (r < heap.length && heap[r].d < heap[m].d) m = r; if (m === k) break; var tmp = heap[m]; heap[m] = heap[k]; heap[k] = tmp; k = m; } } return top; }
+      while (heap.length) {
+        var top = pop(), u = top.i; if (top.d > dist[u] + 1e-9) continue;
+        var ut = st.tiles[u]; var dirs = (ut.r & 1) ? M.ODD_DIRS : M.EVEN_DIRS;
+        for (var k = 0; k < 6; k++) {
+          var nq = ut.q + dirs[k][0], nr = ut.r + dirs[k][1];
+          if (!M.inBounds(st, nq, nr)) continue;
+          var v = nr * st.cols + nq; var vt = st.tiles[v];
+          if (!blitzAllowedTile(st, civ, warSet, vt, anyTerritory)) continue;
+          var c = G.stepMoveCost(st, u, v, civ.id, false);
+          if (!isFinite(c)) continue;
+          var nd = top.d + c;
+          if (nd < dist[v] - 1e-9) { dist[v] = nd; push(nd, v); }
+        }
+      }
+      return dist;
+    }
+    // 反向 Dijkstra：dist[u] = 从 u 走到 goalTile 的代价（把 ZoC/地形/占领区的入射代价算在正确的方向上）
+    function blitzDistTo(st, civ, goalTile, warSet, anyTerritory) {
+      var n = st.cols * st.rows;
+      var dist = new Array(n); for (var i = 0; i < n; i++) dist[i] = Infinity;
+      if (goalTile === null || goalTile === undefined || !st.tiles[goalTile]) return dist;
+      var heap = [{ i: goalTile, d: 0 }]; dist[goalTile] = 0;
+      function push(d, i) { heap.push({ d: d, i: i }); var k = heap.length - 1; while (k > 0) { var p = (k - 1) >> 1; if (heap[p].d <= heap[k].d) break; var tmp = heap[p]; heap[p] = heap[k]; heap[k] = tmp; k = p; } }
+      function pop() { var top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; var k = 0; for (;;) { var l = k * 2 + 1, r = l + 1, m = k; if (l < heap.length && heap[l].d < heap[m].d) m = l; if (r < heap.length && heap[r].d < heap[m].d) m = r; if (m === k) break; var tmp = heap[m]; heap[m] = heap[k]; heap[k] = tmp; k = m; } } return top; }
+      while (heap.length) {
+        var top = pop(), u = top.i; if (top.d > dist[u] + 1e-9) continue;
+        var ut = st.tiles[u]; var dirs = (ut.r & 1) ? M.ODD_DIRS : M.EVEN_DIRS;
+        for (var k = 0; k < 6; k++) {
+          var nq = ut.q + dirs[k][0], nr = ut.r + dirs[k][1];
+          if (!M.inBounds(st, nq, nr)) continue;
+          var v = nr * st.cols + nq; var vt = st.tiles[v];
+          if (!blitzAllowedTile(st, civ, warSet, vt, anyTerritory)) continue;
+          var c = G.stepMoveCost(st, v, u, civ.id, false);
+          if (!isFinite(c)) continue;
+          var nd = top.d + c;
+          if (nd < dist[v] - 1e-9) { dist[v] = nd; push(nd, v); }
+        }
+      }
+      return dist;
+    }
+    function blitzAdvanceTo(st, civ, army, distTo, isGather) {
+      if (!army || army.mp <= 0) return false;
+      var reach = G.reachableTiles(st, civ.id, army);
+      var cur = distTo[army.tile];
+      var bestD = isFinite(cur) ? cur - 1e-6 : Infinity;
+      var bestT = -1, bestCost = Infinity;
+      Object.keys(reach).forEach(function (k) {
+        var tt = Number(k);
+        if (reach[k].attack) return;
+        var dd = distTo[tt]; if (!isFinite(dd)) return;
+        if (dd < bestD || (Math.abs(dd - bestD) <= 1e-6 && reach[k].cost < bestCost)) { bestD = dd; bestT = tt; bestCost = reach[k].cost; }
+      });
+      if (bestT < 0) return false;
+      var r = G.moveArmy(st, civ.id, army.id, bestT, {});
+      window.__botLast = { kind: isGather ? 'gather' : 'march', ok: !!(r && r.ok), msg: r && r.msg, dest: bestT };
+      return !!(r && r.ok);
+    }
+    function blitzAttackIfPossible(st, civ, p, army, goal) {
+      var reach = G.reachableTiles(st, civ.id, army);
+      var best = null;
+      var cityNeed = (p.blitzCityWin !== undefined) ? Math.max(p.attackThreshold, p.blitzCityWin) : p.attackThreshold;
+      var fieldNeed = (p.blitzFieldWin !== undefined) ? p.blitzFieldWin : 0.62;
+      Object.keys(reach).forEach(function (k) {
+        if (!reach[k].attack) return;
+        var tt = Number(k);
+        ['steady', 'assault', 'flank'].forEach(function (tac) {
+          var pv = G.previewAttack(st, civ.id, army.id, tt, tac);
+          if (!pv || !pv.ok) return;
+          var isCity = pv.kind === 'city';
+          // 只啃锁定目标城：避免一年换一座城，城防每年 +10 回满，永远攻不下。
+          if (isCity && (!goal || tt !== goal.tile)) return;
+          var need = isCity ? cityNeed : fieldNeed;
+          if (pv.winProb < need) return;
+          var sc = pv.winProb * 100 + (isCity ? 30 : 0) + (goal && tt === goal.tile ? (isCity ? 15 : 8) : 0);
+          if (isCity && pv.winProb >= 0.9) sc += (pv.dmgIfWin || 0) * 0.5;
+          if (!best || sc > best.sc) best = { sc: sc, tile: tt, tac: tac, kind: pv.kind, win: pv.winProb };
+        });
+      });
+      if (!best) return false;
+      var r = G.moveArmy(st, civ.id, army.id, best.tile, { tactic: best.tac });
+      window.__botLast = { kind: best.kind === 'city' ? 'siege' : 'field', ok: !!(r && r.ok), msg: r && r.msg, dest: best.tile, tac: best.tac, win: Math.round(best.win * 100) / 100 };
+      return !!(r && r.ok);
+    }
+    function blitzForceAttack(st, civ, p, army, goal) {
+      var reach = G.reachableTiles(st, civ.id, army);
+      var best = null;
+      Object.keys(reach).forEach(function (k) {
+        if (!reach[k].attack) return;
+        var tt = Number(k);
+        ['steady', 'assault', 'flank'].forEach(function (tac) {
+          var pv = G.previewAttack(st, civ.id, army.id, tt, tac);
+          if (!pv || !pv.ok) return;
+          var isCity = pv.kind === 'city';
+          if (isCity && (!goal || tt !== goal.tile)) return;
+          if (pv.winProb < 0.42) return;
+          var sc = pv.winProb * 100 + (isCity ? 20 : 0) + (goal && tt === goal.tile ? 10 : 0);
+          if (!best || sc > best.sc) best = { sc: sc, tile: tt, tac: tac, kind: pv.kind, win: pv.winProb };
+        });
+      });
+      if (!best) return false;
+      var r = G.moveArmy(st, civ.id, army.id, best.tile, { tactic: best.tac });
+      window.__botLast = { kind: 'force', ok: !!(r && r.ok), msg: r && r.msg, dest: best.tile, win: Math.round(best.win * 100) / 100 };
+      return !!(r && r.ok);
+    }
+    function blitzPickGoalFor(st, civ, p, army, usedGoal) {
+      var warSet = {}; (civ.wars || []).forEach(function (id) { warSet[id] = 1; });
+      var anyMap = blitzDijkstraFrom(st, civ, army.tile, warSet, true);
+      var realMap = blitzDijkstraFrom(st, civ, army.tile, warSet, false);
+      var best = null;
+      function consider(c, bonus) {
+        if (!c || usedGoal[c.id] || c.owner === civ.id) return;
+        var real = realMap[c.tile], dd = anyMap[c.tile];
+        if (!isFinite(real) && !isFinite(dd)) return;
+        if (!isFinite(real)) real = dd + 25;
+        var sc = real + bonus;
+        if (!best || sc < best.sc) best = { c: c, sc: sc };
+      }
+      if (p.id === 'vuni') {
+        st.civs.forEach(function (o) {
+          if (!o.alive || o.id === civ.id || !warSet[o.id]) return;
+          o.cities.forEach(function (cid) {
+            var c = G.getCity(st, cid); if (!c) return;
+            consider(c, (c.hp / Math.max(1, c.maxHp)) * 8 + o.cities.length * 6);
+          });
+        });
+      } else {
+        (st.originalCapitals || []).forEach(function (o) {
+          if (o.civId === civ.id) return;
+          var c = G.getCity(st, o.cityId); if (!c) return;
+          if (c.owner === civ.id || c.owner === null || c.owner === undefined) return;
+          var owner = G.getCiv(st, c.owner); if (!owner || !owner.alive) return;
+          consider(c, warSet[c.owner] ? 0 : 6);
+        });
+      }
+      return best ? best.c : null;
+    }
+    function blitzDiplomacy(st, civ, p) {
+      var total = totalDiv(st, civ);
+      if (total >= (p.blitzWarDiv || 24)) window.__armyReady = true;
+      if (!window.__armyReady) return;
+      var main = mainFieldArmy(st, civ);
+      if (!main) return;
+      var warSet = {}; (civ.wars || []).forEach(function (id) { warSet[id] = 1; });
+      if (p.id === 'vuni') {
+        var hasWar = (civ.wars || []).some(function (id) { var o = G.getCiv(st, id); return o && o.alive; });
+        if (hasWar) return;
+        var dm0 = blitzDijkstraFrom(st, civ, main.tile, warSet, true);
+        var cands = st.civs.filter(function (o) { return o.alive && o.id !== civ.id; }).map(function (o) {
+          var cap = originalCapOfCiv(st, o.id) || G.getCity(st, o.cities[0]);
+          return { o: o, d: cap ? dm0[cap.tile] : Infinity, n: o.cities.length };
+        }).filter(function (x) { return isFinite(x.d); });
+        cands.sort(function (a, b) { return (a.n * 12 + a.d) - (b.n * 12 + b.d); });
+        if (cands.length) G.declareWar(st, civ.id, cands[0].o.id);
+        return;
+      }
+      var anyMap = blitzDijkstraFrom(st, civ, main.tile, warSet, true);
+      var realMap = blitzDijkstraFrom(st, civ, main.tile, warSet, false);
+      var pick = null;
+      (st.originalCapitals || []).forEach(function (o) {
+        if (o.civId === civ.id) return;
+        var c = G.getCity(st, o.cityId); if (!c || c.owner === civ.id) return;
+        var owner = G.getCiv(st, c.owner); if (!owner || !owner.alive) return;
+        var dd = anyMap[c.tile]; if (!isFinite(dd)) return;
+        var real = realMap[c.tile];
+        var atWar = !!warSet[c.owner];
+        var sc = (isFinite(real) ? real : dd + 8) + (atWar ? 0 : 4);
+        if (!pick || sc < pick.sc) pick = { c: c, owner: owner, sc: sc, atWar: atWar };
+      });
+      if (pick && !pick.atWar) G.declareWar(st, civ.id, pick.owner.id);
+    }
+    function blitzMergeToward(st, civ, ar, distTo) {
+      // 后队向前队合并：主力/拳头身边常有一圈己方小军团挡路，逐级「并到离目标更近的那支」才能一路汇入。
+      var curD = distTo[ar.tile];
+      if (!isFinite(curD)) curD = Infinity;
+      var cands = [];
+      var others = standing(st, civ);
+      for (var oi = 0; oi < others.length; oi++) {
+        var oa = others[oi];
+        if (oa.id === ar.id) continue;
+        if (M.tileDist(st, oa.tile, ar.tile) > 7) continue;
+        if (oa.tile === ar.tile) continue;
+        var od = distTo[oa.tile]; if (!isFinite(od)) continue;
+        if (od > curD + 1e-6) continue;
+        if (oa.__b008Garrison) continue;
+        cands.push({ tile: oa.tile, od: od, n: oa.divisions.length });
+      }
+      if (!cands.length) return false;
+      cands.sort(function (a, b) { return a.od - b.od || b.n - a.n; });
+      for (var ci = 0; ci < cands.length; ci++) {
+        var mpth = G.findPath(st, civ.id, ar.tile, cands[ci].tile, {});
+        if (!mpth || mpth.cost > ar.mp) continue;
+        var rr = G.moveArmy(st, civ.id, ar.id, cands[ci].tile, { merge: true });
+        if (rr && rr.ok) { var bb = (window.__bot = window.__bot || {}); bb.merges = (bb.merges || 0) + 1; window.__botLast = { kind: 'merge', ok: true, msg: rr.msg, dest: cands[ci].tile }; return true; }
+      }
+      return false;
+    }
+    function blitzMilitary(st, civ, p) {
+      ensureGarrisons(st, civ, p);
+      var all = standing(st, civ);
+      if (!all.length) { window.__armyReady = false; return; }
+      var field = fieldArmies(st, civ);
+      var allTotal = 0; all.forEach(function (a) { allTotal += a.divisions.length; });
+      if (!window.__armyReady && allTotal >= (p.blitzWarDiv || 24)) window.__armyReady = true;
+      var bot = (window.__bot = window.__bot || {});
+      var warSet = {}; (civ.wars || []).forEach(function (id) { warSet[id] = 1; });
+      var fieldSorted = field.slice().sort(function (a, b) { return b.divisions.length - a.divisions.length; });
+      var atWar = (civ.wars || []).some(function (id) { var o = G.getCiv(st, id); return o && o.alive; });
+      // 出拳的「拳头」：每支 ≥ blitzStackMin 师，最多 blitzMaxStacks 支，分别锁定不同城市同时围城。
+      var minStack = p.blitzStackMin || 30;
+      var maxStacks = p.blitzMaxStacks || 4;
+      // 拆军：大军团拆成多个 ~blitzSplitSize 的攻城拳头，多城同时围城（城防每年 +10，单拳头一年换一城永远打不下）。
+      // 小拳头每年只按自身规模折损 6~9%，绝对损失远小于 60+ 师的大堆。
+      var splitAbove = p.blitzSplitAbove || 34;
+      var splitSize = p.blitzSplitSize || 18;
+      if (window.__armyReady && atWar) {
+        for (var bi = 0; bi < fieldSorted.length; bi++) {
+          var ba = fieldSorted[bi];
+          if (ba.__b008Garrison) continue;
+          for (var guard = 0; guard < 6; guard++) {
+            if (ba.divisions.length <= splitAbove) break;
+            var nStrike = 0;
+            standing(st, civ).forEach(function (x) { if (!x.__b008Garrison && x.divisions.length >= minStack) nStrike++; });
+            if (nStrike >= maxStacks) break;
+            var ranked = ba.divisions.map(function (d, ii) { return { d: d, mv: armyDivMove(st, d) }; });
+            ranked.sort(function (x, y) { return y.mv - x.mv; });
+            var picked = ranked.slice(0, splitSize).map(function (x) { return x.d; });
+            if (ba.divisions.length - picked.length < 6) break;
+            picked.forEach(function (d) { var ii = ba.divisions.indexOf(d); if (ii >= 0) ba.divisions.splice(ii, 1); });
+            var na = G._internal.newArmy(st, civ.id, ba.tile);
+            na.divisions = picked;
+            na.mp = G.maxArmyMP(st, na);
+          }
+        }
+        field = fieldArmies(st, civ);
+        fieldSorted = field.slice().sort(function (a, b) { return b.divisions.length - a.divisions.length; });
+      }
+      var strikes = [];
+      if (window.__armyReady && atWar) {
+        for (var si = 0; si < fieldSorted.length && strikes.length < maxStacks; si++) {
+          if (fieldSorted[si].__b008Garrison) continue;
+          if (fieldSorted[si].divisions.length >= minStack) strikes.push(fieldSorted[si]);
+        }
+        if (!strikes.length) {
+          for (var sj = 0; sj < fieldSorted.length; sj++) { if (!fieldSorted[sj].__b008Garrison) { strikes.push(fieldSorted[sj]); break; } }
+        }
+      }
+      // 打残的拳头退出攻坚序列（留给二线军团并回去），避免残师原地等死。
+      var aliveStrikes = [];
+      strikes.forEach(function (a) {
+        if (a.divisions.length < Math.max(4, minStack * 0.55)) { a.__blitzGoal = null; return; }
+        aliveStrikes.push(a);
+      });
+      strikes = aliveStrikes;
+      if (window.__armyReady && atWar && !strikes.length) {
+        for (var sk = 0; sk < fieldSorted.length; sk++) { if (!fieldSorted[sk].__b008Garrison) { strikes.push(fieldSorted[sk]); break; } }
+      }
+      // blitzStickyGoal=false：每年重选最近目标（vuni 初版实测最佳；锁定目标对 vdom 无益）
+      if (p.blitzStickyGoal === false) strikes.forEach(function (a) { a.__blitzGoal = null; });
+      // 目标锁定：攻下或易主之前不换目标（否则每年换城，城防 +10/年永远打不下来）。
+      var usedGoal = {};
+      strikes.forEach(function (a) {
+        var g = a.__blitzGoal ? G.getCity(st, a.__blitzGoal) : null;
+        var ok = !!(g && g.owner !== civ.id && g.owner !== null && g.owner !== undefined);
+        if (ok) { var ow = G.getCiv(st, g.owner); ok = !!(ow && ow.alive && warSet[ow.id]); }
+        if (ok && p.id !== 'vuni' && !isOriginalCapitalCity(st, g)) ok = false;
+        if (ok && !usedGoal[g.id]) usedGoal[g.id] = 1; else a.__blitzGoal = null;
+      });
+      strikes.forEach(function (a) {
+        if (a.__blitzGoal) return;
+        var g = blitzPickGoalFor(st, civ, p, a, usedGoal);
+        if (g) { a.__blitzGoal = g.id; usedGoal[g.id] = 1; }
+      });
+      // 二线军团向最近的拳头靠拢（能并则并，否则沿最短路逐级靠拢）。
+      // 未开战/未 ready 时也要向最大的一支（未来主力）汇合，否则开战时兵力还是散的。
+      var gatherHosts = strikes.length ? strikes : (fieldSorted.length ? [fieldSorted[0]] : []);
+      if (gatherHosts.length) {
+        var strikeMaps = [];
+        var strikeIds = {};
+        gatherHosts.forEach(function (s) {
+          strikeIds[s.id] = 1;
+          strikeMaps.push({ id: s.id, dist: blitzDistTo(st, civ, s.tile, warSet, false) });
+        });
+        fieldSorted.forEach(function (a) {
+          if (strikeIds[a.id]) return;
+          var ar = G.getArmy(st, a.id); if (!ar || ar.mp <= 0) return;
+          var best = null;
+          strikeMaps.forEach(function (sm) {
+            if (!G.getArmy(st, sm.id)) return;
+            var dd = sm.dist[ar.tile]; if (!isFinite(dd)) return;
+            if (!best || dd < best.d) best = { d: dd, id: sm.id, map: sm.dist };
+          });
+          if (!best) return;
+          var host = G.getArmy(st, best.id);
+          if (host) {
+            var pp = G.findPath(st, civ.id, ar.tile, host.tile, {});
+            if (pp && pp.cost <= ar.mp) { G.moveArmy(st, civ.id, a.id, host.tile, { merge: true }); return; }
+          }
+          if (blitzMergeToward(st, civ, ar, best.map)) return;
+          blitzAdvanceTo(st, civ, ar, best.map, true);
+        });
+      }
+      // 各拳头行动：先攻城（只打锁定目标），再向目标推进，被彻底堵死时强行攻击。
+      strikes.forEach(function (a) {
+        var army = G.getArmy(st, a.id);
+        if (!army || army.mp <= 0) return;
+        var goal = army.__blitzGoal ? G.getCity(st, army.__blitzGoal) : null;
+        if (!goal || goal.owner === civ.id) return;
+        if (blitzAttackIfPossible(st, civ, p, army, goal)) { bot.stuck = 0; return; }
+        var distTo = blitzDistTo(st, civ, goal.tile, warSet, false);
+        if (blitzAdvanceTo(st, civ, army, distTo, false)) { bot.stuck = 0; return; }
+        if (blitzForceAttack(st, civ, p, army, goal)) { bot.stuck = 0; return; }
+      });
+      var topGoal = null;
+      for (var gi = 0; gi < strikes.length; gi++) { var ga = G.getArmy(st, strikes[gi].id); if (ga && ga.__blitzGoal) { topGoal = ga.__blitzGoal; break; } }
+      bot.targetId = topGoal; bot.targetBlocked = false; bot.skip = {}; bot.waitCount = 0;
+    }
     function allInMilitary(st, civ, p) {
       ensureGarrisons(st, civ, p);
       var all = standing(st, civ);
@@ -981,7 +1321,8 @@ PLAY_JS = r"""
       if (!(civ.wars || []).length) return;
       var fieldNow = fieldArmies(st, civ);
       var fieldNowTotal = 0; fieldNow.forEach(function (a) { fieldNowTotal += a.divisions.length; });
-      if (fieldNow.length > 1 && main.divisions.length < fieldNowTotal * (p.gatherRatio || 0.6)) {
+      var gatherRatio = (p.gatherRatio !== undefined && p.gatherRatio !== null) ? p.gatherRatio : 0.6;
+      if (fieldNow.length > 1 && main.divisions.length < fieldNowTotal * gatherRatio) {
         bot.waitCount = (bot.waitCount || 0) + 1;
         if (bot.waitCount <= 4) return;
       } else bot.waitCount = 0;
@@ -1012,7 +1353,7 @@ PLAY_JS = r"""
       cultureTurn(st, civ, p);
       religionTurn(st, civ, p);
       greatTurn(st, civ, p);
-      if (p.allInArmy) allInMilitary(st, civ, p); else militaryTurn(st, civ, p);
+      if (p.allInArmy) { if (p.blitz) blitzMilitary(st, civ, p); else allInMilitary(st, civ, p); } else militaryTurn(st, civ, p);
     };
     window.__bestEventChoice = function () {
       var st = LC.state; if (!st || !st.pendingEvent) return 0;

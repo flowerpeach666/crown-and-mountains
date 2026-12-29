@@ -71,9 +71,9 @@ function fresh(seed) { const st = G.newGame(seed || 'rp26'); while (st.pendingEv
 {
   const st = fresh('rp26-cap'); const civ = st.civs[st.playerCiv];
   const cap0 = LC.AI.divisionCap(st, civ);
-  ok(cap0 === 18 + civ.cities.length * 7, 'B9: AI division cap = 18 + 7/city + 7/era (era 0 here -> ' + cap0 + ')');
+  ok(cap0 === 12 + civ.cities.length * 5, 'B9: AI division cap = 12 + 5/city + 4/era, capped at 60 (era 0 here -> ' + cap0 + ')');
   const cap1 = LC.AI.divisionCap({ year: 121, cvs: [] }, { cities: [1, 2, 3, 4, 5] });
-  ok(cap1 === 18 + 5 * 7 + 3 * 7, 'B9: AI division cap grows with cities and era (got ' + cap1 + ')');
+  ok(cap1 === 12 + 5 * 5 + 3 * 4, 'B9: AI division cap grows with cities and era (got ' + cap1 + ')');
 }
 
 // B9 占领区民怨：直接调用 captureCity 看新占省民怨上涨（>=20）
@@ -88,7 +88,7 @@ function fresh(seed) { const st = G.newGame(seed || 'rp26'); while (st.pendingEv
   try { msg = G.captureCity(st, civ, fakeArmy, foeCity, foe); } catch (e) { err = e; }
   ok(!err && typeof msg === 'string', 'B9: captureCity runs cleanly');
   const prov2 = G.provinceOfCity(st, foeCity);
-  ok(!!prov2 && (prov2.unrest || 0) >= before + 20, 'B9: newly captured province gains >=20 unrest (' + before + ' -> ' + (prov2 ? (prov2.unrest || 0) : 'n/a') + ')');
+  ok(!!prov2 && (prov2.unrest || 0) >= before + 12, 'B9: newly captured province gains >=12 unrest (0.7.31b tuning) (' + before + ' -> ' + (prov2 ? (prov2.unrest || 0) : 'n/a') + ')');
 }
 
 // B10 教派圣礼：每个教派一项独特的主动动作（20 信仰，冷却 5 年）

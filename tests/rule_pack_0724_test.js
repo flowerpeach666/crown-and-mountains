@@ -114,7 +114,7 @@ function freeCourtier(st, civ, except) {
   w = G.declareWar(st, civ.id, foe.id, 'tribute');
   ok(w.ok && civ.prestige === 28 && Math.abs(civ.stability - 59) < 1e-6 && civ.warGoals[foe.id].goal === 'tribute', 'war: tribute goal costs 2 prestige / 1 stability');
   civ.warExhaustion = 0; civ.stability = 60;
-  for (let i = 0; i < 40; i++) G.processWarWeariness(st);
+  for (let i = 0; i < 60; i++) G.processWarWeariness(st);
   ok(civ.warExhaustion === 60 && civ.stability < 60, 'war: weariness accrues yearly and starts hurting stability at 60');
   G.setPeace(st, civ.id, foe.id, true);
   G.processWarWeariness(st);

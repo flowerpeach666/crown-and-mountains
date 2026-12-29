@@ -3990,9 +3990,9 @@
     { id: 'ai_agrarian', name: '农本传统', desc: '粮食+10%、人口增长+5%。', mods: { foodPct: 0.10, growthPct: 0.05 } },
     { id: 'ai_builder', name: '营造传统', desc: '生产+10%、城防+5%。', mods: { prodPct: 0.10, cityDefPct: 0.05 } }
   ];
-  var AI_BASE_MODS = { goldPct: 0.14, prodPct: 0.14, sciPct: 0.14, foodPct: 0.06, growthPct: 0.04, manpowerPct: 0.08, armyAtkPct: 0.03, armyDefPct: 0.04 };
+  var AI_BASE_MODS = { goldPct: 0.10, prodPct: 0.10, sciPct: 0.10, foodPct: 0.06, growthPct: 0.04, manpowerPct: 0.08, armyAtkPct: 0.03, armyDefPct: 0.04 };
   // 0.7.5 AI 时代成长修正：每进一个时代（40 年）再加一档，让中后期 AI 有竞争力
-  var AI_ERA_SCALE = { goldPct: 0.03, prodPct: 0.03, sciPct: 0.03, foodPct: 0.02, growthPct: 0.015, manpowerPct: 0.03, armyAtkPct: 0.015, armyDefPct: 0.015 };
+  var AI_ERA_SCALE = { goldPct: 0.02, prodPct: 0.02, sciPct: 0.02, foodPct: 0.02, growthPct: 0.015, manpowerPct: 0.03, armyAtkPct: 0.015, armyDefPct: 0.015 };
 
   // 每时代两次危机（每 20 年一次；第 1 次在时代中段，第 2 次在时代末并与时代评定同一回合）
   var ERA_CRISES = [
@@ -4370,8 +4370,9 @@
     { id: 'zhongzhang', name: '终章', goal: '第 161–200 年：终局之战，第 200 年结算列国最高分', event: {
       title: '时代 · 终章', text: '百年经营，到了终章。最后四十年，是收官、定鼎，还是被后来者超越，全看你了。' } }
   ];
+  // 0.7.31b 温和档：文化胜利 65%城/30%份额/3奇观 + 列国替代胜利第 121 年才结算，避免 AI 在 80–150 年靠文化提前收官
   var ECONOMIC_VICTORY = { sharePct: 40, holdYears: 5, minSurplus: 8, minRoutes: 4, minYear: 81 };
-  var CULTURE_VICTORY = { cityPct: 60, sharePct: 25, holdYears: 5, minWonders: 2, minYear: 81 };
+  var CULTURE_VICTORY = { cityPct: 65, sharePct: 30, holdYears: 5, minWonders: 3, minYear: 81 };
   var FOCUS_RUSH_COST = 25;
 
   // 0.6 新手教程：每节都用「是什么 / 有什么用 / 怎么用」讲清一个系统
