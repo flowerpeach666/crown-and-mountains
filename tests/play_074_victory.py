@@ -30,8 +30,8 @@ PROFILES = {
     "vhigh": {"id": "vhigh", "base": "wide", "name": "全力高分", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 5},
     "veco": {"id": "veco", "base": "wide", "name": "全力商贸", "focusOrder": ["governance", "expansion", "culture", "military"], "techPref": "economy", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 0, "tradePolicy": "war", "allInTrade": True},
     "vcul": {"id": "vcul", "base": "culture", "name": "全力文教", "focusOrder": ["culture", "governance", "expansion", "military"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 0, "hardCapPerCity": 6, "alliance": True},
-    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5},
-    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5},
+    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5, "archerCav": True, "engineer": True, "engineerMax": 4},
+    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5, "archerCav": True, "engineer": True, "engineerMax": 4},
 }
 
 # 五局：每种胜利方式各一局，全力冲刺。
@@ -91,6 +91,15 @@ PLAY_JS = r"""
     function tplsOf(st, civ) { return civ.templates.map(function (id) { return st.templates[id]; }).filter(function (t) { return t && G.templateAvailable(st, civ, t); }); }
     function tplsFor(st, civ, p) {
       var ts = tplsOf(st, civ);
+      if (p.archerCav) {
+        var ac = ts.filter(function (t) { return t.name === '弓骑队'; });
+        if (ac.length) {
+          // 0.7.32：马够才用弓骑队（6骑×2马=12 马/队）；不够就回退旧模板，别因为缺马卡死征募
+          var needH = (G.recruitResourceNeed(ac[0].comp).horse) || 0;
+          var haveH = (civ.strategic && civ.strategic.horse) || 0;
+          if (haveH >= Math.max(needH, p.archerCavHorseMin || 12)) return ac;
+        }
+      }
       if (profBase(p) === 'conquest' && p.lightCav) {
         ts = ts.filter(function (t) {
           if ((t.comp.heavy || 0) > 0) return false;
@@ -136,6 +145,12 @@ PLAY_JS = r"""
       if ((civ.techs || []).indexOf('riding') < 0) return;
       var has = civ.templates.some(function (id) { var t = st.templates[id]; return t && t.name === '轻骑队'; });
       if (!has) G.addTemplate(st, civ, '轻骑队', { cavalry: 2 });
+    }
+    // 0.7.32 B-008 新策略：弓骑混编编制（单项上限6、总12 → 6 弓 + 6 骑）
+    function ensureArcherCav(st, civ, p) {
+      if (!p.archerCav) return;
+      var has = civ.templates.some(function (id) { var t = st.templates[id]; return t && t.name === '弓骑队'; });
+      if (!has) G.addTemplate(st, civ, '弓骑队', { archer: 6, cavalry: 6 });
     }
     function originalCapOfCiv(st, civId) {
       var o = (st.originalCapitals || []).filter(function (x) { return x.civId === civId; })[0];
@@ -237,8 +252,8 @@ PLAY_JS = r"""
       var ts = C.TECHS.filter(function (t) { return G.techAvailable(civ, t); });
       if (!ts.length) return;
       if (p.coreFirst) {
-        // 五建筑的前置科技：兵营需青铜铸造、城墙需营造术
-        var needTech = ['bronze', 'masonry'];
+        // 五建筑的前置科技：兵营需青铜铸造、城墙需营造术；弓骑队还要骑术
+        var needTech = p.archerCav ? ['bronze', 'masonry', 'riding'] : ['bronze', 'masonry'];
         for (var ct = 0; ct < needTech.length; ct++) {
           if ((civ.techs || []).indexOf(needTech[ct]) < 0) {
             var pickT = ts.filter(function (t) { return t.id === needTech[ct]; })[0];
@@ -293,7 +308,7 @@ PLAY_JS = r"""
         .forEach(function (c) { if (n < 2 && civ.gold >= p.trainGold + 20) { if (G.trainChar(st, civ, c.id).ok) n++; } });
       if (civ.gold >= p.seekGold) G.seekTalent(st, civ.id);
     }
-    function moveSettlers(st, civ) {
+    function moveSettlers(st, civ, p) {
       var settlers = st.armies.filter(function (a) { return a.owner === civ.id && a.settler && !a.engineer; });
       settlers.forEach(function (a) {
         if (!G.getArmy(st, a.id)) return;
@@ -304,7 +319,13 @@ PLAY_JS = r"""
           if (G.canFoundCity(st, civ.id, i) && !st.armies.some(function (x) { return x.tile === i; })) sites.push(i);
         }
         if (!sites.length) return;
-        sites.sort(function (x, y) { return M.tileDist(st, a.tile, x) - M.tileDist(st, a.tile, y); });
+        if (p && p.archerCav) {
+          // 0.7.32：弓骑队要马——爆铺选点优先靠「牧马地」一格（占了能建军马场产马）
+          var hn = function (ti) { return M.neighborsOfTile(st, ti).some(function (nb) { return st.tiles[nb] && st.tiles[nb].feature === 'horse'; }); };
+          sites.sort(function (x, y) { return (M.tileDist(st, a.tile, x) - (hn(x) ? 5 : 0)) - (M.tileDist(st, a.tile, y) - (hn(y) ? 5 : 0)); });
+        } else {
+          sites.sort(function (x, y) { return M.tileDist(st, a.tile, x) - M.tileDist(st, a.tile, y); });
+        }
         for (var si = 0; si < Math.min(6, sites.length); si++) {
           var p = G.findPath(st, civ.id, a.tile, sites[si], { settler: true }); if (!p || p.path.length < 2) continue;
           var acc = 0, last = -1;
@@ -315,6 +336,49 @@ PLAY_JS = r"""
           return;
         }
       });
+    }
+    // 0.7.32 B-008 新策略：不造兵的时候造工程队，自动挑地块改良
+    var IMP_BY_FEATURE = { iron: 'ironworks', horse: 'horsefarm', salt: 'saltwell', grain: 'stategranary', scholar: 'shuyuan' };
+    function pickImprovement(st, civ, t) {
+      if (!t || t.improvement || t.wonder || G.cityCenterAt(st, t.i)) return null;
+      if (t.owner !== civ.id) return null;
+      if (t.feature && IMP_BY_FEATURE[t.feature] && G.improvementAllowed(t, IMP_BY_FEATURE[t.feature])) return IMP_BY_FEATURE[t.feature];
+      var order = ['farm', 'pasture', 'mine', 'lumber'];
+      for (var i = 0; i < order.length; i++) if (G.improvementAllowed(t, order[i])) return order[i];
+      return null;
+    }
+    function engineerCount(st, civ) {
+      var n = st.armies.filter(function (a) { return a.owner === civ.id && a.engineer; }).length;
+      citiesOf(st, civ).forEach(function (c) { c.queue.forEach(function (q) { if (q.kind === 'engineer') n++; }); });
+      return n;
+    }
+    function engineerTurn(st, civ, p) {
+      if (!p.engineer) return;
+      var engs = st.armies.filter(function (a) { return a.owner === civ.id && a.engineer; });
+      for (var i = 0; i < engs.length; i++) {
+        var a = G.getArmy(st, engs[i].id); if (!a || a.mp <= 0) continue;
+        var cur = st.tiles[a.tile];
+        if (cur && cur.owner === civ.id) {
+          var id0 = pickImprovement(st, civ, cur);
+          if (id0 && G.buildImprovement(st, civ, a, id0).ok) continue;
+        }
+        if (a.mp <= 0) continue;
+        var reach = G.reachableTiles(st, civ.id, a);
+        var keys = Object.keys(reach || {}), pick = -1, pickScore = -1;
+        for (var ks = 0; ks < keys.length; ks++) {
+          var ti = Number(keys[ks]), tt = st.tiles[ti]; if (!tt) continue;
+          var imp = pickImprovement(st, civ, tt); if (!imp) continue;
+          var sc = (tt.feature ? 3 : 1) * 100 - M.tileDist(st, a.tile, ti);
+          if (sc > pickScore) { pickScore = sc; pick = ti; }
+        }
+        if (pick >= 0) {
+          var mr = G.moveArmy(st, civ.id, a.id, pick);
+          if (mr && mr.ok) {
+            var na = G.getArmy(st, a.id);
+            if (na) { var id2 = pickImprovement(st, civ, st.tiles[pick]); if (id2) G.buildImprovement(st, civ, na, id2); }
+          }
+        }
+      }
     }
     function tryWonder(st, civ, city, p) {
       var ws = C.WONDERS.filter(function (w) { return G.wonderBuildable(st, civ, city, w).ok && civ.gold >= w.gold + (p.wonderReserve || 0); });
@@ -421,7 +485,9 @@ PLAY_JS = r"""
             if (corePhaseReady(st, civ, p)) botC2.coreDone = true;
             else return; // 等前置科技（青铜铸造/营造术）或营造队列腾位
           }
-          recruit(0);
+          if (recruit(0)) return;
+          // 0.7.32：不造兵的时候造工程队（上限 engineerMax），由 engineerTurn 派去改良地块
+          if (p.engineer && engineerCount(st, civ) < (p.engineerMax || 4) && G.queueEngineer(st, civ, city.id).ok) return;
           return;
         }
         if (divNow < cities.length * 7 + 3 && recruit(p.goldReserve)) return;
@@ -1340,12 +1406,14 @@ PLAY_JS = r"""
       var civ = st.civs[st.playerCiv]; if (!civ || !civ.alive) return;
       var p = window.__prof;
       ensureLightCav(st, civ, p);
+      ensureArcherCav(st, civ, p);
       chooseFocus(st, civ, p);
       chooseResearch(st, civ, p);
       assignCourt(st, civ);
       citiesOf(st, civ).forEach(function (city) { cityTurn(st, civ, city, p); });
       trainSeek(st, civ, p);
-      moveSettlers(st, civ);
+      moveSettlers(st, civ, p);
+      engineerTurn(st, civ, p);
       diplomacy(st, civ, p);
       allianceTurn(st, civ, p);
       tradeTurn(st, civ, p);
