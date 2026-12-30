@@ -465,10 +465,6 @@ rep_opt("""  region.forEach(function (t) {
     var eo = effOwner[t.i]; if (eo === undefined) return;
     if (!__tileSeen(t.i)) return;""")
 
-rep_opt("""      if (en === eo) continue;
-      if (en !== undefined && nb < t.i) continue;""", """      if (en === eo) continue;
-      if (en !== undefined && nb < t.i) continue;
-      if (!__tileSeen(nb)) continue;""")
 
 rep_opt("var mtTiles = region.filter(function (t) { return t.terrain === 'mountain'; });",
     "var mtTiles = region.filter(function (t) { return t.terrain === 'mountain' && __tileSeen(t.i); });")

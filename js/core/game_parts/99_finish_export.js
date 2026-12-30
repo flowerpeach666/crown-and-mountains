@@ -51,7 +51,7 @@
     tutorialTasks: tutorialTasks, checkTutorial: checkTutorial,
     strategicProduction: strategicProduction, strategicUpkeep: strategicUpkeep, strategicSummary: strategicSummary,
     sellStrategic: sellStrategic, sellStrategicOutput: sellStrategicOutput, setGrainRatio: setGrainRatio, resourcePrice: resourcePrice,
-    recruitResourceNeed: recruitResourceNeed, resourcePointGrade: resourcePointGrade,
+    recruitResourceNeed: recruitResourceNeed, resourcePointGrade: resourcePointGrade, featureRevealed: featureRevealed, resourceRevealed: resourceRevealed, featureResource: featureResource,
     armySupplyInfo: armySupplyInfo, frontTiles: frontTiles, tileOnFrontline: tileOnFrontline, processArmyWarState: processArmyWarState,
     // 0.7.24 防守方略 / 补给线路 / 水师封锁
     DEF_STANCES: DEF_STANCES, DEF_STANCE_ORDER: DEF_STANCE_ORDER, defStanceOf: defStanceOf, defFormationOf: defFormationOf, setDefenseOrders: setDefenseOrders,

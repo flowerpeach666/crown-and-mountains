@@ -374,11 +374,16 @@ function makeWonderSite(st, civ, city, wonderId) {
     if (t.owner === null && C.FEATURES[t.feature] && C.FEATURES[t.feature].mods.prodPct) { featTile = t; break; }
   }
   if (featTile) {
+    const rid = C.RESOURCE_FEATURE_RES[featTile.feature];
     const before = G.getMods(st, civ).prodPct;
     featTile.owner = civ.id;
     const after = G.getMods(st, civ).prodPct;
-    ok(Math.abs((after - before) - C.FEATURES[featTile.feature].mods.prodPct) < 1e-9, 'owning a strategic feature grants its national bonus');
-    featTile.owner = null;
+    ok(Math.abs(after - before) < 1e-9, '0.7.32: strategic point bonus is hidden before its reveal tech');
+    const __tech = C.RESOURCES[rid].revealTech, __n = civ.techs.length; civ.techs.push(__tech);
+    const after2 = G.getMods(st, civ).prodPct;
+    const __tm = (C.TECH_BY_ID[__tech] && C.TECH_BY_ID[__tech].mods.prodPct) || 0;
+    ok(Math.abs((after2 - before) - C.FEATURES[featTile.feature].mods.prodPct - __tm) < 1e-9, '0.7.32: owning a discovered strategic point grants its national bonus');
+    civ.techs.length = __n; featTile.owner = null;
   }
   // 战前评估 + 三种战术 + 三阶段会战
   const pair = (function () {

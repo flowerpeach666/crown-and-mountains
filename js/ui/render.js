@@ -399,14 +399,16 @@
     var pcvT = st.civs[st.playerCiv];
     if (pcvT && pcvT.seen && !pcvT.seen[idx]) return '<b>未探明</b><span class="faint"> · 派军队靠近以揭开迷雾</span>';
     var t = st.tiles[idx], ter = C.TERRAIN[t.terrain], y = ter.yields;
+    // 0.7.32 战略点与战略资源合并：未研究对应科技的资源点不透露名字/加成
+    var __frHidden = !!(t.feature && G.featureRevealed && !G.featureRevealed(st, pcvT, t.feature));
     var out = [];
-    out.push('<b>' + ter.name + '</b>' + (t.feature ? ' · <span style="color:' + (C.FEATURES[t.feature] ? C.FEATURES[t.feature].color : '#fff') + '">' + esc(C.FEATURES[t.feature] ? C.FEATURES[t.feature].name : t.feature) + '</span>' : ''));
+    out.push('<b>' + ter.name + '</b>' + (t.feature && !__frHidden ? ' · <span style="color:' + (C.FEATURES[t.feature] ? C.FEATURES[t.feature].color : '#fff') + '">' + esc(C.FEATURES[t.feature] ? C.FEATURES[t.feature].name : t.feature) + '</span>' : ''));
     if (t.owner !== null) {
       var c = st.civs[t.owner];
       if (c) out.push('<span class="dot" style="background:' + c.color + ';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px"></span>' + esc(c.name) + ' · 领地');
     } else if (ter.pass) out.push('无主之地');
     if (t.owner !== null) {
-      var featY = t.feature && C.FEATURES[t.feature] && C.FEATURES[t.feature].tileYield;
+      var featY = (!__frHidden) && t.feature && C.FEATURES[t.feature] && C.FEATURES[t.feature].tileYield;
       var fy = featY || {};
       out.push('产出：粮 ' + (y.food + (fy.food || 0)) + ' · 产 ' + (y.prod + (fy.prod || 0)) + ' · 金 ' + (y.gold + (fy.gold || 0)) + (fy.sci ? ' · 研 ' + fy.sci : ''));
     }
@@ -414,7 +416,7 @@
     if (ter.pass) out.push('<span class="faint">行军消耗 ' + ter.move + '</span>');
     var rs = riverSummary(st, idx);
     if (rs) out.push((rs === 2 ? '<span style="color:#9ad0f5">濒临大河</span>（无渡口不可渡）' : '<span style="color:#9ad0f5">濒临小河</span>（可涉渡）') + (t.feature === 'ford' ? ' · <b>渡口</b>' : ''));
-    if (t.feature && C.FEATURES[t.feature]) out.push('<span class="small">' + esc(C.FEATURES[t.feature].desc) + '</span>');
+    if (t.feature && !__frHidden && C.FEATURES[t.feature]) out.push('<span class="small">' + esc(C.FEATURES[t.feature].desc) + '</span>');
     if (t.road) out.push('<span class="faint">驰道：进入此格少耗 1 行军力</span>');
     if (t.improvement && C.IMPROVEMENTS[t.improvement]) out.push('改良：<b>' + esc(C.IMPROVEMENTS[t.improvement].name) + '</b> · ' + esc(C.IMPROVEMENTS[t.improvement].desc));
     var center = G.cityCenterAt(st, idx);
@@ -1254,9 +1256,12 @@
     }
     // 0.7.22 政治模式才画通用资源/改良/地貌徽记；关系/省份/军团模式只留模式层，资源模式用自己的标记
     if (R.showRes !== false && mode === 'political') {
+      var __pcvR = st.civs[st.playerCiv];
       for (i = 0; i < st.tiles.length; i++) {
         var tf = st.tiles[i];
         var timp = tf.improvement ? C.IMPROVEMENTS[tf.improvement] : null;
+        // 0.7.32 战略点与战略资源合并：资源点没研究对应科技 = 未发现，不画徽记
+        if (tf.feature && !G.featureRevealed(st, __pcvR, tf.feature)) continue;
         // 特殊改良已经覆盖同一资源时只画改良徽记，避免「牧马地 + 军马场」等出现两个同字图标
         if (tf.feature && !(timp && timp.feature === tf.feature)) { var c3 = centerOf(tf); drawFeature(ctx, st, tf, c3.x, c3.y, S); }
       }

@@ -13,6 +13,15 @@
     var def = C.RESOURCES[rid]; if (!def) return false;
     return !def.revealTech || (civ.techs || []).indexOf(def.revealTech) >= 0;
   }
+  // 0.7.32 战略点与战略资源合并：资源型战略点（铁/马/盐/粮/文脉）要先研究对应科技才“发现”。
+  function featureRevealed(st, civ, feature) {
+    if (!feature || !civ) return true;
+    var rid = featureResource(feature);
+    if (rid) return resourceRevealed(civ, rid);
+    var f = C.FEATURES && C.FEATURES[feature];
+    if (f && f.revealTech) return (civ.techs || []).indexOf(f.revealTech) >= 0;
+    return true;
+  }
   function featureResource(feature) { return (C.RESOURCE_FEATURE_RES || {})[feature] || null; }
   function resourcePointGrade(t) {
     var defs = C.RESOURCE_GRADES || {};

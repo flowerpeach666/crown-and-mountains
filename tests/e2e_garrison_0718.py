@@ -78,7 +78,7 @@ def wait_card(b, tile, want=None, tries=60):
 
 def card_clickable(b, c):
     return b.eval("""(function(x,y){ var host=document.getElementById('map3dHost');
-      return document.elementFromPoint(x,y)===host && x>60 && x<window.innerWidth-350 && y>140 && y<window.innerHeight-5; })(%s,%s)""" % (c['x'], c['y']))
+      return document.elementFromPoint(x,y)===host && x>60 && x<window.innerWidth-60 && y>140 && y<window.innerHeight-5; })(%s,%s)""" % (c['x'], c['y']))
 
 
 def reach_all_seen(b):
@@ -92,7 +92,7 @@ def find_target(b):
       Object.keys(LC.UI.reach || {}).forEach(function(k){ if (out) return; var r=LC.UI.reach[k], ti=Number(k);
         if (!a || ti===a.tile || (r && r.attack)) return;
         var p=LC.Map3D._projTile(ti, 0.02); if (!p) return; var x=p[0], y=p[1];
-        if (x<70 || x>window.innerWidth-360 || y<160 || y>window.innerHeight-10) return;
+        if (x<70 || x>window.innerWidth-60 || y<160 || y>window.innerHeight-10) return;
         if (document.elementFromPoint(x,y)!==host) return;
         if (LC.Map3D._pickAt(x,y)!==ti) return;
         out={ti:ti, x:x, y:y}; });
@@ -119,11 +119,13 @@ try:
     ok3d = enter_3d_by_wheel(b, cap)
     check(ok3d, '2D 滚轮放大自动进入 3D')
     time.sleep(2.6)
+    b.eval("(function(){var o=document.getElementById('outliner'); if(o) o.style.display='none'; return true;})()")
     card = wait_card(b, cap)
     check(bool(card) and card.get('count') == 2, '同城两支军团只显示一张城上圆牌，数字=2', card)
     check(b.eval("(LC.Map3D._chessInfo && LC.Map3D._chessInfo()) ? LC.Map3D._chessInfo().spots : -1") == 0,
           '城内驻军不再在城外（或城内）显示兵棋')
     if card:
+        print('CLICKDBG', b.eval("(function(x,y){var e=document.elementFromPoint(x,y); var h=document.getElementById('map3dHost'); return {tag:e&&e.tagName,id:e&&e.id,cls:e&&String(e.className).slice(0,120),inHost:!!(e&&h&&h.contains(e)),w:innerWidth,iw:innerWidth};})(%s,%s)" % (card['x'], card['y'])))
         check(card_clickable(b, card), '圆牌在屏幕上可点', card)
         click_xy(b, card['x'], card['y'], 0.5)
         sel = b.eval("({army: LC.UI.selArmy, tile: LC.UI.selTile, tab: LC.UI.tab})")

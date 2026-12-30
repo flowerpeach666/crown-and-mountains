@@ -15,7 +15,7 @@
     for (var i = 0; i < city.tiles.length; i++) {
       var t = st.tiles[city.tiles[i]];
       var y0 = C.TERRAIN[t.terrain].yields;
-      var fy = (t.feature && C.FEATURES[t.feature] && C.FEATURES[t.feature].tileYield) || null;
+      var fy = (t.feature && C.FEATURES[t.feature] && C.FEATURES[t.feature].tileYield && featureRevealed(st, civ, t.feature)) ? C.FEATURES[t.feature].tileYield : null;
       var iy = (t.improvement && C.IMPROVEMENTS[t.improvement]) ? C.IMPROVEMENTS[t.improvement].y : null;
       var y = y0;
       if (fy || iy) {

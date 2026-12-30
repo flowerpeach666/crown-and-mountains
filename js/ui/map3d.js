@@ -2005,29 +2005,11 @@
       for (var k = 0; k < 3; k++) cc.push(col[0], col[1], col[2]);
     }
   }
-  // 有效归属：内湖整块并给相邻多数国家，这样湖内不画圈，湖的外侧边界不断线
+  // 0.7.32 国界修复：国界只按真实归属（t.owner）画，与 2D 的领土（斜纹）一致。
+  // 原来这里把「内湖」整块并给相邻多数国家(effOwner)——2D 没有这套，于是 3D 把湖也圈进国界、
+  // 湖在野外时还会凭空冒出一圈邻国的紫色国界。已删除该并湖逻辑。
   var effOwner = {};
   region.forEach(function (t) { if (t.owner !== null && t.owner !== undefined) effOwner[t.i] = t.owner; });
-  var lakeSeen = {};
-  region.forEach(function (t) {
-    if (lakeSeen[t.i] || !isWater(t) || !(lakeSea[t.i] || (lakeSet && lakeSet[t.i]))) return;
-    var stack = [t], comp = [], ownerCnt = {};
-    lakeSeen[t.i] = 1;
-    while (stack.length) {
-      var cur = stack.pop(); comp.push(cur);
-      LC.Map.neighbors(st, cur.q, cur.r).forEach(function (nb) {
-        var nt = st.tiles[nb]; if (!nt) return;
-        if (isWater(nt) && (lakeSea[nb] || (lakeSet && lakeSet[nb]))) {
-          if (!lakeSeen[nb]) { lakeSeen[nb] = 1; stack.push(nt); }
-        } else if (nt.owner !== null && nt.owner !== undefined) {
-          ownerCnt[nt.owner] = (ownerCnt[nt.owner] || 0) + 1;
-        }
-      });
-    }
-    var bestO = null, bestC = 0;
-    Object.keys(ownerCnt).forEach(function (k) { if (ownerCnt[k] > bestC) { bestC = ownerCnt[k]; bestO = Number(k); } });
-    if (bestO !== null) comp.forEach(function (ct) { effOwner[ct.i] = bestO; });
-  });
   region.forEach(function (t) {
     var eo = effOwner[t.i]; if (eo === undefined) return;
     if (!__tileSeen(t.i)) return;
@@ -2038,7 +2020,6 @@
       var en = effOwner[nb];
       if (en === eo) continue;
       if (en !== undefined && nb < t.i) continue;
-      if (!__tileSeen(nb)) continue;
       var nc = centerOf(nt), ang = Math.atan2(nc.z - c.z, nc.x - c.x) * 180 / Math.PI;
       var k = Math.round((ang - 60) / 60); k = ((k % 6) + 6) % 6;
       var a = cornerOf(c.x, c.z, k), b = cornerOf(c.x, c.z, (k + 1) % 6);
@@ -2762,7 +2743,9 @@
     if (isWater(t) || t.terrain === 'mountain') return;
     if (!__tileSeen(t.i)) return;
     if (LC.Game.cityCenterAt(st, t.i)) return;
-    if (!(t.improvement && LC.C.IMPROVEMENTS[t.improvement]) && !(t.feature && LC.C.FEATURES[t.feature])) return;
+    // 0.7.32 战略点与战略资源合并：未研究对应科技的资源点 = 未发现，不建模型
+    var __frv = !t.feature || !LC.Game.featureRevealed || LC.Game.featureRevealed(st, st.civs[st.playerCiv], t.feature);
+    if (!(t.improvement && LC.C.IMPROVEMENTS[t.improvement]) && !(t.feature && LC.C.FEATURES[t.feature] && __frv)) return;
     var c = centerOf(t), psc = 0.84, prad = 0.50 * psc;
     var y0 = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z));
     for (var pk = 0; pk < 8; pk++) {
@@ -2777,11 +2760,11 @@
       var gy = Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.003;
       var prot = (((t.i * 37 + 11) % 5) * 0.16 - 0.32);
       if (t.improvement && LC.C.IMPROVEMENTS[t.improvement]) propSpots.push({ id: t.improvement, kind: 'improvement', x: c.x, y: gy, z: c.z, terrain: t.terrain, color: civ.color, rot: prot });
-      else if (t.feature && LC.C.FEATURES[t.feature]) propSpots.push({ id: t.feature, kind: 'feature', x: c.x, y: gy, z: c.z, terrain: t.terrain, color: civ.color, rot: prot });
+      else if (t.feature && LC.C.FEATURES[t.feature] && __frv) propSpots.push({ id: t.feature, kind: 'feature', x: c.x, y: gy, z: c.z, terrain: t.terrain, color: civ.color, rot: prot });
     } else {
       if (!isFarm) LCProps.foundation(bmProps, c.x, c.z, prad, y0, null, propY);
       if (t.improvement && LC.C.IMPROVEMENTS[t.improvement]) LCProps.build(bmProps, 'improvement', t.improvement, c.x, c.z, isFarm ? Math.max(SEA_Y + 0.015, terrainY(c.x, c.z)) + 0.04 : y0, psc, hexLin(civ.color), isFarm ? propY : null);
-      else if (t.feature && LC.C.FEATURES[t.feature]) LCProps.build(bmProps, 'feature', t.feature, c.x, c.z, y0, psc, hexLin(civ.color));
+      else if (t.feature && LC.C.FEATURES[t.feature] && __frv) LCProps.build(bmProps, 'feature', t.feature, c.x, c.z, y0, psc, hexLin(civ.color));
     }
   });
   var drawnRoadEdges = {};
@@ -3363,6 +3346,7 @@
     // resources / improvements (screen space)
     st.tiles.forEach(function (t) {
       var fc = t.feature ? LC.C.FEATURES[t.feature] : null;
+      if (fc && LC.Game.featureRevealed && !LC.Game.featureRevealed(st, st.civs[st.playerCiv], t.feature)) fc = null; // 0.7.32 未发现不显示
       var im = t.improvement ? LC.C.IMPROVEMENTS[t.improvement] : null;
       if (!fc && !(im && z >= 1.8)) return;
       var c = c2(t), sx = R2.panX + c.x * z, sy = R2.panY + c.y * z;

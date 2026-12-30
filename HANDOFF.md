@@ -2,6 +2,15 @@
 
 > 新会话/新对接人先读本文件 + `CODE_MAP.md` + `DECISIONS.md`。本文件是“现在在哪、下一步做什么、环境怎么跑”的唯一入口；每次批次结束由对接人更新。
 
+## 2026-12-30 0.7.32 国界修复 / 编制工坊 / 战略点+战略资源合并 / 百度统计
+- **版本**：`C.VERSION='0.7.32'`（indie/overlays 的 fallback 同步 0.7.32）；基线 0.7.31b 平衡温和档（a050aec，AI 兵力上限 60 等）+ 3D 镜头跟随修复（95574d6）。
+- **国界修复**：`map_demos/map3d_full.html` 删除「内湖并给相邻多数国家」`effOwner` 并湖块（2D 没有这套）并去掉 `!__tileSeen(nb)` 跳边（生成器里的 rep 同步删）；3D 国界=2D 领土同源。
+- **编制工坊**：`ui.js` `U.TAB_LIST` 加 `['tpl','编制']`，顶栏 navDefs 加 `i-quill`；新增 `U.tplHTML()`；军团页底「军团编制」块换成「打开编制工坊 →」；`tpl-new/tpl-edit` 的 `U.tab` 由 `army`→`tpl`。培训文案改「编制」页。
+- **战略点+战略资源合并**：`10_strategic.js` 新增 `featureRevealed(st,civ,feature)`（`featureResource`/`resourceRevealed` 兜底，`FEATURES.scholar.revealTech='writing'`）；`civMods` 的 `FEATURES.mods`、`cityYields` 的 `tileYield`、2D `drawFeature`/`tileTip`、3D `prop` 与 `drawStrategyMap` 全部加“未研究对应科技不显示不给”的 gate；`99_finish_export` 导出 `featureRevealed/resourceRevealed/featureResource`。对应：铁→铁器、马→骑术、盐→铸币、粮→农耕术、文脉→文字。
+- **百度统计**：`index.html` `</head>` 前插 `hm.baidu.com/hm.js?71eae5e9850215ad187a7c076c6d58ce`（siteId 23825575，王冠与山河 - flowerpeach666.github.io）；已上传 GitHub Pages（0.7.32 commit 76802cc；百度统计版 06c9a35）；百度统计主页已见 PV1/UV1。
+- **验证**：mechanics 507；rule_pack 0.7.24~0.7.31 全过；e2e_mapmodes3d_0722 17 项全过；编制页/编辑器冒烟。
+- **验证（收尾补跑）**：全量 38 套 UI **38/38 全过**（修 5 条过时断言：ui3 支线节点 11/6、late_073 65%、culture_053 3 奇观、fog 阈值、ui7 百度统计白名单；garrison 测试隐藏 outliner）；b008 0.7.31b 后 V2/V3 仍 XFAIL（201 年未胜）；50 局套件 v0.7.32 **44/50 存活**（0.7.31 为 46/50）。0.7.32 已打快照/zip（`王冠与山河_0.7.32.html` / `_可玩版.zip` 17.5MB / `_完整包.zip` 21.4MB）。
+
 ## 2026-12-28 0.7.27–0.7.31（Phase 0–5 玩法计划收口，VERSION 0.7.31）
 - **版本/提交**：`C.VERSION = '0.7.31'`（标题/制作/开始页版本回退值同步）；唯一可玩包 `王冠与山河.html`（单文件，约 13.7 MB / 13724 KB，已由 `python tools\build_single.py` 重建）。上次 git 提交 `a8823a4`（0.7.26 规则包）；0.7.27–0.7.31 改动**待提交**，提交信息由 lead 补；未打新快照/zip。
 - **Phase 1 镇做深**：镇专精两级——`townSpecLevel/townSpecEffect/townSpecDesc/cityRetainedSpecEffect`、`G.upgradeTownSpec`（人口≥4，60+人口×6 金）；Lv.2：农本 粮+6/增长+45%；矿冶 折金 175%；商埠 折金 190%/增长-20%/城防-20%；军镇 城防+55%/年+4 人力（Lv.1 维持原值）。升格为城可选保留「专精底色」（价格×1.5：农本 粮+8%/增长+6%、矿冶 生产+8%、商埠 金+8%/城防-5%、军镇 城防+12%/城人力+15%）；普通升格仍清空专精。`cityYields`/城防已接入，A4 对账仍一致。

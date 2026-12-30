@@ -26,7 +26,7 @@ try:
     check(r.get('has') and r.get('gov') and r.get('tax'), 'province tab lists provinces with governor/tax controls')
     b.click('#tabs [data-tab="focus"]'); time.sleep(0.2)
     r = b.eval("document.getElementById('tabContent').textContent")
-    check('认可我国文化' in r and '需 ≥ 60%' in r.replace(' ', ' '), 'focus/culture card shows city-acceptance culture victory condition')
+    check('认可我国文化' in r and '需 ≥ 65%' in r.replace(' ', ' '), 'focus/culture card shows city-acceptance culture victory condition')
     b.click('#tabs [data-tab="tech"]'); time.sleep(0.2)
     r = b.eval("document.getElementById('tabContent').textContent")
     check('交子纸币' in r and '第五纪元' in r, 'tech page shows era-5 late techs')

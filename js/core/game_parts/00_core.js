@@ -723,10 +723,14 @@ var AI_VICTORY_MIN_YEAR = 121;
       else if (ch.office === 'chancellor') { mods.goldPct += v; mods.prodPct += v; }
       else if (ch.office === 'scholar') { mods.sciPct += v; mods.culturePct += v; }
     }
-    // 战略点：领有铁矿/牧马地/盐场/粮仓之地/文脉之地/关隘/渡口者获得全国修正
+    // 0.7.32 战略点与战略资源合并：资源型战略点（铁/马/盐/粮/文脉）研究对应科技后才“发现”，
+    // 发现并领有该格才给基础加成（原战略点的全国修正）；关隘/渡口等非资源地貌不受科技限制。
     if (st.strategic) st.strategic.forEach(function (idx) {
       var t = st.tiles[idx];
-      if (t.owner === civ.id && t.feature) { var f = C.FEATURES[t.feature]; if (f) addMods(mods, f.mods); }
+      if (t.owner === civ.id && t.feature) {
+        var f = C.FEATURES[t.feature];
+        if (f && featureRevealed(st, civ, t.feature)) addMods(mods, f.mods);
+      }
     });
     // 世界奇观：随城市归属生效（被攻陷则易主）
     if (civ.cities) civ.cities.forEach(function (cid) {

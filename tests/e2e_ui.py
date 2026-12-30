@@ -52,7 +52,7 @@ try:
     b.click('[data-action="guide-close"]')
     time.sleep(0.3)
     check(b.eval("document.getElementById('overlay').classList.contains('hidden')"), "指引关闭后进入主界面")
-    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length == 6 && !!document.querySelector('#topbar [data-action=\"pages-menu\"]')"), "抽屉不再有页签行；系统入口走顶栏 6 图标 + 更多")
+    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length == 7 && !!document.querySelector('#topbar [data-action=\"pages-menu\"]')"), "抽屉不再有页签行；系统入口走顶栏 6 图标 + 更多")
     check(b.eval("LC.state.turn") == 1, "初始回合 1")
     check(b.eval("document.querySelectorAll('#mapLegend span').length") >= 9, "地图图例已填充")
     shot(b, "ui_game_city.png")
@@ -97,7 +97,7 @@ try:
     shot(b, "ui_city_queue.png")
 
     # ---------- 军团 / 编制编辑器 ----------
-    b.click('[data-action="tab"][data-tab="army"]')
+    b.click('[data-action="tab"][data-tab="tpl"]')
     time.sleep(0.3)
     tpl_before = b.eval("LC.state.civs[LC.state.playerCiv].templates.length")
     b.click('[data-action="tpl-new"]')

@@ -22,7 +22,7 @@ def check(cond, name, extra=""):
 b = Browser(port=9345, profile=r"D:\game\tests\edge-cdp7")
 try:
     b.navigate(BASE + "?autostart=1&seed=alpha&civ=0", wait=1.6)
-    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length == 6 && !!document.querySelector('#topbar [data-action=\"pages-menu\"]')"), "抽屉无页签行；顶栏入口 + 更多菜单在位")
+    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length == 7 && !!document.querySelector('#topbar [data-action=\"pages-menu\"]')"), "抽屉无页签行；顶栏入口 + 更多菜单在位")
     b.click('[data-action="tab"][data-tab="annals"]'); time.sleep(0.35)
     txt = b.eval("document.querySelector('#tabContent').textContent") or ""
     check("国史" in txt and "历代国君" in txt and "亡国者列传" in txt, "国史页显示国史、历代国君与亡国者列传")
@@ -57,8 +57,8 @@ try:
     single = "file:///D:/game/" + urllib.parse.quote("王冠与山河.html") + "?autostart=1&seed=single&civ=0"
     b.navigate(single, wait=1.8)
     check(b.eval("!!LC.state && LC.state.turn === 1"), "单文件 HTML 可独立开局")
-    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length === 6 && !!document.querySelector('#sideHead')"), "单文件 HTML 含完整界面")
-    check(b.eval("!document.querySelector('script[src]') && !document.querySelector('link[rel=\"stylesheet\"]')"), "单文件无任何外部 css/js 依赖")
+    check(b.eval("!document.querySelector('#tabs .tab') && document.querySelectorAll('#topbar [data-action=\"goto-tab\"]').length === 7 && !!document.querySelector('#sideHead')"), "单文件 HTML 含完整界面")
+    check(b.eval("(function(){var ss=document.querySelectorAll('script[src]'); for(var i=0;i<ss.length;i++){ if(String(ss[i].src).indexOf('hm.baidu.com')<0) return false; } return !document.querySelector('link[rel=\"stylesheet\"]'); })()"), "单文件无任何外部 css/js 依赖（仅允许百度统计 hm.baidu.com 一条）")
     b.end_turn(0.05); time.sleep(1.0)
     guard = 0
     while guard < 6:

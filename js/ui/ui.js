@@ -8,7 +8,7 @@
   U.tplEdit = null; U.preview = null; U.previewSeed = ''; U.afterEvent = null;
   U.previewSize = U.previewSize || 'standard'; U.pendingAttack = null; U.pendingFormation = null; U.battleSession = null;
   U.guideShown = false; U.flags = {}; U.summaryFinished = false; U.stateKey = '';
-  U.TAB_LIST = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事']];
+  U.TAB_LIST = [['city', '城市'], ['prov', '省份'], ['focus', '国策'], ['army', '军团'], ['court', '朝堂'], ['tech', '科技'], ['diplo', '外交'], ['annals', '国史'], ['log', '纪事'], ['tpl', '编制']];
   U.skipSummary = false; U._floatOnce = null; U._lastTurnDeltas = null; U._tabFadePending = false;
   try { U.skipSummary = localStorage.getItem('wgs_skip_summary') === '1'; } catch (e) { /* 忽略 */ }
   // 0.7.23：地图优先布局——右侧抽屉默认收起（地图全屏），概览常驻；点选/入口按需展开抽屉
@@ -603,7 +603,8 @@
       ['focus', '国策：四条政策支线', 'i-tree'],
       ['tech', '科技：五纪元科技', 'i-flask'],
       ['diplo', '外交：列国关系与行动', 'i-env'],
-      ['army', '军团：编制、征募与主将', 'i-sword'],
+      ['army', '军团：征募与主将', 'i-sword'],
+      ['tpl', '编制：军团编制工坊（新建 / 编辑 / 删除）', 'i-quill'],
       ['annals', '国史：历代国君、本朝编年与列国功业', 'i-scroll']
     ];
     var pageDefs = [['city', '城市', '本国城邑与驻军'], ['prov', '省份', '总督 / 税率 / 军粮'], ['log', '纪事', '列国功业榜与编年']];
@@ -811,6 +812,7 @@
       case 'prov': return U.provHTML();
       case 'focus': return U.focusHTML();
       case 'army': return U.armyHTML();
+      case 'tpl': return U.tplHTML();
       case 'court': return U.courtHTML();
       case 'tech': return U.techHTML();
       case 'diplo': return U.diploHTML();
@@ -1772,8 +1774,19 @@
       });
         h += '<div class="note">选中军团后：金边格可移动，红格会先弹出「战前评估」（逐项列出攻防来源、胜率、可选战术），确认后才开战。需先宣战；攻打城池要走到城旁再点城池格。军团不会自动合并——相邻或同格友军会在选中的军团页给出「与此军会合」（同格免费，城内拆分出的军团可直接合回；相邻消耗 1 行军力）。新征募的部队会并入城里的驻军。</div>';
     }
-    // 编制列表
+    // 0.7.32 军团编制已从军团页拆出，独立成「编制」页（编制工坊）
+    h += '<div class="card tight"><div class="flex between"><span class="small muted">军团编制（新建 / 编辑 / 删除）已移到独立的「编制」页</span><button class="btn small gold" data-action="goto-tab" data-tab="tpl">打开编制工坊 →</button></div></div>';
+    return h;
+  };
+  // 0.7.32 编制工坊：独立的编制入口（原军团页最下面的「军团编制」整块搬到这里）
+  U.tplHTML = function () {
+    var s = st(), civ = player();
+    var h = '';
+    if (U.tplEdit) h += U.tplEditorHTML(s, civ);
+    h += '<div class="card"><div class="card-title">编制工坊</div>' +
+      '<div class="small muted">在这里新建 / 编辑 / 删除军团编制；编好的编制到「城市」页的「征募」里按编制成军。骑兵需科技「骑术」，重甲步卒需科技「铁器」。</div></div>';
     h += '<div class="sub-title">军团编制（可自建兵种配比）</div>';
+    if (!civ.templates.length) h += '<div class="empty">还没有编制——点下面的「＋ 新建编制」。</div>';
     civ.templates.forEach(function (tid) {
       var tpl = s.templates[tid]; if (!tpl) return;
       var t = G.deriveTemplate(tpl.comp);
@@ -1782,7 +1795,7 @@
         '<span>' + (avail ? '' : '<span class="tag red">兵种未解锁</span> ') + '<button class="btn tiny" data-action="tpl-edit" data-id="' + tid + '">编辑</button> <button class="btn tiny ghost" data-action="tpl-del" data-id="' + tid + '">删</button></span></div>' +
         '<div class="small muted">攻 ' + t.atk + ' · 防 ' + t.def + ' · 行军 ' + t.move + ' · 金 ' + t.gold + ' · 人力 ' + t.manpower + ' · 生产 ' + t.prod + ' · 维护 ' + fmt(t.upkeep) + '</div></div>';
     });
-    h += '<div style="margin-top:6px"><button class="btn small gold" data-action="tpl-new">＋ 新建编制</button> <span class="small faint">在下方「征募」中按编制成军</span></div>';
+    h += '<div style="margin-top:6px"><button class="btn small gold" data-action="tpl-new">＋ 新建编制</button> <span class="small faint">保存后到「城市」页「征募」按编制成军</span></div>';
     return h;
   };
   U.tplEditorHTML = function (s, civ) {
@@ -2575,8 +2588,8 @@
         else U.after(ftr);
         break;
       }
-      case 'tpl-new': U.tplEdit = { id: null, name: '新编制', comp: { infantry: 2, archer: 1 } }; U.tab = 'army'; U.render(); break;
-      case 'tpl-edit': { var tpl = s.templates[el.dataset.id]; if (tpl) { U.tplEdit = { id: tpl.id, name: tpl.name, comp: JSON.parse(JSON.stringify(tpl.comp)) }; U.tab = 'army'; U.render(); } break; }
+      case 'tpl-new': U.tplEdit = { id: null, name: '新编制', comp: { infantry: 2, archer: 1 } }; U.tab = 'tpl'; U.render(); break;
+      case 'tpl-edit': { var tpl = s.templates[el.dataset.id]; if (tpl) { U.tplEdit = { id: tpl.id, name: tpl.name, comp: JSON.parse(JSON.stringify(tpl.comp)) }; U.tab = 'tpl'; U.render(); } break; }
       case 'tpl-cancel': U.tplEdit = null; U.render(); break;
       case 'tpl-inc': case 'tpl-dec': {
         if (!U.tplEdit) break;

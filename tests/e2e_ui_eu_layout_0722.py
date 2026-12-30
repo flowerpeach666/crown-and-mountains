@@ -79,7 +79,7 @@ try:
     check(info['tabs'] == 0 and info['moreBtn'] == 1, '抽屉不再有 9 页签行；顶栏「更多」菜单在位', (info['tabs'], info['moreBtn']))
     check(info['modes'] == 5 and info['on'] == 1 and info['onMode'] == 'political', '地图模式栏 5 项且默认政治唯一高亮', info)
     check(info['legendSpans'] >= 14 and '可移动' in info['legendText'], '政治图例保持 >= 14 个 span', info['legendSpans'])
-    check(info['navIcons'] == 6, '顶栏 6 个 goto-tab 图标导航', info['navIcons'])
+    check(info['navIcons'] == 7, '顶栏 7 个 goto-tab 图标导航', info['navIcons'])
     check(info['sideToggle'] >= 1, '顶栏有概览/侧栏开关', info['sideToggle'])
     badvis = [v[0] for v in info['vis'] if not (v[1] and v[2])]
     check(not badvis, '顶栏旧按钮全部可见且中心可点', badvis)
