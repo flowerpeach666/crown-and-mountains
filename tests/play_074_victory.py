@@ -30,8 +30,8 @@ PROFILES = {
     "vhigh": {"id": "vhigh", "base": "wide", "name": "全力高分", "focusOrder": ["expansion", "governance", "culture", "military"], "techPref": "economy", "attackThreshold": 0.68, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 5},
     "veco": {"id": "veco", "base": "wide", "name": "全力商贸", "focusOrder": ["governance", "expansion", "culture", "military"], "techPref": "economy", "attackThreshold": 0.72, "warMode": "defend", "maxCities": 6, "trainGold": 120, "seekGold": 160, "goldReserve": 6, "hardCapPerCity": 8, "tariff": 0, "tradePolicy": "war", "allInTrade": True},
     "vcul": {"id": "vcul", "base": "culture", "name": "全力文教", "focusOrder": ["culture", "governance", "expansion", "military"], "preferNodes": ["c3b"], "techPref": "culture", "attackThreshold": 0.62, "warMode": "defend", "maxCities": 4, "trainGold": 70, "seekGold": 110, "goldReserve": 20, "wonderReserve": 0, "hardCapPerCity": 6, "alliance": True},
-    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5, "archerCav": True, "engineer": True, "engineerMax": 4},
-    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 12, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 7, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 3, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 24, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": False, "coreMinCities": 5, "archerCav": True, "engineer": True, "engineerMax": 4},
+    "vdom": {"id": "vdom", "base": "conquest", "name": "全力统治", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 75, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 10, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "nearest", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 16, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 150, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": True, "coreMinCities": 5, "pragmatic": True, "researchPlan": ["bronze", "masonry", "riding", "iron", "engineering", "strategy", "stirrups"], "engineer": True, "engineerMax": 4},
+    "vuni": {"id": "vuni", "base": "conquest", "name": "全力一统", "focusOrder": ["military", "expansion", "governance", "culture"], "techPref": "military", "attackThreshold": 0.56, "warMode": "conquer", "warStartTurn": 75, "warRatio": 0.85, "warRange": 30, "minDivToWar": 45, "warMinDiv": 75, "maxCities": 10, "trainGold": 150, "seekGold": 180, "goldReserve": 0, "wonderReserve": 300, "noPeace": True, "targetCapitals": True, "focusWeakCiv": False, "sequentialWar": "weak", "hubRecruit": False, "queueRecruit": True, "coreFirst": True, "lightCav": False, "cavDivs": 8, "cavBaseDivs": 16, "readyRatio": 0.6, "gatherRatio": 0, "garrisonDiv": 16, "homeDefenseRadius": 2, "allInArmy": True, "blitz": True, "blitzWarDiv": 150, "blitzFieldWin": 0.62, "blitzCityWin": 0.5, "blitzStackMin": 30, "blitzMaxStacks": 1, "blitzSplitAbove": 999, "blitzSplitSize": 18, "blitzGarrisonDonor": 45, "blitzStickyGoal": True, "coreMinCities": 5, "pragmatic": True, "researchPlan": ["bronze", "masonry", "riding", "iron", "engineering", "strategy", "stirrups"], "engineer": True, "engineerMax": 4},
 }
 
 # 五局：每种胜利方式各一局，全力冲刺。
@@ -91,15 +91,6 @@ PLAY_JS = r"""
     function tplsOf(st, civ) { return civ.templates.map(function (id) { return st.templates[id]; }).filter(function (t) { return t && G.templateAvailable(st, civ, t); }); }
     function tplsFor(st, civ, p) {
       var ts = tplsOf(st, civ);
-      if (p.archerCav) {
-        var ac = ts.filter(function (t) { return t.name === '弓骑队'; });
-        if (ac.length) {
-          // 0.7.32：马够才用弓骑队（6骑×2马=12 马/队）；不够就回退旧模板，别因为缺马卡死征募
-          var needH = (G.recruitResourceNeed(ac[0].comp).horse) || 0;
-          var haveH = (civ.strategic && civ.strategic.horse) || 0;
-          if (haveH >= Math.max(needH, p.archerCavHorseMin || 12)) return ac;
-        }
-      }
       if (profBase(p) === 'conquest' && p.lightCav) {
         ts = ts.filter(function (t) {
           if ((t.comp.heavy || 0) > 0) return false;
@@ -147,10 +138,11 @@ PLAY_JS = r"""
       if (!has) G.addTemplate(st, civ, '轻骑队', { cavalry: 2 });
     }
     // 0.7.32 B-008 新策略：弓骑混编编制（单项上限6、总12 → 6 弓 + 6 骑）
-    function ensureArcherCav(st, civ, p) {
-      if (!p.archerCav) return;
-      var has = civ.templates.some(function (id) { var t = st.templates[id]; return t && t.name === '弓骑队'; });
-      if (!has) G.addTemplate(st, civ, '弓骑队', { archer: 6, cavalry: 6 });
+    // 0.7.32 B-008 新策略 3：务实主力编制——重甲/步兵抗线 + 弓输出 + 少量骑兵（4重+3步+4弓+1骑=12）
+    function ensurePragmaticArmy(st, civ, p) {
+      if (!p.pragmatic) return;
+      var has = civ.templates.some(function (id) { var t = st.templates[id]; return t && t.name === '主力队'; });
+      if (!has) G.addTemplate(st, civ, '主力队', { heavy: 4, infantry: 3, archer: 4, cavalry: 1 });
     }
     function originalCapOfCiv(st, civId) {
       var o = (st.originalCapitals || []).filter(function (x) { return x.civId === civId; })[0];
@@ -253,7 +245,7 @@ PLAY_JS = r"""
       if (!ts.length) return;
       if (p.coreFirst) {
         // 五建筑的前置科技：兵营需青铜铸造、城墙需营造术；弓骑队还要骑术
-        var needTech = p.archerCav ? ['bronze', 'masonry', 'riding'] : ['bronze', 'masonry'];
+        var needTech = p.researchPlan || ['bronze', 'masonry'];
         for (var ct = 0; ct < needTech.length; ct++) {
           if ((civ.techs || []).indexOf(needTech[ct]) < 0) {
             var pickT = ts.filter(function (t) { return t.id === needTech[ct]; })[0];
@@ -432,6 +424,14 @@ PLAY_JS = r"""
           }
         }
         var inc = G.civIncome(st, civ);
+        // 0.7.32 B-008 新策略 3：优先用务实主力队（4重+3步+4弓+1骑）；资源不够/缺科技就自动回退到其它可征募模板，避免卡死
+        if (p.pragmatic) {
+          var pmT = tplsOf(st, civ).filter(function (t) { return t.name === '主力队'; })[0];
+          if (pmT) {
+            var pd = LC.deriveTemplate(pmT.comp);
+            if (civ.gold >= pd.gold + reserve && civ.manpower >= pd.manpower && G.queueDivision(st, civ, city.id, pmT.id).ok) return true;
+          }
+        }
         var cands = tplsFor(st, civ, p).filter(function (t) {
           if (profBase(p) === 'conquest' && p.lightCav && t.name === '轻骑队') {
             var prewar2 = !(civ.wars && civ.wars.length);
@@ -1406,7 +1406,7 @@ PLAY_JS = r"""
       var civ = st.civs[st.playerCiv]; if (!civ || !civ.alive) return;
       var p = window.__prof;
       ensureLightCav(st, civ, p);
-      ensureArcherCav(st, civ, p);
+      ensurePragmaticArmy(st, civ, p);
       chooseFocus(st, civ, p);
       chooseResearch(st, civ, p);
       assignCourt(st, civ);
