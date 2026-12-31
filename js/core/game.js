@@ -68,8 +68,14 @@ var AI_VICTORY_MIN_YEAR = 121;
     var pool = C.NAMES;
     for (var tries = 0; tries < 80; tries++) {
       var sur = surname || pool.surnames[R.randInt(st, pool.surnames.length)];
-      var g1 = pool.given[R.randInt(st, pool.given.length)];
-      var g2 = R.chance(st, 0.55) ? pool.given[R.randInt(st, pool.given.length)] : '';
+      // 1.1.1：西式姓只配西式名；中式姓只配中式名（不再混搭）
+      var westSur = (pool.westSurnames || []).indexOf(sur) >= 0;
+      var gpool;
+      if (westSur) gpool = (pool.westGiven && pool.westGiven.length) ? pool.westGiven : pool.given;
+      else gpool = pool.given.filter(function (x) { return (pool.westGiven || []).indexOf(x) < 0; });
+      if (!gpool.length) gpool = pool.given;
+      var g1 = gpool[R.randInt(st, gpool.length)];
+      var g2 = R.chance(st, 0.55) ? gpool[R.randInt(st, gpool.length)] : '';
       var given = g1 + g2;
       var full = sur + given;
       if (!st.usedNames[full]) { st.usedNames[full] = 1; return { name: full, surname: sur, given: given }; }
@@ -144,11 +150,65 @@ var AI_VICTORY_MIN_YEAR = 121;
     return out;
   }
   // ---------- 0.4 人才培养：自捏君主 / 成长 / 求贤 ----------
-  var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just'];
-  var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious'];
+  // 0.8：自捏君主词条池 正 24 / 负 12（负面 = 正面一半）；分稀有度（白/蓝/紫/橙），抽卡制：正抽 6 选 2、负抽 4 选 1，重抽 2 次
+  var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just',
+    'zhongnong', 'fumin', 'lishi', 'qiaojiang', 'mingcha', 'shenxing', 'jianglue', 'tongshang', 'renhe', 'minxue', 'junshen', 'tiangong', 'wangzuo', 'tianming'];
+  var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious',
+    'lanzheng', 'huihuo', 'jiaobing', 'qiongbing', 'jiaoshe', 'wudao'];
+  var CUSTOM_TRAIT_RARITY = {
+    brave: 'white', calm: 'white', diligent: 'white', just: 'white', scholar: 'white', quick: 'white',
+    zhongnong: 'white', fumin: 'white', lishi: 'white', qiaojiang: 'white', mingcha: 'white', shenxing: 'white',
+    pious: 'blue', orator: 'blue', benevolent: 'blue', jianglue: 'blue', tongshang: 'blue', renhe: 'blue', minxue: 'blue',
+    strategist: 'purple', junshen: 'purple', tiangong: 'purple', wangzuo: 'purple',
+    tianming: 'gold',
+    craven: 'white', sickly: 'white', greedy: 'white', suspicious: 'white', lanzheng: 'white', huihuo: 'white', jiaobing: 'white',
+    wrathful: 'blue', qiongbing: 'blue', jiaoshe: 'blue',
+    cruel: 'purple', wudao: 'purple'
+  };
+  var CUSTOM_RARITY_WEIGHT = { white: 60, blue: 25, purple: 12, gold: 3 };
+  var CUSTOM_RARITY_NAMES = { white: '白', blue: '蓝', purple: '紫', gold: '橙' };
+  var CUSTOM_DRAW_POS = 6, CUSTOM_DRAW_NEG = 4, CUSTOM_REROLLS = 2;
   var CUSTOM_POINTS_TOTAL = 36;
-  function customRulerInfo() {
-    return { statKeys: C.STAT_KEYS, statNames: C.STAT_NAMES, posTraits: CUSTOM_POS_TRAITS.slice(), negTraits: CUSTOM_NEG_TRAITS.slice(), total: CUSTOM_POINTS_TOTAL, min: 3, max: 15 };
+  function _customWeightedPick(st, pool) {
+    var total = 0, ws = pool.map(function (id) { var w = CUSTOM_RARITY_WEIGHT[CUSTOM_TRAIT_RARITY[id] || 'white'] || 1; total += w; return w; });
+    var r = R.rand(st) * total, acc = 0;
+    for (var i = 0; i < pool.length; i++) { acc += ws[i]; if (r < acc) return i; }
+    return pool.length - 1;
+  }
+  function rollCustomRulerTraits(st) {
+    if (!st) return null;
+    var first = !st.customRulerRoll;
+    var left = first ? CUSTOM_REROLLS : st.customRulerRoll.rerollsLeft;
+    var pos = [], neg = [], pool, idx, i;
+    pool = CUSTOM_POS_TRAITS.slice();
+    for (i = 0; i < CUSTOM_DRAW_POS; i++) {
+      if (i >= 4) {
+        var hi = pool.filter(function (id) { var q = CUSTOM_TRAIT_RARITY[id]; return q === 'blue' || q === 'purple' || q === 'gold'; });
+        if (hi.length) pool = hi;   // 保底：第 5~6 张只从蓝/紫/橙里抽
+      }
+      idx = _customWeightedPick(st, pool); pos.push(pool[idx]); pool.splice(idx, 1);
+    }
+    pool = CUSTOM_NEG_TRAITS.slice();
+    for (i = 0; i < CUSTOM_DRAW_NEG; i++) { idx = _customWeightedPick(st, pool); neg.push(pool[idx]); pool.splice(idx, 1); }
+    st.customRulerRoll = { pos: pos, neg: neg, rerollsLeft: left };
+    return st.customRulerRoll;
+  }
+  function rerollCustomRulerTraits(st) {
+    if (!st || !st.customRulerRoll) return { ok: false, msg: '尚未抽签' };
+    if (!(st.customRulerRoll.rerollsLeft > 0)) return { ok: false, msg: '重抽次数已用完' };
+    var left = st.customRulerRoll.rerollsLeft - 1;
+    rollCustomRulerTraits(st);
+    st.customRulerRoll.rerollsLeft = left;
+    return { ok: true, roll: st.customRulerRoll, msg: '已重抽（剩 ' + left + ' 次）' };
+  }
+  function customRulerInfo(st) {
+    var rarity = {};
+    CUSTOM_POS_TRAITS.concat(CUSTOM_NEG_TRAITS).forEach(function (id) { rarity[id] = CUSTOM_TRAIT_RARITY[id] || 'white'; });
+    var out = { statKeys: C.STAT_KEYS, statNames: C.STAT_NAMES, posTraits: CUSTOM_POS_TRAITS.slice(), negTraits: CUSTOM_NEG_TRAITS.slice(),
+      rarity: rarity, rarityNames: CUSTOM_RARITY_NAMES, rarityWeight: CUSTOM_RARITY_WEIGHT,
+      drawPos: CUSTOM_DRAW_POS, drawNeg: CUSTOM_DRAW_NEG, rerolls: CUSTOM_REROLLS, total: CUSTOM_POINTS_TOTAL, min: 3, max: 15 };
+    if (st && st.customRulerRoll) out.roll = { pos: st.customRulerRoll.pos.slice(), neg: st.customRulerRoll.neg.slice(), rerollsLeft: st.customRulerRoll.rerollsLeft };
+    return out;
   }
   function applyCustomRuler(st, civId, cfg) {
     cfg = cfg || {};
@@ -161,10 +221,12 @@ var AI_VICTORY_MIN_YEAR = 121;
       vals[k] = v; sum += v;
     }
     if (sum !== CUSTOM_POINTS_TOTAL) return { ok: false, msg: '点数须正好分配完（共 ' + CUSTOM_POINTS_TOTAL + ' 点，当前 ' + sum + '）' };
-    var pos = (cfg.posTraits || []).filter(function (t) { return CUSTOM_POS_TRAITS.indexOf(t) >= 0; });
-    var neg = (cfg.negTraits || []).filter(function (t) { return CUSTOM_NEG_TRAITS.indexOf(t) >= 0; });
-    if ((cfg.posTraits || []).length !== 2 || pos.length !== 2) return { ok: false, msg: '须选 2 个正面词条' };
-    if ((cfg.negTraits || []).length !== 1 || neg.length !== 1) return { ok: false, msg: '须选 1 个负面词条' };
+    var roll = (st.customRulerRoll && st.customRulerRoll.pos && st.customRulerRoll.pos.length) ? st.customRulerRoll : null;
+    var posPool = roll ? roll.pos : CUSTOM_POS_TRAITS, negPool = roll ? roll.neg : CUSTOM_NEG_TRAITS;
+    var pos = (cfg.posTraits || []).filter(function (t) { return posPool.indexOf(t) >= 0; });
+    var neg = (cfg.negTraits || []).filter(function (t) { return negPool.indexOf(t) >= 0; });
+    if ((cfg.posTraits || []).length !== 2 || pos.length !== 2) return { ok: false, msg: roll ? '须从本次抽到的 6 个正面候选里选 2 个' : '须选 2 个正面词条' };
+    if ((cfg.negTraits || []).length !== 1 || neg.length !== 1) return { ok: false, msg: roll ? '须从本次抽到的 4 个负面候选里选 1 个' : '须选 1 个负面词条' };
     if (pos[0] === pos[1]) return { ok: false, msg: '正面词条不可重复' };
     var given = String(cfg.given || '').trim().slice(0, 6);
     if (given) { ruler.given = given; ruler.name = ruler.surname + given; }
@@ -2443,6 +2505,212 @@ var AI_VICTORY_MIN_YEAR = 121;
       stanceMult: stanceMult, stanceOwnLoss: gStance ? gStance.ownLoss : 1, stanceFoeLoss: gStance ? gStance.foeLoss : 1,
       stanceName: gStance ? gStance.name : '', formationName: gFormation ? gFormation.name : '' };
   }
+  // ---------- 0.8 B · 战线和约 ----------
+  // 玩家点选 2~4 支有兵野战军团，连成战线；和谈时以线为界，割取线我方一侧、距线 ≤5 格的敌城。
+  function frontierIsFieldArmy(a) {
+    return !!(a && a.divisions && a.divisions.length > 0 && !a.settler && !a.engineer && !a.fleet);
+  }
+  function frontierBuildLine(st, civId, armyIds) {
+    var bad = function (msg) { return { ok: false, msg: msg, lineTiles: [], lineSet: {}, ends: [] }; };
+    var civ = getCiv(st, civId);
+    if (!civ) return bad('国家不存在');
+    if (!Array.isArray(armyIds)) return bad('请点选 2~4 支有兵野战军团');
+    if (armyIds.length < 2) return bad('战线至少需要 2 支军团（当前 ' + armyIds.length + ' 支）');
+    if (armyIds.length > 4) return bad('战线最多选 4 支军团（当前 ' + armyIds.length + ' 支）');
+    var picked = [], seen = {};
+    for (var i = 0; i < armyIds.length; i++) {
+      var aid = armyIds[i];
+      if (seen[aid]) return bad('同一支军团不能重复选入战线');
+      seen[aid] = true;
+      var a = getArmy(st, aid);
+      if (!a) return bad('所选军团不存在');
+      if (a.owner !== civId) return bad('只能点选本国军团');
+      if (!frontierIsFieldArmy(a)) return bad('只能点选有兵的野战军团（拓荒/工程/水师不算）');
+      picked.push(a);
+    }
+    // 按所在格 (r, q) 排序
+    picked.sort(function (x, y) {
+      var tx = st.tiles[x.tile], ty = st.tiles[y.tile];
+      return (tx.r - ty.r) || (tx.q - ty.q);
+    });
+    var lineSet = {};
+    picked.forEach(function (a) { lineSet[a.tile] = 1; });
+    // 相邻两支格距 ≤2 才能连；格距 2 补一个同时邻接两者的中间格
+    for (var k = 0; k + 1 < picked.length; k++) {
+      var t1 = picked[k].tile, t2 = picked[k + 1].tile;
+      var d = M.tileDist(st, t1, t2);
+      if (d > 2) return bad('战线军团相距太远：相邻两支军团格距须 ≤2');
+      if (d === 2) {
+        var n1 = M.neighborsOfTile(st, t1), n2 = M.neighborsOfTile(st, t2);
+        var mid = -1, midPass = -1;
+        for (var x = 0; x < n1.length; x++) {
+          if (n2.indexOf(n1[x]) < 0) continue;
+          if (mid < 0) mid = n1[x];
+          var mt = st.tiles[n1[x]], mter = mt ? C.TERRAIN[mt.terrain] : null;
+          if (mter && mter.pass === true) { midPass = n1[x]; break; }
+        }
+        if (midPass >= 0) mid = midPass;
+        if (mid < 0) return bad('相邻军团之间找不到可补的中间格');
+        lineSet[mid] = 1;
+      }
+    }
+    // 两端水平延伸：最前一支沿本行向左（q 递减），最后一支沿本行向右（q 递增）
+    function extend(startTile, dir) {
+      var t0 = st.tiles[startTile], r = t0.r, q = t0.q + dir, last = startTile;
+      for (;;) {
+        if (!M.inBounds(st, q, r)) break;                    // ① 出界
+        var idx = r * st.cols + q, nt = st.tiles[idx];
+        if (!nt) break;
+        var ter = C.TERRAIN[nt.terrain];
+        if (!ter || ter.pass !== true) break;                // ② 海/湖/山等不可通行
+        if (nt.owner === civId) break;                       // ③ 踏入我国土（国界），该格不入线
+        lineSet[idx] = 1;                                    // ④ 敌国/第三国/无主 → 入线继续
+        last = idx; q += dir;
+      }
+      return last;
+    }
+    var leftEnd = extend(picked[0].tile, -1);
+    var rightEnd = extend(picked[picked.length - 1].tile, 1);
+    var lineTiles = Object.keys(lineSet).map(Number).sort(function (a, b) { return a - b; });
+    return { ok: true, msg: '战线已成：共 ' + lineTiles.length + ' 格', lineTiles: lineTiles, lineSet: lineSet, ends: [leftEnd, rightEnd], leftEnd: leftEnd, rightEnd: rightEnd };
+  }
+  // 从我国都（无效则任一我方城）做 4/6 邻 BFS：只走陆地可通行格、不穿线格 → 线我方一侧
+  function frontierOurSide(st, civId, lineSet) {
+    var line = lineSet || {};
+    var civ = getCiv(st, civId);
+    var start = -1;
+    if (civ) {
+      var cap = (civ.capitalCityId !== undefined && civ.capitalCityId !== null) ? getCity(st, civ.capitalCityId) : null;
+      if (!cap && civ.cities && civ.cities.length) cap = getCity(st, civ.cities[0]);
+      if (cap) start = cap.tile;
+    }
+    var side = {};
+    if (start < 0) return { side: side, start: -1 };
+    side[start] = 1;
+    var queue = [start], head = 0;
+    while (head < queue.length) {
+      var cur = queue[head++];
+      var nbs = M.neighborsOfTile(st, cur);
+      for (var i = 0; i < nbs.length; i++) {
+        var nb = nbs[i];
+        if (side[nb] || line[nb]) continue;
+        var nt = st.tiles[nb]; if (!nt) continue;
+        var ter = C.TERRAIN[nt.terrain];
+        if (!ter || ter.pass !== true) continue;
+        side[nb] = 1; queue.push(nb);
+      }
+    }
+    return { side: side, start: start };
+  }
+  // 可割区：① city.tile ∈ side（线我方一侧、从我都城可达，即与我国土同一连通块）
+  // ② 距线 ≤5 格 ③ 按人口升序、最多 3 座（都城也可被划）
+  function frontierCessionCandidates(st, civId, targetId, lineSet, side) {
+    var out = [];
+    var civ = getCiv(st, civId), target = getCiv(st, targetId);
+    if (!civ || !target || !side) return out;
+    var lineTiles = Object.keys(lineSet || {}).map(Number);
+    if (!lineTiles.length) return out;
+    (target.cities || []).forEach(function (cid) {
+      var c = getCity(st, cid);
+      if (!c || c.owner !== targetId) return;
+      if (!side[c.tile]) return;
+      var best = 999;
+      for (var i = 0; i < lineTiles.length; i++) {
+        var d = M.tileDist(st, c.tile, lineTiles[i]);
+        if (d < best) best = d;
+      }
+      if (best > 5) return;
+      out.push(c);
+    });
+    out.sort(function (x, y) { return (x.pop || 0) - (y.pop || 0); });
+    return out.slice(0, 3);
+  }
+  function tryFrontierPeace(st, civId, targetId, armyIds) {
+    var civ = getCiv(st, civId), target = getCiv(st, targetId);
+    if (!civ || !target || !civ.alive || !target.alive) return { ok: false, msg: '对象不存在', cities: [] };
+    if (!isWar(st, civId, targetId)) return { ok: false, msg: '与' + target.name + '并未交战', cities: [] };
+    var bl = frontierBuildLine(st, civId, armyIds);
+    if (!bl.ok) return { ok: false, msg: bl.msg, cities: [] };
+    var sideRes = frontierOurSide(st, civId, bl.lineSet);
+    var cands = frontierCessionCandidates(st, civId, targetId, bl.lineSet, sideRes.side);
+    if (!cands.length) return { ok: false, msg: '战线我方一侧、距线 5 格内没有可割的敌城', cities: [] };
+    var myP = civMilitaryPower(st, civ), theirP = civMilitaryPower(st, target);
+    var adv = myP / Math.max(1, theirP);
+    var ex = target.warExhaustion || 0;
+    var stab = (target.stability === undefined) ? 55 : target.stability;
+    if (!(adv >= 1.2 || ex >= 60 || stab < 25)) {
+      return { ok: false, msg: target.name + '拒绝以战线为界：当前我军军力为对方的 ' + (Math.round(adv * 100) / 100) + ' 倍（须 ≥1.2 倍，或对方厌战 ≥60，或对方稳定 <25；对方厌战 ' + Math.round(ex) + '、稳定 ' + Math.round(stab) + '）。', cities: [] };
+    }
+    // 候选先固化为 {id, isOrigCap}：cedeCity 会重建省，后续取城/取省一律用最新对象
+    var picks = cands.map(function (c) {
+      var isOrigCap = (st.originalCapitals || []).some(function (x) { return x.cityId === c.id; });
+      return { id: c.id, isOrigCap: isOrigCap };
+    });
+    var names = [], cities = [];
+    picks.forEach(function (it) {
+      var city = getCity(st, it.id);
+      if (!city || city.owner !== targetId) return;
+      if (!cedeCity(st, city, target, civ)) return;
+      var pv = city.provinceId ? getProvince(st, city.provinceId) : null;
+      if (pv) pv.unrest = R.clamp((pv.unrest || 0) + (it.isOrigCap ? 20 : 12), 0, 100);
+      names.push(city.name); cities.push({ id: city.id, name: city.name });
+    });
+    if (!cities.length) return { ok: false, msg: '割城未能执行', cities: [] };
+    setPeace(st, civId, targetId);
+    var line = '【和约】' + civ.name + '以战线为界，割' + names.join('、') + '，' + target.name + '罢兵。';
+    addLog(st, 'diplo', line, civId);
+    return { ok: true, msg: line, cities: cities };
+  }
+  // ---------- 0.9.x 内政深化：省民怨 → 叛乱 ----------
+  // 岁末调用（processProvinces 之后）：每省每年判定一次。省上没有独立人口字段，
+  // 省人口按省内归本国的城池 pop 合计，减员逐城扣（每城最低 1）。
+  // 触发：unrest >= 70；p = min(0.25, (unrest - 65) * 0.012)，即 70 → 6%、90 → 25%。
+  function processProvinceRebellion(st) {
+    ensureProvinceState(st);
+    var triggered = [];
+    (st.provinces || []).forEach(function (p) {
+      var civ = getCiv(st, p.owner); if (!civ || !civ.alive) return;
+      var unrest = (typeof p.unrest === 'number' && isFinite(p.unrest)) ? p.unrest : 0;
+      if (unrest < 70) return;
+      var prob = Math.min(0.25, (unrest - 65) * 0.012);
+      if (!(prob > 0) || !R.chance(st, prob)) return;
+
+      // 稳定 -5（0..100）
+      civ.stability = R.clamp((civ.stability || 0) - 5, 0, 100);
+
+      // 省人口 -5%（至少 -1）：按省内归本国的城池逐城减，优先扣人口最多的城，每城最低留 1
+      var cities = (p.cityIds || []).map(function (cid) { return getCity(st, cid); })
+        .filter(function (c) { return c && c.owner === p.owner && c.pop > 1; });
+      var totalPop = 0; cities.forEach(function (c) { totalPop += c.pop; });
+      var popLoss = 0;
+      if (totalPop > 0) {
+        var want = Math.max(1, Math.round(totalPop * 0.05));
+        cities.sort(function (a, b) { return b.pop - a.pop; });
+        for (var i = 0; i < cities.length && popLoss < want; i++) {
+          var c2 = cities[i];
+          var take = Math.min(c2.pop - 1, want - popLoss);
+          if (take <= 0) continue;
+          c2.pop -= take; popLoss += take;
+          c2.maxHp = Math.max(60, (c2.maxHp || 100) - 10 * take);
+          if (c2.hp > c2.maxHp) c2.hp = c2.maxHp;
+        }
+      }
+
+      // 国库扣 10%
+      var goldLoss = Math.round((civ.gold || 0) * 0.10);
+      if (goldLoss > 0) civ.gold = Math.max(0, (civ.gold || 0) - goldLoss);
+
+      // 民怨 -25；计数
+      p.unrest = R.clamp(unrest - 25, 0, 100);
+      civ.rebellions = (civ.rebellions || 0) + 1;
+
+      var msg = '【叛乱】' + p.name + ' 民变四起，稳定 -5、人口 -' + popLoss + '、国库损 ' + goldLoss + ' 金，民怨稍缓。';
+      addLog(st, 'war', msg, civ.id);
+      if (p.owner === st.playerCiv) notify(st, civ.id, p.name + ' 民变四起！稳定 -5、人口 -' + popLoss + '、国库损 ' + goldLoss + ' 金。');
+      triggered.push(p.id);
+    });
+    return triggered;
+  }
   // ---------- 角色处理 ----------
   function unassignChar(st, ch) {
     if (ch.armyId) {
@@ -3378,6 +3646,117 @@ var AI_VICTORY_MIN_YEAR = 121;
     st.eraEvents.push({ stage: -2, title: '世界大战落幕', text: msg, year: st.year, war: true });
     return ww;
   }
+  // ---------- 1.0 附庸与朝贡 · 多条款和约 ----------
+  // 状态约定：vassal.overlord = 宗主国 id（数字）；overlord.vassals = [附庸国 id]（去重维护）
+  function ensureVassalList(civ) {
+    if (!civ) return [];
+    if (!Array.isArray(civ.vassals)) civ.vassals = [];
+    return civ.vassals;
+  }
+  // a 是否为 b 的附庸
+  function isVassalOf(st, a, b) {
+    var ca = getCiv(st, a);
+    if (!ca || ca.overlord === null || ca.overlord === undefined) return false;
+    return Number(ca.overlord) === Number(b);
+  }
+  // civId 的宗主国（无则 null）
+  function vassalOf(st, civId) {
+    var c = getCiv(st, civId);
+    if (!c || c.overlord === null || c.overlord === undefined) return null;
+    return getCiv(st, c.overlord) || null;
+  }
+  // 实际扶为附庸：写 overlord/vassals/双向关系并记【附庸】日志（停战由调用方负责）
+  function installVassal(st, overlord, target) {
+    target.overlord = overlord.id;
+    var vs = ensureVassalList(overlord);
+    if (vs.indexOf(target.id) < 0) vs.push(target.id);
+    target.rel = target.rel || {};
+    overlord.rel = overlord.rel || {};
+    if ((target.rel[overlord.id] || 0) < 60) target.rel[overlord.id] = 60;
+    if ((overlord.rel[target.id] || 0) < 40) overlord.rel[target.id] = 40;
+    addLog(st, 'diplo', '【附庸】' + target.name + '向' + overlord.name + '称臣纳贡，两国罢兵。', overlord.id);
+    notify(st, overlord.id, target.name + '向我国称臣纳贡，两国罢兵。');
+    notify(st, target.id, '我国已向' + overlord.name + '称臣纳贡，两国罢兵。');
+  }
+  // 招附庸：须在交战中；门槛：军力≥对方 1.8 倍，或对方仅余 ≤1 城，或对方稳定 <20 且军力≥1.3 倍
+  function tryVassalize(st, overlordId, targetId) {
+    var overlord = getCiv(st, overlordId), target = getCiv(st, targetId);
+    if (!overlord || !target || !overlord.alive || !target.alive) return { ok: false, msg: '对象不存在' };
+    if (overlord.id === target.id) return { ok: false, msg: '不可自附' };
+    if (target.overlord !== null && target.overlord !== undefined) {
+      var oldO = getCiv(st, target.overlord);
+      return { ok: false, msg: target.name + '已向' + (oldO ? oldO.name : '他国') + '称臣，不可再招' };
+    }
+    if (!isWar(st, overlordId, targetId)) return { ok: false, msg: '与' + target.name + '并未交战，无从迫其称臣' };
+    var myP = civMilitaryPower(st, overlord), theirP = civMilitaryPower(st, target);
+    var adv = myP / Math.max(1, theirP);
+    var fewCities = (target.cities || []).length <= 1 && adv >= 1.3;
+    var unstable = (target.stability || 0) < 20 && adv >= 1.3;
+    if (!(adv >= 1.8 || fewCities || unstable)) {
+      return { ok: false, msg: '对方不愿称臣（须军力≥其 1.8 倍，或其仅余 1 城且军力≥1.3 倍，或其稳定<20 且军力≥1.3 倍，当前 ' + adv.toFixed(2) + ' 倍）' };
+    }
+    setPeace(st, overlordId, targetId);
+    installVassal(st, overlord, target);
+    return { ok: true, msg: target.name + '向我国称臣纳贡，已为附庸，两国罢兵。' };
+  }
+  // 岁末朝贡：附庸每年纳 gold 的 8%（gold≥12 时至少 1 金）给宗主；已亡附庸从名单移除
+  function processVassalTribute(st) {
+    var paid = 0, total = 0;
+    if (!st || !st.civs) return { paid: 0, total: 0 };
+    st.civs.forEach(function (civ) {
+      if (!civ || civ.overlord === null || civ.overlord === undefined) return;
+      var overlord = getCiv(st, civ.overlord);
+      if (!overlord) { civ.overlord = null; return; }
+      if (!civ.alive) {
+        if (Array.isArray(overlord.vassals)) overlord.vassals = overlord.vassals.filter(function (x) { return x !== civ.id; });
+        civ.overlord = null;
+        return;
+      }
+      if (!overlord.alive) return;
+      if (isWar(st, civ.id, overlord.id)) return;
+      var gold = Math.max(0, civ.gold || 0);
+      var tribute = Math.floor(gold * 0.08);
+      if (tribute < 1 && gold >= 12) tribute = 1;
+      if (tribute > gold) tribute = gold;
+      if (tribute <= 0) return;
+      civ.gold = gold - tribute;
+      overlord.gold = (overlord.gold || 0) + tribute;
+      civ.tributePaidTotal = (civ.tributePaidTotal || 0) + tribute;
+      var msg = '【朝贡】' + civ.name + '向' + overlord.name + '纳贡 ' + tribute + ' 金。';
+      addLog(st, 'diplo', msg, overlord.id);
+      notify(st, overlord.id, msg);
+      notify(st, civ.id, '【朝贡】我国向' + overlord.name + '纳贡 ' + tribute + ' 金。');
+      paid++; total += tribute;
+    });
+    return { paid: paid, total: total };
+  }
+  // 多条款和约：先以战线为界割城停战，再按 opts 追加赔款 / 附庸
+  function tryGrandPeace(st, civId, targetId, armyIds, opts) {
+    var civ = getCiv(st, civId), target = getCiv(st, targetId);
+    var res = tryFrontierPeace(st, civId, targetId, armyIds);
+    if (!res || !res.ok) return { ok: false, msg: (res && res.msg) || '和约未能达成', cities: [], indemnity: 0 };
+    opts = opts || {};
+    var amount = 0;
+    if (opts.indemnity && target && target.alive && (target.gold || 0) >= 5) {
+      amount = Math.min(300, Math.max(5, Math.round(((target.gold || 0) * 0.25 + 10) / 5) * 5));
+      if (amount > (target.gold || 0)) amount = Math.floor(target.gold || 0);
+      if (amount > 0) {
+        target.gold = (target.gold || 0) - amount;
+        civ.gold = (civ.gold || 0) + amount;
+        addLog(st, 'diplo', '【和约】' + target.name + '另向' + civ.name + '赔款 ' + amount + ' 金。', civId);
+        notify(st, civId, '和约另获' + target.name + '赔款 ' + amount + ' 金。');
+      }
+    }
+    var madeVassal = false;
+    if (opts.vassalize && target && target.alive && (target.overlord === null || target.overlord === undefined)) {
+      var adv = civMilitaryPower(st, civ) / Math.max(1, civMilitaryPower(st, target));
+      if (adv >= 1.8) { installVassal(st, civ, target); madeVassal = true; }
+    }
+    var msg = res.msg || '和约已成';
+    if (amount > 0) msg += '（另赔款 ' + amount + ' 金）';
+    if (madeVassal) msg += '（' + target.name + '称臣纳贡）';
+    return { ok: true, msg: msg, cities: res.cities, indemnity: amount };
+  }
   // ---------- 编制 / 征募 ----------
   function addTemplate(st, civ, name, comp) {
     if (!civ.alive) return { ok: false };
@@ -4061,6 +4440,112 @@ var AI_VICTORY_MIN_YEAR = 121;
   }
   function resetAllArmyMP(st) {
     for (var i = 0; i < st.armies.length; i++) st.armies[i].mp = maxArmyMP(st, st.armies[i]);
+  }
+  // ---------- 1.0 海权 / 水师：岁末海战 ----------
+  // 水师在代码里的实际表示：
+  //   军团对象 a.fleet === true（布尔，不是字段），兵种单位存在 a.divisions = [{ tpl: 模板id, strength: 0~100 }]，
+  //   模板 comp 里以 warship / transport 计艘数（civ.navalTpl.war / civ.navalTpl.transport 两套水师编制）。
+  //   civ.navy 只是「累计造船数」，只进沿岸战力/城防加成，并不代表任何一支舰队的位置或兵力。
+  // 海战只打水师军团：水师出现在海岸/海洋/河流格，按格距 <= 1（相邻或同格）判定会战。
+  var NAVAL_UNIT_ORDER = ['warship', 'transport'];
+
+  function isNavalFleet(st, a) {
+    return !!(a && a.fleet && a.owner >= 0 && a.divisions && a.divisions.length > 0);
+  }
+  // 单支水师的海战战力：逐队按舰种 atk 求和（strength/100 折算；战船 22、运输船 2），再乘组织度系数 0.75~1.0
+  function fleetNavalPower(st, fleet) {
+    if (!isNavalFleet(st, fleet)) return 0;
+    var base = 0;
+    fleet.divisions.forEach(function (d) {
+      var tpl = getTemplate(st, d.tpl); if (!tpl || !tpl.comp) return;
+      var f = Math.max(0, d.strength === undefined ? 100 : d.strength) / 100;
+      NAVAL_UNIT_ORDER.forEach(function (u) {
+        var n = tpl.comp[u] || 0; if (!n) return;
+        var ut = C.UNIT_TYPES[u]; if (!ut) return;
+        base += (ut.atk || 0) * n * f;
+      });
+    });
+    var org = (typeof fleet.org === 'number') ? Math.max(0, Math.min(100, fleet.org)) : 100;
+    return base * (0.75 + 0.25 * org / 100);
+  }
+  // 某国水师总战力（G.navalPower）：civ 可传国家对象或 id；只汇总 a.fleet 军团的舰队战力
+  function navalPower(st, civ) {
+    if (!st || !st.armies) return 0;
+    var id = (civ && typeof civ === 'object') ? civ.id : civ;
+    if (id === null || id === undefined) return 0;
+    var p = 0;
+    st.armies.forEach(function (a) { if (a && a.owner === id && a.fleet) p += fleetNavalPower(st, a); });
+    return Math.round(p * 10) / 10;
+  }
+  // 从编队尾部撤掉 n 队（strength 归一后的整队损失），返回真实损失队数
+  function navalLoss(fleet, n) {
+    if (!fleet || !fleet.divisions || n <= 0) return 0;
+    var k = Math.min(n, fleet.divisions.length);
+    if (k <= 0) return 0;
+    fleet.divisions.splice(fleet.divisions.length - k, k);
+    return k;
+  }
+  // 岁末海战：每一对「交战国（isWar）且格距 <= 1」的水师军团各打一场；每次调用每对只结算一次。
+  // 胜者威望 +3；败者损失 30%~50% 的水师编队（至少 1 队），编队归零且无载军则 removeArmy；
+  // 战力差 <= 5% 判平局，双方各损 10%（向下取整）。随机只走 R.rand(st)（state.rng），可复现。
+  // 返回逐场结果数组：[{ aId,bId,aOwner,bOwner,aPower,bPower,winner,loserId,aLoss,bLoss,removed,draw,sunk,msg,tileA,tileB }]
+  function resolveNavalBattles(st) {
+    var out = [];
+    if (!st || !st.armies) return out;
+    var fleets = st.armies.filter(function (a) { return isNavalFleet(st, a) && fleetNavalPower(st, a) > 0; });
+    for (var i = 0; i < fleets.length; i++) {
+      var A = fleets[i];
+      for (var j = i + 1; j < fleets.length; j++) {
+        var B = fleets[j];
+        if (A.owner === B.owner) continue;
+        if (!getArmy(st, A.id) || !getArmy(st, B.id)) continue;
+        if (!A.divisions.length || !B.divisions.length) continue;
+        if (!isWar(st, A.owner, B.owner)) continue;
+        if (M.tileDist(st, A.tile, B.tile) > 1) continue;
+        var ca = getCiv(st, A.owner), cb = getCiv(st, B.owner);
+        if (!ca || !cb) continue;
+
+        // 战力 = 舰队编队战力 × 战场随机（0.85~1.15）
+        var pA = fleetNavalPower(st, A) * (0.85 + R.rand(st) * 0.30);
+        var pB = fleetNavalPower(st, B) * (0.85 + R.rand(st) * 0.30);
+        var hi = Math.max(pA, pB), diff = Math.abs(pA - pB);
+        var rec = {
+          aId: A.id, bId: B.id, aOwner: A.owner, bOwner: B.owner,
+          aPower: Math.round(pA * 10) / 10, bPower: Math.round(pB * 10) / 10,
+          winner: null, loserId: null, aLoss: 0, bLoss: 0, removed: [], draw: false, sunk: false, msg: '',
+          tileA: A.tile, tileB: B.tile
+        };
+
+        if (hi > 0 && diff <= hi * 0.05) {
+          // 势均力敌：平局，双方各损 10%
+          rec.draw = true;
+          rec.aLoss = navalLoss(A, Math.floor(A.divisions.length * 0.10));
+          rec.bLoss = navalLoss(B, Math.floor(B.divisions.length * 0.10));
+          if (A.divisions.length === 0 && !A.cargo) { removeArmy(st, A); rec.removed.push(A.id); }
+          if (getArmy(st, B.id) && B.divisions.length === 0 && !B.cargo) { removeArmy(st, B); rec.removed.push(B.id); }
+          rec.msg = '【海战】' + ca.name + ' 与 ' + cb.name + ' 水师会战于海上，势均力敌，未分胜负。';
+          addLog(st, 'war', rec.msg, null);
+          notify(st, A.owner, rec.msg);
+          notify(st, B.owner, rec.msg);
+        } else {
+          var aWins = pA >= pB;
+          var win = aWins ? A : B, lose = aWins ? B : A;
+          var cw = aWins ? ca : cb, cl = aWins ? cb : ca;
+          rec.winner = cw.id; rec.loserId = lose.id;
+          var frac = 0.30 + R.rand(st) * 0.20; // 败者损失 30%~50%
+          var real = navalLoss(lose, Math.max(1, Math.round(lose.divisions.length * frac)));
+          if (aWins) rec.bLoss = real; else rec.aLoss = real;
+          if (lose.divisions.length === 0 && !lose.cargo) { removeArmy(st, lose); rec.sunk = true; rec.removed.push(lose.id); }
+          cw.prestige = (cw.prestige || 0) + 3; // 海战得胜：威望 +3
+          rec.msg = '【海战】' + ca.name + ' 与 ' + cb.name + ' 水师会战于海上，' + cw.name + ' 得胜。';
+          addLog(st, 'war', rec.msg, cw.id);
+          notify(st, cw.id, rec.msg);
+          notify(st, cl.id, rec.msg);
+        }
+        out.push(rec);
+      }
+    }
+    return out;
   }
   // ---------- 战斗 ----------
   // 带随机状态的真实扣损
@@ -5339,6 +5824,9 @@ var AI_VICTORY_MIN_YEAR = 121;
     var order = st.civs.slice().sort(function (a, b) { return (a.id === st.playerCiv ? -1 : 0) - (b.id === st.playerCiv ? -1 : 0); });
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
     processProvinces(st);
+    processProvinceRebellion(st); // 0.9.x 省民怨 → 叛乱（每省每年一次，接在省级年度更新之后）
+    processVassalTribute(st); // 1.0 附庸朝贡（每逢岁末，附庸向宗主纳金）
+    st.lastNavalBattles = resolveNavalBattles(st); // 1.0 海权 / 水师：岁末海战（相邻或同格的交战国水师各战一场）
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
     processWarWeariness(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }
@@ -5912,7 +6400,7 @@ var AI_VICTORY_MIN_YEAR = 121;
     fleetCapacity: fleetCapacity, embarkArmy: embarkArmy, disembarkFleet: disembarkFleet, spawnFleetShip: spawnFleetShip,
     assignChar: assignChar, declareWar: declareWar, sendGift: sendGift, marriageTie: marriageTie, tryPeace: tryPeace, setPeace: setPeace, isWar: isWar,
     answerPeaceOffer: answerPeaceOffer, answerTribute: answerTribute, demandTribute: demandTribute, warThreats: warThreats, emergencyLevy: emergencyLevy,
-    customRulerInfo: customRulerInfo, applyCustomRuler: applyCustomRuler, trainChar: trainChar, gainCharXp: gainCharXp, talentChance: talentChance, seekTalent: seekTalent, gainArmyXp: gainArmyXp,
+    customRulerInfo: customRulerInfo, applyCustomRuler: applyCustomRuler, rollCustomRulerTraits: rollCustomRulerTraits, rerollCustomRulerTraits: rerollCustomRulerTraits, CUSTOM_TRAIT_RARITY: CUSTOM_TRAIT_RARITY, trainChar: trainChar, gainCharXp: gainCharXp, talentChance: talentChance, seekTalent: seekTalent, gainArmyXp: gainArmyXp,
     flavorUnlocked: flavorUnlocked, activeFlavorBranch: activeFlavorBranch, flavorBranchesFor: flavorBranchesFor,
     processMoveOrders: processMoveOrders,
     moveArmy: moveArmy, mergeArmies: mergeArmies, mergeIntoHost: mergeIntoHost, previewAttack: previewAttack, findPath: findPath, reachableTiles: reachableTiles,
@@ -5946,10 +6434,16 @@ var AI_VICTORY_MIN_YEAR = 121;
     DEF_STANCES: DEF_STANCES, DEF_STANCE_ORDER: DEF_STANCE_ORDER, defStanceOf: defStanceOf, defFormationOf: defFormationOf, setDefenseOrders: setDefenseOrders,
     tacticUnlocked: tacticUnlocked, DOCTRINES: DOCTRINES, DOCTRINE_ORDER: DOCTRINE_ORDER, docOf: docOf, setDoctrine: setDoctrine,
     fleetWarshipCount: fleetWarshipCount, cityBlockadedBy: cityBlockadedBy, blockadedPorts: blockadedPorts, blockadeShare: blockadeShare, fleetBlockadeInfo: fleetBlockadeInfo,
+    // 1.0 海权 / 水师：岁末海战
+    resolveNavalBattles: resolveNavalBattles, navalPower: navalPower, fleetNavalPower: fleetNavalPower, isNavalFleet: isNavalFleet,
     // 0.7.24 地方兵源与粮秣 / 地图相关
     provinceMilitaryInfo: provinceMilitaryInfo, recruitCostInfo: recruitCostInfo, armyLocalGrainRate: armyLocalGrainRate,
     // 0.7.24 战争目标 / 战争疲劳 / 和约条款 / 朝堂跨岗
     WAR_GOALS: WAR_GOALS, processWarWeariness: processWarWeariness, cessionCandidates: cessionCandidates, peaceDemandOptions: peaceDemandOptions, cedeCity: cedeCity, charWorkStats: charWorkStats, HANDOVER_EFF: HANDOVER_EFF,
+    // 0.8 B 战线和约
+    frontierBuildLine: frontierBuildLine, frontierOurSide: frontierOurSide, frontierCessionCandidates: frontierCessionCandidates, tryFrontierPeace: tryFrontierPeace,
+    // 1.0 附庸 / 朝贡 / 多条款和约
+    tryVassalize: tryVassalize, processVassalTribute: processVassalTribute, isVassalOf: isVassalOf, vassalOf: vassalOf, tryGrandPeace: tryGrandPeace,
     // 0.7.25 A1 胜利进度 / B13 事件链 / B14 城市角色
     victoryProgress: victoryProgress, cityRoleInfo: cityRoleInfo, maybeEvent: maybeEvent, processCourtOpinion: processCourtOpinion, checkRivalVictory: checkRivalVictory,
     FACTIONS: FACTIONS, FACTION_ORDER: FACTION_ORDER, charFaction: charFaction, factions: factions, dominantFaction: dominantFaction,
@@ -5964,7 +6458,7 @@ var AI_VICTORY_MIN_YEAR = 121;
     provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
     setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
     queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,
-    processProvinces: processProvinces,
+    processProvinces: processProvinces, processProvinceRebellion: processProvinceRebellion,
     // 0.7.2 关系 / 同盟 / 世界大战
     relationTier: relationTier, areAllies: areAllies, allianceWillingness: allianceWillingness,
     formAlliance: formAlliance, breakAlliance: breakAlliance, ALLIANCE_REL_MIN: ALLIANCE_REL_MIN,

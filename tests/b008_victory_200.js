@@ -14,17 +14,26 @@ const RULER_CFG = {
   stats: { martial: 8, prowess: 7, intrigue: 7, stewardship: 8, charisma: 6 },
   posTraits: ['diligent', 'just'], negTraits: ['suspicious'],
 };
-const py = fs.readFileSync(path.join(__dirname, 'play_074_victory.py'), 'utf8');
-function loadProfile(id) {
-  const line = py.split(/\r?\n/).find(l => l.trim().startsWith('"' + id + '": {') && l.includes('"base"'));
-  if (!line) throw new Error('profile not found: ' + id);
-  const body = line.slice(line.indexOf('{'), line.lastIndexOf('}') + 1);
-  return JSON.parse(body.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null'));
+// Bot under test: default = the 0.7.32 baseline bot from tests/play_074_victory.py (unchanged, numbers comparable to the ledger).
+// B008_BOT=smart loads the independent rewrite tests/play_b008_smart.js instead (experimental, not better than baseline as of round 5).
+const USE_SMART = process.env.B008_BOT === 'smart';
+let PROFILES;
+if (!USE_SMART) {
+  const py = fs.readFileSync(path.join(__dirname, 'play_074_victory.py'), 'utf8');
+  const loadProfile = (id) => {
+    const line = py.split(/\r?\n/).find(l => l.trim().startsWith('"' + id + '": {') && l.includes('"base"'));
+    if (!line) throw new Error('profile not found: ' + id);
+    const body = line.slice(line.indexOf('{'), line.lastIndexOf('}') + 1);
+    return JSON.parse(body.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null'));
+  };
+  PROFILES = { vdom: loadProfile('vdom'), vuni: loadProfile('vuni') };
+  const m = py.match(/PLAY_JS = r"""([\s\S]*?)"""/);
+  if (!m) throw new Error('PLAY_JS not found');
+  eval(m[1]);
+} else {
+  PROFILES = { vdom: { id: 'vdom' }, vuni: { id: 'vuni' } };
+  eval(fs.readFileSync(path.join(__dirname, 'play_b008_smart.js'), 'utf8'));
 }
-const PROFILES = { vdom: loadProfile('vdom'), vuni: loadProfile('vuni') };
-const m = py.match(/PLAY_JS = r"""([\s\S]*?)"""/);
-if (!m) throw new Error('PLAY_JS not found');
-eval(m[1]);
 
 function handleModals(st, civ) {
   for (let guard = 0; guard < 80; guard++) {
@@ -124,7 +133,14 @@ function runSession(profileId, seed, victoryType) {
         mainQR: trMain ? [st.tiles[trMain.tile].q, st.tiles[trMain.tile].r] : null,
         targetQR: target ? [st.tiles[target.tile].q, st.tiles[target.tile].r] : null,
         mainMp: trMain ? trMain.mp : null, mainGarr: trMain ? !!trMain.__b008Garrison : null,
-        skipIds: window.__bot && window.__bot.skip ? Object.keys(window.__bot.skip).join(',') : null
+        skipIds: window.__bot && window.__bot.skip ? Object.keys(window.__bot.skip).join(',') : null,
+        // B-008 诊断扩展（仅 TRACE 模式输出）：我方每城 [城名 城防 驻城师数]，列国 [国名 城数 师数 是否交战]，近 40 条日志里丢掉/夺回的城
+        myCities: civ.cities.map(cid => { const c = G.getCity(st, cid); if (!c) return '?'; const gd = st.armies.filter(a => a.tile === c.tile && a.owner === civ.id && !a.settler && !a.engineer).reduce((n, a) => n + a.divisions.length, 0); return c.name + '|hp' + Math.round(c.hp) + '|g' + gd; }),
+        foes: st.civs.filter(o => o.alive && o.id !== civ.id).map(o => o.name + '|c' + o.cities.length + '|d' + st.armies.filter(a => a.owner === o.id && !a.settler && !a.engineer).reduce((n, a) => n + a.divisions.length, 0) + (civ.wars.indexOf(o.id) >= 0 ? '|W' : '')),
+        lost: st.log.slice(-40).map(l => l.x || '').filter(t => t.indexOf('陷城') >= 0 && (t.indexOf(civ.name + '的') >= 0 || t.indexOf(civ.name + '攻陷') >= 0)).map(t => t.slice(0, 70)),
+        roles: window.__bot && window.__bot.roles || null,
+        dbg: window.__bot && window.__bot.dbg || null,
+        fistDbg: window.__bot && window.__bot.fistDbg || null
       }));
     }
     if (st.victories && st.victories[victoryType]) break;

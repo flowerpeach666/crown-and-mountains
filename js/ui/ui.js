@@ -388,6 +388,23 @@
     if (s && civ) {
       var cap = civ.capitalCityId ? G.getCity(s, civ.capitalCityId) : null;
       var h = '<div class="out-head"><span>概览</span><button type="button" data-action="toggle-side" title="展开右侧栏">»</button></div>';
+      // 0.9.0 收起态速览：概览最上面 4 个小 chip（金/人力/稳定/军力），点开抽屉并跳到对应页
+      (function () {
+        var qd = U._sideCivStats ? U._sideCivStats(s, civ) : null; if (!qd) return;
+        var defs = [
+          ['金', qd.gold, 'prov', '国库 → 打开省份页（税率 / 军粮 / 省务）', 'mid'],
+          ['人力', qd.manpower, 'city', '可征募的丁壮 → 打开城市页', 'mid'],
+          ['稳定', qd.stability, 'court', '稳定度 → 打开朝堂页', qd.stability >= 55 ? 'ok' : (qd.stability >= 30 ? 'mid' : 'bad')],
+          ['军力', qd.mil, 'army', '全军攻防均值 → 打开军团页', 'mid']
+        ];
+        var qh = '';
+        for (var qi = 0; qi < defs.length; qi++) {
+          var qv = defs[qi][1];
+          if (qv === undefined || qv === null || qv === '' || !isFinite(qv)) continue;
+          qh += '<button type="button" class="qa-chip ' + defs[qi][4] + '" data-action="goto-tab" data-tab="' + defs[qi][2] + '" title="' + esc(defs[qi][3]) + '"><span>' + defs[qi][0] + '</span><b>' + esc(qv) + '</b></button>';
+        }
+        if (qh) h += '<div class="ol-quick" aria-label="速览">' + qh + '</div>';
+      })();
       var advList = U.yearAdvice ? U.yearAdvice() : [];
       h += '<div class="ol-sec ol-advice"><div class="ol-title">本年要点</div>';
       if (!advList.length) h += '<div class="ol-empty">暂无急事</div>';
@@ -499,6 +516,9 @@
   // ---------- 渲染入口 ----------
   U.render = function () {
     var s = st();
+    // 0.9.0 抽屉 2.0：固定底栏（#sideFoot）只建一次，插在 #tabContent 之后（外层，不被 innerHTML 冲掉）
+    var foot0 = U._ensureSideChrome ? U._ensureSideChrome() : null;
+    if (foot0) foot0.style.display = s ? '' : 'none';
     if (!s) {
       $('topbar').innerHTML = ''; var sh0 = $('sideHead'); if (sh0) sh0.innerHTML = ''; $('tabContent').innerHTML = ''; $('selHint').textContent = '';
       U._topHtmlCache = ''; U._tabsHtmlCache = ''; U._tabHtmlCache = '';
@@ -513,9 +533,13 @@
     var tc = $('tabContent');
     var scroll = U._tabScroll || 0;
     // 局部刷新：HTML 串没变就不重写 DOM，避免每次点击都重建整块面板（保焦点/滚动）
-    var tabHtml = U.renderTabBody();
+    var tabHtml = U.renderTabBody() || '';
+    // 0.9.0 抽屉 2.0：正文顶部加「结论卡 + 本页分段 pill」；写入 DOM 后剪掉找不到落点的分段药丸
+    var chromeTop = U.sideTopHTML ? U.sideTopHTML() : '';
+    if (chromeTop) tabHtml = chromeTop + tabHtml;
     if (tabHtml !== U._tabHtmlCache) {
       tc.innerHTML = tabHtml; tc.scrollTop = scroll; U._tabHtmlCache = tabHtml;
+      if (U._sideSegPrune) U._sideSegPrune(tc);
       if (U._tabFadePending) { U._tabFadePending = false; tc.classList.remove('tab-fade'); void tc.offsetWidth; tc.classList.add('tab-fade'); }
     }
     U.renderHint();
@@ -666,9 +690,270 @@
     for (var i = 0; i < U.TAB_LIST.length; i++) if (U.TAB_LIST[i][0] === U.tab) label = U.TAB_LIST[i][1];
     if (U.tab === 'city' && U.selCity && s) { var c1 = G.getCity(s, U.selCity); if (c1) label = c1.name; }
     if (U.tab === 'army' && U.selArmy && s) { var a1 = G.getArmy(s, U.selArmy); if (a1) label = G.armyName(s, a1); }
-    var html = '<span class="side-title">' + esc(label) + '</span>' +
-      '<button type="button" class="side-close" data-action="toggle-side" title="关闭抽屉（回到概览）">×</button>';
+    // 0.9.0 上下文头：页名 + 关闭 一行；下面一行 3~5 个状态 chip（取不到数据的 chip 自动跳过）
+    var chips = '';
+    try { chips = U.sideChipsHTML ? U.sideChipsHTML() : ''; } catch (e0) { chips = ''; }
+    var html = '<div class="side-head-row"><span class="side-title">' + esc(label) + '</span>' +
+      '<button type="button" class="side-close" data-action="toggle-side" title="关闭抽屉（回到概览）">×</button></div>' +
+      (chips ? '<div class="side-chips" aria-label="当前状态">' + chips + '</div>' : '');
     if (html !== U._tabsHtmlCache) { el.innerHTML = html; U._tabsHtmlCache = html; }
+  };
+
+  // ================= 0.9.0 抽屉 2.0：上下文头 chips / 本页分段 pill / 结论卡 / 固定底栏 / 折叠明细 / 收起态速览 =================
+  U.foldState = U.foldState || {};
+  // 当前国核心数值（只读；字段缺失就不产出，全部 try/catch 兜底）
+  U._sideCivStats = function (s, civ) {
+    if (!s || !civ) return null;
+    var o = {};
+    if (typeof civ.gold === 'number' && isFinite(civ.gold)) o.gold = Math.round(civ.gold);
+    if (typeof civ.manpower === 'number' && isFinite(civ.manpower)) o.manpower = Math.round(civ.manpower);
+    if (typeof civ.stability === 'number' && isFinite(civ.stability)) o.stability = Math.round(civ.stability);
+    try { var p = G.civMilitaryPower(s, civ); if (typeof p === 'number' && isFinite(p)) o.mil = Math.round(p); } catch (e1) { /* 忽略 */ }
+    try { var inc = G.civIncome ? G.civIncome(s, civ) : null; if (inc && typeof inc.gold === 'number' && isFinite(inc.gold)) o.incomeGold = Math.round(inc.gold); } catch (e2) { /* 忽略 */ }
+    return o;
+  };
+  // 单个状态 chip：cls = ok(绿=好) / mid(金=中性) / bad(红=告急)
+  U._sideChip = function (label, value, cls, title) {
+    if (!label || value === undefined || value === null || value === '') return '';
+    return '<span class="side-chip ' + esc(cls || 'mid') + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' +
+      '<span class="side-chip-k">' + esc(label) + '</span><b>' + esc(value) + '</b></span>';
+  };
+  U._sideChipsJoin = function (list) {
+    var h = '';
+    for (var i = 0; list && i < list.length; i++) {
+      var x = list[i]; if (!x) continue;
+      h += U._sideChip(x.label, x.value, x.cls, x.title);
+    }
+    return h;
+  };
+  // 全局页：金 / 人力 / 稳定 / 军力 / 回合
+  U._sideGlobalChips = function () {
+    var s = st(), civ = player(); if (!s || !civ) return [];
+    var d = U._sideCivStats(s, civ); if (!d) return [];
+    var out = [];
+    if (d.gold !== undefined) out.push({ label: '金', value: String(d.gold), cls: 'mid', title: '国库' + (d.incomeGold !== undefined ? '；每年净收入 ' + (d.incomeGold >= 0 ? '+' : '') + d.incomeGold + ' 金' : '') });
+    if (d.manpower !== undefined) out.push({ label: '人力', value: String(d.manpower), cls: 'mid', title: '可征募的丁壮' });
+    if (d.stability !== undefined) out.push({ label: '稳定', value: String(d.stability), cls: d.stability >= 55 ? 'ok' : (d.stability >= 30 ? 'mid' : 'bad'), title: '稳定度越高，城市产出越高（0.75～1.25 倍）' });
+    if (d.mil !== undefined) out.push({ label: '军力', value: String(d.mil), cls: 'mid', title: '全军攻防均值，反映军事实力' });
+    if (typeof s.turn === 'number') out.push({ label: '回合', value: s.turn + (C.MAX_TURNS ? '/' + C.MAX_TURNS : ''), cls: 'mid', title: '第 ' + s.year + ' 年 · 第 ' + s.turn + ' 回合' });
+    return out;
+  };
+  // 城市页 chips：城防 hp/maxHp、人口、驻城师数、民怨（所属省 unrest）、兵营/城墙是否齐
+  U._sideCityChips = function () {
+    var s = st(), civ = player(); if (!s || !civ || !U.selCity) return [];
+    var c = null; try { c = G.getCity(s, U.selCity); } catch (e0) { c = null; }
+    if (!c) return [];
+    var out = [];
+    if (typeof c.hp === 'number' && typeof c.maxHp === 'number' && c.maxHp > 0) {
+      var ratio = c.hp / c.maxHp;
+      out.push({ label: '城防', value: Math.round(c.hp) + '/' + Math.round(c.maxHp), cls: ratio >= 0.6 ? 'ok' : (ratio >= 0.35 ? 'mid' : 'bad'), title: '城防耐久（低于 60% 注意补防）' });
+    }
+    if (typeof c.pop === 'number') out.push({ label: '人口', value: String(c.pop), cls: 'mid', title: '城市人口' });
+    try {
+      var n = 0, arr = G.armiesAt ? (G.armiesAt(s, c.tile) || []) : [];
+      for (var i = 0; i < arr.length; i++) { var a = arr[i]; if (a && a.owner === c.owner && a.divisions) n += a.divisions.length; }
+      out.push({ label: '驻城', value: n + ' 师', cls: n > 0 ? 'ok' : 'mid', title: (c.owner === civ.id ? '本国' : '他国') + '城格上的驻军师数' });
+    } catch (e1) { /* 跳过 */ }
+    try {
+      if (c.provinceId && G.getProvince && G.provinceDetail) {
+        var pv = G.getProvince(s, c.provinceId);
+        var pd = pv ? G.provinceDetail(s, pv) : null;
+        if (pd && typeof pd.unrest === 'number' && isFinite(pd.unrest)) {
+          out.push({ label: '民怨', value: Math.round(pd.unrest) + '%', cls: pd.unrest < 40 ? 'ok' : (pd.unrest < 60 ? 'mid' : 'bad'), title: '所属省民怨（满 100 会激起叛军）' });
+        }
+      }
+    } catch (e2) { /* 跳过 */ }
+    if (c.buildings && c.kind !== 'town') {
+      var hasB = c.buildings.indexOf('barracks') >= 0, hasW = c.buildings.indexOf('walls') >= 0;
+      var btxt = (hasB && hasW) ? '兵营·城墙 齐' : ('缺' + (!hasB ? '兵营' : '') + (!hasW ? (hasB ? '' : '、') + '城墙' : ''));
+      out.push({ label: '城备', value: btxt, cls: (hasB && hasW) ? 'ok' : 'mid', title: '兵营（城防 +5%、人力 +2）与城墙（城防 +30%）是否已建成' });
+    }
+    return out;
+  };
+  // 军团页 chips：兵力（师数）、行军力、组织度、士气、补给等级
+  U._sideArmyChips = function () {
+    var s = st(), civ = player(); if (!s || !civ || !U.selArmy) return [];
+    var a = null; try { a = G.getArmy(s, U.selArmy); } catch (e0) { a = null; }
+    if (!a || a.owner !== civ.id) return [];
+    var out = [];
+    var nd = a.divisions ? a.divisions.length : 0;
+    out.push({ label: '兵力', value: nd + ' 师', cls: nd > 0 ? 'ok' : 'mid', title: '本军团所含师数' });
+    var maxMp = 0; try { maxMp = G.maxArmyMP(s, a); } catch (e1) { maxMp = 0; }
+    if (maxMp > 0) {
+      var mp = typeof a.mp === 'number' ? a.mp : 0;
+      out.push({ label: '行军', value: mp + '/' + maxMp, cls: mp <= 0 ? 'bad' : (mp / maxMp >= 0.5 ? 'ok' : 'mid'), title: '行军力（每年恢复）' });
+    }
+    var org = (a.org === undefined || a.org === null) ? 100 : a.org;
+    if (typeof org === 'number' && isFinite(org)) out.push({ label: '组织', value: String(Math.round(org)), cls: org >= 60 ? 'ok' : (org >= 35 ? 'mid' : 'bad'), title: '组织度 0～100：越高战力越高' });
+    var mor = (a.morale === undefined || a.morale === null) ? 100 : a.morale;
+    if (typeof mor === 'number' && isFinite(mor)) out.push({ label: '士气', value: String(Math.round(mor)), cls: mor >= 60 ? 'ok' : (mor >= 35 ? 'mid' : 'bad'), title: '士气 0～100：越高战力越高' });
+    try {
+      var sup = G.armySupplyInfo ? G.armySupplyInfo(s, a) : null;
+      if (sup && sup.label) out.push({ label: '补给', value: String(sup.label), cls: (sup.label === '充足' || sup.label === '本部') ? 'ok' : (sup.label === '紧张' ? 'mid' : 'bad'), title: '补给等级（沿补给线到最近本国城市的距离）' });
+    } catch (e2) { /* 跳过 */ }
+    return out;
+  };
+  U.sideChipsHTML = function () {
+    var s = st(), civ = player(); if (!s || !civ) return '';
+    var list = null;
+    try {
+      if (U.tab === 'city') list = U._sideCityChips();
+      else if (U.tab === 'army') list = U._sideArmyChips();
+    } catch (e0) { list = null; }
+    if (!list || list.length < 3) list = U._sideGlobalChips();
+    return U._sideChipsJoin(list);
+  };
+
+  // ---------- 结论卡：yearAdvice（同 tab 优先）→ yearItems 第一条 → 金/人力/稳定/军力 拼一句 ----------
+  U._sideTipData = function () {
+    var s = st(), civ = player(); if (!s || !civ) return null;
+    var adv = [], all = [];
+    try { adv = U.yearAdvice ? (U.yearAdvice(s) || []) : []; } catch (e0) { adv = []; }
+    try { all = U.yearItems ? (U.yearItems(s) || []) : []; } catch (e1) { all = []; }
+    var it = null;
+    for (var i = 0; i < adv.length; i++) if (adv[i] && adv[i].tab === U.tab) { it = adv[i]; break; }
+    if (!it && all.length) it = all[0];
+    var tabLabel = function (t) {
+      for (var k = 0; k < U.TAB_LIST.length; k++) if (U.TAB_LIST[k][0] === t) return U.TAB_LIST[k][1];
+      return '';
+    };
+    if (it && (it.short || it.text)) {
+      return { kind: it.kind || 'advice', short: String(it.short || ''), text: String(it.text || ''), tab: it.tab || '', tabLabel: it.tab ? tabLabel(it.tab) : '' };
+    }
+    var d = U._sideCivStats(s, civ); if (!d) return null;
+    var bits = [];
+    if (d.gold !== undefined) bits.push('金 ' + d.gold);
+    if (d.manpower !== undefined) bits.push('人力 ' + d.manpower);
+    if (d.stability !== undefined) bits.push('稳定 ' + d.stability);
+    if (d.mil !== undefined) bits.push('军力 ' + d.mil);
+    if (!bits.length) return null;
+    return { kind: 'stats', short: '国情速览', text: bits.join(' · '), tab: '', tabLabel: '' };
+  };
+  U.sideTipHTML = function () {
+    var s = st(), civ = player(); if (!s || !civ) return '';
+    var d = null; try { d = U._sideTipData(); } catch (e) { d = null; }
+    if (!d) return '';
+    var h = '<div class="side-tip kind-' + esc(d.kind) + '">' +
+      '<span class="side-tip-tag">结论</span>' +
+      '<div class="side-tip-body">' +
+      (d.short ? '<b>' + esc(d.short) + '</b>' : '') +
+      (d.text ? '<span>' + (d.short ? '：' : '') + esc(d.text) + '</span>' : '') +
+      '</div>' +
+      (d.tab && d.tabLabel ? '<button type="button" class="side-tip-go" data-action="goto-tab" data-tab="' + esc(d.tab) + '" title="前往' + esc(d.tabLabel) + '页">' + esc(d.tab === U.tab ? '本页处理' : d.tabLabel) + ' →</button>' : '') +
+      '</div>';
+    return h;
+  };
+
+  // ---------- 本页分段 pill（轻量：只做锚点滚动，不做真正的页内切换） ----------
+  // [药丸文字, 锚点关键词]：关键词须是页面里真实存在的 .sub-title / .card-title / .era-head 文本片段
+  U._sideSegDefs = function (tab) {
+    switch (tab) {
+      case 'city': return [['队列', '营造队列'], ['征募', '征募军团'], ['建筑', '营造建筑'], ['奇观', '世界奇观'], ['城邑', '本国城邑']];
+      case 'prov': return [['各省', '省份 · 地方大政']];
+      case 'focus': return [['国策', '国策 · 国家航向'], ['文化', '文化 · 影响力'], ['政策卡', '政策卡 · 文化立国'], ['信仰', '信仰与教派']];
+      case 'army': return [['军团', '本国军团'], ['会合', '可会合友军'], ['登船', '登船']];
+      case 'court': return [['国君', '国君 ·'], ['要职', '朝堂要职'], ['朝臣', '朝臣与宗室'], ['战俘', '阶下战俘']];
+      case 'tech': return [['科研', '科研'], ['第一纪元', '第一纪元'], ['第三纪元', '第三纪元'], ['第五纪元', '第五纪元']];
+      case 'diplo': return [['列国', '列国形势'], ['商贸', '商贸面板'], ['战事', '当前战事']];
+      case 'annals': return [['胜利', '胜利进度'], ['国君', '历代国君'], ['本朝编年', '本朝编年'], ['功业榜', '列国功业榜']];
+      case 'log': return [['功业榜', '列国功业榜'], ['纪事', '编年纪事']];
+      case 'tpl': return [['编制', '军团编制']];
+    }
+    return [];
+  };
+  U.sideSegHTML = function () {
+    var defs = U._sideSegDefs ? U._sideSegDefs(U.tab) : [];
+    if (!defs || !defs.length) return '';
+    var h = '<nav class="side-seg" aria-label="本页分段">';
+    for (var i = 0; i < defs.length; i++) {
+      h += '<button type="button" class="side-seg-pill' + (i === 0 ? ' on' : '') + '" data-action="side-seg" data-seg="' + esc(defs[i][1]) + '" title="跳到：' + esc(defs[i][1]) + '">' + esc(defs[i][0]) + '</button>';
+    }
+    return h + '</nav>';
+  };
+  // 找分段落点：先 .sub-title 文本包含关键词，再 [data-seg] 精确匹配，最后 .card-title / .era-head（无 sub-title 的页面）
+  U._findSegTarget = function (root, kw) {
+    if (!root || !kw) return null;
+    var passes = ['.sub-title', '[data-seg]', '.card-title, .era-head'];
+    for (var p = 0; p < passes.length; p++) {
+      var list = root.querySelectorAll(passes[p]);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        if (el.closest && el.closest('.side-seg')) continue;
+        if (p === 1) { if (el.getAttribute('data-seg') === kw) return el; continue; }
+        var tx = el.textContent || '';
+        if (tx.indexOf(kw) >= 0) return el;
+      }
+    }
+    return null;
+  };
+  U.scrollToSeg = function (name) {
+    var tc = $('tabContent'); if (!tc || !name) return false;
+    var el = U._findSegTarget(tc, name);
+    if (!el) return false;
+    try { if (el.scrollIntoView) el.scrollIntoView({ block: 'start' }); } catch (e) { try { el.scrollIntoView(false); } catch (e2) { /* 忽略 */ } }
+    var btns = tc.querySelectorAll('.side-seg [data-seg]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-seg') === name);
+    return true;
+  };
+  // 写入 DOM 后处理：剪掉本页找不到落点的分段药丸；一个都不剩就把整条导航移除
+  U._sideSegPrune = function (tc) {
+    if (!tc || !tc.querySelector) return;
+    var nav = tc.querySelector('.side-seg'); if (!nav) return;
+    var btns = nav.querySelectorAll('[data-seg]');
+    var left = 0, hasOn = false;
+    for (var i = 0; i < btns.length; i++) {
+      var kw = btns[i].getAttribute('data-seg');
+      if (U._findSegTarget(tc, kw)) { left++; if (btns[i].classList.contains('on')) hasOn = true; }
+      else if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i]);
+    }
+    if (!left) { if (nav.parentNode) nav.parentNode.removeChild(nav); return; }
+    if (!hasOn) {
+      var rest = nav.querySelectorAll('[data-seg]');
+      if (rest.length) rest[0].classList.add('on');
+    }
+  };
+  // [ / ]：滚到上/下一个分段（优先按本页分段药丸走；没有药丸就按 .sub-title 走）
+  U._segTop = function (tc, el) {
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    var tr = tc.getBoundingClientRect ? tc.getBoundingClientRect() : null;
+    if (!r || !tr) return el.offsetTop || 0;
+    return tc.scrollTop + (r.top - tr.top);
+  };
+  U.segStep = function (dir) {
+    var tc = $('tabContent'); if (!tc) return false;
+    var i;
+    var pills = tc.querySelectorAll('.side-seg [data-seg]');
+    if (pills.length) {
+      var cur = -1;
+      for (i = 0; i < pills.length; i++) if (pills[i].classList.contains('on')) cur = i;
+      var nxt = cur < 0 ? (dir > 0 ? 0 : pills.length - 1) : Math.max(0, Math.min(pills.length - 1, cur + dir));
+      if (nxt === cur) return false;
+      return U.scrollToSeg(pills[nxt].getAttribute('data-seg'));
+    }
+    var nodes = tc.querySelectorAll('.sub-title'); if (!nodes.length) return false;
+    var best = -1;
+    if (dir > 0) {
+      for (i = 0; i < nodes.length; i++) if (U._segTop(tc, nodes[i]) > tc.scrollTop + 8) { best = i; break; }
+    } else {
+      for (i = nodes.length - 1; i >= 0; i--) if (U._segTop(tc, nodes[i]) < tc.scrollTop - 8) { best = i; break; }
+    }
+    if (best < 0) return false;
+    try { nodes[best].scrollIntoView({ block: 'start' }); } catch (e) { try { nodes[best].scrollIntoView(); } catch (e2) { /* 忽略 */ } }
+    return true;
+  };
+  // 正文顶部：结论卡 + 分段药丸（U.render 写入 tabContent 时拼在 renderTabBody 之前）
+  U.sideTopHTML = function () {
+    var s = st(); if (!s) return '';
+    var tip = '', seg = '';
+    try { tip = U.sideTipHTML ? U.sideTipHTML() : ''; } catch (e1) { tip = ''; }
+    try { seg = U.sideSegHTML ? U.sideSegHTML() : ''; } catch (e2) { seg = ''; }
+    return tip + seg;
+  };
+  // 固定底栏：只建一次，插在 #tabContent 之后（#side 内、tabContent 外层，不会被 innerHTML 全量替换冲掉）
+  U._ensureSideChrome = function () {
+    // 1.1：撤销 0.9.0 的固定底栏（顶栏已有「结束本年」，底部再放一条是重复，且挤压抽屉内容高度）
+    var old = $('sideFoot'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    return null;
   };
 
   U.renderHint = function () {
@@ -697,7 +982,7 @@
     if (!ch) return '—';
     if (ch.office) return '任' + ((C.OFFICES[ch.office] || {}).name || '官');
     if (ch.armyId) return '领军中';
-    if (ch.governs) { var cc = G.getCity(s, ch.governs); return '任' + (cc ? cc.name : '') + '令长'; }
+    if (ch.governs) { var cc = G.getCity(s, ch.governs); return '任' + (cc ? cc.name : '') + '市长'; }
     if (ch.governsProv) { var pv = G.getProvince ? G.getProvince(s, ch.governsProv) : null; return '任' + ((pv && pv.name) || '') + '总督'; }
     if (ch.task) { var tk = (C.TASKS || []).filter(function (t) { return t.id === ch.task; })[0]; return '差遣' + (tk ? tk.name : '中'); }
     return '闲居';
@@ -725,7 +1010,7 @@
     if (ch.office === 'chancellor') return '丞相 · 金收/生产各 +' + p1(cs.stewardship) + '/' + p1(cs.stewardship);
     if (ch.armyId) { var a = G.getArmy(s, ch.armyId); if (a) return '主将「' + G.armyName(s, a) + '」· 所部攻 +' + p1(cs.martial * 1.5) + ' / 防 +' + p1(cs.martial * 1.2) + '（另受勇武、特质、地形契合影响，离任即失）'; }
     if (ch.governsProv) { var pv = G.getProvince(s, ch.governsProv); if (pv) return '总督「' + pv.name + '」· 产出/金收按治国 +' + p1(cs.stewardship * 0.8) + '、科研/文化按智谋 +' + p1(cs.intrigue * 0.6) + '、增长按魅力 +' + p1(cs.charisma * 0.6) + '，并压本省腐败与民怨'; }
-    if (ch.governs) { var c = G.getCity(s, ch.governs); if (c) return '令长「' + c.name + '」· 生产/金收 +' + p1(cs.stewardship * 1.2) + '、科研/文化 +' + p1(cs.intrigue * 1.0) + '、增长 +' + p1(cs.charisma * 1.2) + '、城防 +' + p1(cs.martial * 1.2); }
+    if (ch.governs) { var c = G.getCity(s, ch.governs); if (c) return '市长「' + c.name + '」· 生产/金收 +' + p1(cs.stewardship * 1.2) + '、科研/文化 +' + p1(cs.intrigue * 1.0) + '、增长 +' + p1(cs.charisma * 1.2) + '、城防 +' + p1(cs.martial * 1.2); }
     if (ch.task) { var tk = C.TASK_BY_ID ? C.TASK_BY_ID[ch.task] : null; if (tk) return '差遣「' + tk.name + '」· 按' + (C.STAT_NAMES[tk.stat] || '') + ' ' + cs[tk.stat] + ' 逐年生效（' + tk.desc + '）'; }
     return '闲居 · 无收益';
   };
@@ -806,20 +1091,23 @@
     U.showModal({ title: '本年要点', sub: '第 ' + s.year + ' 年', body: body, closable: true, actions: '<button class="btn ghost" data-action="manual-tab" data-mtab="guide">第一次玩？看开局指引</button><button class="btn gold" data-action="modal-close">知道了</button>' });
   };
 
+  // 1.1 美术统一：所有页签正文统一包在 .cp-art（深靛+旧金）作用域内；city 原先自带包裹，这里统一由本函数加
   U.renderTabBody = function () {
+    var inner = '';
     switch (U.tab) {
-      case 'city': return U.cityHTML();
-      case 'prov': return U.provHTML();
-      case 'focus': return U.focusHTML();
-      case 'army': return U.armyHTML();
-      case 'tpl': return U.tplHTML();
-      case 'court': return U.courtHTML();
-      case 'tech': return U.techHTML();
-      case 'diplo': return U.diploHTML();
-      case 'annals': return U.annalsHTML();
-      case 'log': return U.logHTML();
+      case 'city': inner = U.cityHTML(); break;
+      case 'prov': inner = U.provHTML(); break;
+      case 'focus': inner = U.focusHTML(); break;
+      case 'army': inner = U.armyHTML(); break;
+      case 'tpl': inner = U.tplHTML(); break;
+      case 'court': inner = U.courtHTML(); break;
+      case 'tech': inner = U.techHTML(); break;
+      case 'diplo': inner = U.diploHTML(); break;
+      case 'annals': inner = U.annalsHTML(); break;
+      case 'log': inner = U.logHTML(); break;
+      default: return '';
     }
-    return '';
+    return '<div class="cp-art">' + (inner || '') + '</div>';
   };
   // 统一的页签跳转入口（顶栏图标 / 更多菜单 / 测试辅助调用）：打开抽屉并切页
   U.openTab = function (tab) {
@@ -1026,7 +1314,7 @@
     var own = city.owner === civ.id;
     var def = G.cityDefense(s, oc, city);
     var kindTxt = city.kind === 'town' ? '镇' : (city.capital ? '都城' : '城邑');
-    var cityCrest = '<svg class="cp-crest" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cpShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2418"/><stop offset="1" stop-color="#3a0f0a"/></linearGradient></defs><path d="M32 3 L58 12 V32 C58 46 46 56 32 61 C18 56 6 46 6 32 V12 Z" fill="url(#cpShield)" stroke="#d6b06a" stroke-width="1.6"/><path d="M32 7.5 L54 15 V32 C54 44 44 52.5 32 57 C20 52.5 10 44 10 32 V15 Z" fill="none" stroke="#e0b56a" stroke-width=".8" opacity=".55"/><path d="M22 43 V31 h4 v-3.5 h4 V31 h4 v-3.5 h4 V31 h4 v12 Z" fill="#f0d492" stroke="#8a5a24" stroke-width=".8"/><path d="M20 43 h24 v3 H20 Z" fill="#d6b06a"/></svg>';
+    var cityCrest = '<svg class="cp-crest-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cpShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3654"/><stop offset="1" stop-color="#0a1524"/></linearGradient></defs><path d="M32 3 L58 12 V32 C58 46 46 56 32 61 C18 56 6 46 6 32 V12 Z" fill="url(#cpShield)" stroke="#d6b06a" stroke-width="1.6"/><path d="M32 7.5 L54 15 V32 C54 44 44 52.5 32 57 C20 52.5 10 44 10 32 V15 Z" fill="none" stroke="#e0b56a" stroke-width=".8" opacity=".55"/><path d="M32 15 L36.6 25.4 L48 26.4 L39.4 33.8 L42 44.9 L32 38.8 L22 44.9 L24.6 33.8 L16 26.4 L27.4 25.4 Z" fill="#f0d492" stroke="#8a5a24" stroke-width=".7"/><circle cx="32" cy="31.5" r="3.2" fill="#1d3654"/></svg>';
     h += '<div class="cp-owner-toppad"><button class="btn ghost small" data-action="city-list">← 城市列表</button>' +
       '<span><span class="tag ' + (own ? 'gold' : 'red') + '">' + (own ? '本国城邑' : '他国城邑') + '</span>' +
       '<button type="button" class="cp-close-btn" data-action="city-list" title="关闭城市面板（回到城市列表）">×</button></span></div>';
@@ -1062,7 +1350,7 @@
       '</div>';
       return h;
     }
-    // 地方治理：朝臣可外放为令长/太守
+    // 地方治理：朝臣可外放为市长/太守
     var gov = city.governorId ? G.getChar(s, city.governorId) : null;
     if (gov && (!gov.alive || gov.governs !== city.id)) gov = null;
     var govSt = gov ? G.charStats(s, gov) : null;
@@ -1073,11 +1361,31 @@
       var gcs = G.charStats(s, ch);
       govOpts += '<option value="' + ch.id + '"' + (gov && gov.id === ch.id ? ' selected' : '') + '>' + esc(ch.name) + '（' + esc(role) + ' · 治' + gcs.stewardship + ' 魅' + gcs.charisma + ' 武' + gcs.martial + ' 智' + gcs.intrigue + '）</option>';
     });
-    h += '<div class="card tight"><div class="flex between"><span class="small"><b>地方治理</b> · 令长：' + (gov ? esc(gov.name) : '<span class="faint">空缺</span>') + '</span>' +
-      '<select data-change="assign-governor" data-city="' + city.id + '">' + govOpts + '</select></div>' +
-      '<div class="small muted">' + (gov ? '治国 ' + govSt.stewardship + ' · 智谋 ' + govSt.intrigue + ' · 武略 ' + govSt.martial + ' · 魅力 ' + govSt.charisma + ' → ' : '') +
-      '治国每点 +1.2% 生产与金收；智谋每点 +1% 科研与文化；武略每点 +1.2% 城防；魅力每点 +1.2% 人口增长。' +
-      (gov ? '' : ' 让闲居朝臣出任令长，立刻见效。') + '</div></div>';
+    // 1.1：地方长官 —— 名册卡片（不再用下拉框）
+    h += '<div class="card tight gov-box"><div class="gov-head"><span class="gov-cap">地方长官</span>' +
+      (gov ? '<span class="gov-now"><b>' + esc(gov.name) + '</b><em>市长</em></span>' : '<span class="gov-now empty">空缺</span>') + '</div>';
+    if (gov && govSt) {
+      h += '<div class="gov-stats">' +
+        '<span class="gov-stat"><i>治</i><b>' + govSt.stewardship + '</b></span>' +
+        '<span class="gov-stat"><i>智</i><b>' + govSt.intrigue + '</b></span>' +
+        '<span class="gov-stat"><i>武</i><b>' + govSt.martial + '</b></span>' +
+        '<span class="gov-stat"><i>魅</i><b>' + govSt.charisma + '</b></span></div>';
+    }
+    h += '<div class="gov-roster">';
+    h += '<button type="button" class="gov-cand' + (!gov ? ' on' : '') + '" data-action="gov-pick" data-city="' + city.id + '" data-id=""><b>空缺</b><small>不设市长</small></button>';
+    G.getCourtiers(s, civ).forEach(function (ch) {
+      if (ch.age < 16) return;
+      var role = U.charRole(s, ch);
+      var gcs = G.charStats(s, ch);
+      var on = !!gov && gov.id === ch.id;
+      h += '<button type="button" class="gov-cand' + (on ? ' on' : '') + '" data-action="gov-pick" data-city="' + city.id + '" data-id="' + ch.id + '">' +
+        '<b>' + esc(ch.name) + '</b><small>' + esc(role) + '</small>' +
+        '<span class="gov-mini"><i>治' + gcs.stewardship + '</i><i>智' + gcs.intrigue + '</i><i>武' + gcs.martial + '</i><i>魅' + gcs.charisma + '</i></span></button>';
+    });
+    h += '</div>';
+    h += '<div class="gov-note">每点治国 +1.2% 生产与金收；智谋 +1% 科研与文化；武略 +1.2% 城防；魅力 +1.2% 人口增长。' + (gov ? '' : '点一位官员任命市长，立刻见效。') + '</div>';
+    h += '<select data-change="assign-governor" data-city="' + city.id + '" class="gov-native" aria-hidden="true" tabindex="-1">' + govOpts + '</select>';
+    h += '</div>';
     // ---------- 0.7.1 省面板（总督 / 税率 / 军粮比例 / 全省征募 / 肃贪 / 并省拆省） ----------
     var provList = G.provinceListOfCiv ? G.provinceListOfCiv(s, civ.id) : [];
     if (provList.length) {
@@ -1154,10 +1462,10 @@
       var culBase = bd.tiles.culture + bd.buildings.culture + bd.flat.culture + bd.popBase.culture + bd.popBonus.culture;
       h += '<details class="fold"><summary>产出来源（对账）</summary><div class="small muted" style="line-height:1.7">' +
         '粮：地块 ' + f1(bd.tiles.food) + ' + 建筑 ' + f1(bd.buildings.food) + ' = ' + f1(foodBase) + ' × 全局 ' + (1 + bd.mods.foodPct).toFixed(2) + ' × 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' × 定位 ' + bd.roleMult.food.toFixed(2) + ' × 天气 ' + (1 + bd.weatherFood).toFixed(2) + ' ≈ ' + f1(y.foodGross) + '（扣人口口粮 ' + f1(y.foodUse) + ' 后毛粮余 ' + f1(y.foodGross - y.foodUse) + '，再按军粮比例转出）<br>' +
-        '产：地块 ' + f1(bd.tiles.prod) + ' + 建筑 ' + f1(bd.buildings.prod) + ' = ' + f1(prodBase) + ' ×（1 + 全局 ' + bd.mods.prodPct.toFixed(2) + ' + 令长 ' + bd.gov.admin.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovProd.toFixed(2) + '）× 定位 ' + bd.roleMult.prod.toFixed(2) + ' ≈ ' + f1(y.prod) + '<br>' +
-        '金：地块 ' + f1(bd.tiles.gold) + ' + 建筑 ' + f1(bd.buildings.gold) + ' + 基础 ' + f1(bd.flat.gold) + ' = ' + f1(goldBase) + ' ×（1 + 全局 ' + bd.mods.goldPct.toFixed(2) + ' + 令长 ' + bd.gov.admin.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' × 税率 ' + bd.provinceTax.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovProd.toFixed(2) + '）× 定位 ' + bd.roleMult.gold.toFixed(2) + ' ≈ ' + f1(y.gold) + '<br>' +
-        '研：地块 ' + f1(bd.tiles.sci) + ' + 建筑 ' + f1(bd.buildings.sci) + ' + 基础 ' + f1(bd.flat.sci) + ' + 人口 ' + f1(bd.popBase.sci) + ' + 学宫/神庙放大 ' + f1(bd.popBonus.sci) + ' = ' + f1(sciBase) + ' ×（1 + 全局 ' + bd.mods.sciPct.toFixed(2) + ' + 令长 ' + bd.gov.learn.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovSci.toFixed(2) + '）× 定位 ' + bd.roleMult.sci.toFixed(2) + ' ≈ ' + f1(y.sci) + '<br>' +
-        '文：地块 ' + f1(bd.tiles.culture) + ' + 建筑 ' + f1(bd.buildings.culture) + ' + 基础 ' + f1(bd.flat.culture) + ' + 人口 ' + f1(bd.popBase.culture) + ' + 文教放大 ' + f1(bd.popBonus.culture) + ' = ' + f1(culBase) + ' ×（1 + 全局 ' + bd.mods.culturePct.toFixed(2) + ' + 令长 ' + bd.gov.learn.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovSci.toFixed(2) + '）× 定位 ' + bd.roleMult.culture.toFixed(2) + ' ≈ ' + f1(y.culture) + '<br>' +
+        '产：地块 ' + f1(bd.tiles.prod) + ' + 建筑 ' + f1(bd.buildings.prod) + ' = ' + f1(prodBase) + ' ×（1 + 全局 ' + bd.mods.prodPct.toFixed(2) + ' + 市长 ' + bd.gov.admin.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovProd.toFixed(2) + '）× 定位 ' + bd.roleMult.prod.toFixed(2) + ' ≈ ' + f1(y.prod) + '<br>' +
+        '金：地块 ' + f1(bd.tiles.gold) + ' + 建筑 ' + f1(bd.buildings.gold) + ' + 基础 ' + f1(bd.flat.gold) + ' = ' + f1(goldBase) + ' ×（1 + 全局 ' + bd.mods.goldPct.toFixed(2) + ' + 市长 ' + bd.gov.admin.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' × 税率 ' + bd.provinceTax.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovProd.toFixed(2) + '）× 定位 ' + bd.roleMult.gold.toFixed(2) + ' ≈ ' + f1(y.gold) + '<br>' +
+        '研：地块 ' + f1(bd.tiles.sci) + ' + 建筑 ' + f1(bd.buildings.sci) + ' + 基础 ' + f1(bd.flat.sci) + ' + 人口 ' + f1(bd.popBase.sci) + ' + 学宫/神庙放大 ' + f1(bd.popBonus.sci) + ' = ' + f1(sciBase) + ' ×（1 + 全局 ' + bd.mods.sciPct.toFixed(2) + ' + 市长 ' + bd.gov.learn.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovSci.toFixed(2) + '）× 定位 ' + bd.roleMult.sci.toFixed(2) + ' ≈ ' + f1(y.sci) + '<br>' +
+        '文：地块 ' + f1(bd.tiles.culture) + ' + 建筑 ' + f1(bd.buildings.culture) + ' + 基础 ' + f1(bd.flat.culture) + ' + 人口 ' + f1(bd.popBase.culture) + ' + 文教放大 ' + f1(bd.popBonus.culture) + ' = ' + f1(culBase) + ' ×（1 + 全局 ' + bd.mods.culturePct.toFixed(2) + ' + 市长 ' + bd.gov.learn.toFixed(2) + '）× 稳定 ' + bd.stabMult.toFixed(2) + ' × 省 ' + bd.provinceMult.toFixed(2) + ' ×（1 + 省总督 ' + bd.provinceGovSci.toFixed(2) + '）× 定位 ' + bd.roleMult.culture.toFixed(2) + ' ≈ ' + f1(y.culture) + '<br>' +
         '<span class="faint">以上因子与结算同源（cityYields 同一份中间量）。</span></div></details>';
     }
     h += '<div class="cp-g-row" style="margin-top:6px;justify-content:space-between;align-items:baseline"><span class="cp-g-lab">人口增长</span><span class="cp-g-max">' + fmt(city.foodStock) + ' / ' + y.threshold + '（人口 ' + city.pop + '/16）</span></div>' + bar(city.foodStock / y.threshold, 'green');
@@ -1347,7 +1655,11 @@
       var dn = civ.focusDone.filter(function (id) { return C.FOCUS_BY_ID[id].branchId === b.id; }).length;
       return '<button class="btn small' + (b.id === cur.id ? ' gold' : '') + '" data-action="focus-branch" data-branch="' + b.id + '">' + esc(b.name) + '<span class="tiny" style="margin-left:4px;opacity:.75">' + dn + '/' + b.nodes.length + '</span></button>';
     }).join('') + '</div>';
-    h += U.focusSvg(s, civ, cur);
+    // 0.9.x 国策页卡片化：保留原 SVG 路线图（.focustree .fnode 不变），其下追加按层分列的节点卡片组
+    h += '<div class="focus-board">' +
+      '<div class="focus-board-tree">' + U.focusSvg(s, civ, cur) + '</div>' +
+      U.focusCardsHTML(s, civ, cur) +
+      '</div>';
     h += '<div class="small muted" style="margin-top:6px">将鼠标悬停在节点上查看完整效果、前置与互斥。常规四支可分别切换查看；风味国策满足条件后出现，三国风味只能择定一条文化认同。</div>';
     var lockedFl = C.FLAVOR_FOCUS.filter(function (b) { return fBranches.indexOf(b) < 0; });
     if (lockedFl.length) h += '<div class="small faint" style="margin-top:4px">尚未解锁的风味国策：' + lockedFl.map(function (b) { return esc(b.name) + '（' + esc(b.condDesc) + '）'; }).join('；') + '</div>';
@@ -1453,6 +1765,54 @@
     });
     svg += '</svg>';
     return svg;
+  };
+  // 0.9.x 国策页卡片组：当前分支按层分列（grid 多列 / 窄屏单列），每节点一张卡
+  // 只读渲染：状态仍取 G.focusState，进度仍取 civ.focusProgress，点击仍走 data-action="focus" -> G.startFocus
+  U.focusCardsHTML = function (s, civ, branch) {
+    if (!branch || !branch.nodes) return '';
+    var nodes = branch.nodes.slice().sort(function (a, b) { return (a.tier || 1) - (b.tier || 1); });
+    var doneN = nodes.filter(function (n) { return civ.focusDone.indexOf(n.id) >= 0; }).length;
+    var tiers = [];
+    nodes.forEach(function (n) { var t = n.tier || 1; if (tiers.indexOf(t) < 0) tiers.push(t); });
+    var stateTxt = {
+      done: '已成', active: '进行中', available: '未启 · 可点选',
+      blocked: '未启 · 路线互斥', locked: '未启 · 前置未完成'
+    };
+    var activeInBranch = civ.focus && C.FOCUS_BY_ID[civ.focus] && C.FOCUS_BY_ID[civ.focus].branchId === branch.id;
+    var h = '<div class="fcards" data-branch="' + esc(branch.id) + '">' +
+      '<div class="fcards-head">' +
+        '<span class="fcards-title">' + esc(branch.name) + ' · 国策节点</span>' +
+        '<span class="fcards-meta">已成 <b>' + doneN + '</b> / ' + nodes.length + (activeInBranch ? ' · 当前推进中' : '') + '</span>' +
+      '</div>' +
+      '<div class="fcards-grid">';
+    tiers.forEach(function (tier) {
+      h += '<div class="fcol"><div class="fcol-head"><span class="fcol-tier">第 ' + tier + ' 层</span></div>';
+      nodes.filter(function (n) { return (n.tier || 1) === tier; }).forEach(function (nd) {
+        var stt = G.focusState(s, civ, nd);
+        var p = civ.focusProgress[nd.id] || 0;
+        var prog = Math.min(p, nd.cost);
+        var stLabel = stt === 'active' ? '进行中 ' + prog + '/' + nd.cost + ' 年' : (stateTxt[stt] || '未启');
+        var tip = nd.name + '（需 ' + nd.cost + ' 年）\n' + nd.desc + '\n效果：' + focusFx(nd);
+        if (nd.req && nd.req.length) tip += '\n前置：' + nd.req.map(function (id) { return C.FOCUS_BY_ID[id].name; }).join('、');
+        if (nd.reqAny && nd.reqAny.length) tip += '\n前置（任一）：' + nd.reqAny.map(function (id) { return C.FOCUS_BY_ID[id].name; }).join(' / ');
+        if (nd.excl && nd.excl.length) tip += '\n互斥：' + nd.excl.map(function (id) { return C.FOCUS_BY_ID[id].name; }).join('、');
+        h += '<button type="button" class="fcard ' + stt + ' st-' + stt + '" data-action="focus" data-id="' + esc(nd.id) + '" title="' + esc(tip) + '">' +
+          '<span class="fcard-top"><span class="fcard-tier-no">第 ' + (nd.tier || 1) + ' 层</span><span class="fcard-state">' + esc(stLabel) + '</span></span>' +
+          '<span class="fcard-name">' + esc(nd.name) + '</span>' +
+          '<span class="fcard-desc">' + esc(nd.desc || '') + '</span>' +
+          (stt === 'active' ? '<span class="fcard-prog">' + bar(p / nd.cost) + '</span>' : '') +
+          '<span class="fcard-foot"><span class="fcard-cost">需 ' + nd.cost + ' 年</span><span class="fcard-fx">' + esc(focusFx(nd)) + '</span></span>' +
+        '</button>';
+      });
+      h += '</div>';
+    });
+    h += '</div>' +
+      '<div class="fcards-legend">' +
+        '<span class="fleg fleg-available">未启可点</span><span class="fleg fleg-active">进行中</span><span class="fleg fleg-done">已成</span>' +
+        '<span class="fleg fleg-locked">前置未完成</span><span class="fleg fleg-blocked">互斥</span>' +
+      '</div>' +
+    '</div>';
+    return h;
   };
 
   // ---------- 军团 ----------
@@ -1827,7 +2187,7 @@
     var spouse = G.getChar(s, civ.spouseId);
     var rs = G.charStats(s, ruler);
     var h = '';
-    h += '<div class="flex between" style="margin-bottom:6px"><span class="small muted">朝堂：两职（大司马/丞相）、主将、令长、朝臣任务</span><button class="btn small" data-action="auto-assign" title="按属性自动补齐：官职→主将→令长→朝臣任务">一键委任</button></div>';
+    h += '<div class="flex between" style="margin-bottom:6px"><span class="small muted">朝堂：两职（大司马/丞相）、主将、市长、朝臣任务</span><button class="btn small" data-action="auto-assign" title="按属性自动补齐：官职→主将→市长→朝臣任务">一键委任</button></div>';
     // 0.7.25 A7 岗位一览 + 成长指引（谁在岗 / 谁空缺一眼可见）
     var postBits = [];
     C.OFFICE_IDS.forEach(function (oid) {
@@ -1841,7 +2201,7 @@
     var provsC = G.provinceListOfCiv(s, civ.id), provGovN = 0;
     provsC.forEach(function (pv2) { if (pv2.governorId) provGovN++; });
     G.getCourtiers(s, civ).forEach(function (c2) { if (c2.task) taskN++; });
-    postBits.push('主将 ' + armLed + '/' + armN + ' 军'); postBits.push('令长 ' + govHas + '/' + govN + ' 城'); postBits.push('总督 ' + provGovN + '/' + provsC.length + ' 省'); postBits.push('朝臣任务 ' + taskN + ' 人');
+    postBits.push('主将 ' + armLed + '/' + armN + ' 军'); postBits.push('市长 ' + govHas + '/' + govN + ' 城'); postBits.push('总督 ' + provGovN + '/' + provsC.length + ' 省'); postBits.push('朝臣任务 ' + taskN + ' 人');
     h += '<div class="card tight"><div class="card-title">岗位一览</div><div class="small">' + postBits.join(' · ') + '</div>' +
       '<div class="small faint">一人一岗；红色为要职空缺。在任者跨岗需交印绶费，新职首年按 60% 效能计（朝臣卡会显示“交接期 60%”）。</div>' +
       '<div class="small faint">成长：16–48 岁每年 +6 经验（在任一职再 +3，国君 +2）；满 100 升一级、最高属性 +1（上限 20，Lv.10）。「培养」20 金/人/年：国君 +45、朝臣 +40。</div></div>';
@@ -1860,7 +2220,7 @@
     h += '<div class="card"><div class="flex between"><div class="card-title" style="margin-bottom:0">国君 · ' + esc(ruler.name) + '</div><span class="tag gold">' + esc(civ.dynasty) + '氏 · ' + esc(civ.name) + '</span></div>';
     h += '<div class="flex between small muted" style="margin:4px 0 6px"><span>' + (ruler.gender === 'm' ? '男' : '女') + ' · ' + ruler.age + ' 岁</span><span>君后：' + (spouse ? esc(spouse.name) + '（' + spouse.age + '岁）' : '—') + '</span><span>储君：' + (heir ? esc(heir.name) + '（' + heir.age + '岁）' : '无嗣') + '</span></div>';
     h += '<div class="statgrid">' + C.STAT_KEYS.map(function (k) { return '<div class="stat" title="' + esc(C.STAT_NAMES[k]) + '：影响事件判定与国政加成"><div class="v">' + rs[k] + '</div><div class="k">' + C.STAT_NAMES[k] + '</div></div>'; }).join('') + '</div>';
-    h += '<div class="small muted" style="margin-top:5px">武略：攻防加成、领军与城防 · 治国：金收生产（及令长加成）· 智谋：科研文化与密谋判定 · 魅力：赠礼每点 +2%，并使稳定逐年回升至「30+魅力×3」 · 勇武：国君/主将领军时每点攻 +0.6%、防 +0.4%，并用于个人武艺判定</div>';
+    h += '<div class="small muted" style="margin-top:5px">武略：攻防加成、领军与城防 · 治国：金收生产（及市长加成）· 智谋：科研文化与密谋判定 · 魅力：赠礼每点 +2%，并使稳定逐年回升至「30+魅力×3」 · 勇武：国君/主将领军时每点攻 +0.6%、防 +0.4%，并用于个人武艺判定</div>';
     h += '<div style="margin-top:5px">' + traitTags(ruler) + '</div>';
     var rulerTrainWhy = ruler.age < 16 ? '未成年' : (ruler.age > 48 ? '年过四十八，学养已定' : (ruler.trainedTurn === s.turn ? '本年已培养' : (civ.gold < 20 ? '金不足（需 20 金）' : '')));
     h += '<div class="flex between" style="margin-top:6px"><span class="small muted">国君成长：Lv.' + (ruler.level || 1) + ' · 经验 ' + Math.round(ruler.xp || 0) + '/100' + (ruler.age > 48 ? '（年过四十八，学养已定）' : ' · 每年历练 +8，培养 +45') + '</span>' +
@@ -1876,7 +2236,7 @@
       var bonus = holder ? Math.round(G.charStats(s, holder)[off.stat]) : 0;
       h += '<div class="flex between small" style="padding:2px 0"><span><b>' + off.name + '</b>：' + (holder ? esc(holder.name) + '（' + C.STAT_NAMES[off.stat] + ' ' + bonus + '）' : '<span class="faint">空缺</span>') + '</span><span class="faint">' + off.desc + '</span></div>';
     });
-    h += '<div class="small faint" style="margin-top:4px">每位朝臣只能任一职：朝堂要职、军团主将、外放令长/省总督，或朝臣任务（督造/通商/兴学/招抚/出使）。闲居无收益。跨岗调任需交印绶交割费（要职 20 金 / 令长、总督 12 金 / 主将、差遣 8 金），且新职首年按 60% 效能计（交接期）；新授空缺岗位不收。</div>';
+    h += '<div class="small faint" style="margin-top:4px">每位朝臣只能任一职：朝堂要职、军团主将、外放市长/省总督，或朝臣任务（督造/通商/兴学/招抚/出使）。闲居无收益。跨岗调任需交印绶交割费（要职 20 金 / 市长、总督 12 金 / 主将、差遣 8 金），且新职首年按 60% 效能计（交接期）；新授空缺岗位不收。</div>';
     h += '</div>';
     // 0.5.4 伟人
     var greats = (civ.greatPeople || []).map(function (id) { return G.getChar(s, id); }).filter(function (ch) { return ch && ch.alive && ch.civId === civ.id && !ch.prisonerOf; });
@@ -1896,7 +2256,7 @@
 
     // 朝臣任务汇总
     var te = G.taskYield(s, civ);
-    h += '<div class="card"><div class="card-title">朝臣任务</div><div class="small muted">闲居朝臣可派一项差遣，逐年生效；任事期间不能兼任官职、领军或令长。</div>';
+    h += '<div class="card"><div class="card-title">朝臣任务</div><div class="small muted">闲居朝臣可派一项差遣，逐年生效；任事期间不能兼任官职、领军或市长。</div>';
     C.TASKS.forEach(function (t) {
       var holders = [];
       for (var id in s.chars) { var cha = s.chars[id]; if (cha.alive && cha.civId === civ.id && cha.task === t.id && !cha.prisonerOf) holders.push(cha.name); }
@@ -1935,7 +2295,7 @@
         }).join('');
         var postOpts = civ.cities.map(function (cid) {
           var c = G.getCity(s, cid); if (!c) return '';
-          return '<option value="post:' + c.id + '"' + (ch.governs === c.id ? ' selected' : '') + '>外放 · ' + esc(c.name) + '令长</option>';
+          return '<option value="post:' + c.id + '"' + (ch.governs === c.id ? ' selected' : '') + '>外放 · ' + esc(c.name) + '市长</option>';
         }).join('');
         var taskOpts = C.TASKS.map(function (t) {
           return '<option value="task:' + t.id + '"' + (ch.task === t.id ? ' selected' : '') + '>差遣 · ' + esc(t.name) + '</option>';
@@ -2006,31 +2366,103 @@
     } else if (C.TECHS.some(function (t) { return G.techAvailable(civ, t); })) h += '<div class="small muted">尚未选定研究课题。科研点每回合入账，点击下方可用科技开始研究（进度保留，可随时切换）。</div>';
     else h += '<div class="small muted">已研成全部科技。</div>';
     h += '<div class="small muted" style="margin-top:4px">科研点库存 ' + Math.round(civ.sciPool || 0) + ' · 已完成 ' + civ.techs.length + ' / ' + C.TECHS.length + '</div></div>';
+    // 0.9.x 科技页时间线：5 个纪元分列（每纪元一列卡片）；保留 .tech-row 与 available/active/done/locked、data-action="research" data-id、title=techFx
+    h += '<div class="tl-eras" role="list" aria-label="五纪元科技时间线">';
     for (var era = 1; era <= 5; era++) {
       var list = C.TECHS.filter(function (t) { return t.era === era; });
-      h += '<div class="era-head">' + C.ERA_NAMES[era] + '</div>';
+      var eraDoneN = list.filter(function (t) { return civ.techs.indexOf(t.id) >= 0; }).length;
+      var eraMine = civ.research && C.TECH_BY_ID[civ.research] && C.TECH_BY_ID[civ.research].era === era;
+      h += '<section class="tl-era' + (eraMine ? ' is-current' : '') + '" data-era="' + era + '" role="listitem">' +
+        '<div class="era-head tl-era-head"><span class="tl-era-name">' + esc(C.ERA_NAMES[era] || ('第 ' + era + ' 纪元')) + '</span><span class="tl-era-count">' + eraDoneN + '/' + list.length + '</span></div>' +
+        '<div class="tl-col">';
+      if (!list.length) h += '<div class="tl-empty">此纪元暂无科技。</div>';
       list.forEach(function (t) {
         var done = civ.techs.indexOf(t.id) >= 0;
         var active = civ.research === t.id;
         var avail = !done && !active && G.techAvailable(civ, t);
         var cls = done ? 'done' : (active ? 'active' : (avail ? 'available' : 'locked'));
         var prog = civ.techProgress[t.id] || 0;
+        var frac = t.cost > 0 ? Math.max(0, Math.min(1, prog / t.cost)) : 0;
         var reqTxt = '';
         if (!done && !avail && !active) {
           var missing = t.req.filter(function (r) { return civ.techs.indexOf(r) < 0; });
           if (missing.length) reqTxt = '需：' + missing.map(function (r) { return C.TECH_BY_ID[r].name; }).join('、');
         }
         var actTxt = techActionText(t);
-        h += '<div class="tech-row ' + cls + '"' + (avail ? ' data-action="research" data-id="' + t.id + '"' : '') + ' title="' + esc(techFx(t)) + '">' +
-          '<span class="tname">' + esc(t.name) + '</span>' +
-          '<span class="tdesc">' + esc(t.desc) + (actTxt ? ' <span class="gold">' + esc(actTxt) + '</span>' : '') + (reqTxt ? ' <span class="red">' + esc(reqTxt) + '</span>' : '') + '</span>' +
-          '<span class="tcost">' + (done ? '<span class="green">已完成</span>' : (active ? Math.floor(prog) + '/' + t.cost : t.cost + ' 点')) + '</span></div>';
+        var stateTxt = done ? '已成' : (active ? '研究中' : (avail ? '可研究' : '未解锁'));
+        h += '<div class="tech-row tl-card ' + cls + '"' + (avail ? ' data-action="research" data-id="' + esc(t.id) + '"' : '') + ' title="' + esc(techFx(t)) + '">' +
+          '<div class="tl-top"><span class="tname">' + esc(t.name) + '</span>' +
+            (done ? '<span class="tl-mark" aria-hidden="true">✓</span>' : '<span class="tl-state">' + esc(stateTxt) + '</span>') +
+          '</div>' +
+          '<div class="tdesc">' + esc(t.desc) + (actTxt ? ' <span class="gold">' + esc(actTxt) + '</span>' : '') + (reqTxt ? ' <span class="red">' + esc(reqTxt) + '</span>' : '') + '</div>' +
+          (active ? '<div class="tl-prog">' + bar(frac, 'blue') + '<span class="tl-prog-txt">' + Math.round(frac * 100) + '%</span></div>' : '') +
+          '<div class="tl-foot"><span class="tcost">' + (done ? '<span class="green">已完成</span>' : (active ? Math.floor(prog) + '/' + t.cost : t.cost + ' 点')) + '</span>' +
+            '<span class="tl-cost-note">' + (done ? '已研成' : '研究点') + '</span></div>' +
+          '</div>';
       });
+      h += '</div></section>';
     }
+    h += '</div>';
     return h;
   };
 
   // ---------- 外交 ----------
+  // 1.0 AI 议价卡（纯展示）：逐条列出对方接受各和约条款的门槛与现状，阈值与 core 同源，不改任何判定
+  U._bargainCard = function (pdo, o, civ, s) {
+    var adv = Number(pdo.advantage) || 0;
+    var ex = Number(pdo.enemyExhaustion) || 0;
+    var stab = (typeof o.stability === 'number') ? o.stability : 55;
+    var stab0 = o.stability || 0;
+    var since = (civ.warSince && civ.warSince[o.id]) || s.turn;
+    var dur = Math.max(0, s.turn - since);
+    var cities = (o.cities || []).length;
+    var advTxt = (Math.round(adv * 100) / 100).toFixed(2);
+    var mk = function (ok) { return ok ? '<span class="bg-ok">✓</span>' : '<span class="bg-no">✗</span>'; };
+    var rows = '';
+
+    // 白和：对齐 tryPeace('white')（a.warSince[target]，theirP < myP*0.7 必收）
+    var myP = G.civMilitaryPower(s, civ), theirP = G.civMilitaryPower(s, o);
+    var w1 = theirP < myP * 0.7;
+    var w2 = dur >= 8, w3 = stab < 25, w4 = ex >= 50;
+    var wOk = w1 || w2 || w3 || w4;
+    var wParts = [];
+    if (w1) wParts.push('对方军力 < 我方×0.7 → 必收');
+    if (w2) wParts.push('已战满 8 年 → 35%/年');
+    if (w3) wParts.push('对方稳定 <25 → 50%');
+    if (w4) wParts.push('对方厌战 ≥50 → ' + Math.round(Math.min(0.9, 0.15 + (ex - 50) * 0.01) * 100) + '%/年');
+    var wWhy = wOk ? wParts.join('；') : ('未达门槛：对方军力 < 我方×0.7（现 ' + advTxt + ' 倍）／战满 8 年（现 ' + dur + ' 年）／稳定 <25（现 ' + Math.round(stab) + '）／厌战 ≥50（现 ' + Math.round(ex) + '）');
+    rows += '<div class="bg-row">' + mk(wOk) + '<span class="bg-k">白和</span><span class="bg-v">' + esc(wWhy) + '</span></div>';
+
+    // 索赔款 / 索割城：直接取 peaceDemandOptions 的结论与说明
+    rows += '<div class="bg-row">' + mk(!!pdo.indemnity.ok) + '<span class="bg-k">索赔款</span><span class="bg-v">' + (pdo.indemnity.ok ? '<b>' + esc(pdo.indemnity.amount) + ' 金</b> · ' : '') + esc(pdo.indemnity.note) + '</span></div>';
+    rows += '<div class="bg-row">' + mk(!!pdo.cession.ok) + '<span class="bg-k">索割城</span><span class="bg-v">' + (pdo.cession.ok && pdo.cession.cityName ? '<b>' + esc(pdo.cession.cityName) + '</b> · ' : '') + esc(pdo.cession.note) + '</span></div>';
+
+    // 招为附庸：对齐 tryVassalize（adv≥1.8，或 ≤1 城且 adv≥1.3，或 稳定<20 且 adv≥1.3；已称臣不可再招）
+    var vOwned = (o.overlord !== null && o.overlord !== undefined);
+    var v1 = adv >= 1.8, v2 = cities <= 1 && adv >= 1.3, v3 = stab0 < 20 && adv >= 1.3;
+    var vOk = !vOwned && (v1 || v2 || v3);
+    var vParts = [];
+    if (v1) vParts.push('军力 ≥1.8 倍');
+    if (v2) vParts.push('仅余 ' + cities + ' 城且 ≥1.3 倍');
+    if (v3) vParts.push('稳定 <20 且 ≥1.3 倍');
+    var vWhy = vOwned ? '对方已称臣，不可再招' : (vOk ? vParts.join(' 或 ') : ('未达门槛：军力 ≥1.8 倍（现 ' + advTxt + ' 倍）／仅余 1 城且 ≥1.3 倍（现 ' + cities + ' 城）／稳定 <20 且 ≥1.3 倍（现 ' + Math.round(stab0) + '）'));
+    rows += '<div class="bg-row">' + mk(vOk) + '<span class="bg-k">招为附庸</span><span class="bg-v">' + esc(vWhy) + '</span></div>';
+
+    // 以战线为界：对齐 tryFrontierPeace（adv≥1.2 或 厌战≥60 或 稳定<25）
+    var f1 = adv >= 1.2, f2 = ex >= 60, f3 = stab < 25;
+    var fOk = f1 || f2 || f3;
+    var fParts = [];
+    if (f1) fParts.push('军力 ≥1.2 倍');
+    if (f2) fParts.push('对方厌战 ≥60');
+    if (f3) fParts.push('对方稳定 <25');
+    var fWhy = fOk ? ('达门槛：' + fParts.join(' 或 ')) : ('未达门槛：军力 ≥1.2 倍（现 ' + advTxt + ' 倍）／厌战 ≥60（现 ' + Math.round(ex) + '）／稳定 <25（现 ' + Math.round(stab) + '）');
+    rows += '<div class="bg-row">' + mk(fOk) + '<span class="bg-k">以战线为界</span><span class="bg-v">' + esc(fWhy) + '</span></div>';
+
+    return '<details class="bargain-card"><summary>议价卡 · 对方会不会答应</summary>' +
+      '<div class="bg-head">我方军力 / 对方 = <b>' + advTxt + '</b> 倍 · 对方厌战 <b>' + Math.round(ex) + '</b>/100 · 对方稳定 <b>' + Math.round(stab) + '</b> · 已战 <b>' + dur + '</b> 年 · 对方城 <b>' + cities + '</b> 座</div>' +
+      rows + '</details>';
+  };
+
   U.diploHTML = function () {
     var s = st(), civ = player();
     var tsum = G.tradeSummary(s, civ), rule = G.economicRule(s), wtr = G.worldTrade(s);
@@ -2042,12 +2474,16 @@
       var rel = civ.rel[o.id] || 0; var war = G.isWar(s, civ.id, o.id);
       var ally = G.areAllies ? G.areAllies(s, civ.id, o.id) : false;
       var dActs;
+      var dipBargain = '';
       if (war) {
         dActs = '<span class="tag red">交战中</span><button class="btn small" data-action="peace" data-civ="' + o.id + '">议和</button>';
         var pdo = G.peaceDemandOptions ? G.peaceDemandOptions(s, civ.id, o.id) : null;
         if (pdo) {
           dActs += '<button class="btn small ghost" data-action="peace-terms" data-terms="indemnity" data-civ="' + o.id + '"' + (pdo.indemnity.ok ? '' : ' disabled') + ' title="' + esc(pdo.indemnity.note) + '">索赔款' + (pdo.indemnity.ok ? '（' + pdo.indemnity.amount + '金）' : '') + '</button>';
           dActs += '<button class="btn small ghost" data-action="peace-terms" data-terms="cession" data-civ="' + o.id + '"' + (pdo.cession.ok ? '' : ' disabled') + ' title="' + esc(pdo.cession.note) + '">索割城' + (pdo.cession.ok ? '（' + esc(pdo.cession.cityName) + '）' : '') + '</button>';
+          dActs += '<button class="btn small ghost" data-action="frontier-peace" data-civ="' + o.id + '">以战线为界</button>';
+          dActs += '<button class="btn small ghost" data-action="vassalize" data-civ="' + o.id + '">招为附庸</button>';
+          dipBargain = U._bargainCard(pdo, o, civ, s);
         }
       } else {
         dActs = '<span class="tag green">和平</span>';
@@ -2066,9 +2502,9 @@
       var willO = G.tradeWillingness ? G.tradeWillingness(s, o, civ) : 0;
       var willWhy = '对方签约意愿 ' + willO + '/100：关系 ' + (Math.round(relO * 10) / 10) + '（' + relLabel(relO) + '）' + (civ.religion && o.religion && civ.religion === o.religion ? ' · 同教 +' : '') + ((civ.wars || []).length ? ' · 我方在打仗 −8' : '') + ((o.gold || 0) < 30 ? ' · 对方国库不足 −8' : '') + ' · 对方预计收益已计入；≥45 可签约。';
       var dipRow = '<div class="civ-row"><span class="dot" style="background:' + o.color + '"></span>' +
-        '<div><div class="cname">' + esc(o.name) + ' <span class="small muted" style="font-family:inherit;font-weight:400">' + esc(o.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) : '—') + '</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? ' <span class="tag gold">姻亲</span>' : '') + (ally ? ' <span class="tag gold">同盟</span>' : '') + '</div>' +
+        '<div><div class="cname">' + esc(o.name) + ' <span class="small muted" style="font-family:inherit;font-weight:400">' + esc(o.dynasty) + '氏 · ' + (ruler ? esc(ruler.name) : '—') + '</span>' + ((civ.marriageTies && civ.marriageTies[o.id]) ? ' <span class="tag gold">姻亲</span>' : '') + (ally ? ' <span class="tag gold">同盟</span>' : '') + ((o.overlord === civ.id || (G.isVassalOf && G.isVassalOf(s, o.id, civ.id))) ? ' <span class="tag gold">附庸</span>' : '') + '</div>' +
         '<div class="cmeta">城 ' + o.cities.length + ' · 军力 ' + power + ' · 关系 <b class="' + (rel >= 10 ? 'green' : (rel <= -30 ? 'red' : '')) + '">' + (Math.round(rel * 10) / 10) + '</b>（' + relLabel(rel) + '）' +
-        (function () { var bp = G.blockadedPorts ? G.blockadedPorts(s, o) : []; return bp.length ? ' · <span class="red">被海上封锁 ' + bp.length + ' 港（贸易 -' + Math.round((G.blockadeShare(s, o) || 0) * 100) + '%）</span>' : ''; })() + '</div><div class="small faint">' + esc(willWhy) + '</div></div>' +
+        (function () { var bp = G.blockadedPorts ? G.blockadedPorts(s, o) : []; return bp.length ? ' · <span class="red">被海上封锁 ' + bp.length + ' 港（贸易 -' + Math.round((G.blockadeShare(s, o) || 0) * 100) + '%）</span>' : ''; })() + '</div><div class="small faint">' + esc(willWhy) + '</div>' + dipBargain + '</div>' +
         '<div class="cacts">' + dActs +
         '</div></div>';
       // 0.7.23 按国合并：商贸行折叠进同一个国家分组（details 默认展开，按钮与可点击性不变）
@@ -2204,10 +2640,58 @@
     U.validateSelection(); U.refreshReach(); U.render();
   };
 
-  // 0.6A：资源账弹窗（产/耗/净、价格、军粮比例、卖库存与预售产出）
+  // 0.9.x 资源账 2.0：供需条（只用现有数值 civIncome / strategicSummary，不新增接口、不改规则）
+  // o: { kind, seal, name, stockTxt, supply, demand, net, shortage, deficit, unit, note }
+  U._ledgerBarRow = function (o) {
+    o = o || {};
+    var sup = Math.max(0, Number(o.supply) || 0), use = Math.max(0, Number(o.demand) || 0);
+    var max = Math.max(sup, use, 0.0001);
+    var supPct = Math.max(0, Math.min(100, sup / max * 100));
+    var usePct = Math.max(0, Math.min(100, use / max * 100));
+    var net = (o.net === undefined || o.net === null || isNaN(Number(o.net))) ? (sup - use) : Number(o.net);
+    var short = !!o.shortage, deficit = !short && (!!o.deficit || net < 0);
+    return '<div class="lg-row lg-k-' + esc(o.kind || 'res') + (short ? ' is-short' : '') + (net < 0 ? ' is-neg' : ' is-pos') + '">' +
+      '<div class="lg-head"><span class="lg-seal">' + esc(o.seal || '') + '</span><span class="lg-name">' + esc(o.name || '') + '</span>' +
+        '<span class="lg-stock">' + esc(o.stockTxt || '') + '</span>' +
+        '<span class="lg-net ' + (net >= 0 ? 'pos' : 'neg') + '">净 ' + (net >= 0 ? '+' : '') + esc(fmt(net)) + esc(o.unit || '') + '</span></div>' +
+      '<div class="lg-bars">' +
+        '<div class="lg-barline"><span class="lg-barlab">产</span><span class="lg-track"><i class="lg-fill sup" style="width:' + supPct.toFixed(1) + '%"></i></span><span class="lg-barval">+' + esc(fmt(sup)) + '</span></div>' +
+        '<div class="lg-barline"><span class="lg-barlab">耗</span><span class="lg-track"><i class="lg-fill use" style="width:' + usePct.toFixed(1) + '%"></i></span><span class="lg-barval">−' + esc(fmt(use)) + '</span></div>' +
+      '</div>' +
+      (short ? '<div class="lg-short">⚠ 缺口：库存见底，产量不足以支付消耗</div>' : '') +
+      (deficit ? '<div class="lg-deficit">产不抵耗：每回合净耗库存</div>' : '') +
+      (o.note ? '<div class="lg-note">' + esc(o.note) + '</div>' : '') +
+      '</div>';
+  };
+
+  // 0.6A：资源账弹窗（产/耗/净、价格、军粮比例、卖库存与预售产出）；0.9.x 增供需条
   U.showResourceLedger = function () {
     var s = st(), civ = player(); if (!s || !civ) return;
     var sum = G.strategicSummary(s, civ);
+    // —— 供需条：金（civIncome） + 战略物资（strategicSummary 原值），取不到就降级跳过金条 ——
+    var bars = '';
+    try {
+      var inc = G.civIncome ? G.civIncome(s, civ) : null;
+      if (inc) {
+        bars += U._ledgerBarRow({
+          kind: 'gold', seal: '金', name: '国库',
+          stockTxt: '库存 ' + fmt(civ.gold) + ' 金',
+          supply: inc.goldGross, demand: inc.upkeep, net: inc.gold,
+          shortage: false, deficit: (inc.gold < 0),
+          note: '岁入 ' + fmt(inc.goldGross) + '（含贸易 ' + fmt(inc.tradeIncome || 0) + '） · 军饷与维护 ' + fmt(inc.upkeep)
+        });
+      }
+    } catch (eLg0) { /* 金收取不到时降级：只显示战略物资供需与原有表格 */ }
+    sum.order.forEach(function (rid) {
+      var r = sum.rows[rid]; if (!r) return;
+      bars += U._ledgerBarRow({
+        kind: (C.RESOURCES[rid] && C.RESOURCES[rid].kind) || 'res',
+        seal: r.seal, name: r.name,
+        stockTxt: '库存 ' + fmt(r.stock) + ' / ' + r.cap,
+        supply: r.prod, demand: r.use, net: r.net,
+        shortage: !!r.shortage, deficit: r.net < 0
+      });
+    });
     var rows = '';
     sum.order.forEach(function (rid) {
       var r = sum.rows[rid], def = C.RESOURCES[rid];
@@ -2227,6 +2711,7 @@
       ratioOpts += '<option value="' + (pct / 100) + '"' + (Math.abs((sum.ratio || 0) * 100 - pct) < 1 ? ' selected' : '') + '>' + pct + '%</option>';
     }
     var body =
+      (bars ? '<div class="lg-wrap"><div class="lg-top"><div class="lg-title">供需条 · 每回合</div><div class="small muted">产＝每回合入账，耗＝军饷 / 维护 / 军粮折耗；净值为正绿条、为负红条，缺口亮红。</div></div><div class="lg-list">' + bars + '</div></div>' : '') +
       '<div class="small muted" style="margin-bottom:6px">库存/上限 · 年产 · 年耗 · 净额 · 参考售价（库存见底时涨价、盈余时压价，战时压价）。铁/马用于重甲与骑兵的征募、维护；盐为经济资源（更值钱），每城每年配给 1；粮按比例转军粮，余粮可贸易。</div>' +
       '<table class="tbl small"><thead><tr><th>物资</th><th>库存/上限</th><th>年产</th><th>年耗</th><th>净</th><th>售价</th><th>缺口</th><th>交易</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="flex" style="gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
@@ -2234,7 +2719,7 @@
         '<span class="small muted">军粮来自每年粮产结余的一部分；比例越高，军粮库存越多，留给人口增长的口粮越少。</span>' +
       '</div>' +
       '<div class="small muted" style="margin-top:8px">全年驻军 ' + sum.divisions + ' 队；盐每年每城 1；粮每队 0.4；重甲每年铁 1/队、骑兵每年马 1/队；重甲征募铁 3/队、骑兵征募马 2/队。</div>';
-    U.showModal({ title: '资源账', sub: '0.6A 战略资源', body: body, closable: true });
+    U.showModal({ title: '资源账', sub: '供需 · 战略资源', body: body, closable: true });
   };
 
   U.setArmyLeader = function (armyId, charId) {
@@ -2319,11 +2804,54 @@
     U.after({ ok: true, msg: '已拆分出 ' + moved.length + ' 队新军' });
   };
 
+  // 0.8 B 战线和约：选 2~4 支有兵野战军团 → 预览战线/可割城/对方是否接受 → 签约
+  U.showFrontierPeace = function (targetId) {
+    var s = st(), civ = player(); if (!s || !civ) return;
+    var target = G.getCiv(s, targetId); if (!target) return;
+    U._fp = { civ: civ.id, target: targetId, ids: [] };
+    var armies = s.armies.filter(function (a) { return a.owner === civ.id && !a.settler && !a.engineer && !a.fleet && a.divisions.length > 0; });
+    var rows = '';
+    armies.forEach(function (a) {
+      var t = s.tiles[a.tile];
+      rows += '<label style="display:block;padding:2px 0"><input type="checkbox" class="fp-army" value="' + esc(a.id) + '"> ' + esc(G.armyName(s, a)) + '（' + a.divisions.length + '师）@' + t.q + ',' + t.r + '</label>';
+    });
+    if (!rows) rows = '<div class="small muted">暂无有兵野战军团。</div>';
+    var body = '<div class="small muted" style="margin-bottom:6px">选 2~4 支相邻（格距≤2）的军团连成战线；和约以战线为界，割取线我方一侧、距线 ≤5 格的敌城（最多 3 座，按人口从少到多，都城亦可划）。</div>' +
+      '<div class="fp-list">' + rows + '</div>' +
+      '<label class="small fp-ind"><input type="checkbox" id="fpIndemnity"> 同时索赔款（按对方国库 25%+10，封顶 300）</label>' +
+      '<div id="fpPreview" class="small" style="margin-top:8px"></div>';
+    U.showModal({
+      title: '以战线为界 · ' + esc(target.name), sub: '战线和约', body: body, closable: true,
+      actions: '<button class="btn ghost" data-action="modal-close">取消</button><button class="btn" data-action="frontier-preview" data-civ="' + targetId + '">预览</button>'
+    });
+  };
+  U.frontierPreview = function (ids) {
+    var s = st(), civ = player(), fp = U._fp; if (!s || !civ || !fp) return;
+    var targetId = Number(fp.target), target = G.getCiv(s, targetId);
+    var box = $('fpPreview'); if (!box) return;
+    fp.ids = ids || [];
+    var bl = G.frontierBuildLine(s, civ.id, fp.ids);
+    if (!bl.ok) { box.innerHTML = '<div class="red">' + esc(bl.msg || '战线不成') + '</div>'; return; }
+    var sideRes = G.frontierOurSide(s, civ.id, bl.lineSet);
+    var cands = G.frontierCessionCandidates(s, civ.id, targetId, bl.lineSet, sideRes.side);
+    var h = '<div>战线格数：<b>' + bl.lineTiles.length + '</b>（含军团格与两端延伸）</div>';
+    h += '<div>将划入的城：' + (cands.length ? '<b>' + cands.map(function (c) { return esc(c.name); }).join('、') + '</b>' : '<span class="muted">无（线我方一侧、距线 5 格内没有可割的敌城）</span>') + '</div>';
+    if (!cands.length) { box.innerHTML = h; return; }
+    var myP = G.civMilitaryPower(s, civ), theirP = G.civMilitaryPower(s, target);
+    var adv = myP / Math.max(1, theirP);
+    var ex = target.warExhaustion || 0, stab = (target.stability === undefined) ? 55 : target.stability;
+    var accept = (adv >= 1.2 || ex >= 60 || stab < 25);
+    h += '<div>对方会接受吗：' + (accept ? '<b class="green">会接受</b>' : '<b class="red">不会接受</b>') + '（我军军力 / 对方军力 = ' + (Math.round(adv * 100) / 100) + ' 倍；须 ≥1.2 倍，或对方厌战 ≥60，或对方稳定 <25；对方厌战 ' + Math.round(ex) + '、稳定 ' + Math.round(stab) + '）</div>';
+    h += '<div style="margin-top:8px"><button class="btn gold small" data-action="frontier-confirm" data-civ="' + targetId + '">以战线为界 签和约</button></div>';
+    box.innerHTML = h;
+  };
+
   U.handleAction = function (act, el) {
     var s = st(); var civ = s ? player() : null;
     switch (act) {
       case 'top-more': U.topMore = !U.topMore; U.render(); break;
       case 'goto-tab': U.openTab(el.dataset.tab); break;
+      case 'side-seg': if (U.scrollToSeg) U.scrollToSeg(el.dataset.seg); break;
       case 'pages-menu': U.pagesOpen = !U.pagesOpen; U.renderTop(); break;
       case 'open-tab': U.openTab(el.dataset.tab); break;
       case 'map-mode': U.setMapMode(el.dataset.mode, { toast: true }); break;
@@ -2340,6 +2868,11 @@
         U.toast(U.followMove ? '3D 镜头跟随行军：开' : '3D 镜头跟随行军：关');
         break;
       case 'city-sub': U.citySub(el.dataset.sub); break;
+      case 'gov-pick': {
+        var gsel = document.querySelector('select.gov-native[data-city="' + el.dataset.city + '"]');
+        if (gsel) { gsel.value = el.dataset.id || ''; gsel.dispatchEvent(new Event('change', { bubbles: true })); }
+        break;
+      }
       case 'toggle-3d': if (LC.Map3D) {
         if (!LC.Map3D.active && !LC.Map3D._keepCam) {
           // 0.7.23：按钮进 3D 时，若 2D 视野中心不在己方/已探明区域，就退到自己都城（进场先看自家山河）
@@ -2407,7 +2940,7 @@
       case 'peace-reject': { G.answerPeaceOffer(s, Number(el.dataset.civ), false); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
       case 'tribute-accept': { var tr0 = G.answerTribute(s, Number(el.dataset.civ), true); U.after(tr0, { good: true }); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
       case 'tribute-reject': { G.answerTribute(s, Number(el.dataset.civ), false); U.closeOverlay(); U.render(); if (U.checkStates) U.checkStates(); break; }
-      case 'auto-assign': { if (LC.AI && LC.AI.courtFor) { LC.AI.courtFor(s, civ); U.toast('已一键委任朝臣（官职/主将/令长/任务）'); U.render(); } break; }
+      case 'auto-assign': { if (LC.AI && LC.AI.courtFor) { LC.AI.courtFor(s, civ); U.toast('已一键委任朝臣（官职/主将/市长/任务）'); U.render(); } break; }
       case 'def-tactic': {
         if (!U.selArmy) break;
         var dtr = G.setDefenseOrders(s, civ.id, U.selArmy, el.dataset.tactic, undefined);
@@ -2465,8 +2998,33 @@
         U.preview = G.newGame(seed, { size: U.previewSize || 'standard' }); U.previewSeed = seed; U.renderStart();
         break;
       }
-      case 'custom-ruler': if (U.preview) U.showCustomRuler(); break;
+      case 'custom-ruler': if (U.preview) { U.crPick = null; U._crForm = null; delete U.preview.customRulerRoll; U.showCustomRuler(); } break;
       case 'custom-cancel': U.closeOverlay(); U.showStart(); break;
+      case 'custom-reroll': {
+        if (!U.preview) break;
+        U._crForm = { civ: Number(($('crCiv') || {}).value), given: ($('crGiven') || {}).value || '', gender: ($('crGender') || {}).value || 'm', stats: {} };
+        document.querySelectorAll('.cr-stat').forEach(function (inp) { U._crForm.stats[inp.dataset.stat] = Number(inp.value); });
+        var rr = G.rerollCustomRulerTraits(U.preview);
+        if (!rr.ok) { U.toast(rr.msg, 'bad'); break; }
+        U.crPick = { pos: [], neg: [] };
+        U.showCustomRuler();
+        U.toast(rr.msg, 'good');
+        break;
+      }
+      case 'cr-pick': {
+        if (!U.preview || !U.crPick) break;
+        var infoP = G.customRulerInfo(U.preview); if (!infoP.roll) break;
+        U._crForm = { civ: Number(($('crCiv') || {}).value), given: ($('crGiven') || {}).value || '', gender: ($('crGender') || {}).value || 'm', stats: {} };
+        document.querySelectorAll('.cr-stat').forEach(function (inp) { U._crForm.stats[inp.dataset.stat] = Number(inp.value); });
+        var side = el.dataset.side || 'pos', tid = el.dataset.id;
+        var arr = U.crPick[side] || (U.crPick[side] = []);
+        var at = arr.indexOf(tid);
+        if (at >= 0) arr.splice(at, 1);
+        else if (side === 'pos') { if (arr.length >= 2) arr.shift(); arr.push(tid); }
+        else U.crPick.neg = [tid];
+        U.showCustomRuler();
+        break;
+      }
       case 'custom-start': {
         if (!U.preview) break;
         var crCiv = Number(($('crCiv') || {}).value);
@@ -2475,8 +3033,8 @@
         var crCfg = {
           given: ($('crGiven') || {}).value || '', gender: ($('crGender') || {}).value || 'm',
           stats: crStats,
-          posTraits: [($('crPos1') || {}).value, ($('crPos2') || {}).value],
-          negTraits: [($('crNeg') || {}).value]
+          posTraits: (U.crPick && U.crPick.pos) ? U.crPick.pos.slice() : [],
+          negTraits: (U.crPick && U.crPick.neg) ? U.crPick.neg.slice() : []
         };
         var crRes = G.applyCustomRuler(U.preview, crCiv, crCfg);
         if (!crRes.ok) { U.toast(crRes.msg, 'bad'); break; }
@@ -2635,6 +3193,27 @@
       case 'seek-talent': { var skt = G.seekTalent(s, civ.id); U.after({ ok: skt.ok, msg: skt.msg }, { good: skt.ok && skt.success !== false }); break; }
       case 'peace': U.after(G.tryPeace(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'peace-terms': U.after(G.tryPeace(s, civ.id, Number(el.dataset.civ), el.dataset.terms || 'white'), { good: true }); break;
+      case 'frontier-peace': U.showFrontierPeace(Number(el.dataset.civ)); break;
+      case 'vassalize': { var vr = G.tryVassalize(s, civ.id, Number(el.dataset.civ)); U.after(vr, { good: true }); U.render(); if (U.checkStates) U.checkStates(); break; }
+      case 'frontier-preview': {
+        var fpIds = [];
+        document.querySelectorAll('.fp-army:checked').forEach(function (x) { fpIds.push(x.value); });
+        U.frontierPreview(fpIds);
+        break;
+      }
+      case 'frontier-confirm': {
+        var fp = U._fp;
+        var tciv = fp ? Number(fp.target) : Number(el.dataset.civ);
+        var ids0 = fp ? fp.ids : [];
+        var indBox = $('fpIndemnity');
+        var wantInd = !!(indBox && indBox.checked);
+        var fres;
+        if (wantInd && G.tryGrandPeace) fres = G.tryGrandPeace(s, civ.id, tciv, ids0, { indemnity: true });
+        else fres = G.tryFrontierPeace(s, civ.id, tciv, ids0);
+        U.after(fres, { good: true });
+        if (fres.ok) { U.closeOverlay(); U.render(); }
+        break;
+      }
       case 'trade-sign': U.after(G.proposeTrade(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'trade-cancel': U.after(G.cancelTrade(s, civ.id, Number(el.dataset.civ)), { good: true }); break;
       case 'trade-tariff': {
@@ -2671,31 +3250,48 @@
   };
 
   // ---------- 回合结束 ----------
-  U.showCustomRuler = function () {
-    var info = G.customRulerInfo(); var ps = U.preview; if (!ps) return;
-    var def = [7, 7, 7, 8, 7];
-    var statRows = info.statKeys.map(function (k, i) {
-      return '<label class="flex between" style="padding:3px 0"><span>' + esc(info.statNames[k]) + '</span><input type="number" class="cr-stat" data-stat="' + k + '" min="' + info.min + '" max="' + info.max + '" step="1" value="' + def[i] + '" style="width:70px"></label>';
+  // 0.8：自捏君主词条抽卡（稀有度 + 抽 6 选 2 / 抽 4 选 1 + 重抽 2 次）
+  U._crCardHtml = function (info, ids, side) {
+    return ids.map(function (tid) {
+      var t = C.TRAITS[tid] || {};
+      var r = info.rarity[tid] || 'white';
+      var on = (U.crPick[side] || []).indexOf(tid) >= 0;
+      return '<button type="button" class="cr-card rar-' + r + (on ? ' on' : '') + '" data-action="cr-pick" data-side="' + side + '" data-id="' + tid + '">' +
+        '<span class="cr-rar">' + esc((info.rarityNames || {})[r] || r) + '</span><b>' + esc(t.name || tid) + '</b><small>' + esc(t.desc || '') + '</small></button>';
     }).join('');
-    var traitOpts = function (ids, sel) {
-      return ids.map(function (tid) { var t = C.TRAITS[tid]; return '<option value="' + tid + '"' + (tid === sel ? ' selected' : '') + '>' + esc(t.name) + '（' + esc(t.desc) + '）</option>'; }).join('');
-    };
-    var civOpts = ps.civs.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + ' · ' + esc(c.dynasty) + '氏</option>'; }).join('');
-    var body = '<div class="result-text small" style="line-height:1.8">自己捏一位开国之君：五维共 <b>' + info.total + '</b> 点，每项 ' + info.min + '～' + info.max + '；选 2 个正面词条 + 1 个负面词条。初代君主会随年龄与培养成长（与朝臣相同）。</div>' +
+  };
+  U.showCustomRuler = function () {
+    var ps = U.preview; if (!ps) return;
+    var info = G.customRulerInfo(ps);
+    if (!info.roll) { G.rollCustomRulerTraits(ps); info = G.customRulerInfo(ps); }
+    if (!U.crPick) U.crPick = { pos: [], neg: [] };
+    U.crPick.pos = (U.crPick.pos || []).filter(function (x) { return info.roll.pos.indexOf(x) >= 0; });
+    U.crPick.neg = (U.crPick.neg || []).filter(function (x) { return info.roll.neg.indexOf(x) >= 0; });
+    var form = U._crForm || {};
+    var def = [7, 7, 7, 8, 7];
+    var stats = form.stats || {};
+    var statRows = info.statKeys.map(function (k, i) {
+      var v = (stats[k] !== undefined) ? stats[k] : def[i];
+      return '<label class="flex between" style="padding:3px 0"><span>' + esc(info.statNames[k]) + '</span><input type="number" class="cr-stat" data-stat="' + k + '" min="' + info.min + '" max="' + info.max + '" step="1" value="' + v + '" style="width:70px"></label>';
+    }).join('');
+    var civOpts = ps.civs.map(function (c) { return '<option value="' + c.id + '"' + (form.civ !== undefined && Number(form.civ) === c.id ? ' selected' : '') + '>' + esc(c.name) + ' · ' + esc(c.dynasty) + '氏</option>'; }).join('');
+    var left = info.roll.rerollsLeft;
+    var body = '<div class="result-text small" style="line-height:1.8">自己捏一位开国之君：五维共 <b>' + info.total + '</b> 点，每项 ' + info.min + '～' + info.max + '；从抽到的 <b>' + info.roll.pos.length + '</b> 个正面词条里选 <b>2</b> 个、从 <b>' + info.roll.neg.length + '</b> 个负面词条里选 <b>1</b> 个。</div>' +
       '<div class="grid2" style="margin-top:8px"><div><label class="small muted">执掌国家</label><select id="crCiv">' + civOpts + '</select>' +
-      '<label class="small muted" style="margin-top:6px;display:block">名（姓随国号）</label><input id="crGiven" type="text" maxlength="6" placeholder="留空则用原名" style="width:100%">' +
-      '<label class="small muted" style="margin-top:6px;display:block">性别</label><select id="crGender"><option value="m">男</option><option value="f">女</option></select></div>' +
+      '<label class="small muted" style="margin-top:6px;display:block">名（姓随国号）</label><input id="crGiven" type="text" maxlength="6" placeholder="留空则用原名" value="' + esc(form.given || '') + '" style="width:100%">' +
+      '<label class="small muted" style="margin-top:6px;display:block">性别</label><select id="crGender"><option value="m"' + (form.gender !== 'f' ? ' selected' : '') + '>男</option><option value="f"' + (form.gender === 'f' ? ' selected' : '') + '>女</option></select></div>' +
       '<div>' + statRows + '<div class="small" id="crSum" style="margin-top:4px"></div></div></div>' +
-      '<div class="grid2" style="margin-top:8px"><div><label class="small muted">正面词条 1</label><select id="crPos1">' + traitOpts(info.posTraits, info.posTraits[0]) + '</select><label class="small muted" style="display:block;margin-top:6px">正面词条 2</label><select id="crPos2">' + traitOpts(info.posTraits, info.posTraits[1]) + '</select></div>' +
-      '<div><label class="small muted">负面词条（缺陷）</label><select id="crNeg">' + traitOpts(info.negTraits, info.negTraits[0]) + '</select><div class="small faint" style="margin-top:6px">词条会叠加到五维或提供全局修正；点数与词条开局后不可更改。</div></div></div>';
-    U.showModal({ title: '自捏君主', sub: '共 ' + info.total + ' 点 · 2 正面 + 1 负面', body: body, closable: true, closeAction: 'custom-cancel',
+      '<div class="cr-head"><span class="small muted">正面词条（已选 <b>' + U.crPick.pos.length + '</b>/2）</span><span class="small faint">白/蓝/紫/橙 · 越稀有越强</span></div><div class="cr-grid">' + U._crCardHtml(info, info.roll.pos, 'pos') + '</div>' +
+      '<div class="cr-head"><span class="small muted">负面词条（已选 <b>' + U.crPick.neg.length + '</b>/1）</span><button type="button" class="btn small ghost" data-action="custom-reroll"' + (left > 0 ? '' : ' disabled') + '>重抽（剩 ' + left + ' 次）</button></div><div class="cr-grid">' + U._crCardHtml(info, info.roll.neg, 'neg') + '</div>' +
+      '<div class="small faint" style="margin-top:6px">词条会叠加到五维或提供全局修正；点数与词条开局后不可更改。初代君主会随年龄与培养成长（与朝臣相同）。</div>';
+    U.showModal({ title: '自捏君主', sub: '共 ' + info.total + ' 点 · 2 正面 + 1 负面 · 抽卡制', body: body, closable: true, closeAction: 'custom-cancel',
       actions: '<button class="btn ghost" data-action="custom-cancel">取消</button><button class="btn gold" data-action="custom-start">以此开局</button>' });
     U.updateCustomSum();
   };
   U.updateCustomSum = function () {
     var inputs = document.querySelectorAll('.cr-stat'); if (!inputs.length) return;
     var sum = 0; inputs.forEach(function (el) { sum += Math.floor(Number(el.value) || 0); });
-    var info = G.customRulerInfo(), el = document.getElementById('crSum');
+    var info = G.customRulerInfo(U.preview), el = document.getElementById('crSum');
     if (el) { el.textContent = '已分配 ' + sum + ' / ' + info.total + (sum === info.total ? '（正好）' : (sum < info.total ? '（还剩 ' + (info.total - sum) + ' 点）' : '（超出 ' + (sum - info.total) + ' 点）')); el.className = 'small ' + (sum === info.total ? 'green' : 'red'); }
   };
   U.endTurnChecks = function () { return U.yearItems ? U.yearItems() : []; };
@@ -2866,7 +3462,14 @@
         if (U.closeTopModal && U.closeTopModal()) return;
         if (U.wonderMode) { U.cancelWonderMode(); return; }
         if (U.orderMode) { U.orderMode = null; U.render(); return; }
+        // 0.9.0：没有可取消的选中项时，Esc 收起抽屉（等同 toggle-side；弹窗/选址/框选优先，不抢）
+        var hadArmySel = !!(U.selArmy || (U.selArmies && U.selArmies.length));
         U.deselectArmy();
+        if (!hadArmySel && U.sideCollapsed === false) {
+          U.sideCollapsed = true;
+          if (U.applySideState) U.applySideState();
+          if (LC.Render && LC.Render.resize) LC.Render.resize();
+        }
         return;
       }
       if (inField) return;
@@ -2890,10 +3493,17 @@
         if (etcks.length) U.showEndTurnConfirm(etcks); else U.endTurn();
         return;
       }
-      // 1~9：切换页签
-      if (/^[1-9]$/.test(e.key) && U.TAB_LIST) {
-        var tt = U.TAB_LIST[Number(e.key) - 1];
+      // 1~9,0：切换页签（1..9 = 第 1..9 个；0 = 第 10 个）
+      if (/^[0-9]$/.test(e.key) && U.TAB_LIST) {
+        var tIdx = e.key === '0' ? 9 : (Number(e.key) - 1);
+        var tt = U.TAB_LIST[tIdx];
         if (tt) { e.preventDefault(); U.openTab(tt[0]); U.sfx('page'); }
+        return;
+      }
+      // [ / ]：滚到上一个 / 下一个页内分段
+      if (e.key === '[' || e.key === ']') {
+        if (U.segStep && U.segStep(e.key === ']' ? 1 : -1)) e.preventDefault();
+        return;
       }
     });
     var fi = $('fileImport');
@@ -2914,7 +3524,97 @@
     U.renderOutliner();
     U.applySideState();
     U.renderModeTag();
+    if (U._ensureSideChrome) U._ensureSideChrome();
     var wrap0 = $('mapWrap'); if (wrap0) wrap0.setAttribute('data-mapmode', U.mapMode || 'political');
     try { document.body.setAttribute('data-mapmode', U.mapMode || 'political'); } catch (eUh0) { /* 忽略 */ }
   };
+
+  // =====================================================================
+  // 0.9.x 时代评定三选一卡片
+  // 渲染入口 U.showEraChoice 定义在 overlays.js（本文件之后加载）。这里用访问器在
+  // overlays.js 赋值时自动包一层：不改事件弹窗管线（U.checkStates -> U.showEraChoice），
+  // 不改选择/提交逻辑（data-action="era-pick" 仍写 U.eraPick，data-action="era-confirm"
+  // 仍调 G.resolveEraChoice(s, U.eraPick.trait, U.eraPick.spirit)），只换卡片化 HTML。
+  // =====================================================================
+  U._eraCardMeta = function (it) {
+    if (!it) return { rar: 'white', label: '白 · 寻常', neg: false };
+    var neg = !!it.neg, w = 0;
+    if (it.mods) Object.keys(it.mods).forEach(function (k) { w += Math.abs(it.mods[k] || 0) * 100; });
+    if (it.stats) Object.keys(it.stats).forEach(function (k) { w += Math.abs(it.stats[k] || 0) * 3; });
+    var rar;
+    if (neg) rar = 'neg';
+    else if (w >= 24) rar = 'gold';
+    else if (w >= 15) rar = 'purple';
+    else if (w >= 9) rar = 'blue';
+    else rar = 'white';
+    var lab = { gold: '金 · 稀有', purple: '紫 · 珍稀', blue: '蓝 · 精良', white: '白 · 寻常', neg: '负面' };
+    return { rar: rar, label: lab[rar] || rar, neg: neg };
+  };
+  U._eraCardHTML = function (it, kind, selected) {
+    if (!it) return '';
+    var m = U._eraCardMeta(it);
+    return '<button type="button" class="choice-btn era-card rar-' + m.rar + (m.neg ? ' is-neg' : ' is-pos') + (selected ? ' on sel' : '') + '" data-action="era-pick" data-kind="' + kind + '" data-id="' + esc(it.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+      '<span class="era-card-top"><span class="era-card-name">' + esc(it.name) + '</span><span class="era-card-rar">' + esc(m.label) + '</span></span>' +
+      '<span class="chk era-card-desc">' + esc(it.desc || '') + '</span>' +
+      (selected ? '<span class="era-card-tick">✓ 已选</span>' : '') +
+      '</button>';
+  };
+  U._eraChoiceCardsBody = function (pc, opts) {
+    opts = opts || {};
+    var pick = U.eraPick || {};
+    var traitIds = opts.traits || [], spiritIds = opts.spirits || [];
+    var tCards = traitIds.map(function (id) { return U._eraCardHTML(C.TRAITS ? C.TRAITS[id] : null, 'trait', pick.trait === id); }).join('');
+    var sCards = spiritIds.map(function (id) { return U._eraCardHTML(C.ERA_SPIRIT_BY_ID ? C.ERA_SPIRIT_BY_ID[id] : null, 'spirit', pick.spirit === id); }).join('');
+    var tSel = pick.trait && C.TRAITS && C.TRAITS[pick.trait] ? C.TRAITS[pick.trait].name : '';
+    var sSel = pick.spirit && C.ERA_SPIRIT_BY_ID && C.ERA_SPIRIT_BY_ID[pick.spirit] ? C.ERA_SPIRIT_BY_ID[pick.spirit].name : '';
+    var ready = !!(pick.trait && pick.spirit);
+    function group(kind, title, sub, cards) {
+      return '<section class="era-group" data-era-kind="' + kind + '">' +
+        '<div class="era-group-head"><span class="era-group-title">' + title + '</span><span class="era-group-sub">' + sub + '</span></div>' +
+        '<div class="era-grid">' + (cards || '<div class="small faint">本次没有可选项。</div>') + '</div>' +
+        '</section>';
+    }
+    return '<div class="era-ceremony">' +
+      '<div class="era-lead"><span class="era-lead-seal" aria-hidden="true">册</span><div>「<b>' + esc(opts.eraName || '') + '</b>」时代落幕。请为这一时代作结：选择一项<b>君主特质</b>（随当前君主）与一项<b>国家精神</b>（国家永久，上限 4 个，满了替换最旧）。</div></div>' +
+      '<div class="era-columns">' +
+        group('trait', '君主特质（三选一）', '随当前君主', tCards) +
+        group('spirit', '国家精神（三选一）', '国家永久', sCards) +
+      '</div>' +
+      '<div class="era-foot' + (ready ? ' ready' : '') + '">' +
+        '<span class="era-foot-pick' + (tSel ? '' : ' none') + '">君主特质：' + (tSel ? '<b>' + esc(tSel) + '</b>' : '未选') + '</span>' +
+        '<span class="era-foot-pick' + (sSel ? '' : ' none') + '">国家精神：' + (sSel ? '<b>' + esc(sSel) + '</b>' : '未选') + '</span>' +
+        '<span class="era-foot-hint">' + (ready ? '两项已定，点「受命于天」确认评定。' : '各点选一项后，方可受命于天。') + '</span>' +
+      '</div>' +
+      '</div>';
+  };
+  (function () {
+    function wrap(fn) {
+      if (typeof fn !== 'function') return fn;
+      return function () {
+        var s = LC.state;
+        if (!s || !s.pendingEraChoice) return fn.apply(U, arguments);
+        var pc = s.pendingEraChoice;
+        if (U.sfx) U.sfx('event');
+        if (!U.eraPick || U.eraPick.era !== pc.era) U.eraPick = { era: pc.era, trait: null, spirit: null };
+        var opts = pc.options || {};
+        var body = U._eraChoiceCardsBody(pc, opts);
+        var ready = !!(U.eraPick.trait && U.eraPick.spirit);
+        U.showModal({
+          title: '时代评定 · ' + (opts.eraName || '') + '时代',
+          sub: '第 ' + (s.year - 1) + ' 年',
+          body: body, cls: 'wide era-modal', closable: false,
+          actions: '<button class="btn gold" data-action="era-confirm"' + (ready ? '' : ' disabled style="opacity:.45;cursor:not-allowed"') + '>受命于天 · 确认评定</button>'
+        });
+      };
+    }
+    var eraImpl = null;
+    try {
+      if (typeof U.showEraChoice === 'function') eraImpl = wrap(U.showEraChoice);
+      Object.defineProperty(U, 'showEraChoice', {
+        configurable: true, enumerable: true,
+        get: function () { return eraImpl; },
+        set: function (fn) { eraImpl = wrap(fn); }
+      });
+    } catch (eEra0) { /* 不支持访问器时保持 overlays.js 原实现 */ }
+  })();
 })();

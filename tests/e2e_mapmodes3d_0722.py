@@ -64,7 +64,7 @@ try:
       var ca=top && top.closest ? top.closest('[data-action]') : null;
       return {n:ms.length, visible:r.width>0&&r.height>0, topAction: ca ? ca.getAttribute('data-action') : null, topMode: ca ? ca.getAttribute('data-mode') : null};
     })()""")
-    check(bar.get('n') == 5 and bar.get('visible'), '地图模式栏在 3D 中可见且有 5 个模式', bar)
+    check(bar.get('n') == 7 and bar.get('visible'), '地图模式栏在 3D 中可见且有 7 个模式', bar)
     check(bar.get('topAction') == 'map-mode', '地图模式按钮未被 3D 画布遮挡（可点）', bar)
 
     infos = {}

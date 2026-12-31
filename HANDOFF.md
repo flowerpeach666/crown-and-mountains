@@ -398,3 +398,77 @@
 
 ## 新对接会话开场提示（复制给新会话）
 > 你是《王冠与山河》（D:\game）的**唯一对接会话**。先读 `HANDOFF.md`、`CODE_MAP.md`、`DECISIONS.md`，需要时再看 `0.5改动清单.md`、`README.md`、`更新报告_0.1-0.4.md`；不要通读全部历史。你负责分诊、拆批、派子智能体（新上下文、产物落盘、只回一行；默认最多 3 个并发，独立任务可到 5 个）、做核心跨文件改动与最终验收；同文件同一时间只有一个写入者。每批结束跑测试、更新 `HANDOFF.md` 与 `DECISIONS.md`、重建单文件并打包。本会话的任务：<填当前任务>。先用自己的话复述你理解的项目现状与本次范围，再开始。交互规则：我的问句先回答并给选项，等我确认后再动手。回答尽量简短、结论优先。
+
+
+---
+
+## 0.8.0 交接（2026-12-30）
+
+- 版本 `C.VERSION = 0.8.0`；单文件 `王冠与山河.html` 已重打（23 scripts，~13.7MB）。
+- 新文件：`js/core/game_parts/32_frontier.js`（战线和约）、`tests/trait_roll_test.js`、`tests/frontier_peace_test.js`。
+- 改动：`js/core/content.js`（VERSION、20 个新词条、TRAIT_EVENTS 28 条）、`js/core/game_parts/00_core.js`（词条池 24/12、稀有度、roll/reroll、apply 候选校验）、`js/core/game_parts/99_finish_export.js`（导出 4 个 frontier 函数 + 2 个 roll 函数）、`js/ui/ui.js`（自捏抽卡卡片/重抽；外交「以战线为界」）、`css/ui-v02.css`（.cr-card 等）。
+- 回归命令：`node tests/trait_roll_test.js`、`node tests/frontier_peace_test.js`、`node tests/mechanics_test.js`、`node tests/border_0732_test.js`；浏览器端套件 `python tests/run_ui_suite_060.py`。
+- 自玩（0.8.0）：`node tests/playthrough_0.5_strategies.js suite-01/suite-03/suite-08` 各 200 年 5 策略跑通无报错。
+- 未提交 git（工作区改动待用户决定）；0.8.x 计划见 ROADMAP_0.8.md §5；0.9 计划见 ROADMAP_0.9_系统深化与UI升级.md。
+
+
+---
+
+## 0.8.1 交接（2026-12-30）
+- VERSION 0.8.1；content.js 追加 42 条词条事件（ot_ 20 / et_ 22），EVENTS=166；新增 tests/trait_events_upgrade_test.js。
+- 单文件已重打。
+
+
+---
+
+## 0.9.0 交接（2026-12-30）
+- VERSION 0.9.0；新 `css/tokens.css`；`mm.MODES` 7 个（+supply/threat）；`ui.js` 抽屉 2.0（side-chips/side-tip/side-seg/side-foot/ol-quick + 键盘 0/[ ]/Esc）；`overlays.js` 战前评估 2.0；`map3d.js` 接 supply/threat。
+- 单文件重打（23 scripts，~13.8MB）。e2e：mapmodes/mapmodes3d/ui4/eu_layout 全 PASS。
+
+
+---
+
+## 0.9.1 交接（2026-12-30）
+- VERSION 0.9.1；新 33_rebellion.js（processProvinceRebellion，岁末管线）；ui.js 国策卡片/科技时间线/时代评定三选一（包装 U.showEraChoice）/资源账 2.0；tests/rebellion_test.js。
+- gen_game_js 已重建（15 parts）；单文件重打。
+
+
+---
+
+## 1.0.0 交接（2026-12-30）
+- VERSION 1.0.0；新 44_vassal.js（tryVassalize/processVassalTribute/isVassalOf/vassalOf/tryGrandPeace）；ui.js 外交页「招为附庸」；tests/vassal_test.js（76 条）。
+- 19 个 game_parts → game.js；单文件重打。
+- 未做：海战/水师、AI 议价卡 UI、frontier-grand 的 UI 按钮（core 已导出 tryGrandPeace）。
+
+
+---
+
+## 1.0.1 交接（2026-12-30）
+- VERSION 1.0.1；新 55_naval.js（resolveNavalBattles/navalPower/fleetNavalPower/isNavalFleet；岁末挂载）；ui.js 议价卡 .bargain-card + #fpIndemnity 全款和约 + 附庸标签；tests/naval_test.js。
+- 单文件重打；全部 node 回归绿；自玩 3×5 策略 finished。
+
+---
+
+## 1.1（2026-12-31）命名中性化 + 城市详情页美术 prototype
+- content.js：国名 51 个改中性意译（成周→月湖、汝阴→云岭、颍川→白谷、玄梁→霜港、山阳→霜谷…）；cityPre/citySuf 换新词根（长度不变 72/58，保 RNG 稳定）；建筑 13、镇专精 4、官职（大司马→元帅、丞相→首相、令长→市长）、9 个科技名已换；姓氏/名字池各混入 20/46 个西式名（池长不变 50/120）。
+- 新 css/city-art.css（由 tools/gen_city_art.py 生成：内联 49KB 深靛编织纹理 + 深靛旧金组件样式）：城市页包 .cp-art；cp-head 徽章纹章（中性星形盾徽）、衬线金字标题、金线分隔、刻痕条仪表盘、金质按钮/下拉；index.html 引入；ui.js renderTabBody city 包 .cp-art。
+- 规则/UI 测试全绿（mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval）。截图 shots/city_art_proto.png / city_art_proto2.png。
+- 对照表：命名对照表_1.1.md。版本号仍 1.0.1（prototype）。
+
+
+---
+
+## 1.1.0（2026-12-31）去中式（命名 + 文案）+ 深靛旧金美术铺满全站
+
+- **命名中性化**（content.js，id 全不变、五个名字池长度不变 72/58/50/120/51 保 RNG）：国名 51、cityPre/citySuf 词根、建筑 13、镇专精、官职（大司马→元帅、丞相→首相、令长→市长）、9 科技、姓氏混 20 西式 + 名字混 46 西式；对照表 `命名对照表_1.1.md`。
+- **文案去中式**（content.js，374 条规则 / 937 处）：诏书→布告、朝堂→宫廷、朝臣→官员、郡县→各地、太守→行政官、百姓→民众、宗庙→神殿、社稷→国家、朕/寡人→我 等；TRAITS 名：虔敬→虔诚、营造之君→建设之君、好学士→博学之君、善贾之君→商才之君、纵横之君→外交之君、万人敌→绝世名将、陶朱之才→商界奇才、王佐→辅政、圣王之资→贤明之资、暴君之相→暴虐之相、天命所归→众望所归；国策风味线：法家·变法→法理·变法、纵横·邦交→外交·邦交、货殖·商工→商贸·商工、官制·铨选→官制·选任、FLAVOR：罗马/埃及/华夏→内海·环海帝国 / 河洲·河谷的赠礼 / 礼乐·天下秩序。`id`/key 全部未动。
+- **美术铺满**：`U.renderTabBody` 统一把 10 个抽屉页包 `.cp-art`；`css/city-art.css` 追加 447 行 / 216 条规则，用 `#tabContent .cp-art …` 压过 ui-eu4 的 ID 选择器：卡/按钮/标签/进度条/国策卡 `.fcard`/科技时间线 `.tl-*`/时代评定 `.era-*`（全局，弹窗在 overlay 里）/外交 `.civ-row/.bargain-card`/朝堂 `.char-row`/编制 `.tpl-*`/史册 `.log-entry/.rank-row`/队列 `.queue-row/.bldg-row` + `.modal` 容器换深靛渐变+金边、`.modal-title` 烫金衬线。抽屉底栏撤销；地方长官改为「官员名册」卡（治/智/武/魅 chips，点卡任命，`.gov-native` 隐藏 select 保旧逻辑）。
+- 验证：headless Edge 10 个 tab 仍渲染、卡计算值 `rgb(14,30,48)` 深靛渐变、era 弹窗深靛、console 0 error；`e2e_ui8.py`、`e2e_ui_eu_layout_0722.py` PASS；node 回归全过（mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval）。
+- 截图：`shots/city_art_proto2.png`（城市页）、`art_roll_after_focus.png`、`art_roll_after_tech.png`、`art_roll_after_diplo.png`、`art_roll_after_era.png`、`art_roll_after_modal.png` 等。
+
+---
+
+## 1.1.1（2026-12-31）西式姓只配西式名
+- `00_core.js` `uniqueFullName`：姓在西式姓池（新增 `C.NAMES.westSurnames`）→ 名只从 `C.NAMES.westGiven` 取；中式姓 → 名从 `C.NAMES.given` 剔除西式名后的中文名取；不再中西混搭。旧五个名字池长度未动（50/120/72/58/51）。
+- 探针（6 局全人物 271 人）：西式 104 / 中式 167，0 混搭。
+- 回归全过：mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval、border 5、rule_pack 12。版本 1.1.1，单文件已重打。

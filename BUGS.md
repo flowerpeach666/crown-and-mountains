@@ -62,9 +62,9 @@
 - **内容**：关系/省份/资源/军团四种地图模式在 3D 里没有着色；3D 镜头不会自动跟随行军中的军团。
 - **备注**：属于功能，不是回归 bug。
 
-## B-008（P2）平衡：统治/一统自动试玩未通关
+## B-008（P3 · 已降级）平衡：统治/一统自动试玩未通关
 
-- **状态**：OPEN（2026-12-22 已修自动试玩 bot 并补回归；2026-12-28 按用户「七城→五建筑→全面爆兵」策略再跑仍不胜；2026-12-28 在 a8823a4 干净 worktree 复跑 b008 仍未通关、suite_50 补测中，需产品决定）
+- **状态**：OPEN · **已于 2026-12-31 降级为 P3**（用户要求先降级，待用户亲自试玩一局后再定；自动试玩未通关暂列为已知限制，不阻塞 1.0.x）。（2026-12-22 已修自动试玩 bot 并补回归；2026-12-28 按用户「七城→五建筑→全面爆兵」策略再跑仍不胜；2026-12-28 在 a8823a4 干净 worktree 复跑 b008 仍未通关、suite_50 补测中，需产品决定）
 - **现象**：HANDOFF 记录的经济/文化/高分都能真实 UI 跑通，统治/一统在自动 bot 下 200 年未拿下原始首都。
 - **2026-12-28 干净基线复核（a8823a4 worktree，b008 155s）**：`V2_domination` 201 年未胜（7 城 137 师、0 敌原始首都）；`V3_unification` 年 103 因 AI「玄鸟」文化胜利提前结束（rivalVictory culture，hold 5/5，**不是被灭**）；3 条负向控制 3/3 过。50 局套件（suite_50）补测中，以最终落盘为准。B-008 保持 OPEN。
 - **2026-12-28 结果（0.7.23 七城策略，只改测试侧；规则/AI/胜利条件未动）**：`tests/play_074_victory.py` vdom/vuni 改为 maxCities 7、去掉 maxDiv 与每城 hardCap、`hubRecruit:False`、`queueRecruit:True`、`coreFirst:True`；先爆铺 7 城→每城粮仓/工坊/市集/兵营/城墙→全面爆兵；宣战推迟到 7 城+五建筑完成。Node 200 年：vdom/suite-08 第 25 年 7 城、第 40 年核心 7/7、终局 2 城 43 师（4 支军团、主力 36 师）、无统治胜利；vuni/suite-03 第 25 年 7 城、第 35 年核心 7/7、终局 10 城 308 师（84 支军团、主力 117 师）、无一统胜利；两局均能滚起来但未通关。卡点：AI 滚到 200～339 师、主力含重甲 MP 3 对首步 4～5、关 hubRecruit 后新兵分散、只守原始首都导致其余城被反扑。`tests/b008_victory_200.js` 3 条负例通过，V2/V3 仍 TODO/XFAIL。B-008 保持 OPEN，未伪造通过。
@@ -127,3 +127,4 @@
 - **2026-12-30 用户策略尝试（0.7.32 测试侧，未通关）**：vdom/vuni 加 `archerCav`（弓骑队 6 弓+6 骑，需骑术）+ `engineer`（不造兵时造工程队→自动改良地块，4 队 / 33 块）+ 爆铺优先牧马地。`b008_victory_200` → V2_domination 201 年 5 城 101 师（主力 73，MP3）、0 敌原始首都；V3_unification 201 年 8 城 138 师（主力 98）、1 敌原始首都（玄鸟）。仍 XFAIL，B-008 保持 OPEN。瓶颈：6 骑×2 马=12 马/队（+6/年），开局 8 马、7 城 0.3 马/城/年 → 40 年 36 马只够 3 队，用完后马 0 征不了弓骑队；已加“马够才用弓骑队否则回退旧模板”的闸门；该种子 0 块牧马地归玩家，爆铺优先牧马地也没改变结果。
 - **2026-12-30 用户策略 1+2+3 合改（晚战 + 单点 + 务实编制，未通关且更差）**：vdom/vuni `maxCities` 7→10、`warStartTurn` 12→75、`blitzWarDiv` 24→150、`blitzStickyGoal` false→true、`garrisonDiv` 3→16、`researchPlan`=bronze→masonry→riding→iron→engineering→strategy→stirrups；新「主力队」4重+3步+4弓+1骑（优先用，资源不足回退旧模板）。`b008_victory_200` → V2_domination 201 年 2 城 32 师 0 敌都；V3_unification 198 年亡国。比基线/上一版差。可能原因：warStart 75 前 AI 先宣战、blitz 在 __armyReady=false 时只有集结没有防守；10 城摊薄；重甲 4 队=12 铁/队+4 铁/年维护太高；16 队驻军抽走主力。B-008 保持 OPEN。
 - **2026-12-30 早攻滚雪球（未通关，更差）**：vdom/vuni 按「1～12 年铺 3～4 城、不建核心五件、12 年起 16 队就快攻最近最弱原始首都」改：`coreFirst` false、`maxCities` 4、`warStartTurn` 12、`blitzWarDiv` 16、`blitzStackMin` 16、`garrisonDiv` 8、`pragmatic` false、`researchPlan` bronze→iron→masonry→engineering→strategy、`attackThreshold`/`blitzCityWin` 0.45、blitz 未 ready 时调 `defendHome`、vdom 目标按「近+城少+军力小」。`b008`：V2 第 81 年亡国（0 城）；V3 201 年 4 城 32 师 0 敌都。仍 OPEN。结论：coreFirst 关掉后经济/兵源起不来，早期 16 队啃不动城防。
+- **2026-12-31 降级**：按用户要求 B-008 由 P2 降为 P3，等用户亲自玩一局后再看。0.8.0→1.0.1 的新机制（自捏词条抽卡/词条事件、战线和约、省民怨叛乱、附庸朝贡、海战、议价卡、抽屉 2.0 等）已上线；自动试玩 bot（vdom/vuni）**未**接这些新机制，也未重跑 b008 验收。

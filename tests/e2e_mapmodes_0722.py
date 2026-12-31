@@ -158,7 +158,7 @@ try:
     time.sleep(0.25)
     col = b.eval("""(function(){var m=document.getElementById('mapModes'); var b0=m.querySelector('.mm'); var r=b0.getBoundingClientRect();
       return {cls:m.classList.contains('collapsed'), w:Math.round(r.width), ls:localStorage.getItem('mock_mapmodes_collapsed'), modes:m.querySelectorAll('.mm').length, on:m.querySelectorAll('.mm.on').length};})()""")
-    check(col['cls'] and col['w'] <= 40 and col['ls'] == '1' and col['modes'] == 5 and col['on'] == 1, '模式栏折叠为 36px 图标并记忆', col)
+    check(col['cls'] and col['w'] <= 40 and col['ls'] == '1' and col['modes'] == 7 and col['on'] == 1, '模式栏折叠为 36px 图标并记忆', col)
     b.click('#mapModes .mm-toggle')
     time.sleep(0.25)
     col2 = b.eval("({cls:document.getElementById('mapModes').classList.contains('collapsed'), ls:localStorage.getItem('mock_mapmodes_collapsed')})")

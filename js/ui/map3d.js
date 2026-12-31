@@ -2936,6 +2936,7 @@
       if (typeof __tileVisible === 'function' && !__tileVisible(ti)) continue;
       var fill = null; try { fill = MM.tileFill(st, ti, mode); } catch (e) { fill = null; }
       if (!fill || !fill.hex) continue;
+      if (mode === 'threat' && fill.kind === 'calm') continue;   // 0.9：3D 只叠前线/敌军，腹地淡色不盖地形
       var color = hexLin(fill.hex), c = centerOf(t), cs = [];
       for (var k = 0; k < 6; k++) {
         var cc = cornerOf(c.x, c.z, k);
@@ -2950,7 +2951,7 @@
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     var mat = new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
+      vertexColors: true, transparent: true, opacity: (mode === 'supply' ? 0.38 : (mode === 'threat' ? 0.50 : 0.55)), depthWrite: false,
       side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
     });
     var mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 7; __modeGroup.add(mesh);
@@ -3017,14 +3018,14 @@
   function __applyMapMode(mode) {
     if (!__modeGroup || !__modeMarkers) return;
     mode = mode || 'political';
-    if (['political', 'resources', 'relations', 'provinces', 'armies'].indexOf(mode) < 0) mode = 'political';
+    if (['political', 'resources', 'relations', 'provinces', 'armies', 'supply', 'threat'].indexOf(mode) < 0) mode = 'political';
     __mapMode = mode;
     __modeMeshDispose(__modeGroup); __modeMeshDispose(__modeMarkers);
     __modeInfo = { mode: mode, overlayTiles: 0, hatchTiles: 0, markers: 0, armyRings: 0, armyTinted: 0, pending: mode };
     var MM = LC.MapModes;
     if (!MM || mode === 'political') { __applyWash(false); __retintChessForMode('political'); return; }
     __applyWash(mode === 'resources' || mode === 'armies');
-    if (mode === 'relations' || mode === 'provinces') __buildModeOverlay(mode);
+    if (mode === 'relations' || mode === 'provinces' || mode === 'supply' || mode === 'threat') __buildModeOverlay(mode);
     else if (mode === 'resources') __buildResourceMarkers();
     else if (mode === 'armies') __buildArmyRings();
     __modeInfo.armyTinted = __retintChessForMode(mode);

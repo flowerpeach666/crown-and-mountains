@@ -220,3 +220,101 @@ python tests\e2e_garrison_0718.py
 - 2D/3D 输入：`js/ui/mapview.js`、`render.js` 的 view2d、`gen_map3d_demo.py` 的 view3d
 - 3D 场景/道具/战雾渲染：`map_demos/map3d_full.html`
 - 建模/Blender：`3d_pieces_test/blender/*`、`3d_pieces_test/models/*`（奇观高模源在 `models/wonders_hires/`）
+
+
+---
+
+## 0.8.0（2026-12-30）自捏词条抽卡 + 战线和约
+
+- **自捏君主词条抽卡**（0.8.0 基础版）：词条池扩到 正面 24 / 负面 12（新增 14 正 + 6 负，全是 MOD_KEYS 内修正）；稀有度 白/蓝/紫/橙，权重 60/25/12/3；开局正抽 6 选 2（保底 ≥1 蓝+）、负抽 4 选 1，重抽 2 次；`G.rollCustomRulerTraits` / `G.rerollCustomRulerTraits` / `G.customRulerInfo(st)`；`applyCustomRuler` 只收本次候选（无抽卡记录时回退旧全池校验）。UI：自捏界面改稀有度配色卡片 + 重抽按钮（`ui.js` `showCustomRuler`/`cr-pick`/`custom-reroll`，CSS 追加到 `ui-v02.css`）。
+- **词条事件全覆盖**：`TRAIT_EVENTS` 新增 28 条（沉稳/机敏/勤勉/公正/怯懦/体弱/暴烈/多疑 + 20 个新词条），自捏 36 个词条各 1 条 `trait_<id>`（`when.rulerTrait`），`EVENTS` 共 124 条。
+- **战线和约**：`js/core/game_parts/32_frontier.js`；导出 `frontierBuildLine` / `frontierOurSide` / `frontierCessionCandidates` / `tryFrontierPeace`。玩家点选 2~4 支有兵军团（相邻格距≤2 成线，空 1 格补中间格），两端沿本行水平延伸到国界/海山/地图边止；从都城 BFS（不穿线）定「我方一侧」；可割城 = 我方一侧 ∧ 与我国土连通 ∧ 距线 ≤5 格，按人口取 ≤3 城，都城可割，割到 0 城灭国；接受门槛 我军力 ≥ 对方 1.2 倍 或 对方厌战 ≥60 或 稳定 <25；过户走 `cedeCity` + 原都省民怨 +20/其余 +12 + `setPeace`（停战 5 年）。UI：外交页交战国行「以战线为界」按钮 → 选军团 → 预览 → 签和约。
+- **测试**：新增 `tests/trait_roll_test.js`（19 条）、`tests/frontier_peace_test.js`（55 条）；`mechanics_test.js` 507 通过；`border_0732_test.js` 5 通过；`rule_pack_0731_test.js` 12 通过。
+- 0.8.x 后续：开局特质 20 条事件、时代评定 22 个特质事件、更大池子/权重调优。
+
+
+---
+
+## 0.8.1（2026-12-30）词条升级：开局特质 20 条 + 时代评定特质 22 条 事件
+
+- `TRAIT_EVENTS` 追加 42 条：`ot_*` 20 条（`when.openingTrait`，覆盖 `OPENING_TRAITS` 白/蓝/紫/金 20 个）+ `et_*` 22 条（`when.rulerTrait`，覆盖时代评定 22 个 `mt_*`：立法者/征服者/…/世界大战的胜败者）。
+- `EVENTS` 由 124 → **166 条**；新增 `tests/trait_events_upgrade_test.js`（8 条断言全过）。
+- 回归：`trait_roll_test.js` ALL PASS、`mechanics_test.js` 507、`frontier_peace_test.js` 55。
+- 自玩：`playthrough_0.5_strategies.js` suite-02 / suite-05 / suite-07 各 200 年 5 策略跑通。
+
+
+---
+
+## 0.9.0（2026-12-30）抽屉 2.0 + 视觉 tokens + 两个新 lens + 战前评估 2.0
+
+- **抽屉 2.0**（ui.js + ui-v02.css）：sideHead 加「上下文头 + 状态 chips」（城：城防/人口/驻军/民怨…；军：师数/行军力/组织度/士气/补给；全局页：金/人力/稳定/军力/科研）；正文顶部加「结论卡 `.side-tip`」（取 yearAdvice/yearItems 第一句）+「分段导航 `.side-seg`」（点药丸滚到对应 .sub-title）；侧栏底部固定 `.side-foot`（本年要点/结束本年/收起）；收起态 outliner 加 4 个速览 chip（金/人力/稳定/军力 → 展开并跳页）；键盘：0 → 第 10 页、[ ] 切分段、Esc 收抽屉（无选中军团时）。
+- **视觉 tokens**：新 `css/tokens.css`（与现有变量不冲突的 `--bg-0/1`、`--tok-gold*`、`--ok/warn/bad/info`、`--rar-*`、`--fs-12..26`、`--r-card/btn/chip`、`--sh-1`、`--sp-4..24`、`--t-fast/med/slow`、prefers-reduced-motion、`.tabular-nums`）；index.html 第 7 行引入（最先加载，避免覆盖旧 `--gold/--panel`）。
+- **地图 lens**（map_modes.js + render.js + map3d.js 小补丁）：`MM.MODES` 5 → **7**：新增 `supply 后勤`（我军军团所在格按 armySupplyInfo.level 绿/黄/红 + 周围一圈淡色 + 本国城补给半径底色）与 `threat 威胁`（我国前线格橙、交战敌野战军团格深红+「敌」字、腹地淡色）。2D/小地图/3D 均支持；3D 只叠前线/敌军（跳过 calm），opacity 按 mode 调。
+- **战前评估 2.0**（overlays.js）：顶部大号胜率主卡（≥70 绿/40-70 金/<40 红 + 一句结论 + 破城伤害）+ 攻守两栏对照拆解 + 「若换阵型 / 换将 / 换编制」对比表（3 阵型全量重算、最佳高亮并给「采用」按钮，复用 attack-form）；保留原 3 个 attack-confirm / 再想想 / 战前布阵按钮与 grid2 两张卡结构。
+- **测试**：新增 e2e 断言更新（mapmodes 5→7：e2e_mapmodes_0722.py、e2e_mapmodes3d_0722.py、e2e_ui_eu_layout_0722.py）；`e2e_mapmodes_0722.py` ALL PASSED、`e2e_mapmodes3d_0722.py` ALL PASSED、`e2e_ui4.py` ALL PASSED、`e2e_ui_eu_layout_0722.py` ALL PASSED；node 回归：trait_roll 19、events 8、frontier 55、mechanics 507 全过。
+- 自玩：playthrough_0.5_strategies.js suite-01 / suite-04 / suite-06 各 200 年 × 5 策略（见 HANDOFF 记录）。
+- 未做/后续：顶栏资源 chips 直接切 lens、`.side-fold` 折叠态记忆、3D 里 supply 的 zone 底色可再调淡。
+
+
+---
+
+## 0.9.1（2026-12-30）省制深化（民怨叛乱）+ 国策/科技/时代评定卡片化 + 资源账 2.0
+
+- **省民怨 → 叛乱**（新 `js/core/game_parts/33_rebellion.js`，岁末 `processProvinces` 之后调 `processProvinceRebellion`，导出同名函数）：省 `unrest >= 70` 时每年 `p = min(0.25, (unrest-65)*0.012)` 叛乱：稳定 -5、省内城池人口 -5%（至少 1，同步 maxHp -10/人）、金 -10%、unrest -25、`civ.rebellions+1`、日志【叛乱】、玩家国 notify。unrest<70 不触发。测试 `tests/rebellion_test.js`（95→约 21/100、70→约 5.3%、90→约 26%、unrest 10 → 0 次）。
+- **国策页卡片化**（ui.js `U.focusHTML` + `U.focusCardsHTML`）：保留 `.focustree .fnode` 原交互，下方加「当前分支」节点卡（状态：未启/进行中 x/cost/已成/互斥/前置未完成、简述、成本、效果、进度条、title 完整说明、点击 `focus`）。
+- **科技页时间线**：`U.techHTML` 改为 `.tl-eras` 五纪元分列卡（`.tech-row.tl-card` 保留原类/`data-action="research"`/状态类），显示成本、进度条、完成 ✓、可研究高亮。
+- **时代评定三选一卡**：`ui.js` 末尾以 `Object.defineProperty` 包装 `U.showEraChoice`（原在 overlays.js）：左君王特质 3 候选 + 右国家精神 3 候选（稀有度配色 `rar-white/blue/purple/gold`、负面 `rar-neg`），点选 `era-pick` → 「受命于天 · 确认评定」`era-confirm` → `G.resolveEraChoice(s, trait, spirit)` 原参数不变。
+- **资源账 2.0**：`U.showResourceLedger` 顶部加「供需条 · 每回合」：金（civIncome 的 goldGross/upkeep/gold + 贸易）+ 铁/马/盐/粮/丝/茶/酒（strategicSummary 的 prod/use/net/stock/cap/shortage），产/耗双条 + 净值色 chip + 缺货红框「⚠ 缺口」；旧表格/买卖/比例下拉全保留。
+- **测试**：rebellion_test ALL PASS；trait_roll 19、trait_events 8、frontier 55、mechanics 507 全过；浏览器（子智能体）冒烟：国策 .fcard=11、科技 5 纪元 31 张卡、资源账 8 行、时代评定 6 卡选满后 resolveEraChoice 写入 eraChoices[0]、无 console 报错。
+- 自玩：playthrough_0.5_strategies suite-01/04/06（见 HANDOFF）。
+
+
+---
+
+## 1.0.0（2026-12-30）附庸/朝贡 + 多条款和约
+
+- 新 `js/core/game_parts/44_vassal.js`：`tryVassalize(st, overlordId, targetId)`（须交战；门槛 军力≥1.8 倍，或仅余 1 城且≥1.3 倍，或稳定<20 且≥1.3 倍；成功即 setPeace + `target.overlord=overlordId` + `overlord.vassals` 去重 + 关系 ≥60/≥40 + 日志【附庸】）、`processVassalTribute(st)`（岁末：附庸纳金 8% 给宗主，gold≥12 时至少 1 金；记 `tributePaidTotal`；已亡附庸清出名单；日志【朝贡】/notify）、`isVassalOf / vassalOf`。
+- `tryGrandPeace(st, civId, targetId, armyIds, opts)`：先走 `tryFrontierPeace` 以战线割城；`opts.indemnity` → 再索赔款（≤300，对方 gold 25%+10 取 5 整，封顶 gold）；`opts.vassalize` 且 adv≥1.8 → 附庸。返回 `{ok,msg,cities,indemnity}`。
+- 岁末管线 `endTurn`：`processProvinceRebellion(st)` 后接 `processVassalTribute(st)`。
+- UI：外交页交战国行加「**招为附庸**」按钮（`data-action="vassalize"`）→ `G.tryVassalize` → `U.after` + 重绘。
+- 平衡：原「≤1 城即附庸」改为「≤1 城且军力≥1.3 倍」，避免开局 AI 全是 1 城时宣战即可附庸。
+- 测试：`tests/vassal_test.js` 76 条 ALL PASS；rebellion、frontier 55、trait_roll 19、trait_events 8、mechanics 507、border 5、rule_pack 12 全过。
+- 自玩：playthrough_0.5_strategies suite-03 / suite-06 / suite-09 各 200 年 × 5 策略。
+
+
+---
+
+## 1.0.1（2026-12-30）海战/水师 + AI 议价卡 + 全款和约 UI
+
+- **海战/水师**（新 `js/core/game_parts/55_naval.js`）：水师军团 = `army.fleet===true`；`fleetNavalPower(st,fleet)` = Σ 舰种 atk×艘数×strength/100 × 组织度系数(0.75+0.25·org/100)；`navalPower(st,civ)` 汇总；`resolveNavalBattles(st)` 岁末在 `processVassalTribute` 之后调用（写入 `st.lastNavalBattles`）：交战双方水师格距≤1 时开战，随机乘 0.85~1.15，差≤5% 判平（各损 10%）；胜者 prestige+3，败者损 30%~50% 编队（整队 splice，归零且无 cargo 则 removeArmy），日志【海战】+ notify。导出 `resolveNavalBattles / navalPower / fleetNavalPower / isNavalFleet`；测试 `tests/naval_test.js` 50 条 ALL PASS。
+- **AI 议价卡**（ui.js `U._bargainCard`，外交页交战国行 `.bargain-card` 折叠 details）：头行 我军力/对方 adv · 对方厌战 · 对方稳定 · 已战年数 · 对方城数；逐条 ✓/✗：白和（对方军力<我方 0.7 必收 / 满 8 年 35% / 稳定<25 50% / 厌战≥50 15%+…）、索赔款（pdo.indemnity）、索割城（pdo.cession）、招为附庸（adv≥1.8 或 ≤1 城且≥1.3 或 稳定<20 且≥1.3）、以战线为界（adv≥1.2 或 厌战≥60 或 稳定<25）。外交列表里对宗主/附庸加金色「附庸」标签。
+- **全款和约 UI**：`U.showFrontierPeace` 模态框加复选框 `#fpIndemnity`「同时索赔款」；`frontier-confirm` 勾选时改调 `G.tryGrandPeace(s, civ.id, target, ids, {indemnity:true})`（core：战线割城 + 赔款 25%+10 取 5 整、封顶 300）。
+- 回归：mechanics 507、trait_roll 19、events 8、frontier 55、rebellion、vassal 76、naval 50、border 5、rule_pack 12 全过；trait_roll/frontier 子智能体确认 ALL PASS；bargain-ui 用 CDP headless 冒烟（议价卡出现、默认收起、展开含 6 行、#fpIndemnity 存在、无报错）。
+- 自玩：playthrough_0.5_strategies suite-01 / suite-05 / suite-09 各 200 年 × 5 策略。
+- 至此 ROADMAP 0.8 → 1.0 主线全部落地（0.8.0 词条抽卡+战线和约；0.8.1 词条事件升级；0.9.0 抽屉2.0+tokens+2 lens+战前评估2.0；0.9.1 省叛乱+国策/科技/时代卡+资源账2.0；1.0.0 附庸朝贡+多条款和约；1.0.1 海战+议价卡+全款和约 UI）。
+
+---
+
+## 1.1（2026-12-31）命名中性化 + 城市详情页美术 prototype
+- content.js：国名 51 个改中性意译（成周→月湖、汝阴→云岭、颍川→白谷、玄梁→霜港、山阳→霜谷…）；cityPre/citySuf 换新词根（长度不变 72/58，保 RNG 稳定）；建筑 13、镇专精 4、官职（大司马→元帅、丞相→首相、令长→市长）、9 个科技名已换；姓氏/名字池各混入 20/46 个西式名（池长不变 50/120）。
+- 新 css/city-art.css（由 tools/gen_city_art.py 生成：内联 49KB 深靛编织纹理 + 深靛旧金组件样式）：城市页包 .cp-art；cp-head 徽章纹章（中性星形盾徽）、衬线金字标题、金线分隔、刻痕条仪表盘、金质按钮/下拉；index.html 引入；ui.js renderTabBody city 包 .cp-art。
+- 规则/UI 测试全绿（mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval）。截图 shots/city_art_proto.png / city_art_proto2.png。
+- 对照表：命名对照表_1.1.md。版本号仍 1.0.1（prototype）。
+
+
+---
+
+## 1.1.0（2026-12-31）去中式（命名 + 文案）+ 深靛旧金美术铺满全站
+
+- **命名中性化**（content.js，id 全不变、五个名字池长度不变 72/58/50/120/51 保 RNG）：国名 51、cityPre/citySuf 词根、建筑 13、镇专精、官职（大司马→元帅、丞相→首相、令长→市长）、9 科技、姓氏混 20 西式 + 名字混 46 西式；对照表 `命名对照表_1.1.md`。
+- **文案去中式**（content.js，374 条规则 / 937 处）：诏书→布告、朝堂→宫廷、朝臣→官员、郡县→各地、太守→行政官、百姓→民众、宗庙→神殿、社稷→国家、朕/寡人→我 等；TRAITS 名：虔敬→虔诚、营造之君→建设之君、好学士→博学之君、善贾之君→商才之君、纵横之君→外交之君、万人敌→绝世名将、陶朱之才→商界奇才、王佐→辅政、圣王之资→贤明之资、暴君之相→暴虐之相、天命所归→众望所归；国策风味线：法家·变法→法理·变法、纵横·邦交→外交·邦交、货殖·商工→商贸·商工、官制·铨选→官制·选任、FLAVOR：罗马/埃及/华夏→内海·环海帝国 / 河洲·河谷的赠礼 / 礼乐·天下秩序。`id`/key 全部未动。
+- **美术铺满**：`U.renderTabBody` 统一把 10 个抽屉页包 `.cp-art`；`css/city-art.css` 追加 447 行 / 216 条规则，用 `#tabContent .cp-art …` 压过 ui-eu4 的 ID 选择器：卡/按钮/标签/进度条/国策卡 `.fcard`/科技时间线 `.tl-*`/时代评定 `.era-*`（全局，弹窗在 overlay 里）/外交 `.civ-row/.bargain-card`/朝堂 `.char-row`/编制 `.tpl-*`/史册 `.log-entry/.rank-row`/队列 `.queue-row/.bldg-row` + `.modal` 容器换深靛渐变+金边、`.modal-title` 烫金衬线。抽屉底栏撤销；地方长官改为「官员名册」卡（治/智/武/魅 chips，点卡任命，`.gov-native` 隐藏 select 保旧逻辑）。
+- 验证：headless Edge 10 个 tab 仍渲染、卡计算值 `rgb(14,30,48)` 深靛渐变、era 弹窗深靛、console 0 error；`e2e_ui8.py`、`e2e_ui_eu_layout_0722.py` PASS；node 回归全过（mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval）。
+- 截图：`shots/city_art_proto2.png`（城市页）、`art_roll_after_focus.png`、`art_roll_after_tech.png`、`art_roll_after_diplo.png`、`art_roll_after_era.png`、`art_roll_after_modal.png` 等。
+
+---
+
+## 1.1.1（2026-12-31）西式姓只配西式名
+- `00_core.js` `uniqueFullName`：姓在西式姓池（新增 `C.NAMES.westSurnames`）→ 名只从 `C.NAMES.westGiven` 取；中式姓 → 名从 `C.NAMES.given` 剔除西式名后的中文名取；不再中西混搭。旧五个名字池长度未动（50/120/72/58/51）。
+- 探针（6 局全人物 271 人）：西式 104 / 中式 167，0 混搭。
+- 回归全过：mechanics 507、trait_roll、trait_events、frontier 55、rebellion、vassal、naval、border 5、rule_pack 12。版本 1.1.1，单文件已重打。

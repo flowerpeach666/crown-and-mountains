@@ -309,6 +309,9 @@
     var order = st.civs.slice().sort(function (a, b) { return (a.id === st.playerCiv ? -1 : 0) - (b.id === st.playerCiv ? -1 : 0); });
     for (var i = 0; i < order.length; i++) { var c = order[i]; if (c.alive) processEconomy(st, c); }
     processProvinces(st);
+    processProvinceRebellion(st); // 0.9.x 省民怨 → 叛乱（每省每年一次，接在省级年度更新之后）
+    processVassalTribute(st); // 1.0 附庸朝贡（每逢岁末，附庸向宗主纳金）
+    st.lastNavalBattles = resolveNavalBattles(st); // 1.0 海权 / 水师：岁末海战（相邻或同格的交战国水师各战一场）
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processArmyWarState(st, c); }
     processWarWeariness(st);
     for (i = 0; i < order.length; i++) { c = order[i]; if (c.alive) processCharacters(st, c, notices); }

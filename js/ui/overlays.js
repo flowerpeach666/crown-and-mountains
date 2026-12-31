@@ -166,7 +166,7 @@
       '<ul class="notice-list">' +
         '<li>点击<b>己方军队</b>选中，金边格＝可移动，<b>红格＝可进攻</b>（需先向该国宣战）。右键取消选中。</li>' +
         '<li>选中<b>拓荒队</b>时，<b style="color:#9fe0a0">绿色格</b>为可建城/建镇的格子；<b>工程队</b>只显示金边可达格，没有绿色可建城格，走到目标格后在军团页修驰道、架桥或改良。</li>' +
-        '<li>点红格不会立刻开战：先弹出<b>战前评估</b>，逐项列出攻守战力来源（基础战力、兵种克制、全局修正、主将与武略/勇武/特质、骑军地形、渡河、夹击、等级、补给、组织度、士气、天气、战线、堡垒、水师、地形契合等），并给出三战术（稳守/突击/包抄）× 三阵型的预计胜率，以及换将/换编制/换阵型的差额估算。确认后才开战，可点「再想想」取消。</li>' +
+        '<li>点红格不会立刻开战：先弹出<b>战前评估</b>，逐项列出攻守战力来源（基础战力、兵种克制、全局修正、主将与武略/勇武/特质、骑军地形、渡河、夹击、等级、补给、组织度、士气、天气、战线、堡垒、水师、地形契合等），并给出三战术（稳守/突击/包抄）× 三阵型的预计胜率，以及换将/换编制/换阵型的差额估算。弹窗顶部是大号胜率与一句结论，拆解按攻守两栏对照，最佳阵型会高亮并可点「采用」（只切阵型、不立即开战）。确认后才开战，可点「再想想」取消。</li>' +
         '<li><b>滚轮缩放、拖拽平移</b>地图；左上角＋/－/全图按钮；右上角小地图点哪跳哪。</li>' +
             '<li>军团<b>不会自动合并</b>：选中军团后，若相邻格或同格有友军，军团页会出现「与此军会合」按钮（同格免费，相邻消耗 1 行军力；城内拆分出的军团可直接合回）。选中 ≥2 队的军团可「拆分」。</li>' +
         '<li>点击<b>城市</b>打开城邑面板；点击领地格显示地块信息与所属城市。</li>' +
@@ -524,42 +524,120 @@
   function pvRow(label, val, strong) {
     return '<div class="flex between small"' + (strong ? ' style="border-top:1px dashed #2e3f50;margin-top:3px;padding-top:3px"' : '') + '><span>' + label + '</span><b' + (strong ? ' class="gold"' : '') + '>' + val + '</b></div>';
   }
-  function breakdownHTML(who, d, extra) {
-    if (!d) return '';
-    var s = '';
-    s += '<div class="card tight" style="margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:3px">' + who + '</div>';
-    s += pvRow('基础战力（未计克制）', d.baseRaw !== undefined ? d.baseRaw : d.base);
-    s += pvRow('兵种克制', pctTxt(d.counterPct));
-    s += pvRow('全局修正（国策/科技/官职/政策/宗教等）', pctTxt(d.modPct));
-    s += pvRow('主将' + (d.leaderName ? ' ' + esc(d.leaderName) : '（无）'), pctTxt(d.leaderPct || 0));
-    if (d.leaderMartialPart) s += pvRow('· 武略', pctTxt(d.leaderMartialPart));
-    if (d.leaderProwessPart) s += pvRow('· 勇武', pctTxt(d.leaderProwessPart));
-    if (d.leaderTraitPart) s += pvRow('· 特质', pctTxt(d.leaderTraitPart));
-    s += pvRow('骑兵地形（占比 ' + Math.round((d.cavShare || 0) * 100) + '%）', multTxt(1 + (d.cavPct || 0)));
-    if (d.riverPct) s += pvRow('渡河进攻', pctTxt(d.riverPct));
-    s += pvRow('多军团夹击', pctTxt(d.flankPct || 0));
-    s += pvRow('军团等级', pctTxt(d.levelPct || 0));
-    if (d.terrainFit) {
-      var tf = d.terrainFit;
-      var tfSrc = '';
-      if (tf.mainKey) {
-        tfSrc = C.STAT_NAMES[tf.mainKey] + ' ' + tf.mainVal + (tf.mainMatch ? '✓' : '×') +
-          (tf.secondKey ? ' · ' + C.STAT_NAMES[tf.secondKey] + ' ' + tf.secondVal + (tf.secondMatch ? (tf.tie ? '✓并列' : '✓次') : '×') : '') +
-          ' · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%' + (tf.trait ? ' · 特质 +2%' : '');
-      } else tfSrc = '无主将 · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%';
-      s += pvRow('地形契合（' + esc(tfSrc) + '）', pctTxt(d.terrainFitPct || 0));
+  // 0.9.0 战前评估 2.0：胜率三档（≥70 绿 / 40~70 金 / <40 红）+ 一句话结论
+  function pvTier(wp) {
+    if (wp >= 70) return { color: '#8fc283', bg: 'rgba(127,176,105,.14)', border: 'rgba(127,176,105,.55)', bar: 'green', verdict: '优势明显，可战' };
+    if (wp >= 40) return { color: '#e2c078', bg: 'rgba(214,179,106,.12)', border: 'rgba(214,179,106,.55)', bar: '', verdict: '势均力敌，需谨慎' };
+    return { color: '#e08b7d', bg: 'rgba(207,92,72,.14)', border: 'rgba(207,92,72,.6)', bar: 'red', verdict: '胜算不足，宜守或增兵' };
+  }
+  function pvChip(text, color, bg, border) {
+    return '<span style="display:inline-block;margin-left:4px;padding:0 5px;border-radius:999px;font-size:10px;line-height:16px;font-weight:600;vertical-align:1px;color:' + color + ';background:' + bg + ';border:1px solid ' + border + '">' + text + '</span>';
+  }
+  function pvTerrainFitText(d) {
+    var tf = d && d.terrainFit; if (!tf) return '';
+    if (tf.mainKey) {
+      return '主属性 ' + C.STAT_NAMES[tf.mainKey] + ' ' + tf.mainVal + (tf.mainMatch ? '✓' : '×') +
+        (tf.secondKey ? ' · 次属性 ' + C.STAT_NAMES[tf.secondKey] + ' ' + tf.secondVal + (tf.secondMatch ? (tf.tie ? '✓并列' : '✓次') : '×') : '') +
+        ' · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%' + (tf.trait ? ' · 特质 +2%' : '');
     }
-    s += pvRow('补给' + (d.supplyLabel ? '（' + esc(d.supplyLabel) + '）' : ''), multTxt(d.supplyMult));
-    if (d.org !== undefined) s += pvRow('组织度 ' + Math.round(d.org), multTxt(d.orgMult));
-    if (d.morale !== undefined) s += pvRow('士气 ' + Math.round(d.morale), multTxt(d.moraleMult));
-    s += pvRow('天气' + (d.weatherName ? '（' + esc(d.weatherName) + '）' : ''), multTxt(d.weatherMult));
-    if (d.frontMult && d.frontMult !== 1) s += pvRow('战线', multTxt(d.frontMult));
-    if (d.fortMult && d.fortMult !== 1) s += pvRow('堡垒', multTxt(d.fortMult));
-    if (d.navyMult && d.navyMult !== 1) s += pvRow('水师', multTxt(d.navyMult));
-    if (extra) s += extra;
-    s += pvRow('合计战力', d.power, true);
+    return '无主将 · 编制适性 ' + Math.round((tf.share || 0) * 100) + '%';
+  }
+  // 拆解对照表的统一行集：两侧同序同高，缺值的一侧显示 —，两侧都无值的行整行省略
+  function pvCmpRowDefs() {
+    return [
+      { key: 'base', label: '基础战力（未计克制）', always: true, f: function (d) { return String(d.baseRaw !== undefined ? d.baseRaw : d.base); }, tip: '未计兵种克制、修正与随机的基础战力' },
+      { key: 'counter', label: '兵种克制', always: true, f: function (d) { return pctTxt(d.counterPct || 0); }, tip: '我军编制对敌军编制的兵种克制平均修正' },
+      { key: 'mod', label: '全局修正（科技/国策等）', always: true, f: function (d) { return pctTxt(d.modPct || 0); }, tip: '国策 / 科技 / 官职 / 政策 / 宗教等全局修正' },
+      { key: 'leader', label: '主将', always: true, f: function (d) { return (d.leaderName ? esc(d.leaderName) : '无') + ' ' + pctTxt(d.leaderPct || 0); }, tip: '主将武略 / 勇武 / 特质带来的修正' },
+      { key: 'martial', label: '· 武略', f: function (d) { return d.leaderMartialPart ? pctTxt(d.leaderMartialPart) : null; } },
+      { key: 'prowess', label: '· 勇武', f: function (d) { return d.leaderProwessPart ? pctTxt(d.leaderProwessPart) : null; } },
+      { key: 'trait', label: '· 特质', f: function (d) { return d.leaderTraitPart ? pctTxt(d.leaderTraitPart) : null; } },
+      { key: 'cav', label: '骑兵地形', always: true, f: function (d) { return multTxt(1 + (d.cavPct || 0)) + '（骑占 ' + Math.round((d.cavShare || 0) * 100) + '%）'; }, tip: '骑兵受地形影响：平原/沙漠加成，山地/森林/沼泽减益' },
+      { key: 'river', label: '渡河', f: function (d) { return d.riverPct ? pctTxt(d.riverPct) : null; }, tip: '跨河进攻的减益（渡口可免）' },
+      { key: 'flank', label: '夹击', f: function (d) { return d.flankPct ? pctTxt(d.flankPct) : null; }, tip: '多军团合围夹击的加成' },
+      { key: 'level', label: '等级', f: function (d) { return d.levelPct ? pctTxt(d.levelPct) : null; }, tip: '军团等级带来的战力修正' },
+      { key: 'terrainfit', label: '地形契合', f: function (d) { return (d.terrainFit || d.terrainFitPct) ? pctTxt(d.terrainFitPct || 0) : null; }, tipFn: pvTerrainFitText, tip: '主将主/次属性与当地地形的契合、编制适性' },
+      { key: 'supply', label: '补给', always: true, f: function (d) { return multTxt(d.supplyMult) + (d.supplyLabel ? '（' + esc(d.supplyLabel) + '）' : ''); }, tip: '补给状况对战力的修正' },
+      { key: 'org', label: '组织度', f: function (d) { return d.org !== undefined ? Math.round(d.org) + ' · ' + multTxt(d.orgMult) : null; } },
+      { key: 'morale', label: '士气', f: function (d) { return d.morale !== undefined ? Math.round(d.morale) + ' · ' + multTxt(d.moraleMult) : null; } },
+      { key: 'weather', label: '天气', always: true, f: function (d) { return multTxt(d.weatherMult) + (d.weatherName ? '（' + esc(d.weatherName) + '）' : ''); } },
+      { key: 'front', label: '战线', f: function (d) { return (d.frontMult && d.frontMult !== 1) ? multTxt(d.frontMult) : null; }, tip: '战线宽度 / 多线作战修正' },
+      { key: 'fort', label: '堡垒', f: function (d) { return (d.fortMult && d.fortMult !== 1) ? multTxt(d.fortMult) : null; } },
+      { key: 'navy', label: '水师', f: function (d) { return (d.navyMult && d.navyMult !== 1) ? multTxt(d.navyMult) : null; }, tip: '临海 / 沿河作战的水师支援修正' }
+    ];
+  }
+  function pvCmpRows(att, def) {
+    var rows = [];
+    pvCmpRowDefs().forEach(function (df) {
+      if (!att && !def) return;
+      var av = att ? df.f(att) : null;
+      var dv = def ? df.f(def) : null;
+      if (!df.always && !av && !dv) return;
+      rows.push({ key: df.key, label: df.label, att: av, def: dv, tip: df.tip || '', tipAtt: df.tipFn && att ? df.tipFn(att) : '', tipDef: df.tipFn && def ? df.tipFn(def) : '' });
+    });
+    return rows;
+  }
+  function pvColHTML(who, sub, rows, side, total) {
+    var s = '<div class="card tight" style="margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:4px">' + who + (sub ? ' <span class="tiny faint" style="font-weight:400">' + sub + '</span>' : '') + '</div>';
+    rows.forEach(function (r) {
+      var v = side === 'att' ? r.att : r.def;
+      var tip = [r.tip, side === 'att' ? r.tipAtt : r.tipDef].filter(function (x) { return !!x; }).join('；');
+      var none = (v === null || v === undefined);
+      s += '<div class="pv-cmp-row" data-pv-key="' + r.key + '"' + (tip ? ' title="' + esc(tip) + '"' : '') +
+        ' style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;height:23px;line-height:23px;font-size:12px;border-bottom:1px dashed rgba(255,255,255,.05);white-space:nowrap;overflow:hidden">' +
+        '<span class="muted" style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">' + r.label + '</span>' +
+        '<b style="flex:0 0 auto;font-weight:600;font-variant-numeric:tabular-nums;' + (none ? 'color:#6b7d8f;font-weight:400' : '') + '">' + (none ? '—' : v) + '</b></div>';
+    });
+    if (total !== undefined && total !== null) s += pvRow('合计战力', total, true);
     s += '</div>';
     return s;
+  }
+  function pvModsStrip(rows) {
+    var h = '';
+    rows.forEach(function (r) { if (r) h += '<div class="small" style="line-height:1.65">' + r + '</div>'; });
+    return h ? '<div class="card tight" style="margin-bottom:6px;padding:6px 9px">' + h + '</div>' : '';
+  }
+  // 「若换阵型」对比表：当前战术下三个阵型逐一重算；最佳高亮，非当前阵型给「采用」（沿用 attack-form → U.pendingFormation，不立即开战）
+  function pvFormationTableHTML(s, civ, pa, tacticId, curFm, baseWinPct) {
+    var list = [];
+    C.FORMATIONS.forEach(function (f) {
+      var p = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, tacticId, f.id);
+      if (p && p.ok) list.push({ f: f, pv: p });
+    });
+    if (!list.length) return '';
+    var best = null;
+    list.forEach(function (r) {
+      if (!best || r.pv.winProb > best.pv.winProb + 1e-9 || (Math.abs(r.pv.winProb - best.pv.winProb) <= 1e-9 && r.pv.att.power > best.pv.att.power)) best = r;
+    });
+    var isCity = list[0].pv.kind === 'city';
+    var cols = isCity ? 'minmax(70px,1fr) 74px 78px 84px 66px' : 'minmax(70px,1fr) 58px 58px 72px 62px 70px 66px';
+    var h = '<div style="overflow-x:auto"><div style="min-width:' + (isCity ? 396 : 480) + 'px">';
+    h += '<div style="display:grid;grid-template-columns:' + cols + ';gap:6px;padding:0 8px 3px;font-size:11px;color:#8d9aa6">' +
+      '<span>阵型</span>' + (isCity
+        ? '<span style="text-align:right">主攻系数</span><span style="text-align:right">预计胜率</span><span style="text-align:right">破城伤害</span>'
+        : '<span style="text-align:right">主攻</span><span style="text-align:right">主防</span><span style="text-align:right">预计胜率</span><span style="text-align:right">战力</span><span style="text-align:right">较当前</span>') +
+      '<span style="text-align:right">操作</span></div>';
+    list.forEach(function (r) {
+      var wp = Math.round(r.pv.winProb * 100), t = pvTier(wp);
+      var isBest = r.f.id === best.f.id, isCur = !!(curFm && r.f.id === curFm.id);
+      var dw = wp - baseWinPct;
+      h += '<div class="pv-form-row" data-form-row="' + r.f.id + '"' + (isBest ? ' data-best="1"' : '') + ' style="display:grid;grid-template-columns:' + cols + ';gap:6px;align-items:center;padding:4px 8px;margin-top:2px;border-radius:5px;font-size:12px;' +
+        (isBest ? 'background:rgba(214,179,106,.13);border:1px solid rgba(214,179,106,.45);' : 'border:1px solid transparent;border-bottom:1px dashed rgba(255,255,255,.06);') + '">' +
+        '<span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.f.name) + (isBest ? pvChip('最佳', '#f1d48d', 'rgba(214,179,106,.14)', 'rgba(214,179,106,.5)') : '') + '</span>' +
+        (isCity
+          ? '<span style="text-align:right;font-variant-numeric:tabular-nums">×' + r.f.atk[1].toFixed(2) + '</span>' +
+            '<span style="text-align:right;font-weight:700;color:' + t.color + ';font-variant-numeric:tabular-nums">' + wp + '%</span>' +
+            '<span style="text-align:right;font-variant-numeric:tabular-nums">' + r.pv.dmgIfWin + '</span>'
+          : '<span style="text-align:right;font-variant-numeric:tabular-nums">×' + r.f.atk[1].toFixed(2) + '</span>' +
+            '<span style="text-align:right;font-variant-numeric:tabular-nums">×' + r.f.def[1].toFixed(2) + '</span>' +
+            '<span style="text-align:right;font-weight:700;color:' + t.color + ';font-variant-numeric:tabular-nums">' + wp + '%</span>' +
+            '<span style="text-align:right;font-variant-numeric:tabular-nums">' + Math.round(r.pv.att.power) + '</span>' +
+            '<span style="text-align:right;color:' + (dw > 0 ? '#8fc283' : (dw < 0 ? '#e08b7d' : '#b9b3a2')) + ';font-variant-numeric:tabular-nums">' + (dw > 0 ? '+' : '') + dw + '%</span>') +
+        '<span style="text-align:right;white-space:nowrap">' + (isCur ? pvChip('当前', '#8fc283', 'rgba(127,176,105,.12)', 'rgba(127,176,105,.45)') : '<button class="btn small' + (isBest ? ' gold' : '') + '" data-action="attack-form" data-form="' + r.f.id + '" style="padding:1px 8px;font-size:11px;line-height:1.5">采用</button>') + '</span>' +
+        '</div>';
+    });
+    h += '</div></div>';
+    return h;
   }
   U.showAttackPreview = function () {
     var s = LC.state, pa = U.pendingAttack; if (!s || !pa) return;
@@ -578,21 +656,46 @@
     var title = '战前评估 · ' + kindName + '（' + esc(basePv.targetName) + '）';
     var mods = G.getMods(s, civ);
     var baseTactic = C.TACTIC_BY_ID[basePv.tactic];
-    var attExtra = pvRow('战术（' + (baseTactic ? baseTactic.name : '') + '）', baseTactic ? '×' + baseTactic.atkMul.toFixed(2) : '—');
-    if (fm) attExtra += pvRow('阵型·' + esc(fm.name) + '（主力阶段攻击）', '×' + fm.atk[1].toFixed(2));
-    if (basePv.kind === 'city') attExtra += pvRow('攻城术', pctTxt(mods.siegePct || 0));
+    var wp = Math.round(basePv.winProb * 100);
+    var tier = pvTier(wp);
     var body = '';
+    // ---- 1) 胜率主卡：大号胜率 + 三档配色（≥70 绿 / 40~70 金 / <40 红）+ 结论 + 破城伤害 / 野战提示 ----
+    var outcome;
+    if (basePv.kind === 'city') outcome = '若本次攻破：预计削减城防 <b class="gold">' + basePv.dmgIfWin + '</b> 点（城防归零即破城）';
+    else if (basePv.kind === 'field') outcome = '野战：前哨 / 主力 / 追击三阶段逐阶段下令，可撤退';
+    else outcome = '目标为拓荒队，无战斗力，击溃即可';
+    body += '<div class="pv-hero" style="display:flex;align-items:center;gap:16px;padding:10px 14px;margin-bottom:8px;border:1px solid ' + tier.border + ';border-radius:8px;background:linear-gradient(90deg,' + tier.bg + ',rgba(0,0,0,0) 72%)">' +
+      '<div style="flex:0 0 auto;min-width:106px;text-align:center;padding-right:14px;border-right:1px solid rgba(255,255,255,.10)">' +
+        '<div class="small muted" style="letter-spacing:1px">预计胜率</div>' +
+        '<div class="pv-hero-num" style="font-size:38px;font-weight:700;line-height:1.05;color:' + tier.color + ';font-variant-numeric:tabular-nums">' + wp + '<span style="font-size:20px">%</span></div>' +
+      '</div>' +
+      '<div style="flex:1 1 auto;min-width:0">' +
+        '<div class="pv-hero-verdict" style="font-size:17px;font-weight:700;color:' + tier.color + ';letter-spacing:1px">' + tier.verdict + '</div>' +
+        '<div class="small" style="margin-top:2px"><span class="muted">战术</span> <b>' + esc(baseTactic ? baseTactic.name : '—') + '</b>' + (fm ? ' <span class="muted">· 阵型</span> <b>' + esc(fm.name) + '</b>' : '') + ' <span class="muted">· 目标</span> <b>' + esc(basePv.targetName) + '</b></div>' +
+        '<div style="margin-top:5px">' + U.bar(basePv.winProb, tier.bar) + '</div>' +
+        '<div class="small" style="margin-top:5px">' + outcome + '</div>' +
+        '<div class="tiny faint" style="margin-top:2px">同一套公式估算，实战受 ±10% 战场随机影响；下列拆解与对比只做预估，不改动部队与结算。</div>' +
+      '</div></div>';
     body += '<div class="small" style="margin-bottom:6px">地形：<b>' + esc(C.TERRAIN[basePv.terrain].name) + '</b>' +
       (basePv.kind === 'field' ? ' · 守方地形防御 <b class="gold">+' + (basePv.terrainDef || 0) + '%</b>' : '') +
-      (basePv.terrainIgnored ? '（包抄已无视）' : '') +
-      ' · 预计胜率会受 ±10% 战场随机影响。</div>';
-    body += '<div class="grid2">';
-    body += breakdownHTML('攻方 · ' + esc(G.armyName(s, army)), basePv.att, attExtra);
+      (basePv.terrainIgnored ? '（包抄已无视）' : '') + '</div>';
+    // ---- 2) 战力拆解：两栏同序对照（基础战力 / 兵种克制 / 全局修正 / 主将与特质 / 骑兵地形 / 渡河 / 夹击 / 等级 / 补给 / 组织度 / 士气 / 天气 / 战线 / 堡垒 / 水师 / 地形契合）----
+    var attExtra = '<b>攻方修正</b>　战术「' + esc(baseTactic ? baseTactic.name : '—') + '」×' + (baseTactic ? baseTactic.atkMul.toFixed(2) : '—') +
+      (fm ? ' · 阵型「' + esc(fm.name) + '」主力攻 ×' + fm.atk[1].toFixed(2) : '') +
+      (basePv.kind === 'city' ? ' · 攻城术 ' + pctTxt(mods.siegePct || 0) : '');
+    var defExtra = '';
     if (basePv.kind === 'field') {
-      var defExtra = pvRow('地形防御（' + esc(C.TERRAIN[basePv.terrain].name) + '）', '<span class="gold">+' + (basePv.terrainDef || 0) + '%</span>');
-      if (fm) defExtra += pvRow('阵型（主力阶段防御项）', '×' + fm.def[1].toFixed(2));
-      if (basePv.defStance) defExtra += pvRow('守方方略（' + esc(basePv.defStance) + (basePv.defFormation ? ' · ' + esc(basePv.defFormation) : '') + '）', '×' + (basePv.defStanceMult || 1).toFixed(2));
-      body += breakdownHTML('守方 · ' + esc(basePv.defArmyName), basePv.def, defExtra);
+      defExtra = '<b>守方修正</b>　地形防御（' + esc(C.TERRAIN[basePv.terrain].name) + '）+' + (basePv.terrainDef || 0) + '%' +
+        (fm ? ' · 阵型（主力阶段防御项）×' + fm.def[1].toFixed(2) : '') +
+        (basePv.defStance ? ' · 守方方略（' + esc(basePv.defStance) + (basePv.defFormation ? ' · ' + esc(basePv.defFormation) : '') + '）×' + (basePv.defStanceMult || 1).toFixed(2) : '');
+    }
+    body += '<div class="sub-title">战力拆解 · 攻守两栏对照</div>';
+    body += pvModsStrip([attExtra, defExtra]);
+    var cmpRows = pvCmpRows(basePv.att, basePv.kind === 'field' ? basePv.def : null);
+    body += '<div class="grid2">';
+    body += pvColHTML('攻方 · ' + esc(G.armyName(s, army)), '', cmpRows, 'att', basePv.att ? basePv.att.power : null);
+    if (basePv.kind === 'field') {
+      body += pvColHTML('守方 · ' + esc(basePv.defArmyName), '', cmpRows, 'def', basePv.def ? basePv.def.power : null);
     } else if (basePv.kind === 'city') {
       var ci = basePv.city;
       body += '<div class="card tight" style="margin-bottom:0"><div class="card-title" style="font-size:13px;margin-bottom:3px">守方 · ' + esc(ci.name) + '</div>' +
@@ -606,19 +709,21 @@
       body += '<div class="card tight" style="margin-bottom:0"><div class="small muted">目标是拓荒队，无战斗力，击溃即可。</div></div>';
     }
     body += '</div>';
-    // 胜率
-    var wp = Math.round(basePv.winProb * 100);
-    body += '<div style="margin-top:10px"><div class="flex between small"><span>预计胜率（战术：' + (baseTactic ? esc(baseTactic.name) : '—') + (fm ? ' · 阵型：' + esc(fm.name) : '') + '）</span><b class="' + (wp >= 60 ? 'green' : (wp >= 40 ? 'gold' : 'red')) + '">' + wp + '%</b></div>' + U.bar(basePv.winProb, wp >= 60 ? 'green' : (wp >= 40 ? '' : 'red')) +
-      (basePv.kind === 'city' ? '<div class="small muted" style="margin-top:3px">若本次攻破：约削减城防 ' + basePv.dmgIfWin + ' 点（城防归零即破城）</div>' : '') + '</div>';
+    body += '<div class="tiny faint" style="margin-top:3px">' + (basePv.kind === 'city' ? '攻方逐项拆解见左栏；守方按城防基础 + 城内驻军合计。' : '两栏同序逐项对照（缺值一侧以「—」表示）；悬停行名可见说明。') + '</div>';
     // 0.5.0：战前布阵（阵型）
     body += '<div class="sub-title">战前布阵</div><div style="display:flex;gap:6px;flex-wrap:wrap">';
     C.FORMATIONS.forEach(function (f2) {
       body += '<button class="btn small' + (U.pendingFormation === f2.id ? ' gold' : '') + '" data-action="attack-form" data-form="' + f2.id + '">' + esc(f2.name) + '</button>';
     });
     body += '</div><div class="small muted" style="margin-top:3px">' + esc((C.FORMATION_BY_ID[U.pendingFormation] || {}).desc || '') + '（野战三阶段逐阶段生效；攻城取主力阶段系数；上方预估与胜率已按当前阵型计算）</div>';
-    // 0.7.23 组合收益差额模拟（纯呈现）：换主将 / 换编制 / 换阵型，对同一目标重算同一套预估公式
-    body += '<div class="sub-title">组合收益 · 换将 / 换编制 / 换阵型（差额估算）</div>' +
+    // 0.7.23 组合收益差额模拟（纯呈现）；0.9.0 增：若换阵型三阵型对比表 + 最佳高亮 + 「采用」
+    body += '<div class="sub-title">若换阵型 / 换将 / 换编制 · 对比（差额估算）</div>' +
       '<div class="small muted" style="margin-bottom:4px">基准：当前战术「' + (baseTactic ? esc(baseTactic.name) : '—') + '」与阵型「' + (fm ? esc(fm.name) : '—') + '」；只重算预估，不改变实际部队、编制或战斗结算。</div>';
+    var formTable = pvFormationTableHTML(s, civ, pa, basePv.tactic, fm, wp);
+    if (formTable) {
+      body += '<div class="sim-group"><div class="sim-title">若换阵型（当前战术「' + (baseTactic ? esc(baseTactic.name) : '—') + '」下三阵型重算）</div>' + formTable +
+        '<div class="tiny faint" style="margin-top:4px">最佳阵型已高亮；点「采用」只切换本次出战阵型并即时重算本页（同「战前布阵」按钮，沿用 attack-form），不会立即开战。</div></div>';
+    }
     var simHtml = '';
     function simRow(group, key, label, sub, pv) {
       if (!pv || !pv.ok) return '';
@@ -674,15 +779,7 @@
       tplRows.slice(0, 4).forEach(function (r) { tplHtml += simRow('template', r.id, esc(r.name) + ' 编制', esc(r.sub), r.pv); });
       simHtml += simGroup('换编制（全军各队改用该编制配比估算）', tplHtml);
     }
-    // 换阵型：其他现有阵型
-    var formHtml = '';
-    C.FORMATIONS.forEach(function (f3) {
-      if (fm && fm.id === f3.id) return;
-      var altF = G.previewAttack(s, civ.id, pa.armyId, pa.targetIdx, basePv.tactic, f3.id);
-      if (altF && altF.ok) formHtml += simRow('formation', f3.id, esc(f3.name), '主力阶段 攻×' + f3.atk[1].toFixed(2) + ' / 防×' + f3.def[1].toFixed(2), altF);
-    });
-    if (formHtml) simHtml += simGroup('换阵型', formHtml);
-    body += simHtml || '<div class="small faint">暂无可比的主将 / 编制 / 阵型备选。</div>';
+    body += simHtml || '<div class="small faint">暂无可比的主将 / 编制备选。</div>';
     // 三种战术
     body += '<div class="sub-title">选择战术（野战每阶段可再下令、可撤退；攻城点选即出兵）</div>';
     C.TACTICS.forEach(function (t) {

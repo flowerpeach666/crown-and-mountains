@@ -478,16 +478,17 @@
     o.hasMM = !!LC.MapModes;
     return o;
   };
-  // 关系/省份填色（含腐败斜纹、我国金边）；资源/军团只做“底图压灰”
+  // 关系/省份/后勤/威胁填色（含腐败斜纹、我国金边）；资源/军团只做“底图压灰”
   R.drawModeFills = function (ctx, st, S, mode) {
     var MM = LC.MapModes; if (!MM) return;
     var i, t, c, mm, nbs;
-    if (mode === 'relations' || mode === 'provinces') {
+    if (MM.invalidateModeCache) MM.invalidateModeCache();
+    if (mode === 'relations' || mode === 'provinces' || mode === 'supply' || mode === 'threat') {
       for (i = 0; i < st.tiles.length; i++) {
         t = st.tiles[i];
         if (!modeHasSeen(st, i)) continue;
         mm = MM.tileFill(st, i, mode);
-        if (!mm) continue;
+        if (!mm || !mm.hex) continue;
         c = centerOf(t);
         hexPath(ctx, c.x, c.y, S - 0.5);
         ctx.fillStyle = rgba(mm.hex, mm.alpha);
@@ -546,7 +547,57 @@
   };
   // 资源节点标记（名称+数量；外圈亮边=已改良；? = 科技未揭示）
   R.drawModeMarkers = function (ctx, st, S, mode) {
-    var MM = LC.MapModes; if (!MM || mode !== 'resources') return;
+    var MM = LC.MapModes; if (!MM) return;
+    // 0.9 后勤：我军野战军团所在格画补给档色圈 + 「充足/紧张/断绝」标签
+    if (mode === 'supply') {
+      var mdS = MM.modeData ? MM.modeData(st, 'supply') : null;
+      var listS = (mdS && mdS.armies) || [];
+      for (var si = 0; si < listS.length; si++) {
+        var ae = listS[si], stt = st.tiles[ae.tile]; if (!stt) continue;
+        var sc = centerOf(stt), scol = MM.SUPPLY_COLORS[ae.key] || '#e0b96a';
+        var sr = Math.max(9, Math.min(26, S * 0.42));
+        ctx.save();
+        ctx.beginPath(); ctx.arc(sc.x, sc.y, sr, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(2, sr * 0.2); ctx.strokeStyle = rgba(scol, 0.98); ctx.stroke();
+        var sLabel = ae.label || MM.SUPPLY_LABELS[ae.key] || '';
+        if (sLabel) {
+          var sFs = Math.max(9, Math.min(13, S * 0.32));
+          ctx.font = '700 ' + sFs + 'px "Microsoft YaHei",sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var sTw = ctx.measureText(sLabel).width, sLw = sTw + 8, sLh = sFs + 5;
+          var sLy = sc.y + sr + 2;
+          roundRect(ctx, sc.x - sLw / 2, sLy, sLw, sLh, 3);
+          ctx.fillStyle = 'rgba(9,12,14,.84)'; ctx.fill();
+          ctx.strokeStyle = rgba(scol, 0.8); ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = '#f0ead8'; ctx.fillText(sLabel, sc.x, sLy + sLh / 2 + 0.5);
+        }
+        ctx.restore();
+        _modeStats.markers++;
+      }
+      return;
+    }
+    // 0.9 威胁：交战国野战军团所在格画深红圈 + 「敌」标记
+    if (mode === 'threat') {
+      var mdT = MM.modeData ? MM.modeData(st, 'threat') : null;
+      var listT = (mdT && mdT.enemies) || [];
+      var tcol = MM.THREAT_COLORS.enemy;
+      for (var ti = 0; ti < listT.length; ti++) {
+        var te = listT[ti], ttt = st.tiles[te.tile]; if (!ttt) continue;
+        var tc = centerOf(ttt), tr = Math.max(9, Math.min(24, S * 0.4));
+        ctx.save();
+        ctx.beginPath(); ctx.arc(tc.x, tc.y, tr, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(2.2, tr * 0.24); ctx.strokeStyle = rgba(tcol, 0.98); ctx.stroke();
+        ctx.beginPath(); ctx.arc(tc.x, tc.y, tr * 0.64, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(24,8,8,.62)'; ctx.fill();
+        ctx.fillStyle = '#ffe9dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '700 ' + Math.max(11, tr * 0.9) + 'px "Microsoft YaHei",sans-serif';
+        ctx.fillText('敌', tc.x, tc.y + 1);
+        ctx.restore();
+        _modeStats.markers++;
+      }
+      return;
+    }
+    if (mode !== 'resources') return;
     var z = R.zoom || 1;
     for (var i = 0; i < st.tiles.length; i++) {
       var t = st.tiles[i];
@@ -1430,6 +1481,7 @@
     // 0.7.22 小地图随地图模式换色（政治模式完全走原逻辑 → 像素不变）
     var modeM = mapModeNow(), MMm = mapModes();
     var armyMini = [];
+    if (modeM !== 'political' && MMm && MMm.invalidateModeCache) MMm.invalidateModeCache();
     if (modeM === 'armies' && MMm) {
       for (var am0 = 0; am0 < st.armies.length; am0++) {
         var aaM = st.armies[am0];
@@ -1454,7 +1506,15 @@
       if (modeM !== 'political' && MMm) {
         if (modeM === 'relations' || modeM === 'provinces') {
           var mfM = MMm.tileFill(st, i, modeM);
-          if (mfM) { ctx.fillStyle = rgba(mfM.hex, 0.85); ctx.fillRect(x, y, bw + 0.3, bh + 0.3); }
+          if (mfM && mfM.hex) { ctx.fillStyle = rgba(mfM.hex, 0.85); ctx.fillRect(x, y, bw + 0.3, bh + 0.3); }
+        } else if (modeM === 'supply' || modeM === 'threat') {
+          // 0.9 后勤/威胁：小地图同样按 tileFill 着色（alpha 抬高一点，保证小尺寸下可辨）
+          var mfM2 = MMm.tileFill(st, i, modeM);
+          if (mfM2 && mfM2.hex) {
+            var maM = (mfM2.alpha === undefined ? 0.6 : mfM2.alpha);
+            ctx.fillStyle = rgba(mfM2.hex, Math.min(0.95, maM + 0.3));
+            ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
+          }
         } else {
           ctx.fillStyle = 'rgba(47,58,60,0.5)'; ctx.fillRect(x, y, bw + 0.3, bh + 0.3);
           if (modeM === 'resources' && (C.RESOURCE_FEATURE_RES[t.feature] || t.feature === 'scholar')) {

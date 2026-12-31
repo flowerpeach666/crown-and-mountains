@@ -67,8 +67,14 @@ var AI_VICTORY_MIN_YEAR = 121;
     var pool = C.NAMES;
     for (var tries = 0; tries < 80; tries++) {
       var sur = surname || pool.surnames[R.randInt(st, pool.surnames.length)];
-      var g1 = pool.given[R.randInt(st, pool.given.length)];
-      var g2 = R.chance(st, 0.55) ? pool.given[R.randInt(st, pool.given.length)] : '';
+      // 1.1.1：西式姓只配西式名；中式姓只配中式名（不再混搭）
+      var westSur = (pool.westSurnames || []).indexOf(sur) >= 0;
+      var gpool;
+      if (westSur) gpool = (pool.westGiven && pool.westGiven.length) ? pool.westGiven : pool.given;
+      else gpool = pool.given.filter(function (x) { return (pool.westGiven || []).indexOf(x) < 0; });
+      if (!gpool.length) gpool = pool.given;
+      var g1 = gpool[R.randInt(st, gpool.length)];
+      var g2 = R.chance(st, 0.55) ? gpool[R.randInt(st, gpool.length)] : '';
       var given = g1 + g2;
       var full = sur + given;
       if (!st.usedNames[full]) { st.usedNames[full] = 1; return { name: full, surname: sur, given: given }; }
@@ -143,11 +149,65 @@ var AI_VICTORY_MIN_YEAR = 121;
     return out;
   }
   // ---------- 0.4 人才培养：自捏君主 / 成长 / 求贤 ----------
-  var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just'];
-  var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious'];
+  // 0.8：自捏君主词条池 正 24 / 负 12（负面 = 正面一半）；分稀有度（白/蓝/紫/橙），抽卡制：正抽 6 选 2、负抽 4 选 1，重抽 2 次
+  var CUSTOM_POS_TRAITS = ['brave', 'calm', 'benevolent', 'scholar', 'strategist', 'orator', 'pious', 'quick', 'diligent', 'just',
+    'zhongnong', 'fumin', 'lishi', 'qiaojiang', 'mingcha', 'shenxing', 'jianglue', 'tongshang', 'renhe', 'minxue', 'junshen', 'tiangong', 'wangzuo', 'tianming'];
+  var CUSTOM_NEG_TRAITS = ['craven', 'sickly', 'greedy', 'wrathful', 'cruel', 'suspicious',
+    'lanzheng', 'huihuo', 'jiaobing', 'qiongbing', 'jiaoshe', 'wudao'];
+  var CUSTOM_TRAIT_RARITY = {
+    brave: 'white', calm: 'white', diligent: 'white', just: 'white', scholar: 'white', quick: 'white',
+    zhongnong: 'white', fumin: 'white', lishi: 'white', qiaojiang: 'white', mingcha: 'white', shenxing: 'white',
+    pious: 'blue', orator: 'blue', benevolent: 'blue', jianglue: 'blue', tongshang: 'blue', renhe: 'blue', minxue: 'blue',
+    strategist: 'purple', junshen: 'purple', tiangong: 'purple', wangzuo: 'purple',
+    tianming: 'gold',
+    craven: 'white', sickly: 'white', greedy: 'white', suspicious: 'white', lanzheng: 'white', huihuo: 'white', jiaobing: 'white',
+    wrathful: 'blue', qiongbing: 'blue', jiaoshe: 'blue',
+    cruel: 'purple', wudao: 'purple'
+  };
+  var CUSTOM_RARITY_WEIGHT = { white: 60, blue: 25, purple: 12, gold: 3 };
+  var CUSTOM_RARITY_NAMES = { white: '白', blue: '蓝', purple: '紫', gold: '橙' };
+  var CUSTOM_DRAW_POS = 6, CUSTOM_DRAW_NEG = 4, CUSTOM_REROLLS = 2;
   var CUSTOM_POINTS_TOTAL = 36;
-  function customRulerInfo() {
-    return { statKeys: C.STAT_KEYS, statNames: C.STAT_NAMES, posTraits: CUSTOM_POS_TRAITS.slice(), negTraits: CUSTOM_NEG_TRAITS.slice(), total: CUSTOM_POINTS_TOTAL, min: 3, max: 15 };
+  function _customWeightedPick(st, pool) {
+    var total = 0, ws = pool.map(function (id) { var w = CUSTOM_RARITY_WEIGHT[CUSTOM_TRAIT_RARITY[id] || 'white'] || 1; total += w; return w; });
+    var r = R.rand(st) * total, acc = 0;
+    for (var i = 0; i < pool.length; i++) { acc += ws[i]; if (r < acc) return i; }
+    return pool.length - 1;
+  }
+  function rollCustomRulerTraits(st) {
+    if (!st) return null;
+    var first = !st.customRulerRoll;
+    var left = first ? CUSTOM_REROLLS : st.customRulerRoll.rerollsLeft;
+    var pos = [], neg = [], pool, idx, i;
+    pool = CUSTOM_POS_TRAITS.slice();
+    for (i = 0; i < CUSTOM_DRAW_POS; i++) {
+      if (i >= 4) {
+        var hi = pool.filter(function (id) { var q = CUSTOM_TRAIT_RARITY[id]; return q === 'blue' || q === 'purple' || q === 'gold'; });
+        if (hi.length) pool = hi;   // 保底：第 5~6 张只从蓝/紫/橙里抽
+      }
+      idx = _customWeightedPick(st, pool); pos.push(pool[idx]); pool.splice(idx, 1);
+    }
+    pool = CUSTOM_NEG_TRAITS.slice();
+    for (i = 0; i < CUSTOM_DRAW_NEG; i++) { idx = _customWeightedPick(st, pool); neg.push(pool[idx]); pool.splice(idx, 1); }
+    st.customRulerRoll = { pos: pos, neg: neg, rerollsLeft: left };
+    return st.customRulerRoll;
+  }
+  function rerollCustomRulerTraits(st) {
+    if (!st || !st.customRulerRoll) return { ok: false, msg: '尚未抽签' };
+    if (!(st.customRulerRoll.rerollsLeft > 0)) return { ok: false, msg: '重抽次数已用完' };
+    var left = st.customRulerRoll.rerollsLeft - 1;
+    rollCustomRulerTraits(st);
+    st.customRulerRoll.rerollsLeft = left;
+    return { ok: true, roll: st.customRulerRoll, msg: '已重抽（剩 ' + left + ' 次）' };
+  }
+  function customRulerInfo(st) {
+    var rarity = {};
+    CUSTOM_POS_TRAITS.concat(CUSTOM_NEG_TRAITS).forEach(function (id) { rarity[id] = CUSTOM_TRAIT_RARITY[id] || 'white'; });
+    var out = { statKeys: C.STAT_KEYS, statNames: C.STAT_NAMES, posTraits: CUSTOM_POS_TRAITS.slice(), negTraits: CUSTOM_NEG_TRAITS.slice(),
+      rarity: rarity, rarityNames: CUSTOM_RARITY_NAMES, rarityWeight: CUSTOM_RARITY_WEIGHT,
+      drawPos: CUSTOM_DRAW_POS, drawNeg: CUSTOM_DRAW_NEG, rerolls: CUSTOM_REROLLS, total: CUSTOM_POINTS_TOTAL, min: 3, max: 15 };
+    if (st && st.customRulerRoll) out.roll = { pos: st.customRulerRoll.pos.slice(), neg: st.customRulerRoll.neg.slice(), rerollsLeft: st.customRulerRoll.rerollsLeft };
+    return out;
   }
   function applyCustomRuler(st, civId, cfg) {
     cfg = cfg || {};
@@ -160,10 +220,12 @@ var AI_VICTORY_MIN_YEAR = 121;
       vals[k] = v; sum += v;
     }
     if (sum !== CUSTOM_POINTS_TOTAL) return { ok: false, msg: '点数须正好分配完（共 ' + CUSTOM_POINTS_TOTAL + ' 点，当前 ' + sum + '）' };
-    var pos = (cfg.posTraits || []).filter(function (t) { return CUSTOM_POS_TRAITS.indexOf(t) >= 0; });
-    var neg = (cfg.negTraits || []).filter(function (t) { return CUSTOM_NEG_TRAITS.indexOf(t) >= 0; });
-    if ((cfg.posTraits || []).length !== 2 || pos.length !== 2) return { ok: false, msg: '须选 2 个正面词条' };
-    if ((cfg.negTraits || []).length !== 1 || neg.length !== 1) return { ok: false, msg: '须选 1 个负面词条' };
+    var roll = (st.customRulerRoll && st.customRulerRoll.pos && st.customRulerRoll.pos.length) ? st.customRulerRoll : null;
+    var posPool = roll ? roll.pos : CUSTOM_POS_TRAITS, negPool = roll ? roll.neg : CUSTOM_NEG_TRAITS;
+    var pos = (cfg.posTraits || []).filter(function (t) { return posPool.indexOf(t) >= 0; });
+    var neg = (cfg.negTraits || []).filter(function (t) { return negPool.indexOf(t) >= 0; });
+    if ((cfg.posTraits || []).length !== 2 || pos.length !== 2) return { ok: false, msg: roll ? '须从本次抽到的 6 个正面候选里选 2 个' : '须选 2 个正面词条' };
+    if ((cfg.negTraits || []).length !== 1 || neg.length !== 1) return { ok: false, msg: roll ? '须从本次抽到的 4 个负面候选里选 1 个' : '须选 1 个负面词条' };
     if (pos[0] === pos[1]) return { ok: false, msg: '正面词条不可重复' };
     var given = String(cfg.given || '').trim().slice(0, 6);
     if (given) { ruler.given = given; ruler.name = ruler.surname + given; }

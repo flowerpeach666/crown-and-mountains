@@ -23,7 +23,7 @@
     fleetCapacity: fleetCapacity, embarkArmy: embarkArmy, disembarkFleet: disembarkFleet, spawnFleetShip: spawnFleetShip,
     assignChar: assignChar, declareWar: declareWar, sendGift: sendGift, marriageTie: marriageTie, tryPeace: tryPeace, setPeace: setPeace, isWar: isWar,
     answerPeaceOffer: answerPeaceOffer, answerTribute: answerTribute, demandTribute: demandTribute, warThreats: warThreats, emergencyLevy: emergencyLevy,
-    customRulerInfo: customRulerInfo, applyCustomRuler: applyCustomRuler, trainChar: trainChar, gainCharXp: gainCharXp, talentChance: talentChance, seekTalent: seekTalent, gainArmyXp: gainArmyXp,
+    customRulerInfo: customRulerInfo, applyCustomRuler: applyCustomRuler, rollCustomRulerTraits: rollCustomRulerTraits, rerollCustomRulerTraits: rerollCustomRulerTraits, CUSTOM_TRAIT_RARITY: CUSTOM_TRAIT_RARITY, trainChar: trainChar, gainCharXp: gainCharXp, talentChance: talentChance, seekTalent: seekTalent, gainArmyXp: gainArmyXp,
     flavorUnlocked: flavorUnlocked, activeFlavorBranch: activeFlavorBranch, flavorBranchesFor: flavorBranchesFor,
     processMoveOrders: processMoveOrders,
     moveArmy: moveArmy, mergeArmies: mergeArmies, mergeIntoHost: mergeIntoHost, previewAttack: previewAttack, findPath: findPath, reachableTiles: reachableTiles,
@@ -57,10 +57,16 @@
     DEF_STANCES: DEF_STANCES, DEF_STANCE_ORDER: DEF_STANCE_ORDER, defStanceOf: defStanceOf, defFormationOf: defFormationOf, setDefenseOrders: setDefenseOrders,
     tacticUnlocked: tacticUnlocked, DOCTRINES: DOCTRINES, DOCTRINE_ORDER: DOCTRINE_ORDER, docOf: docOf, setDoctrine: setDoctrine,
     fleetWarshipCount: fleetWarshipCount, cityBlockadedBy: cityBlockadedBy, blockadedPorts: blockadedPorts, blockadeShare: blockadeShare, fleetBlockadeInfo: fleetBlockadeInfo,
+    // 1.0 海权 / 水师：岁末海战
+    resolveNavalBattles: resolveNavalBattles, navalPower: navalPower, fleetNavalPower: fleetNavalPower, isNavalFleet: isNavalFleet,
     // 0.7.24 地方兵源与粮秣 / 地图相关
     provinceMilitaryInfo: provinceMilitaryInfo, recruitCostInfo: recruitCostInfo, armyLocalGrainRate: armyLocalGrainRate,
     // 0.7.24 战争目标 / 战争疲劳 / 和约条款 / 朝堂跨岗
     WAR_GOALS: WAR_GOALS, processWarWeariness: processWarWeariness, cessionCandidates: cessionCandidates, peaceDemandOptions: peaceDemandOptions, cedeCity: cedeCity, charWorkStats: charWorkStats, HANDOVER_EFF: HANDOVER_EFF,
+    // 0.8 B 战线和约
+    frontierBuildLine: frontierBuildLine, frontierOurSide: frontierOurSide, frontierCessionCandidates: frontierCessionCandidates, tryFrontierPeace: tryFrontierPeace,
+    // 1.0 附庸 / 朝贡 / 多条款和约
+    tryVassalize: tryVassalize, processVassalTribute: processVassalTribute, isVassalOf: isVassalOf, vassalOf: vassalOf, tryGrandPeace: tryGrandPeace,
     // 0.7.25 A1 胜利进度 / B13 事件链 / B14 城市角色
     victoryProgress: victoryProgress, cityRoleInfo: cityRoleInfo, maybeEvent: maybeEvent, processCourtOpinion: processCourtOpinion, checkRivalVictory: checkRivalVictory,
     FACTIONS: FACTIONS, FACTION_ORDER: FACTION_ORDER, charFaction: charFaction, factions: factions, dominantFaction: dominantFaction,
@@ -75,7 +81,7 @@
     provinceListOfCiv: provinceListOfCiv, setProvinceGovernor: setProvinceGovernor, setProvinceTax: setProvinceTax,
     setProvinceGrain: setProvinceGrain, cleanProvinceCorruption: cleanProvinceCorruption,
     queueProvinceDivision: queueProvinceDivision, mergeProvinces: mergeProvinces, splitProvince: splitProvince,
-    processProvinces: processProvinces,
+    processProvinces: processProvinces, processProvinceRebellion: processProvinceRebellion,
     // 0.7.2 关系 / 同盟 / 世界大战
     relationTier: relationTier, areAllies: areAllies, allianceWillingness: allianceWillingness,
     formAlliance: formAlliance, breakAlliance: breakAlliance, ALLIANCE_REL_MIN: ALLIANCE_REL_MIN,
